@@ -12,12 +12,20 @@ import org.junit.Test
  */
 class TransportDayTest {
 
-    private fun index(today: String?, busDates: List<String>, complete: Map<String, Boolean>, scalar: String): String? {
+    private fun index(
+        today: String?,
+        busDates: List<String>,
+        complete: Map<String, Boolean>,
+        scalar: String,
+        // A day the publisher has not judged yet: `complete` absent from its set, which is what a day still being
+        // read looks like in the file. Distinct from `false`, which is a day published and known to be partial.
+        unknown: Set<String> = emptySet(),
+    ): String? {
         val dates = busDates.joinToString(",") { "\"$it\"" }
         // One line per set: MiniJson is strict, and a wrapped object parsed as no set at all would make this test
         // pass for the wrong reason.
         val sets = busDates.joinToString(",") { d ->
-            """"$d": {"travelDate": "$d", "fetchedAt": "${d}T23:10:00", "total": 2, "complete": ${complete[d] ?: true}, "origins": [{"origin": "ابو قرقاص", "file": "bus-$d.json", "rows": 2}]}"""
+            """"$d": {"travelDate": "$d", "fetchedAt": "${d}T23:10:00", "total": 2, "complete": ${if (d in unknown) "null" else (complete[d] ?: true)}, "origins": [{"origin": "ابو قرقاص", "file": "bus-$d.json", "rows": 2}]}"""
         }
         val text = """
         {
@@ -38,7 +46,7 @@ class TransportDayTest {
         assertEquals(
             "the screen opens on 23, the day people are living in",
             "2026-12-23",
-            index("2026-12-23", listOf("2026-12-22", "2026-12-23"), mapOf("2026-12-22" to true, "2026-12-23" to false), "2026-12-22"),
+            index("2026-12-23", listOf("2026-12-22", "2026-12-23"), mapOf("2026-12-22" to true), "2026-12-22", unknown = setOf("2026-12-23")),
         )
     }
 
@@ -56,7 +64,19 @@ class TransportDayTest {
         assertEquals(
             "an incomplete today is still today",
             "2026-12-23",
-            index("2026-12-23", listOf("2026-12-22", "2026-12-23"), mapOf("2026-12-22" to true, "2026-12-23" to false), "2026-12-22"),
+            index("2026-12-23", listOf("2026-12-22", "2026-12-23"), mapOf("2026-12-22" to true), "2026-12-22", unknown = setOf("2026-12-23")),
+        )
+    }
+
+    @Test
+    fun `a published incomplete today opens on the last complete day`() {
+        // 25 Dec is published with complete = false: 670 bus rows against 1424 on the 24th. A partial day is not
+        // a default (main, 25 Dec) - the section opens on the last complete day, and the screen says which day it
+        // is showing.
+        assertEquals(
+            "25 is published and incomplete, so 24 opens",
+            "2026-12-24",
+            index("2026-12-25", listOf("2026-12-24", "2026-12-25"), mapOf("2026-12-24" to true, "2026-12-25" to false), "2026-12-24"),
         )
     }
 }

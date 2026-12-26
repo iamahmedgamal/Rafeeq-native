@@ -130,7 +130,12 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
     val p = LocalRafeeq.current
     if (isOfficial || avatarId == "rafeeq_official" || avatarId == "official" || avatarId == "rafeeq_logo") {
-        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) }
+        // The official avatar is the app's own mark, not a letter that stands for it (main, 24 Dec, from Ahmed:
+        // «شارة الـR في الهيدر لسه حرف R في مربع»). Same size, same place, same brass ring: only the drawing
+        // changes, and the vector scales to every avatar size without losing the R, the leg or the gold dot.
+        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) {
+            Image(painterResource(if (eg.rafeeq.app.ui.theme.LocalIsDark.current) R.drawable.ic_rafeeq_logo_dark else R.drawable.ic_rafeeq_logo_light), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+        }
         return
     }
     // Nullable on purpose: a value that is not a built-in avatar (a studio asset id, a custom avatar's data URI,
@@ -148,11 +153,16 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val (w, c, offset) = ringFor(frameId, av?.vipOnly == true, isPro)
     val gap = if (offset) 2.dp else 0.dp
     val animated = isPro && av?.anim != null
-    val transition = rememberInfiniteTransition(label = "avatar-motion")
-    val phase by transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
-    )
+    // Only an avatar that actually animates starts a transition (build review, 25 Dec): every avatar on the
+    // screen used to run one forever, VIP or not, which is a running animation per row for nothing.
+    val phase = if (animated) {
+        val transition = rememberInfiniteTransition(label = "avatar-motion")
+        val animatedPhase by transition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
+        )
+        animatedPhase
+    } else 0f
     val bob = if (animated && av?.anim == "float") (phase - 0.5f) * 3f else 0f
     val ringAlpha = if (animated && av?.anim == "pulse") 0.45f + 0.55f * phase else 1f
     // A member with no picture gets the card's own quiet surface, not a coloured animal background.

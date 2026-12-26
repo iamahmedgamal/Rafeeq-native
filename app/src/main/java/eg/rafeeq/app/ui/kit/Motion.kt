@@ -1,14 +1,58 @@
 package eg.rafeeq.app.ui.kit
 
 import android.provider.Settings
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+
+
+/** One observed setting per RafeeqTheme, rather than a cached read in every button. */
+internal val LocalRafeeqReducedMotion = compositionLocalOf<Boolean?> { null }
+
+@Composable
+internal fun rememberSystemReducedMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    fun read(): Boolean = MotionPolicy.reduced(runCatching {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    }.getOrDefault(1f))
+    val value = remember(resolver) { mutableStateOf(read()) }
+    DisposableEffect(resolver) {
+        // Layoutlib/standalone previews may not have a real main looper or settings observer.
+        val observer = runCatching {
+            Looper.getMainLooper()?.let { main ->
+                object : ContentObserver(Handler(main)) {
+                    override fun onChange(selfChange: Boolean) {
+                        value.value = read()
+                    }
+                }
+            }
+        }.getOrNull()
+        val registered = observer != null && runCatching {
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer,
+            )
+        }.isSuccess
+        // Read again after registration so a change between the first read and registration is not lost.
+        value.value = read()
+        onDispose {
+            if (registered && observer != null) runCatching { resolver.unregisterContentObserver(observer) }
+        }
+    }
+    return value.value
+}
 
 /**
  * Motion tokens (Muse review, 19 Dec): every state change animates between 160 and 240ms, a press
@@ -25,12 +69,8 @@ object RafeeqMotion {
     /** True when the phone's animator duration scale is off (reduce motion). */
     @Composable
     fun reduced(): Boolean {
-        val context = LocalContext.current
-        return remember(context) {
-            runCatching {
-                Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-            }.getOrDefault(false)
-        }
+        // The host theme supplies one reactive value. Standalone kit previews remain usable.
+        return LocalRafeeqReducedMotion.current ?: rememberSystemReducedMotion()
     }
 
     @Composable
@@ -77,4 +117,58 @@ object RafeeqMotion {
             if (reduce) snap() else spring(dampingRatio = dampingRatio, stiffness = stiffness)
         }
     }
+}
+
+
+/** Optional, quiet motion must stop when the app is backgrounded, battery saver
+ * is active or touch exploration is enabled. Observe changes only while composed. */
+internal data class MotionEnvironment(val resumed: Boolean, val powerSave: Boolean, val touchExploration: Boolean)
+
+@Composable
+internal fun rememberMotionEnvironment(): MotionEnvironment {
+    val localContext = LocalContext.current
+    val context = localContext.applicationContext ?: localContext
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    val power = remember(context) {
+        context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+    }
+    val access = remember(context) {
+        context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+    }
+    fun readResumed() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    var resumed by remember(lifecycle) { mutableStateOf(readResumed()) }
+    var powerSave by remember(power) { mutableStateOf(power?.isPowerSaveMode == true) }
+    var touchExploration by remember(access) { mutableStateOf(access?.isTouchExplorationEnabled == true) }
+    DisposableEffect(context, lifecycle, power, access) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, _ ->
+            resumed = readResumed()
+            powerSave = power?.isPowerSaveMode == true
+            touchExploration = access?.isTouchExplorationEnabled == true
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(ctx: android.content.Context?, intent: android.content.Intent?) {
+                powerSave = power?.isPowerSaveMode == true
+            }
+        }
+        val touch = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
+            touchExploration = enabled
+        }
+        lifecycle.addObserver(observer)
+        val registered = runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(
+                context, receiver, android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }.isSuccess
+        val touchRegistered = runCatching { access?.addTouchExplorationStateChangeListener(touch) == true }.getOrDefault(false)
+        resumed = readResumed()
+        powerSave = power?.isPowerSaveMode == true
+        touchExploration = access?.isTouchExplorationEnabled == true
+        onDispose {
+            lifecycle.removeObserver(observer)
+            if (registered) runCatching { context.unregisterReceiver(receiver) }
+            if (touchRegistered) runCatching { access?.removeTouchExplorationStateChangeListener(touch) }
+        }
+    }
+    return MotionEnvironment(resumed, powerSave, touchExploration)
 }

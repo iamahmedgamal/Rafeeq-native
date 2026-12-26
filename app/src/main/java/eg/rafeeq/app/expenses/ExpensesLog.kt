@@ -232,19 +232,27 @@ object ExpensesLog {
         return UpdateResult(true, next.toList())
     }
 
+    /** Current financial rows cannot be silently dropped during a rewrite. */
+    private fun currentRows(text: String): List<Expense>? {
+        val array = Json.asArray(Json.parseComplete(text)) ?: return null
+        val rows = array.map { item -> Json.asObject(item)?.let(::fromJson) ?: return null }
+        return rows.takeIf { clean(it).size == it.size }
+    }
+
     /** One-time merge of the old Bills-screen log (rfq_smart_expenses). The old key is left untouched. */
     fun migrateLegacyExpenses(store: ExpensesKeyValue?, now: Instant): Int {
         if (store == null) return 0
         return try {
                 if (!store.get(LEGACY_MIGRATED_KEY).isNullOrEmpty()) return 0
-                val legacy = Json.asArray(Json.parse(store.get(LEGACY_EXPENSES_KEY) ?: "[]")) ?: emptyList()
+                val legacyRaw = store.get(LEGACY_EXPENSES_KEY)
+                val legacy = if (legacyRaw.isNullOrBlank()) emptyList()
+                    else Json.asArray(Json.parseComplete(legacyRaw)) ?: return 0
                 // A current log that will not parse is not an empty log: overwriting it with
                 // only the legacy rows would destroy whatever recovery was still possible,
                 // and the migrated flag would seal it. Leave both keys untouched.
                 val currentRaw = store.get(EXPENSES_KEY)
-                val currentParsed = if (currentRaw.isNullOrBlank()) emptyList()
-                    else Json.asArray(Json.parse(currentRaw)) ?: return 0
-                val current = clean(currentParsed.mapNotNull { Json.asObject(it)?.let(::fromJson) })
+                val current = if (currentRaw.isNullOrBlank()) emptyList()
+                    else currentRows(currentRaw) ?: return 0
                 val seen = current.map { it.id }.toMutableSet()
                 val added = ArrayList<Expense>()
                 for (raw in legacy) {
@@ -322,9 +330,9 @@ object ExpensesLog {
             return eg.rafeeq.app.storage.Stored.Broken(e.javaClass.simpleName)
         }
         return eg.rafeeq.app.storage.StoredRead.parse(raw) { text ->
-            val rows = Json.asArray(Json.parse(text)) ?: return@parse null
+            val rows = currentRows(text) ?: return@parse null
             val deleted = tombstones(store)
-            clean(rows.mapNotNull { Json.asObject(it)?.let(::fromJson) }).filter { it.id !in deleted }
+            rows.filter { it.id !in deleted }
         }
     }
 
@@ -334,6 +342,8 @@ object ExpensesLog {
     fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean {
         return try {
             if (store == null) return false
+            val current = store.get(EXPENSES_KEY)
+            if (!current.isNullOrBlank() && currentRows(current) == null) return false
             val deleted = tombstones(store)
             store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
             true
@@ -438,7 +448,12 @@ object ExpensesLog {
         val startDay = loadStartDay(store)
         val todayKey = cairoDateKey(now)
         val period = periodFor(todayKey, startDay) ?: return emptyMap()
-        val s = summarize(loadExpenses(store, now), period, todayKey)
+        // A corrupted store is not a genuinely empty period. The widget must not announce zero spending.
+        val stored = loadExpensesState(store, now)
+        if (stored is eg.rafeeq.app.storage.Stored.Broken) {
+            return mapOf("expMain" to ExpensesChrome.tr("تعذر قراءة المصروفات"))
+        }
+        val s = summarize(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(stored), period, todayKey)
         return linkedMapOf(
             "expTitle" to ExpensesChrome.tr("💸 مصروفاتك"),
             "expMain" to ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoney(s.spent))),

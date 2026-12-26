@@ -28,6 +28,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
@@ -49,15 +50,17 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable fun CommentThread(
     post: JMap, comments: List<JMap>, myVotes: Map<String, Int>, isAdmin: Boolean, myUid: String?,
+    pendingVotes: Set<String> = emptySet(),
     highlightCommentId: String? = null,
     nowMs: Double = System.currentTimeMillis().toDouble(),
     onOpenProfile: (uid: String) -> Unit = {},
     onVote: (commentId: String, v: Int) -> Unit,
     onSubmit: (parentId: String?, replyToUsername: String?, body: String, onResult: (Boolean) -> Unit) -> Unit,
-    onDelete: (commentId: String) -> Unit, onReport: (commentId: String) -> Unit, onBest: (commentId: String) -> Unit
+    onDelete: (commentId: String) -> Unit, onReport: (commentId: String) -> Unit, onBest: (commentId: String) -> Unit,
+    onHide: ((JMap) -> Unit)? = null,
 ) {
     val visible = CommunityDoc.visibleComments(comments)
-    val th = Comments.threads(visible)
+    val th = Comments.threadedRows(visible)
     val locked = post["locked"] == true
     val isOwner = CommunityDoc.isMine(post, myUid)
     var replyParentId by remember { mutableStateOf<String?>(null) }
@@ -66,6 +69,16 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     var replySending by remember { mutableStateOf(false) }
     var top by remember { mutableStateOf("") }
     var topSending by remember { mutableStateOf(false) }
+    fun handleOf(target: JMap?): String? = target?.s("authorUsername")?.takeIf { Usernames.isStored(it) }
+    fun startReply(rootId: String, target: JMap) {
+        if (replySending || replyTo?.s("id") == target.s("id")) return
+        // Switching a target must not silently discard text already typed. Cancel is explicit.
+        val oldPrefix = handleOf(replyTo)?.let { "@$it" }.orEmpty()
+        if (draft.trim().isNotEmpty() && draft.trim() != oldPrefix) return
+        replyParentId = rootId
+        replyTo = target
+        draft = handleOf(target)?.let { "@$it " }.orEmpty()
+    }
     val highlightRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(highlightCommentId, visible) {
         if (highlightCommentId != null && visible.any { it.s("id") == highlightCommentId }) {
@@ -85,62 +98,78 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             val id = c.s("id"); val best = id.isNotEmpty() && (post.s("bestAnswerId") == id || post.s("acceptedCommentId") == id)
             val highlighted = id == highlightCommentId
             Comment(
-                c, myVotes["comment_$id"] ?: 0, best = best, highlighted = highlighted, nowMs = nowMs,
+                c, (c["myVote"] as? Number)?.toInt() ?: myVotes["comment_$id"] ?: 0,
+                best = best, highlighted = highlighted, nowMs = nowMs,
+                voteEnabled = id !in pendingVotes && !CommunityDoc.isMine(c, myUid),
+                profileEnabled = CommunityDoc.publicProfileUid(c) != null,
                 modifier = if (highlighted) Modifier.bringIntoViewRequester(highlightRequester) else Modifier,
-                onOpenProfile = { CommunityDoc.authorUid(c).takeIf { it.isNotEmpty() }?.let(onOpenProfile) },
+                onOpenProfile = { CommunityDoc.publicProfileUid(c)?.let(onOpenProfile) },
                 onVote = { onVote(id, it) }
             )
             // FlowRow: the long best-answer label wraps instead of crushing رد/حذف/إبلاغ.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!locked) RfTextAction(CommunityChrome.tr("رد"), { replyParentId = id; replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" })
+                if (!locked) RfTextAction(CommunityChrome.tr("رد"), { startReply(id, c) }, enabled = !replySending)
                 if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(id) })
                 if (CommunityDoc.isMine(c, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(id) })
+                if (onHide != null && ModerationTarget.fromRow(c)?.otherThan(myUid) == true) RfTextAction(CommunityChrome.tr("إخفاء المحتوى"), { onHide(c) })
                 RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(id) })
             }
             th.replies[id].orEmpty().forEach { rc ->
                 val rcId = rc.s("id")
                 val rcHighlighted = rcId == highlightCommentId
+                val rcBest = rcId.isNotEmpty() && (post.s("bestAnswerId") == rcId || post.s("acceptedCommentId") == rcId)
                 Column(Modifier.padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Comment(
-                        rc, myVotes["comment_$rcId"] ?: 0, highlighted = rcHighlighted, nowMs = nowMs,
+                        rc, (rc["myVote"] as? Number)?.toInt() ?: myVotes["comment_$rcId"] ?: 0,
+                        best = rcBest, highlighted = rcHighlighted, nowMs = nowMs,
+                        voteEnabled = rcId !in pendingVotes && !CommunityDoc.isMine(rc, myUid),
+                        profileEnabled = CommunityDoc.publicProfileUid(rc) != null,
                         modifier = if (rcHighlighted) Modifier.bringIntoViewRequester(highlightRequester) else Modifier,
-                        onOpenProfile = { CommunityDoc.authorUid(rc).takeIf { it.isNotEmpty() }?.let(onOpenProfile) },
+                        onOpenProfile = { CommunityDoc.publicProfileUid(rc)?.let(onOpenProfile) },
                         onVote = { onVote(rcId, it) }
                     )
                     // Full reply-to-reply, delete, and report actions on nested replies (Facebook/Reddit parity).
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (!locked) RfTextAction(CommunityChrome.tr("رد"), {
-                            replyParentId = id
-                            replyTo = rc
-                            val handle = rc.s("authorUsername")
-                            draft = if (handle.isNotEmpty()) "@$handle " else ""
-                        })
+                        if (!locked) RfTextAction(CommunityChrome.tr("رد"), { startReply(id, rc) }, enabled = !replySending)
+                        if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (rcBest) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(rcId) })
                         if (CommunityDoc.isMine(rc, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(rcId) })
+                        if (onHide != null && ModerationTarget.fromRow(rc)?.otherThan(myUid) == true) RfTextAction(CommunityChrome.tr("إخفاء المحتوى"), { onHide(rc) })
                         RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(rcId) })
                     }
                 }
             }
-            if (replyParentId == id) Row(Modifier.fillMaxWidth().padding(start = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (replyParentId == id) Column(Modifier.fillMaxWidth().padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val target = replyTo
-                val targetHandle = target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty()
+                val targetHandle = handleOf(target)
+                val targetLabel = targetHandle ?: target?.s("authorName").orEmpty()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to targetLabel)), fontSize = RafeeqType.caption, modifier = Modifier.weight(1f))
+                    RfTextAction(CommunityChrome.tr("إلغاء"), { replyParentId = null; replyTo = null; draft = "" }, enabled = !replySending)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     draft, { draft = it }, Modifier.weight(1f), enabled = !replySending,
                     shape = RoundedCornerShape(RafeeqRadius.control),
                     colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
-                    placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to targetHandle)), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to targetLabel)), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 RfButton(
                     CommunityChrome.tr("رد"),
                     {
                         replySending = true
-                        onSubmit(id, targetHandle.ifEmpty { null }, draft) { success ->
+                        // The actual clicked comment is the parent on the server, not just its visual root.
+                        onSubmit(target?.s("id")?.takeIf { it.isNotEmpty() } ?: id, targetHandle, draft) { success ->
                             replySending = false
                             draft = ReplyDraft.afterSubmit(draft, success)
                             if (success) { replyParentId = null; replyTo = null }
                         }
                     },
-                    enabled = ReplyDraft.canSend(draft, replySending)
+                    enabled = ReplyDraft.canSend(draft, replySending, targetHandle?.let { "@$it" })
                 )
+                }
+                if (draft.isNotBlank()) ReplyDraft.validationError(draft)?.let {
+                    Text(it, fontSize = RafeeqType.caption, color = LocalRafeeq.current.failure)
+                }
             }
         }
         if (locked) Text(CommunityChrome.tr("التعليقات مقفولة على المشاركة دي."), fontSize = RafeeqType.caption)
@@ -153,7 +182,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                     placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
                 RfButton(
-                    CommunityChrome.tr("رد"),
+                    CommunityChrome.tr("إرسال"),
                     {
                         topSending = true
                         onSubmit(null, null, top) { success ->
@@ -164,6 +193,9 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                     enabled = ReplyDraft.canSend(top, topSending)
                 )
             }
+            if (top.isNotBlank()) ReplyDraft.validationError(top)?.let {
+                Text(it, fontSize = RafeeqType.caption, color = LocalRafeeq.current.failure)
+            }
         }
     }
 }
@@ -173,6 +205,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     c: JMap, vote: Int, best: Boolean = false, highlighted: Boolean = false,
     nowMs: Double = System.currentTimeMillis().toDouble(),
     modifier: Modifier = Modifier,
+    voteEnabled: Boolean = true,
+    profileEnabled: Boolean = true,
     onOpenProfile: () -> Unit = {},
     onVote: (Int) -> Unit
 ) {
@@ -186,20 +220,21 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             .padding(8.dp)
     }
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AvatarView(c.s("authorAvatar"), c.s("authorFrame"), c["isOfficialRafeeq"] == true, c["authorIsPro"] == true, "sm")
+        Row(Modifier.fillMaxWidth().clickable(enabled = profileEnabled, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AvatarView(c.s("authorAvatar"), c.s("authorFrame"), IdentityBadge.author(c) == IdentityBadge.OFFICIAL, c["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(c.s("authorName"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (c.s("authorUsername").isNotEmpty() && "@" !in c.s("authorUsername")) Text("@${c.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (c["authorVerified"] == true) Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText)
-                    if (c.s("authorCustomTag").isNotEmpty()) Text(c.s("authorCustomTag"), Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+                    IdentityBadgeView(IdentityBadge.author(c))
+                    val customTag = (c["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
+                    if (customTag.isNotEmpty()) Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                     if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                 }
                 c["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), nowMs), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
             }
         }
-        if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        if (Usernames.isStored(c.s("replyToUsername"))) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         val parts = Usernames.mentions(c.s("body")).parts
         Text(
             buildAnnotatedString {
@@ -215,8 +250,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             // Named votes, not emoji: there is no thumbs drawable in the lucide set
             // the app ships, and the selected fill/border already says which
             // vote is mine (the ✓ glyph said it a second time).
-            RfChip("${CommunityChrome.tr("إعجاب")} ${c.n("likesCount")}", selected = vote == 1) { onVote(1) }
-            RfChip("${CommunityChrome.tr("عدم إعجاب")} ${c.n("dislikesCount")}", selected = vote == -1) { onVote(-1) }
+            RfChip("${CommunityChrome.tr("إعجاب")} ${c.n("likesCount")}", selected = vote == 1, enabled = voteEnabled) { onVote(1) }
+            RfChip("${CommunityChrome.tr("عدم إعجاب")} ${c.n("dislikesCount")}", selected = vote == -1, enabled = voteEnabled) { onVote(-1) }
         }
     }
 }

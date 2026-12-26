@@ -283,15 +283,16 @@ object BusNormalizers {
         if (rows.isEmpty()) return null
         val seats = ArrayList<BusSeat>()
         for (raw in rows) {
-            val row = asMap(raw) ?: continue
-            val seatNo = safeInt(row["SeatNo"]) ?: continue
-            if (seatNo < 1) continue
-            val reservation = safeInt(row["ResID"]) ?: 0
+            val row = asMap(raw) ?: return null
+            val seatNo = safeInt(row["SeatNo"]) ?: return null
+            if (seatNo == 0) continue // documented non-seat front/driver marker
+            if (seatNo < 0 || seats.any { it.no == seatNo }) return null
+            val reservation = safeInt(row["ResID"])
             val status = safeInt(row["Status"])
             val state = when {
-                reservation > 0 -> BusSeatState.TAKEN
-                status == 0 -> BusSeatState.FREE
-                status == 3 -> BusSeatState.OFFLINE
+                reservation != null && reservation > 0 -> BusSeatState.TAKEN
+                reservation == 0 && status == 0 -> BusSeatState.FREE
+                reservation == 0 && status == 3 -> BusSeatState.OFFLINE
                 else -> BusSeatState.UNKNOWN
             }
             seats += BusSeat(

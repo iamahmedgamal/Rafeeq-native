@@ -12,7 +12,12 @@ class ExpensesStoreTest {
         override fun set(key: String, value: String) { m[key] = value }
         override fun remove(key: String) { m.remove(key) }
     }
-    /** Expected strings come from running legacy expensesWidgetData in node (8 storage scenarios). */
+    /**
+     * Expected strings come from running legacy expensesWidgetData in node (8 storage scenarios), with one
+     * deliberate exception: `income-bad` holds rows that cannot be read in full, and the widget now refuses
+     * the whole log («تعذر قراءة المصروفات») rather than print a total over rows it had to skip. A wrong
+     * number is worse than an honest refusal, so the app differs from the web here on purpose (main, 25 Dec).
+     */
     @Test fun matchesLegacyJs() {
         val a = JSONArray(javaClass.getResource("/ex_cases.json")!!.readText())
         for (i in 0 until a.length()) {

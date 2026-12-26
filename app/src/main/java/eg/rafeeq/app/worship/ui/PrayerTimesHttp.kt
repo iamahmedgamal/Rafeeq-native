@@ -9,6 +9,9 @@ import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.PrayerDay
 import eg.rafeeq.app.worship.PrayerTimesUrl
 import org.json.JSONObject
+import kotlinx.coroutines.CancellationException
+import java.time.LocalDate
+import java.time.YearMonth
 
 /**
  * Live AlAdhan fetch over the shared Http seam (core/Services.kt). Same two months the legacy requests,
@@ -39,16 +42,31 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
         val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month, method, asrSchool) ?: return null
         // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
         // null month as "could not load" and keeps the cached times it has.
-        val payload = try { http.getJson(url) } catch (e: Exception) { null } ?: return null
+        val payload = try {
+            http.getJson(url)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        } ?: return null
         val data = payload.optJSONArray("data") ?: return null
+        val requested = YearMonth.of(year, month)
         val days = ArrayList<PrayerDay>(data.length())
+        val dates = HashSet<LocalDate>()
         for (i in 0 until data.length()) {
-            val day = data.optJSONObject(i) ?: continue
-            val parsed = parseDay(day) ?: continue
-            if (!byGps && parsed.timezone != null && parsed.timezone != PrayerCalendar.EGYPT.id) return null
-            days += parsed
+            val day = data.optJSONObject(i) ?: return null
+            val parsed = parseDay(day) ?: return null
+            val date = runCatching { LocalDate.parse(parsed.dateKey) }.getOrNull() ?: return null
+            // Never accept a different month's timings or two answers for the same day.
+            if (YearMonth.from(date) != requested || !dates.add(date)) return null
+            val zone = PrayerCalendar.zoneOf(parsed.timezone)
+            // An Egypt governorate has a known zone even if the provider omitted it. A coordinate
+            // request can be anywhere: never let its missing/invalid timezone fall through to Cairo.
+            if (byGps && zone == null) return null
+            if (!byGps && parsed.timezone != null && zone != PrayerCalendar.EGYPT) return null
+            days += parsed.copy(timezone = (zone ?: PrayerCalendar.EGYPT).id)
         }
-        return days
+        return days.takeIf { it.isNotEmpty() }
     }
 
     private fun parseDay(day: JSONObject): PrayerDay? {

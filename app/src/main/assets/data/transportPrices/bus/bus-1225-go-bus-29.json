@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-36-10-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "سفاجا",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:05",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=10&tripDate=25/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ }
+]

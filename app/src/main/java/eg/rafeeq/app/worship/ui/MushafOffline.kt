@@ -8,6 +8,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.worship.MushafIndex
 import eg.rafeeq.app.worship.MushafPage
+import eg.rafeeq.app.worship.MushafMetaPack
 import eg.rafeeq.app.worship.MushafPageFetch
 import eg.rafeeq.app.worship.TafsirFetch
 import eg.rafeeq.app.worship.TafsirItem
@@ -25,7 +26,8 @@ import java.io.File
  * reader draws what is on disk and says the rest is not downloaded.
  */
 class MushafOffline(context: Context, private val services: AppServices) : MushafCache, MushafTafsir {
-    private val dir = File(context.applicationContext.filesDir, DIR)
+    private val appContext = context.applicationContext
+    private val dir = File(appContext.filesDir, DIR)
     private val store: WorshipStore = KvWorship(services.store)
 
     /** The page raster: decoded from the downloaded file, null when the page is not on the device. */
@@ -35,7 +37,8 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
 
     /** The page's ayahs from the store; null when this page's text was never fetched. */
     val texts: MushafPageText = object : MushafPageText {
-        override fun page(page: Int): MushafPage? = MushafPageFetch.readCache(store, page)
+        override fun page(page: Int): MushafPage? =
+            MushafPageFetch.readCache(store, page) ?: MushafMetaPack.page(appContext, page)
     }
 
     fun file(page: Int) = File(dir, fileName(page))
@@ -49,15 +52,19 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
         if (isCached(page)) return@withContext true
         val bytes = fetch(MushafIndex.mushafPngUrl(page)) ?: return@withContext false
         if (bytes.isEmpty()) return@withContext false
+        // The temp file is named outside the try so the failure path can remove it (build review, 25 Dec): a
+        // write that threw - full disk, a bad stream - left the ".part" file behind for good, and the folder kept
+        // growing with pages that never arrived.
+        val part = File(dir, fileName(page) + ".part")
         try {
             dir.mkdirs()
-            val part = File(dir, fileName(page) + ".part")
             part.writeBytes(bytes)
             if (!part.renameTo(file(page))) {
                 part.delete()
                 return@withContext false
             }
         } catch (e: Exception) {
+            part.delete()
             return@withContext false
         }
         isCached(page)
@@ -67,7 +74,8 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
         dir.listFiles()?.forEach { it.delete() }
     }
 
-    override fun items(page: Int, edition: String): List<TafsirItem> = TafsirFetch.readCache(store, edition, page)
+    override fun items(page: Int, edition: String): List<TafsirItem> =
+        TafsirFetch.validate(TafsirFetch.readCache(store, edition, page), texts.page(page), page)
 
     /**
      * The page as the reader needs it: the raster if it is missing, then the text. Both are cache-first, so a
@@ -75,13 +83,15 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
      */
     suspend fun ensurePage(page: Int) {
         if (!isCached(page)) download(page)
+        // A page the bundled pack carries needs no request at all; the store cache keeps whatever a newer fetch
+        // wrote, and only a page neither of them has goes to the network.
+        if (MushafPageFetch.readCache(store, page) == null && MushafMetaPack.page(appContext, page) != null) return
         MushafPageFetch.ensure(store, page) { url -> json(url) }
     }
 
     /** The tafsir of one page in one edition, fetched only when it is not already cached for that edition. */
     suspend fun ensureTafsir(page: Int, edition: String) {
-        if (TafsirFetch.readCache(store, edition, page).isNotEmpty()) return
-        TafsirFetch.load(store, page, edition, MushafPageFetch.readCache(store, page)) { url -> json(url) }
+        TafsirFetch.load(store, page, edition, texts.page(page)) { url -> json(url) }
     }
 
     private suspend fun json(url: String): JSONObject? = try { services.http.getJson(url) } catch (e: Exception) { null }

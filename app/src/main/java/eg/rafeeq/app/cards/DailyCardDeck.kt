@@ -50,6 +50,9 @@ data class DailyCard(
     val kind: String, // dua | devotional (ayah) | advice
     val palette: String, // nile | sand | sea | night
     val source: String, // full citation + link for the Sources page; the tile shows its short form
+    // سطر المصدر اللي بيتطبع على صورة الكارت، جاي من البطاقة المنشورة نفسها (attribution في
+    // settings/cardTemplates). فاضي = التطبيق يستخدم قاعدة DailyCardLabel زي الأول.
+    val attribution: String? = null,
 )
 
 object DailyCardDeck {

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_exp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="locale"
+    android:background="@drawable/rafeeq_widget_expenses_surface"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="13sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            style="@style/RafeeqWidgetTextBold"
+            android:id="@+id/widget_exp_main"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="28sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="28sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textStyle="bold" />
+        <TextView
+        style="@style/RafeeqWidgetTextBold"
+        android:id="@+id/widget_exp_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/rafeeq_widget_action_circle"
+        android:contentDescription="@string/widget_expenses_add"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="+"
+        android:textColor="@color/widget_action_ink"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_today"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+</LinearLayout>

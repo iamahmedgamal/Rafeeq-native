@@ -27,7 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fix/claude-pass
+          # The branch that is actually built and released from (main, 25 Dec). This job used to commit to
+          # fix/claude-pass, a branch nothing builds from, so the tree it was keeping current was not the tree any
+          # gate or release read: the bundle went a day stale every night and every gate that started in the
+          # publish minute was red with nothing wrong in the code.
+          ref: build-482/transit-icons
           fetch-depth: 0
       - name: set up python
         uses: actions/setup-python@v5
@@ -51,7 +55,7 @@ jobs:
           # a new day's chunks on the runner's disk and the repository one day short (main's reviewer, 22 Dec).
           git add app/src/main/assets/data/transportPrices/ app/src/main/assets/data/transportPrices.index.json
           git commit -m "prices: nightly sync of the transport index (web transport-open-day, 00:01 Cairo)"
-          git push origin HEAD:fix/claude-pass
+          git push origin HEAD:build-482/transit-icons
       - name: the tree matches what was published, day for day
         run: |
           set -euo pipefail

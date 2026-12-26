@@ -56,6 +56,9 @@ class MainActivity : ComponentActivity() {
     // had no channels at all — and Android 8+ drops a notification whose channel does not exist without telling the
     // app anything. They exist before anything can post now; the call is idempotent and costs one pass per process.
     try { eg.rafeeq.app.notif.NotifChannels.ensureOnce(applicationContext) } catch (e: Exception) { }
+    // The last subscription state this device read cleanly, so one garbled expiry cannot cost a paying
+    // subscriber Pro (Ahmed, 24 Dec).
+    eg.rafeeq.app.core.LastKnownEntitlement.init(applicationContext)
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { d ->
         synchronized(pendingLocation) { pendingLocation.addLast(d) }
@@ -186,6 +189,7 @@ class MainActivity : ComponentActivity() {
     // refresh of the same published file the web reads — no release needed
     // when a new month is announced.
     eg.rafeeq.app.worship.HijriMonthsSync.startAsync(applicationContext)
+    eg.rafeeq.app.config.RemoteConfigStore.refresh(applicationContext)
     eg.rafeeq.app.datapacks.DataPackUpdater.checkAsync(
       applicationContext,
       runCatching {
@@ -215,6 +219,23 @@ class MainActivity : ComponentActivity() {
     )
     setContent {
       val st = services.settings
+      // A single foreground subscription feeds all Pro surfaces. Stop it in the background and on disposal.
+      androidx.compose.runtime.DisposableEffect(services.entitlements) {
+        val source = services.entitlements as? eg.rafeeq.app.core.FirestoreEntitlements
+        var active: AutoCloseable? = null
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+          when (event) {
+            androidx.lifecycle.Lifecycle.Event.ON_START -> { if (active == null) active = source?.observe() }
+            androidx.lifecycle.Lifecycle.Event.ON_STOP -> { active?.close(); active = null }
+            else -> Unit
+          }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+          lifecycle.removeObserver(observer)
+          active?.close()
+        }
+      }
       // A locked colour theme has to render for a Pro account, so this reads the live answer from the account rather
       // than the build flag: the owner activates Pro from the dashboard and the theme follows.
       val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
@@ -246,31 +267,72 @@ class MainActivity : ComponentActivity() {
         // the same way LocalHostActivity already is.
         androidx.activity.compose.LocalActivityResultRegistryOwner provides this@MainActivity,
       ) {
+      // كيبورد النظام بياخد وضعه من نافذة التطبيق مش من ألوان كومبوز، فكان بيفتح أبيض فاقع
+      // وسط الثيم الغامق (b6-7). المزامنة هنا على مستوى التطبيق كله (API 31+).
+      androidx.compose.runtime.LaunchedEffect(st.mode) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+          val umm = getSystemService(android.app.UiModeManager::class.java) ?: return@LaunchedEffect
+          val currentNight = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+          when (st.mode) {
+            "dark", "amoled" -> if (currentNight != android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+              umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_YES)
+            }
+            "light" -> if (currentNight != android.content.res.Configuration.UI_MODE_NIGHT_NO) {
+              umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_NO)
+            }
+            else -> umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_AUTO)
+          }
+        }
+      }
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
-        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
+        // The first frame of a first launch is the brand, not a permission dialog (Muse, 24 Dec): symbol over
+        // wordmark, theme background, no words and no button, once per install.
+        val (firstRunDue, markFirstRunSeen) = eg.rafeeq.app.tutorial.rememberFirstRunDue()
+        if (firstRunDue) {
+            eg.rafeeq.app.tutorial.FirstRunWelcome(onDone = markFirstRunSeen)
+        } else {
+            eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
+        }
       }
       }
     }
   }
+  /**
+   * A system prompt still open when the activity goes away leaves its caller suspended for ever (Gemini review,
+   * 24 Dec): the result callback is registered on the instance that asked, so a recreated activity never delivers
+   * it and the coroutine waiting on the deferred never resumes - the screen stays "asking" with nothing coming.
+   * Settling every waiter as refused on destroy is the honest answer: nothing was granted.
+   */
+  override fun onDestroy() {
+    synchronized(pendingLocation) { pendingLocation.forEach { if (!it.isCompleted) it.complete(false) }; pendingLocation.clear() }
+    synchronized(pendingMic) { pendingMic.forEach { if (!it.isCompleted) it.complete(false) }; pendingMic.clear() }
+    synchronized(pendingNotif) { pendingNotif.forEach { if (!it.isCompleted) it.complete(false) }; pendingNotif.clear() }
+    super.onDestroy()
+  }
+
   override fun onResume() {
     super.onResume()
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
     // picks up a restore after a sign-in that happened after launch.
     SyncBootstrap.maybeSyncOnResume()
+    eg.rafeeq.app.config.RemoteConfigStore.checkLiveAsync(applicationContext)
     // The alarm window is seven days long and was rebuilt only when the activity was CREATED. An app that stays in
     // memory and is opened from recents for ten days never rebuilds it: the window runs out, the phone goes silent,
     // and the only other refill is a six-hourly WorkManager job an OEM battery manager is free to skip. Resume is the
     // one moment the app is certainly running, so the window is rebuilt here too — ReplanGuard drops a repeat inside
     // the same minute, and a pass that finds the same plan costs nothing.
     Thread {
+      val store = eg.rafeeq.app.storage.PrefsStore(applicationContext)
       try {
-        eg.rafeeq.app.notif.NotifReplan.fromStore(
-          applicationContext,
-          eg.rafeeq.app.storage.PrefsStore(applicationContext),
-          System.currentTimeMillis(),
-        )
-      } catch (e: Exception) { }
+        eg.rafeeq.app.notif.NotifReplan.fromStore(applicationContext, store, System.currentTimeMillis())
+        eg.rafeeq.app.notif.NotifReplanStatus.clear(store)
+      } catch (e: Exception) {
+        // A throw here is a week with no prayer alarms (main, 24 Dec): it used to be caught and dropped, so the
+        // phone went silent and nothing anywhere said why. Logged, recorded, and «صلاتك» shows it.
+        android.util.Log.e("RafeeqReplan", "the alarm window could not be rebuilt", e)
+        eg.rafeeq.app.notif.NotifReplanStatus.recordFailure(store, e.toString())
+      }
     }.start()
     askNotificationPermissionOnce()
     // Widgets are snapshots: refresh both whenever the app comes forward so

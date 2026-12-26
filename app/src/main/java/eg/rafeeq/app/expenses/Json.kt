@@ -13,6 +13,15 @@ object Json {
         value
     }
 
+    /** Unlike the legacy tolerant reader, this requires a complete JSON document.
+     * Use for stored documents that are about to be replaced, so damage is not mistaken for an empty list. */
+    fun parseComplete(text: String): Any? = Reader(text, true).let {
+        val value = it.readValue(0)
+        it.skipSpace()
+        it.requireEnd()
+        value
+    }
+
     fun obj(vararg pairs: Pair<String, Any?>): Map<String, Any?> = linkedMapOf(*pairs)
 
     @Suppress("UNCHECKED_CAST")
@@ -75,19 +84,22 @@ object Json {
         }
     }
 
-    private class Reader(private val text: String) {
+    private class Reader(private val text: String, private val strict: Boolean = false) {
         private var i = 0
 
         fun skipSpace() {
             while (i < text.length && text[i].isWhitespace()) i++
         }
 
+        fun requireEnd() { require(i == text.length) { "trailing JSON data" } }
+        private fun malformed(): Nothing = throw IllegalArgumentException("incomplete JSON")
+
         fun readValue(depth: Int): Any? {
             // Stored text is not trusted input: "[[[[…" must fail as data, not as a
             // StackOverflowError that takes the screen down with it.
             if (depth > 100) throw IllegalArgumentException("json nested too deep")
             skipSpace()
-            if (i >= text.length) return null
+            if (i >= text.length) { if (strict) malformed(); return null }
             return when (text[i]) {
                 '{' -> readObject(depth)
                 '[' -> readArray(depth)
@@ -100,7 +112,7 @@ object Json {
         }
 
         private fun expect(word: String) {
-            if (text.startsWith(word, i)) i += word.length else i = text.length
+            if (text.startsWith(word, i)) i += word.length else if (strict) malformed() else i = text.length
         }
 
         private fun readObject(depth: Int): Map<String, Any?> {
@@ -113,13 +125,15 @@ object Json {
                 if (i >= text.length || text[i] != '"') break
                 val key = readString()
                 skipSpace()
-                if (i < text.length && text[i] == ':') i++
+                if (i < text.length && text[i] == ':') i++ else if (strict) malformed()
+                if (strict && out.containsKey(key)) malformed()
                 out[key] = readValue(depth + 1)
                 skipSpace()
                 if (i < text.length && text[i] == ',') { i++; continue }
-                if (i < text.length && text[i] == '}') { i++; break }
+                if (i < text.length && text[i] == '}') { i++; return out }
                 break
             }
+            if (strict) malformed()
             return out
         }
 
@@ -132,9 +146,10 @@ object Json {
                 out.add(readValue(depth + 1))
                 skipSpace()
                 if (i < text.length && text[i] == ',') { i++; continue }
-                if (i < text.length && text[i] == ']') { i++; break }
+                if (i < text.length && text[i] == ']') { i++; return out }
                 break
             }
+            if (strict) malformed()
             return out
         }
 
@@ -146,7 +161,7 @@ object Json {
                 when (ch) {
                     '"' -> return sb.toString()
                     '\\' -> {
-                        if (i >= text.length) break
+                        if (i >= text.length) { if (strict) malformed(); break }
                         when (val esc = text[i++]) {
                             '"' -> sb.append('"')
                             '\\' -> sb.append('\\')
@@ -160,14 +175,16 @@ object Json {
                                 val hex = text.substring(i, minOf(i + 4, text.length))
                                 i += hex.length
                                 // A bad \u escape is corrupt data, not a crash.
+                                if (strict && (hex.length != 4 || hex.toIntOrNull(16) == null)) malformed()
                                 sb.append((hex.toIntOrNull(16) ?: 0xFFFD).toChar())
                             }
-                            else -> sb.append(esc)
+                            else -> { if (strict) malformed(); sb.append(esc) }
                         }
                     }
-                    else -> sb.append(ch)
+                    else -> { if (strict && ch < ' ') malformed(); sb.append(ch) }
                 }
             }
+            if (strict) malformed()
             return sb.toString()
         }
 
@@ -175,7 +192,9 @@ object Json {
             val start = i
             if (i < text.length && (text[i] == '-' || text[i] == '+')) i++
             while (i < text.length && (text[i].isDigit() || text[i] == '.' || text[i] == 'e' || text[i] == 'E' || text[i] == '-' || text[i] == '+')) i++
-            return text.substring(start, i).toDoubleOrNull()
+            val number = text.substring(start, i)
+            if (strict && !Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""").matches(number)) malformed()
+            return number.toDoubleOrNull()
         }
     }
 }

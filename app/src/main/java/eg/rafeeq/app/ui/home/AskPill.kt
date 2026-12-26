@@ -13,8 +13,7 @@ import androidx.compose.runtime.setValue
  * 01c). Nothing inside the content can be drawn over the band, so the shell draws it now.
  *
  * Home still owns every decision: what is on screen, how far it has scrolled, and whether the pill should show at
- * all. It publishes that here; the shell reads it, draws the pill in the band, and hands the tap back through
- * [request], which HomeRoute turns into its ask sheet. One owner, one drawing site.
+ * all. It publishes that here; the shell reads it, draws the pill in the band, and consumes any fresh [request] in the sole AskFabHost sheet. One owner, one drawing site.
  */
 object AskPill {
 

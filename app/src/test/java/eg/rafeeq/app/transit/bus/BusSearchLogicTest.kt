@@ -121,6 +121,29 @@ class BusSearchLogicTest {
         )
     }
 
+    @Test
+    fun verifiedRegionIsBothASelectableCityAndSeparateTerminal() {
+        val terminal = BusPlace("15", "مكتب جرجا", "جرجا", BusOperatorIds.GOBUS, true, true, true)
+        val places = mergeBusPlaces(mapOf(BusOperatorIds.GOBUS to listOf(terminal)))
+        val city = places.first { it.key == normaliseBusPlaceName("جرجا") }
+        assertTrue(city.isCity)
+        assertEquals(listOf("15"), city.placesFor(BusOperatorIds.GOBUS).map { it.id })
+        assertEquals(2, places.size)
+    }
+
+    @Test
+    fun availableOnlyRequiresFreshRealBookableVerdict() {
+        val at = Instant.parse("2026-12-25T00:00:00Z")
+        val ready = trip("ready", "2026-12-26T06:00:00").copy(seatsLeft = 3)
+        assertTrue(busTripConfirmedAvailable(ready, at, at.plusSeconds(119)))
+        assertTrue(!busTripConfirmedAvailable(ready, at, at.plusSeconds(120)))
+        assertTrue(!busTripConfirmedAvailable(ready.copy(seatsLeft = 0), at, at))
+        assertTrue(!busTripConfirmedAvailable(ready.copy(seatsLeft = null), at, at))
+        assertTrue(busTripConfirmedAvailable(ready.copy(seatsLeft = null, bookedOut = false), at, at))
+        assertTrue(!busTripConfirmedAvailable(ready.copy(bookable = false), at, at))
+        assertTrue(!busTripConfirmedAvailable(ready.copy(originKind = BusTripOrigin.SNAPSHOT), at, at))
+    }
+
     private fun trip(id: String, departAt: String?, fare: Double? = 100.0) = BusTrip(
         id = id, operator = BusOperatorIds.GOBUS,
         departAt = departAt, arriveAt = departAt,

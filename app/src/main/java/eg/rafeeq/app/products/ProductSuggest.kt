@@ -22,10 +22,11 @@ import org.json.JSONObject
  */
 object ProductSuggestLogic {
 
-    data class Draft(val name: String, val source: String, val gtin: String, val productId: String = "")
+    data class Draft(val name: String, val source: String, val gtin: String, val productId: String = "", val reviewIntent: String? = null, val alternativeTo: String = "")
 
     /** Arabic problem line, or null when the draft may be sent. */
     fun problem(draft: Draft): String? {
+        ProductReviewIntent.problem(draft.reviewIntent, draft.alternativeTo)?.let { return ProductsSearchAssistantChrome.tr(it) }
         val name = draft.name.trim()
         val source = draft.source.trim()
         val gtin = BarcodeLogic.clean(draft.gtin)
@@ -50,7 +51,11 @@ object ProductSuggestLogic {
                 .put("name", draft.name.trim())
                 .put("source", draft.source.trim())
                 .put("gtin", BarcodeLogic.clean(draft.gtin))
-                .put("productId", draft.productId),
+                .put("productId", draft.productId)
+                .apply {
+                    draft.reviewIntent?.let { put("reviewIntent", it) }
+                    if (draft.reviewIntent == "alternative") put("alternativeTo", draft.alternativeTo.trim())
+                },
         )
 }
 

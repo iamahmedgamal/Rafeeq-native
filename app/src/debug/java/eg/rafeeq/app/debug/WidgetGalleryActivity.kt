@@ -1,0 +1,275 @@
+package eg.rafeeq.app.debug
+
+import android.app.Activity
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import eg.rafeeq.app.widget.ExpensesWidgetProvider
+import eg.rafeeq.app.widget.PrayerWidgetProvider
+import eg.rafeeq.app.widget.RadioWidgetProvider
+import kotlin.math.roundToInt
+
+/**
+ * DEBUG ONLY. Shows the three real widgets inside this app at every size, and can also place them on the launcher.
+ *
+ * Two jobs, and they answer different questions:
+ *
+ *  - The hosted view ([AppWidgetHost]) is the widget the provider builds, hosted by this app, sized by
+ *    [android.appwidget.AppWidgetHostView.updateAppWidgetSize] to the exact dp footprint of 2x2, 4x2, 4x1 (and 4x3
+ *    for the prayer widget). That is what lets a reviewer see a size without a launcher, without a resize handle,
+ *    and without a second phone.
+ *  - The pin button asks the launcher to place the provider's own widget through
+ *    [AppWidgetManager.requestPinAppWidget], which proves the widget reaches a real home screen.
+ *
+ * Neither path draws a widget: the pixels always come from the provider's own RemoteViews.
+ *
+ * The theme is not switched here. «حسابي → المظهر» owns light/dark/AMOLED, and a second switch would be a second
+ * truth; the reviewer changes the theme there and comes back.
+ *
+ * This activity lives in the debug source set only, so no release artifact can contain it.
+ */
+class WidgetGalleryActivity : Activity() {
+
+    private lateinit var host: AppWidgetHost
+    private lateinit var manager: AppWidgetManager
+    private lateinit var status: TextView
+    private val slots = mutableListOf<Slot>()
+    private var pendingBind: Triple<Slot, WidgetSize, Int>? = null
+
+    private class Slot(
+        val key: String,
+        val title: String,
+        val provider: Class<*>,
+        val container: FrameLayout,
+        val sizes: List<WidgetSize>,
+    ) {
+        var widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+        var size: WidgetSize? = null
+    }
+
+    private data class WidgetSize(val cols: Int, val rows: Int) {
+        val label: String get() = "$cols×$rows"
+        val widthDp: Int get() = (70 * cols - 30).coerceAtLeast(40)
+        val heightDp: Int get() = (70 * rows - 30).coerceAtLeast(40)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        manager = AppWidgetManager.getInstance(this)
+        host = AppWidgetHost(this, HOST_ID)
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 64, 32, 48)
+            setBackgroundColor(Color.WHITE)
+        }
+        column.addView(TextView(this).apply {
+            text = "رفيق — معرض الودجتس (debug فقط)\n" +
+                "كل ودجت تحت: اختار المقاس، والودجت الحقيقي بيتعرض جوّه الشاشة بالمقاس ده. " +
+                "وزر التثبيت بيحطه على الهوم الحقيقي. الثيم من «حسابي → المظهر»."
+            textSize = 15f
+            setTextColor(Color.BLACK)
+        })
+        status = TextView(this).apply {
+            text = ""
+            textSize = 13f
+            setTextColor(Color.DKGRAY)
+            setPadding(0, 16, 0, 24)
+        }
+        column.addView(status)
+
+        addSection(column, "prayer", "ودجت الصلاة", PrayerWidgetProvider::class.java,
+            listOf(WidgetSize(2, 2), WidgetSize(4, 2), WidgetSize(4, 1), WidgetSize(4, 3)))
+        addSection(column, "radio", "ودجت التلاوة", RadioWidgetProvider::class.java,
+            listOf(WidgetSize(2, 2), WidgetSize(4, 2), WidgetSize(4, 1)))
+        addSection(column, "expenses", "ودجت المصروفات", ExpensesWidgetProvider::class.java,
+            listOf(WidgetSize(2, 2), WidgetSize(4, 2), WidgetSize(4, 1)))
+
+        column.addView(TextView(this).apply {
+            text = "تثبيت على الهوم الحقيقي"
+            textSize = 15f
+            setTextColor(Color.BLACK)
+            setPadding(0, 32, 0, 8)
+        })
+        pinButton(column, "تثبيت ودجت الصلاة على الهوم", PrayerWidgetProvider::class.java, "prayer")
+        pinButton(column, "تثبيت ودجت التلاوة على الهوم", RadioWidgetProvider::class.java, "radio")
+        pinButton(column, "تثبيت ودجت المصروفات على الهوم", ExpensesWidgetProvider::class.java, "expenses")
+
+        setContentView(ScrollView(this).apply { addView(column) })
+        report()
+    }
+
+    private fun addSection(parent: LinearLayout, key: String, title: String, provider: Class<*>, sizes: List<WidgetSize>) {
+        parent.addView(TextView(this).apply {
+            text = title
+            textSize = 16f
+            setTextColor(Color.BLACK)
+            setPadding(0, 28, 0, 6)
+        })
+        val container = FrameLayout(this)
+        parent.addView(container, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val slot = Slot(key, title, provider, container, sizes)
+        slots += slot
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        sizes.forEach { size ->
+            row.addView(Button(this).apply {
+                text = size.label
+                setOnClickListener { show(slot, size) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = 12 })
+        }
+        parent.addView(row)
+    }
+
+    private fun pinButton(parent: LinearLayout, label: String, provider: Class<*>, key: String) {
+        parent.addView(Button(this).apply {
+            text = label
+            gravity = Gravity.CENTER
+            setOnClickListener { pin(ComponentName(this@WidgetGalleryActivity, provider), key) }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16 })
+    }
+
+    /** Bind once per widget, then every size change is instant: the same id is re-rendered at a new footprint. */
+    @Suppress("DEPRECATION")
+    private fun show(slot: Slot, size: WidgetSize) {
+        if (slot.widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val id = host.allocateAppWidgetId()
+            val component = ComponentName(this, slot.provider)
+            if (manager.bindAppWidgetIdIfAllowed(id, component)) {
+                slot.widgetId = id
+                render(slot, size)
+                return
+            }
+            pendingBind = Triple(slot, size, id)
+            val bind = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, component)
+            }
+            try {
+                startActivityForResult(bind, REQUEST_BIND)
+                status.text = "وافق على حوار النظام لربط ${slot.title}، وبعدها المقاسات بتتغير من غير حوار."
+            } catch (e: ActivityNotFoundException) {
+                host.deleteAppWidgetId(id)
+                pendingBind = null
+                status.text = "النظام مش عارض حوار الربط؛ استخدم زرار التثبيت تحت."
+            }
+            return
+        }
+        render(slot, size)
+    }
+
+    private fun render(slot: Slot, size: WidgetSize) {
+        val info: AppWidgetProviderInfo = manager.getAppWidgetInfo(slot.widgetId)
+            ?: run { status.text = "${slot.title}: مفيش provider info للـid ${slot.widgetId}."; return }
+        slot.container.removeAllViews()
+        val view = host.createView(this, slot.widgetId, info)
+        // The footprint the provider is told about, and the same footprint on screen: the widget lays itself out
+        // from the first, and the frame around it must agree or a screenshot measures the wrong thing.
+        view.updateAppWidgetSize(null, size.widthDp, size.heightDp, size.widthDp, size.heightDp)
+        slot.container.addView(view, FrameLayout.LayoutParams(size.widthDp.dp(), size.heightDp.dp()))
+        slot.size = size
+        status.text = slots.joinToString("\n") { s ->
+            "${s.title}: ${s.size?.label ?: "—"} (${s.size?.let { "${it.widthDp}×${it.heightDp}dp" } ?: "not shown"})"
+        }
+    }
+
+    private fun Int.dp(): Int = (this * resources.displayMetrics.density).roundToInt()
+
+    private fun pin(provider: ComponentName, key: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            status.text = "requestPinAppWidget needs Android 8.0+; this device places widgets from the picker only."
+            return
+        }
+        if (!manager.isRequestPinAppWidgetSupported) {
+            status.text = "This launcher does not support pin requests; place the widget from the picker instead."
+            return
+        }
+        val requested = manager.requestPinAppWidget(provider, null, null)
+        status.text = if (requested) "Pin requested for $key — confirm the launcher dialog." else "Pin request refused for $key."
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_BIND) return
+        val pending = pendingBind ?: return
+        pendingBind = null
+        val slot = pending.first
+        val size = pending.second
+        val id = pending.third
+        if (resultCode == RESULT_OK) {
+            slot.widgetId = id
+            render(slot, size)
+        } else {
+            host.deleteAppWidgetId(id)
+            status.text = "الربط اتلغى لـ${slot.title}."
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        host.startListening()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        host.stopListening()
+    }
+
+    override fun onDestroy() {
+        // deleteAppWidgetId is the only cleanup AppWidgetHost offers; a host-wide sweep is not in the SDK surface.
+        slots.forEach { if (it.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) host.deleteAppWidgetId(it.widgetId) }
+        super.onDestroy()
+    }
+
+    /** What the system actually holds for this app, so a review can prove the providers are installed. */
+    private fun report() {
+        val names = listOf(
+            ComponentName(this, PrayerWidgetProvider::class.java),
+            ComponentName(this, RadioWidgetProvider::class.java),
+            ComponentName(this, ExpensesWidgetProvider::class.java),
+        )
+        val installed = manager.installedProviders.map { it.provider }
+        status.text = names.joinToString("\n") { provider ->
+            val info = manager.installedProviders.firstOrNull { it.provider == provider }
+            // The launcher's own numbers for a widget it placed: this is what decides which layout the size map
+            // hands back, so a review can read the real box instead of guessing it from a screenshot.
+            val density = resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
+            fun dp(raw: Int) = Math.round(raw / density)
+            val placed = manager.getAppWidgetIds(provider).joinToString(", ") { id ->
+                val o = manager.getAppWidgetOptions(id)
+                val minW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val maxW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+                val minH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                val maxH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+                // Raw and dp both, because the bundle's units differ by launcher: a 250x110dp 4x2 arrives as
+                // 750x330 on a 3x screen, and printing only one of the two numbers is how that was misread.
+                "#$id raw ${minW}x${maxW} × ${minH}x${maxH} = ${dp(minW)}×${dp(maxH)}dp @${density}x"
+            }.ifEmpty { "not placed" }
+            val cell = when {
+                info == null -> "not installed"
+                // targetCell* arrived in API 31; reading it unguarded would throw on an older phone.
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    "declared ${dp(info.minWidth)}×${dp(info.minHeight)}dp, target ${info.targetCellWidth}×${info.targetCellHeight}"
+                else -> "declared ${dp(info.minWidth)}×${dp(info.minHeight)}dp"
+            }
+            "${provider.className.substringAfterLast('.')}: ${if (provider in installed) "installed" else "missing"} ($cell) — $placed"
+        }
+    }
+
+    companion object {
+        private const val HOST_ID = 0x5AFE
+        private const val REQUEST_BIND = 0x5AF1
+    }
+}

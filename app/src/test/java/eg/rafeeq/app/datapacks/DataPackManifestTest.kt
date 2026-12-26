@@ -1,5 +1,9 @@
 package eg.rafeeq.app.datapacks
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -78,6 +82,32 @@ class DataPackManifestTest {
         assertTrue(DataPackLogic.verify(good, bytes))
         assertFalse(DataPackLogic.verify(good, "hello pacK".toByteArray(Charsets.UTF_8)))
         assertFalse(DataPackLogic.verify(good.copy(sizeBytes = 1), bytes))
+    }
+
+    @Test
+    fun concurrentLaunchAndResumeOnlyOneCheckPassesTheStampGate() = runBlocking {
+        val gate = DataPackCheckGate()
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val now = 1_000_000L
+        var stamp = 0L
+        var fetches = 0
+        suspend fun check(): Int = gate.run {
+            if (!DataPackLogic.shouldCheck(stamp, now)) return@run 0
+            fetches++
+            started.complete(Unit)
+            release.await()
+            stamp = now
+            1
+        }
+        val launch = async { check() }
+        started.await()
+        val resume = async(start = CoroutineStart.UNDISPATCHED) { check() }
+        assertFalse("the second pass cannot read the old stamp", resume.isCompleted)
+        release.complete(Unit)
+        assertEquals(1, launch.await())
+        assertEquals(0, resume.await())
+        assertEquals(1, fetches)
     }
 
     @Test

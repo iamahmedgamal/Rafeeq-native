@@ -59,20 +59,25 @@ object SealMigration {
         val raw = RawPrefsStore(context.getSharedPreferences("rafeeq_local", Context.MODE_PRIVATE))
         if (raw.get(MARKER) != null) return Report(alreadyDone = true)
 
+        // A failed step must not be remembered as done (main, 24 Dec): the marker used to be written even when one
+        // of the three steps threw, so those values stayed in plaintext for the life of the install and the next
+        // launch skipped the migration because the marker said it had already run.
+        var failed = false
         var prefsSealed = 0
         for (name in PREF_FILES) {
-            prefsSealed += runCatching { sealPrefsFile(context, name, seal) }.getOrDefault(0)
+            prefsSealed += runCatching { sealPrefsFile(context, name, seal) }.getOrElse { failed = true; 0 }
         }
 
-        val vaultSealed = runCatching { SealSweep.sealFile(File(context.filesDir, VAULT_DOCS), seal) }.getOrDefault(false)
+        val vaultSealed = runCatching { SealSweep.sealFile(File(context.filesDir, VAULT_DOCS), seal) }
+            .getOrElse { failed = true; false }
         val crashes = runCatching {
             val dir = File(context.filesDir, CRASH_DIR)
             (dir.listFiles() ?: emptyArray()).count { it.isFile && it.name.endsWith(".txt") && SealSweep.sealFile(it, seal) }
-        }.getOrDefault(0)
+        }.getOrElse { failed = true; 0 }
 
-        // The marker goes in through the raw store: it is written once and must be visible to the next
-        // launch before anything else has had a chance to touch the sealed store.
-        raw.set(MARKER, "1")
+        // The marker goes in through the raw store: it is written once and must be visible to the next launch
+        // before anything else has had a chance to touch the sealed store. Only when nothing failed.
+        if (!failed) raw.set(MARKER, "1")
         return Report(false, prefsSealed, vaultSealed, crashes)
     }
 
@@ -100,7 +105,10 @@ object SealMigration {
             rewritten++
         }
         if (rewritten == 0) return 0
-        editor.commit()
+        // A failed commit is a failed migration (Gemini review, 24 Dec): the old code ignored the result and
+        // returned the count anyway, so a disk that refused the write still looked like a clean sweep. Throwing
+        // lets run() mark the pass failed and keep the marker off, so the next launch tries again.
+        check(editor.commit()) { "seal sweep could not write $name" }
         return rewritten
     }
 

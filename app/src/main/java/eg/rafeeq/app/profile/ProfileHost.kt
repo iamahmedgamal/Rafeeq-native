@@ -77,7 +77,8 @@ fun ProfileHost(
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
         unreadSupport, onOpenSupport, onOpenPermissions, { if (it == "tour") tourStep = 0 else sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true }, onOpenPackages = onSubscribe,
-        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav, lang = lang, onLang = onLang)
+        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav, lang = lang, onLang = onLang,
+        isPro = isPro)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", HomeProfileChrome.tr("تنبيهات الصلاة"), { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
             alarmNote = alarmNote, onFixAlarms = onFixAlarms,

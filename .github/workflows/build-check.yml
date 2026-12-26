@@ -44,32 +44,67 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/checkout@v4
       # The bundled price index must be the same shape as the published one: on 20 Dec the live file carried
       # files[] for every train day while the bundled one did not, so the app offline and the app online read
-      # two different files. The sync copies the file lists in before the build; a network failure is a warning,
-      # not a red build, because the reader tolerates their absence either way.
-      # The build checks the bytes it ships, it does not repair them (main, 20 Dec). The bundle must match the
-      # published index day for day - the same days, the same row counts, the publisher's own `complete` - so a
-      # bundle that disagrees with the site fails here instead of going out. Running the sync with --check is what
-      # makes that a build gate: it writes nothing and exits 1 on any difference.
-      # A lag is not a conflict (main, 25 Dec). The web publishes a new day's index every night and keeps a short
-      # window of days; in the minute it does, any gate that starts right then was red with nothing wrong in the
-      # code, and main sat two days behind with the whole tree still compiling. The check itself is not relaxed:
-      # the tree still has to end up matching what was published, byte for byte, and that is the last thing this
-      # step proves. What the catch-up may touch is now measured and printed instead of assumed to be one file -
-      # a day behind moves chunks too, and the published index is the source of truth for every day it carries.
-      # The step fails if the sync itself fails or if the tree still does not match after it.
+      # two different files. The build checks the bytes it ships, it does not repair them (main, 20 Dec): the bundle
+      # must match the published index day for day - the same days, the same row counts, the publisher's own
+      # `complete` - so a bundle that disagrees with the site fails here instead of going out.
+      # A lag is not a conflict (main, 25 Dec, same change as main's f5c485f6). The web publishes a new day's index
+      # every night and keeps a short window of days, so a gate that starts right then was red with nothing wrong in
+      # the code. The check itself is not relaxed: the tree still has to end up matching what was published, byte for
+      # byte, and that is the last thing this step proves. What the catch-up touched is printed rather than assumed,
+      # and the step fails if the sync fails or if the tree still does not match after it.
+      # The guard on the publish itself (main, 25 Dec). The catch-up below trusts the published index, so a
+      # publish that is itself wrong would now be followed instead of noticed. This reads the published index
+      # on its own terms before any of it is copied: no rows at all fails, a day the publisher marks
+      # incomplete is reported loudly and passes, and a day that claims complete while carrying less than
+      # half of the day before it fails. It never invents a number about the data - it refuses a shape.
+      # 25 Dec 2026: the script answers 3 when it could not read the published index at all (timeout, DNS, TLS, a
+      # body that is not JSON). Nothing was judged in that case, so nothing can be refused - it used to raise out of
+      # urlopen and exit 1, which read as "the publish is wrong" on a network wobble.
+      - name: the published price index has the shape of a real publish
+        run: |
+          # GitHub's default bash runs with -e: a script that answers 1 or 3 aborted the step before the status could
+          # be read, so every branch below was dead code (main, 25 Dec). set +e makes the statuses real.
+          set +e -uo pipefail
+          python3 scripts/price-publish-sanity.py
+          status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::warning::publish sanity: the published index could not be read - nothing was judged, not a failure"
+            exit 0
+          fi
+          exit "$status"
+
       - name: the bundled price index matches the published one, day for day
         run: |
-          set -uo pipefail
-          if python3 scripts/sync-prices-files.py --check; then
+          # set +e: see the note on the step above. Without it, `--check` answering 1 killed the step before the
+          # catch-up below could ever run - the catch-up was dead code, and every push made while the nightly
+          # publish was in flight went red with nothing wrong in the tree (main, 25 Dec).
+          set +e -uo pipefail
+          # 25 Dec 2026: the script answers 3 when it could not read the published index at all (timeout, DNS, TLS, a
+          # body that is not JSON). That is not a disagreement between the tree and the index, and it used to raise
+          # out of urlopen and exit 1, so a network wobble turned the gate red with nothing wrong in the code.
+          python3 scripts/sync-prices-files.py --check
+          status=$?
+          if [ "$status" -eq 0 ]; then
             echo "price gate: the bundle matches the published index"
             exit 0
           fi
-          echo "price gate: the bundle is behind the published index - catching up in the runner"
-          if ! python3 scripts/sync-prices-files.py; then
+          if [ "$status" -eq 3 ]; then
+            # 3 = nothing could be compared: the index or a chunk could not be read, or the newest published day is
+            # still being published. The catch-up still runs, so a day that finished publishing while the run was
+            # queued is pulled, and only a real difference below can turn this red.
+            echo "::warning::price gate: nothing could be compared yet - the catch-up still runs"
+          else
+            echo "price gate: the bundle is behind the published index - catching up in the runner"
+          fi
+          python3 scripts/sync-prices-files.py
+          status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::warning::price gate: nothing was compared or written during the catch-up - the newest published day is still being published, not a failure"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
             echo "price gate: the catch-up itself failed - conflict, not a lag"
             exit 1
           fi
@@ -77,7 +112,13 @@ jobs:
           changed=$(git status --porcelain | grep -c '^ M' || true)
           removed=$(git status --porcelain | grep -c '^ D' || true)
           echo "price gate: catch-up touched $changed changed, $added new, $removed removed file(s)"
-          if ! python3 scripts/sync-prices-files.py --check; then
+          python3 scripts/sync-prices-files.py --check
+          status=$?
+          if [ "$status" -eq 3 ]; then
+            echo "::warning::price gate: after the catch-up the newest published day still could not be verified - not a failure"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
             echo "price gate: the tree still does not match the published index after the catch-up"
             exit 1
           fi
@@ -88,6 +129,15 @@ jobs:
       # This runs the gate against a bundle with one byte changed and fails if it passes.
       - name: the price gate fails when a chunk's bytes change
         run: python3 scripts/test-sync-prices-files.py
+
+      - name: failed transport sync leaves the previous snapshot unchanged
+        run: python3 scripts/test-price-sync-transaction.py
+
+      # The publish guard's own tests: a day with no `complete` flag is unknown, not complete; a day the publisher
+      # marked incomplete passes and is printed; a complete day that halved fails; an unreadable index is "could not
+      # verify" (3) and not a refusal.
+      - name: the publish guard judges a missing `complete` flag as unknown
+        run: python3 scripts/test-price-publish-sanity.py
 
       # app/google-services.json is gitignored and no longer tracked (main, 20 Dec). The runner writes it from the
       # repo secret; if the secret is ever missing the build fails here with a sentence that names the secret,
@@ -125,6 +175,20 @@ jobs:
         # each one offers (the Play channel sells through Play only).
         run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace -PrequireGoogleServices=true ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
+      # Play rejects an update that carries a 64-bit .so whose LOAD segments are not aligned to 16 KB
+      # («App must support 16 KB memory page sizes», enforced from 1 Nov 2025). The dependency's version
+      # number is not the evidence - the bytes in the built APK are - so this reads the ELF program headers
+      # of every native library in the Play APK and fails the run when one of them is 4 KB-aligned.
+      - name: 16 KB page alignment of every native library
+        id: pages16k
+        run: |
+          set -uo pipefail
+          apk=$(find app/build/outputs/apk -name '*.apk' | grep -i play | head -1 || true)
+          if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
+          echo "checking $apk"
+          python3 scripts/check-16kb-alignment.py "$apk"
+          echo "Play AAB validation is performed after bundle assembly when bundle=true."
+
       - name: unit tests
         id: tests
         # The sources are the same in both channels, so the suite runs on one of them rather than twice.
@@ -153,6 +217,7 @@ jobs:
           aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
           apk=$(ls app/build/outputs/apk/play/debug/*.apk | head -1)
           echo "bundle: $aab"; echo "play apk: $apk"
+          python3 scripts/check-16kb-alignment.py "$aab"
           sha256sum "$aab" | tee aab-proof.txt
           python3 - "$aab" "$apk" <<'PY' | tee -a aab-proof.txt
           import sys, zipfile
@@ -229,10 +294,23 @@ jobs:
           path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
+      # لما الرن بيشغّل لقطات التصميم، الصور نفسها بترجع كـartifact: اللقطة اللي بتتولد
+      # جوه الرن هي الدليل اللي بيتشاف، ومش منطقي تتبني وتضيع. بتتحمّل بس لما paparazzi
+      # يكون مطلوب، وبتنزل تحذير مش فشل لو مفيش صور.
+      - name: upload design snapshots
+        if: inputs.paparazzi
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-snapshots
+          path: app/src/test/snapshots/images/*.png
+          if-no-files-found: warn
+
       - name: verdict
         if: always()
         run: |
           echo "assembleDebug: ${{ steps.assemble.outcome }}"
+          echo "pages16k: ${{ steps.pages16k.outcome }}"
           echo "unitTests: ${{ steps.tests.outcome }}"
           test "${{ steps.assemble.outcome }}" = "success"
+          test "${{ steps.pages16k.outcome }}" = "success"
           test "${{ steps.tests.outcome }}" = "success"

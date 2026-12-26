@@ -97,7 +97,11 @@ object LegacyRestore {
             // Counted by LegacyImport, not returned by it: see the class note.
             problems.add("vault_docs_not_applied:${result.vaultDocs}")
         }
-        store.set(DONE_KEY, "1")
+        // Done only when nothing was left behind (build review, 25 Dec): the marker used to be written even with
+        // vault documents still unapplied, so the one pass that could have retried them was closed for good and the
+        // person never learned what did not arrive. With problems the marker stays off and the next launch tries
+        // again - [restoreIfNeeded] is the only reader, and a dump that is still there is still worth applying.
+        if (problems.isEmpty()) store.set(DONE_KEY, "1")
         return LegacyRestoreResult(
             didRun = true,
             appliedKeys = applied,

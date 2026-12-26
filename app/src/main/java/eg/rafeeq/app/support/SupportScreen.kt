@@ -221,8 +221,11 @@ fun SupportScreen(
                             if (!sending) scope.launch {
                                 sending = true
                                 val outcome = ticketSource.create(t, services.auth.user?.uid, DeviceMetaReader.read(ctx, appVersion, buildNo))
-                                load = outcome
+                                // A failed create is an error line, not the list's state (build review, 25 Dec):
+                                // assigning it first turned the whole list into Failed, so one refused ticket hid
+                                // every ticket the person already had. Same guard as reply().
                                 if (outcome is TicketLoad.Loaded) {
+                                    load = outcome
                                     text = ""
                                     newOpen = false
                                     savedNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
@@ -258,7 +261,7 @@ fun SupportScreen(
         } else if (load == null) {
             // Loading has its own component (21 Dec): a card of grey text read as an empty record.
             eg.rafeeq.app.ui.kit.LoadingState(
-                HomeProfileChrome.tr("جاري تحميل سجل المحادثات…"),
+                HomeProfileChrome.tr("جارٍ تحميل سجل المحادثات…"),
                 skeletons = false,
             )
         } else if (load is TicketLoad.Failed) {

@@ -17,6 +17,15 @@ import java.io.File
  * stream, which has no position to show.
  */
 class RadioWidgetTest {
+    @Test fun oneRadioTapCannotRestartTheWholeBudgetOnFallback() {
+        val start = 1_000L
+        assertEquals(25_000L, RadioWidgetLogic.remainingStartBudget(start, start))
+        assertEquals(5_000L, RadioWidgetLogic.remainingStartBudget(start, start + 20_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start + 25_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start + 60_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start - 1L))
+    }
+
 
     @Before
     fun arabic() {
@@ -37,6 +46,16 @@ class RadioWidgetTest {
         assertEquals(RadioWidgetAction.PLAY, frame.action)
         assertEquals(RadioWidgetLogic.GLYPH_PLAY, frame.glyph)
         assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
+    }
+
+    @Test fun onlyFreshPendingStartsCanBeCancelled() {
+        val start = 100_000L
+        val window = 25_000L
+        assertEquals(false, RadioWidgetLogic.pendingAt(start, 0L, window))
+        assertEquals(false, RadioWidgetLogic.pendingAt(start - 1, start, window))
+        assertEquals(true, RadioWidgetLogic.pendingAt(start, start, window))
+        assertEquals(true, RadioWidgetLogic.pendingAt(start + window - 1, start, window))
+        assertEquals(false, RadioWidgetLogic.pendingAt(start + window, start, window))
     }
 
     @Test fun aStartInFlightCanBeCancelled() {
@@ -75,6 +94,19 @@ class RadioWidgetTest {
         assertEquals(RadioWidgetAction.STOP, frame.action)
         assertEquals(RadioWidgetIndicator.PROGRESS, frame.indicator)
         assertEquals(250, frame.progress)
+    }
+
+    @Test fun pausedRecitationRemainsTheSameAndCanResume() {
+        val frame = RadioWidgetLogic.frame(RadioWidgetState(paused = true, liveTitle = "الكهف", positionMs = 60000, durationMs = 240000))
+        assertEquals(RadioWidgetAction.RESUME, frame.action)
+        assertEquals("الكهف", frame.name)
+        assertEquals(250, frame.progress)
+        val radio = RadioWidgetLogic.frame(RadioWidgetState(paused = true, radio = true))
+        assertEquals(RadioWidgetAction.RESUME, radio.action)
+        assertEquals(RadioWidgetIndicator.NONE, radio.indicator)
+        val pending = RadioWidgetLogic.frame(RadioWidgetState(loading = true, liveTitle = "الكهف"))
+        assertEquals("الكهف", pending.name)
+        assertEquals(RadioWidgetAction.CANCEL, pending.action)
     }
 
     @Test fun aSurahWithNoKnownLengthShowsNoBarYet() {

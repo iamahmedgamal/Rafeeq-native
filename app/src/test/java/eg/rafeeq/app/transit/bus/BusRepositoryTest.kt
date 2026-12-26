@@ -37,6 +37,16 @@ class BusRepositoryTest {
     private fun goBusPlace(id: String, name: String) =
         BusPlace(id, name, null, BusOperatorIds.GOBUS, sells = true, sellsFrom = true, sellsTo = true)
 
+    /** A place on the company's own API: the board only asks for `sj-station:<code>` ids. */
+    private fun superJetStation(code: String, name: String) =
+        BusPlace("sj-station:$code", name, null, BusOperatorIds.SUPERJET, sells = true, sellsFrom = true, sellsTo = true)
+
+    private val superJetOwnBody = """
+        {"status":true,"message":"","data":[
+          {"id":9001,"tripTime":"2026-12-11T03:30","degree":"Five Stars","price":425,
+           "available_seats":41,"fromStation":"الجيزة","toStation":"جرجا"}]}
+    """.trimIndent()
+
     private fun distribusionPlace(id: String, name: String, operator: String) =
         BusPlace(id, name, null, operator, sells = true, sellsFrom = true, sellsTo = true, cityCode = id)
 
@@ -142,26 +152,36 @@ class BusRepositoryTest {
         assertTrue((state as BusBoardState.Live).trips.isEmpty()) // genuinely no service, not an error
     }
 
-    @Test fun board_distribusionLive() = runBlocking {
-        val repo = DefaultBusRepository(BusApi(FakeBusHttp(mapOf("connections" to BusHttpResponse(200, distribusionBody)))), null)
+    @Test fun board_superJetOwnApiIsLive() = runBlocking {
+        // The SuperJet board reads the company's own API since patch 03 of the 25 Dec pack (it carries real
+        // station ids and available_seats); Distribusion is no longer the source for this operator.
+        val repo = DefaultBusRepository(
+            BusApi(FakeBusHttp(mapOf("search-trips" to BusHttpResponse(200, superJetOwnBody))), clock = { 0L }),
+            null,
+        )
         val state = repo.board(
             "superjet",
-            distribusionPlace("EGCAI", "القاهرة", "superjet"),
-            distribusionPlace("EGHRG", "الغردقة", "superjet"),
+            superJetStation("6", "الجيزة"),
+            superJetStation("129", "جرجا"),
             LocalDate.parse("2026-12-11"),
         )
         assertTrue(state is BusBoardState.Live)
         val trip = (state as BusBoardState.Live).trips.single()
-        assertEquals(485.52, trip.fareEgp!!, 0.001)
-        assertEquals(BusAvailability.Available(null), trip.availability())
+        assertEquals(425.0, trip.fareEgp!!, 0.001)
+        assertEquals(BusAvailability.Available(41), trip.availability())
     }
 
     @Test fun board_gatedGoesToHandoff() = runBlocking {
-        val repo = DefaultBusRepository(BusApi(FakeBusHttp(mapOf("connections" to BusHttpResponse(403, "")))), null)
+        // A 403 from the company's own API is a block: the board hands off to the operator's site and never
+        // prints a number it does not have.
+        val repo = DefaultBusRepository(
+            BusApi(FakeBusHttp(mapOf("search-trips" to BusHttpResponse(403, ""))), clock = { 0L }),
+            null,
+        )
         val state = repo.board(
             "superjet",
-            distribusionPlace("EGCAI", "القاهرة", "superjet"),
-            distribusionPlace("EGHRG", "الغردقة", "superjet"),
+            superJetStation("6", "الجيزة"),
+            superJetStation("129", "جرجا"),
             LocalDate.parse("2026-12-11"),
         )
         assertTrue(state is BusBoardState.Handoff)

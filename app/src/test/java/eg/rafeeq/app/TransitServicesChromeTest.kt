@@ -50,6 +50,8 @@ class TransitServicesChromeTest {
         try {
             Strings.lang = "en"
             assertEquals("Metro", TransitServicesChrome.tr("المترو"))
+            assertEquals("Door to door", TransitServicesChrome.tr("من مكان لمكان"))
+            assertEquals("Door to door — trains and buses", TransitServicesChrome.tr("من مكان لمكان — قطارات وأتوبيسات"))
             assertEquals("Unofficial", TransitServicesChrome.tr("غير رسمي"))
             // Latin search names (18 Dec 2026): the dictionary is latinName's
             // first source, so tr() and search keywords must agree.
@@ -64,6 +66,8 @@ class TransitServicesChromeTest {
             assertTrue(SearchAliases.latinName("صن كابيتال").contains("Sun Capital"))
             Strings.lang = "ar"
             assertEquals("المترو", TransitServicesChrome.tr("المترو"))
+            assertEquals("من الباب للباب", TransitServicesChrome.tr("من مكان لمكان"))
+            assertEquals("من الباب للباب — قطارات وأتوبيسات", TransitServicesChrome.tr("من مكان لمكان — قطارات وأتوبيسات"))
             assertEquals("عين حلوان", TransitServicesChrome.tr("عين حلوان"))
             assertEquals("Ain Helwan", SearchAliases.latinName("عين حلوان"))
         } finally {

@@ -1,0 +1,212 @@
+[
+ {
+  "id": "gobus-9-146-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "اسيوط الهلالي",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=146&tripDate=25/12/2026",
+  "startFrom": 390,
+  "departureCount": 4,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-146-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "اسيوط الهلالي",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "02:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=146&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 7,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-146-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "اسيوط الهلالي",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=146&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-9-197-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "مطارما باي_ راس سدر",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "مطارما باي_ راس سدر",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "مطارما باي_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=197&tripDate=25/12/2026",
+  "startFrom": 455,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-366-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "تافيرا_ راس سدر",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "تافيرا_ راس سدر",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "تافيرا_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=366&tripDate=25/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-367-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "لاهاسيندا_ راس سدر",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "لاهاسيندا_ راس سدر",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "لاهاسيندا_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=367&tripDate=25/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-47-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "راس سدر",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=47&tripDate=25/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-611-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "نزهة بيتش _ راس سدر",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "نزهة بيتش _ راس سدر",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "نزهة بيتش _ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=611&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-40-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "دهب",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "دهب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:29",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=40&tripDate=25/12/2026",
+  "startFrom": 690,
+  "departureCount": 18,
+  "seatsAvailable": 0
+ },
+ {
+  "id": "gobus-9-40-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مكتب نادي السكة",
+  "destination": "دهب",
+  "originAr": "مكتب نادي السكة",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مكتب نادي السكة",
+   "دهب"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=40&tripDate=25/12/2026",
+  "startFrom": 690,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

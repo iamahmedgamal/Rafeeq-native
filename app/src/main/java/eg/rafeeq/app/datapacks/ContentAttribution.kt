@@ -16,7 +16,12 @@ import java.net.URI
 /** A published correction must not borrow the original row's evidence. */
 @Composable fun ContentAttribution(source: ContentSource) {
     val uri = LocalUriHandler.current
-    val host = runCatching { URI(source.url).host }.getOrNull() ?: return
+    // A host is not proof of a scheme (main, 25 Dec): `intent://host/...` has a host too, and the row was
+    // handing it straight to openUri. Only http(s) is a web source, and anything else is not a link we can show.
+    val parsed = runCatching { URI(source.url) }.getOrNull() ?: return
+    val scheme = parsed.scheme?.lowercase()
+    if (scheme != "https" && scheme != "http") return
+    val host = parsed.host ?: return
     Text("${TransitServicesChrome.tr("المصدر")} · $host · ${source.date}",
         modifier = Modifier.heightIn(min = 48.dp).clickable { runCatching { uri.openUri(source.url) } },
         fontSize = RafeeqType.caption, color = LocalRafeeq.current.brandText)

@@ -35,6 +35,7 @@ fun LiveSeatsBoardSection(
     bookingUrl: String? = null,
     /** What the card says while the operator answers. A city sweep takes a few seconds, so it says what it is doing. */
     loadingAr: String? = null,
+    availableOnly: Boolean = false,
 ) {
     // No concrete route (blank or «الكل») = no board, no request.
     if (fromId.isBlank() || toId.isBlank() || fromId == "الكل" || toId == "الكل") return
@@ -46,7 +47,7 @@ fun LiveSeatsBoardSection(
     }
     val current = result
     if (current != null) {
-        LiveSeatsBoardCard(titleAr, if (current.bookingUrl.isNullOrBlank()) current.copy(bookingUrl = bookingUrl) else current)
+        LiveSeatsBoardCard(titleAr, if (current.bookingUrl.isNullOrBlank()) current.copy(bookingUrl = bookingUrl) else current, availableOnly = availableOnly)
     } else {
         // While the operator answers, the board and its booking link are
         // already on screen — a slow or hanging source never hides the way

@@ -64,6 +64,12 @@ for path in SRC.rglob("*.kt"):
         if not line.strip().startswith(("//", "*", "/*"))
     ]
     for prop in ROLE_PROPS:
+        # A file that declares the name itself is using its own member, not the palette property: ReplanSteps.Attempt
+        # has `val failure: String`, and `attempt(block).failure` was reported as a palette use with no import on a
+        # clean head. A gate that fails before any change teaches everyone to skip it, so the rule asks the file
+        # first instead of asking for an import that would never be used.
+        if re.search(r"\bval " + prop + r"\s*:", text):
+            continue
         used = [
             line for line in lines
             if re.search(r"\." + prop + r"\b", line)

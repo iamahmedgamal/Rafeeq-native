@@ -936,7 +936,7 @@ class UnifiedTransportEngine(
 
             BusError.Gated -> UnifiedIssue(
                 UnifiedIssueKind.ACCESS_RESTRICTED,
-                "الشركة مش موقّرة قراءة الرحلات من هنا دلوقتي. راجع الحجز الرسمي.",
+                "الشركة مش موفّرة قراءة الرحلات من هنا دلوقتي. راجع الحجز الرسمي.",
             )
         }
 }

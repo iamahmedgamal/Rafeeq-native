@@ -28,6 +28,44 @@ object BudgetTotals {
         return if (Regex("^\\d+(\\.\\d+)?$").matches(text)) text.toDouble() else Double.NaN
     }
 
+    /**
+     * One canonical, bounded edit value for the limit and household bills. Convert digits to Latin,
+     * retain the first decimal (including Arabic U+066B), ignore grouping separators, and bound
+     * the value before either displaying or persisting it. Never persist Double.toString scientific notation.
+     */
+    fun editableAmount(raw: String, maxLength: Int = 12): String? {
+        val out = StringBuilder()
+        var decimal = false
+        for (ch in raw) {
+            val digit = ch.digitToIntOrNull()
+            when {
+                digit != null -> if (out.length < maxLength) out.append('0' + digit)
+                ch == '.' || ch == '\u066B' -> {
+                    if (decimal) return null
+                    if (out.isEmpty()) out.append('0')
+                    if (out.length < maxLength) out.append('.')
+                    decimal = true
+                }
+                ch == ',' || ch == '\u066C' || ch.isWhitespace() -> Unit
+                else -> return null // never turn a negative or alphanumeric paste into a different positive price
+            }
+        }
+        return out.toString()
+    }
+
+    /** Positive, finite typed amount; a trailing decimal is an ordinary in-progress edit of its prefix. */
+    fun positiveEditableAmount(raw: String?): Double? =
+        parseAmount(raw?.trim('"')?.removeSuffix(".")).takeIf { it.isFinite() && it > 0 }
+
+    /** Recover an exponent emitted by the old household-field Double.toString() writer, without rewriting it. */
+    fun editableStoredAmount(raw: String?): String {
+        val text = raw?.trim('"').orEmpty()
+        if (!Regex("^[0-9]+(?:\\.[0-9]+)?[eE][+-]?[0-9]+$").matches(text)) return editableAmount(text, Int.MAX_VALUE).orEmpty()
+        val parsed = text.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: return ""
+        // Existing form allowed arbitrary paste, but do not truncate a previously persisted amount silently.
+        return java.math.BigDecimal.valueOf(parsed).stripTrailingZeros().toPlainString()
+    }
+
     fun sumSmartExpenses(expenses: List<Map<String, Any?>>?): Double {
         if (expenses == null) return 0.0
         var sum = 0.0

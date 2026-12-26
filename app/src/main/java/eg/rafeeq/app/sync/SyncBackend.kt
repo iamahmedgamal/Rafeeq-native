@@ -1,5 +1,6 @@
 package eg.rafeeq.app.sync
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -19,10 +20,9 @@ interface SyncBackend {
     /** Confirmed signed-in uid right now, or null. Never write without one. */
     val currentUid: String?
 
-    /** The stored envelope for [docId], or null when there is none / it cannot be read.
+    /** The stored envelope for [docId], or null only when it does not exist. Unreadable or malformed existing documents throw.
      *  [expectedUid] pins the operation to the account the pass started under:
-     *  if the signed-in account changed since, this returns null/false instead
-     *  of touching the other account's documents. */
+     *  if the signed-in account changed since, a read fails instead of touching another account. */
     suspend fun download(docId: String, expectedUid: String): SyncEnvelope?
 
     /** Stores [envelope] whole under [expectedUid] only. False when it could not. */
@@ -81,19 +81,15 @@ class FirestoreSyncBackend(
             .collection(SyncDocs.COLLECTION).document(SyncDocs.META)
 
     override suspend fun meta(expectedUid: String): Map<String, Long>? {
-        val uid = currentUid?.takeIf { it == expectedUid } ?: return null
-        return try {
-            val snap = metaRef(uid).get().await()
-            if (!snap.exists()) return null
-            // The index carries the same envelope as every other document; the map is its payload string.
-            val text = snap.getString("payload") ?: return null
-            val root = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(text)) ?: return null
-            SyncDocs.ALL.mapNotNull { id ->
-                eg.rafeeq.app.expenses.Json.number(root[id])?.let { id to it.toLong() }
-            }.toMap()
-        } catch (e: Exception) {
-            null
-        }
+        val uid = currentUid?.takeIf { it == expectedUid } ?: error("Sync account changed")
+        val snap = metaRef(uid).get().await()
+        if (!snap.exists()) return null
+        // Failure or malformed existing index is not absence: the engine must not rebuild it from guesses.
+        val text = snap.getString("payload") ?: error("Unreadable sync index")
+        val root = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(text)) ?: error("Malformed sync index")
+        return SyncDocs.ALL.mapNotNull { id ->
+            eg.rafeeq.app.expenses.Json.number(root[id])?.let { id to it.toLong() }
+        }.toMap()
     }
 
     override suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean {
@@ -108,6 +104,8 @@ class FirestoreSyncBackend(
                 )
             ).await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }
@@ -119,18 +117,18 @@ class FirestoreSyncBackend(
      * writing over a document it could not read is how the other device's keys disappear.
      */
     override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
-        val uid = currentUid?.takeIf { it == expectedUid } ?: return null
+        val uid = currentUid?.takeIf { it == expectedUid } ?: error("Sync account changed")
         val snap = docRef(uid, docId).get().await()
         if (!snap.exists()) return null
-        val version = snap.getLong("v")?.toInt() ?: return null
-        val updatedAt = snap.getLong("updatedAt") ?: return null
-        val payload = snap.getString("payload") ?: return null
+        val version = snap.getLong("v")?.toInt() ?: error("Sync document version missing")
+        val updatedAt = snap.getLong("updatedAt") ?: error("Sync document timestamp missing")
+        val payload = snap.getString("payload") ?: error("Sync document payload missing")
         return SyncEnvelope(schemaVersion = version, updatedAt = updatedAt, payload = payload)
     }
 
     override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean {
         val uid = currentUid?.takeIf { it == expectedUid } ?: return false
-        if (envelope.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) return false
+        if (SyncDocs.payloadTooLarge(envelope.payload)) return false
         return try {
             docRef(uid, docId).set(
                 mapOf(
@@ -140,6 +138,8 @@ class FirestoreSyncBackend(
                 )
             ).await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }

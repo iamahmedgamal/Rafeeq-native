@@ -58,6 +58,7 @@ import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductCatalog
 import eg.rafeeq.app.products.FirestoreProductReporter
 import eg.rafeeq.app.products.ProductLogic
+import eg.rafeeq.app.products.ProductBrandGrouping
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
@@ -105,7 +106,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // read/parse/merge runs on IO, never on Main. Null = still loading,
     // distinct from a genuinely empty catalogue, so counts never flash 0.
     // Re-entry hits the process cache inside load() and returns at once.
-    val productsState by produceState<List<Product>?>(initialValue = null, context) {
+    var catalogRetry by remember { mutableStateOf(0) }
+    val productsState by produceState<List<Product>?>(initialValue = null, context, catalogRetry) {
+        value = null
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             ProductCatalog.load(context.applicationContext)
         }
@@ -121,6 +124,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedBrandKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var categoriesOpen by rememberSaveable { mutableStateOf(false) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var manualCode by rememberSaveable { mutableStateOf("") }
     // Manual barcode entry starts collapsed behind its labelled chip in
@@ -186,12 +191,26 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // under the current search and category (item 14: «الكل» printed the whole
     // catalogue while the search showed fewer). With no search this is the
     // catalogue: 211 + 164 + 6189 = 6564.
-    val countBase = remember(products, query, category) {
-        ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
+    // Filtering/sorting on Main dropped rapid input in actual build496; stale snapshots cannot display wrong results.
+    data class DirectorySnapshot(val source: List<Product>, val query: String, val category: String,
+        val brand: ProductBrandGrouping.Group?, val rows: List<Product>)
+    val snapshot by produceState<DirectorySnapshot?>(null, products, query, category) {
+        value = null
+        if (query.isNotBlank()) kotlinx.coroutines.delay(140)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val brand = if (query.isBlank()) null else ProductBrandGrouping.find(ProductBrandGrouping.groups(products), query)
+            val rows = if (brand == null) ProductBrandGrouping.productResults(products, query, category)
+                else ProductLogic.filter(brand.records, "", ProductLogic.CLASS_ALL, category)
+            DirectorySnapshot(products, query, category, brand, rows)
+        }
     }
-    val results = remember(countBase, classification, products, query, category) {
+    val ready = snapshot?.takeIf { it.source === products && it.query == query && it.category == category }
+    val searching = ready == null
+    val brandMatch = ready?.brand
+    val countBase = ready?.rows.orEmpty()
+    val results = remember(countBase, classification) {
         if (classification == ProductLogic.CLASS_ALL) countBase
-        else ProductLogic.filter(products, query, classification, category)
+        else countBase.filter { ProductLogic.matchesClassification(it, classification) }
     }
     // Keep the catalogue position when a product detail replaces the list.
     val directoryState = rememberLazyListState()
@@ -216,14 +235,25 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             // Inside the scaffold, not before it (21 Dec review): returning above it dropped the bottom nav
             // and left the floating R on its old state, so the button sat over the result.
             androidx.activity.compose.BackHandler(onBack = { scanFacts = null })
+            // Reopen through the same canonical lookup that produced the result.
+            // A scanned EAN-13 may be stored as GTIN-14, and a rotation must not
+            // strand the button on a different raw length.
+            if (productsState == null) {
+                LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
+                return@ScreenScaffold
+            }
+            val currentLookup = BarcodeLogic.lookup(products, openFacts.code)
+            val matchedProduct = (currentLookup as? BarcodeLogic.Lookup.Found)?.product
             eg.rafeeq.app.products.ui.ScanResultScreen(
-                facts = openFacts,
+                facts = currentLookup.toScanFacts(openFacts.code),
+                product = matchedProduct,
                 onBack = { scanFacts = null },
                 onScanAgain = { scanFacts = null; scanning = true },
-                onOpenProduct = {
-                    val product = products.firstOrNull { it.gtin != null && it.gtin == openFacts.code }
-                    scanFacts = null
-                    if (product != null) selectedKey = productKey(product)
+                onOpenProduct = matchedProduct?.let { product ->
+                    { scanFacts = null; selectedKey = productKey(product) }
+                },
+                onReportMissing = (currentLookup as? BarcodeLogic.Lookup.Unknown)?.let { missing ->
+                    { unknownCode = missing.code; scanFacts = null }
                 },
             )
             return@ScreenScaffold
@@ -234,6 +264,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
         selected?.let { product ->
             ProductSheetContent(product, reporter, { selectedKey = null }, suggestions)
+            return@ScreenScaffold
+        }
+        val openBrand = brandMatch?.takeIf { it.key == selectedBrandKey }
+        if (openBrand != null) {
+            androidx.activity.compose.BackHandler { selectedBrandKey = null }
+            BrandDetail(openBrand, { selectedBrandKey = null }) { selectedKey = productKey(it) }
             return@ScreenScaffold
         }
         LazyColumn(
@@ -249,7 +285,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // 96dp was 68dp short of the FAB: EdgeClearance needs offset 84 +
                 // touch 48 + gap 32 = 164 (Muse, 2026-12-19, item 9: «زرار عايم
                 // فوق نص»). Same formula the rest of the app uses, not a new number.
-                bottom = 0f.dp,
+                bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
             ),
             // Directory entries include their own inset and divider.
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -343,10 +379,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         ),
                     ) {
                         Text(
-                            ProductsSearchAssistantChrome.tr(
-                                "{n} نتيجة",
-                                mapOf("n" to results.size),
-                            ),
+                            if (brandMatch != null && results.isNotEmpty()) ProductsSearchAssistantChrome.tr("براند واحد")
+                            else ProductsSearchAssistantChrome.tr("{n} نتيجة", mapOf("n" to if (searching) "…" else results.size)),
                             fontSize = RafeeqType.caption,
                             lineHeight = RafeeqType.lineHeight(
                                 RafeeqType.caption
@@ -383,7 +417,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     // 1603 that were missing are «باقي المنتجات», the fourth chip that sat off the right edge of
                     // the scrolling row). Nothing was wrong with the arithmetic; the sum was just not on screen.
                     // These four wrap, so the four numbers are always visible together and always add up.
-                    FlowRow(
+                    if (searching) MutedText(ProductsSearchAssistantChrome.tr("بنبحث في الدليل…"))
+                    else FlowRow(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs),
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -422,14 +457,24 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL),
                             selected = manualOpen,
                         ) { manualOpen = !manualOpen }
+                        val categoryName = if (category == ProductLogic.CATEGORY_ALL) ProductsSearchAssistantChrome.tr("كل التصنيفات")
+                            else ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(category))
+                        RfChip(ProductsSearchAssistantChrome.tr("التصنيف: {name}", mapOf("name" to categoryName)), categoriesOpen) {
+                            categoriesOpen = !categoriesOpen
+                        }
+                    }
+                    if (categoriesOpen) FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                    ) {
                         RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
-                            category = ProductLogic.CATEGORY_ALL
+                            category = ProductLogic.CATEGORY_ALL; categoriesOpen = false
                         }
                         counts.forEach { (key, count) ->
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
-                                category == key,
-                            ) { category = key }
+                            RfChip(ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)), category == key) {
+                                category = key; categoriesOpen = false
+                            }
                         }
                     }
                     // The manual-barcode field used to appear in one frame (21 Dec): it now expands from
@@ -481,12 +526,16 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     }
                 }
             }
-            if (products.isEmpty()) {
+            if (searching) {
+                item { LoadingState(ProductsSearchAssistantChrome.tr("بنبحث في الدليل…")) }
+            } else if (products.isEmpty()) {
                 item {
                     // The kit's empty state, not a private one (21 Dec): one shape for "nothing here".
                     EmptyProducts(
                         title = ProductsSearchAssistantChrome.tr("الدليل مش قابل للقراءة دلوقتي"),
                         body = ProductsSearchAssistantChrome.tr("ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق."),
+                        actionLabel = ProductsSearchAssistantChrome.tr("حاول تاني"),
+                        onAction = { catalogRetry++ },
                     )
                 }
             } else if (results.isEmpty()) {
@@ -496,12 +545,18 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         // No hedge, and what is missing is named instead (main, 20 Dec): the empty result is «we have no
                         // information yet», not a verdict either way.
                         body = ProductsSearchAssistantChrome.tr("معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر."),
+                        actionLabel = ProductsSearchAssistantChrome.tr("امسح البحث والفلاتر"),
+                        onAction = { query = ""; classification = ProductLogic.CLASS_ALL; category = ProductLogic.CATEGORY_ALL },
                     )
+                }
+            } else if (brandMatch != null) {
+                item(key = "brand:" + brandMatch.key) {
+                    BrandResultRow(brandMatch) { selectedBrandKey = brandMatch.key }
                 }
             } else if (query.isBlank() && category == ProductLogic.CATEGORY_ALL) {
                 // Browsing: one clear section per category, in display order
                 // (filter() already sorted category → verdict → name).
-                val groups = results.groupBy { it.category }
+                val groups = results.groupBy { ProductLogic.normaliseCategory(it.category) }
                 groups.forEach { (key, group) ->
                     item(key = "header:$key") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -569,6 +624,88 @@ private fun productKey(product: Product): String =
  * Muse's choice «(أ) على نفس سطر الاسم شمالًا», 21 Dec). It is not a column of its own and not a second line, so the
  * row keeps the height it had before the badge moved.
  */
+@Composable
+private fun BrandResultRow(group: ProductBrandGrouping.Group, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    eg.rafeeq.app.ui.fusion.DirectoryEntry(onClick = onClick) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            // The brand's real existing asset only; no barcode photo is promoted to brand artwork.
+            ProductImage(group.records.first().copy(name = group.name, brand = group.name, gtin = null, imageUrl = group.logo), size = 56.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                Text(group.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
+                MutedText(ProductsSearchAssistantChrome.tr("{count} منتج في الدليل", mapOf("count" to group.products.size)))
+                BrandEvidence(group)
+                MutedText(ProductsSearchAssistantChrome.tr("اعرض منتجات البراند ومصادرها"))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandEvidence(group: ProductBrandGrouping.Group) {
+    val verdict = group.explicitVerdict
+    if (verdict != null) {
+        ProductVerdictBadge(verdict)
+        MutedText(ProductsSearchAssistantChrome.tr("تصنيف البراند مسجّل بمصدر؛ افتح سجل العلامة"))
+    } else {
+        MutedText(ProductsSearchAssistantChrome.tr(
+            if (group.listed > 0 && group.reviewed > 0) "تصنيفات المنتجات مختلفة؛ مفيش حكم موحد للبراند"
+            else "مفيش حكم موحد متحقق للبراند"
+        ))
+    }
+    val detail = ProductsSearchAssistantChrome.tr("منتجات مقاطعة: {yes} · مش مقاطعة: {no} · بدون تصنيف: {unknown}",
+        mapOf("yes" to group.listed, "no" to group.reviewed, "unknown" to group.unclassified))
+    MutedText(detail)
+}
+
+@Composable
+private fun BrandDetail(group: ProductBrandGrouping.Group, onBack: () -> Unit, onProduct: (Product) -> Unit) {
+    var query by rememberSaveable(group.key) { mutableStateOf("") }
+    var classification by rememberSaveable(group.key) { mutableStateOf(ProductLogic.CLASS_ALL) }
+    val members = remember(group, query, classification) { ProductBrandGrouping.members(group, query, classification) }
+    val items = members.filter { it.identity != "brand" }
+    val brandRecords = members.filter { it.identity == "brand" }
+    LazyColumn(modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+        contentPadding = PaddingValues(top = RafeeqSpacing.sm, bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                RfButton(ProductsSearchAssistantChrome.tr("رجوع للبحث"), onBack)
+                Text(group.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.brandText)
+                MutedText(ProductsSearchAssistantChrome.tr("{count} منتج في الدليل", mapOf("count" to group.products.size)))
+                BrandEvidence(group)
+                OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(ProductsSearchAssistantChrome.tr("ابحث في منتجات البراند")) },
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    listOf(ProductLogic.CLASS_ALL to "الكل", ProductLogic.CLASS_LISTED to "مقاطعة",
+                        ProductLogic.CLASS_REVIEWED to "مش مقاطعة", CLASS_UNCLASSIFIED to "باقي المنتجات").forEach { (key, label) ->
+                        RfChip(ProductsSearchAssistantChrome.tr(label), classification == key) { classification = key }
+                    }
+                }
+                MutedText(ProductsSearchAssistantChrome.tr("كل منتج بحكمه ومصدره؛ حكم براند مش بيتنقل لمنتجاته تلقائيًا."))
+            }
+        }
+        if (items.isEmpty() && brandRecords.isEmpty()) item {
+            EmptyProducts(ProductsSearchAssistantChrome.tr("ملقيناش منتج مطابق"),
+                ProductsSearchAssistantChrome.tr("معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر."),
+                ProductsSearchAssistantChrome.tr("امسح البحث والفلاتر")) { query = ""; classification = ProductLogic.CLASS_ALL }
+        }
+        if (brandRecords.isNotEmpty()) {
+            item { Text(ProductsSearchAssistantChrome.tr("سجلات العلامة التجارية"), fontWeight = FontWeight.Bold) }
+            itemsIndexed(brandRecords, key = { index, record -> "record:" + productKey(record) + ":" + index }) { _, record ->
+                ProductCard(record, true) { onProduct(record) }
+            }
+        }
+        itemsIndexed(items, key = { index, product -> "member:" + productKey(product) + ":" + index }) { _, product ->
+            ProductCard(product, true) { onProduct(product) }
+        }
+    }
+}
+
 @Composable
 private fun ProductCard(
     product: Product,
@@ -707,7 +844,7 @@ private fun ProductCardAlternatives(
 }
 
 @Composable
-private fun EmptyProducts(title: String, body: String) {
+private fun EmptyProducts(title: String, body: String, actionLabel: String, onAction: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = RafeeqSpacing.md),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -722,6 +859,7 @@ private fun EmptyProducts(title: String, body: String) {
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
+        RfButton(actionLabel, onClick = onAction)
     }
 }
 
@@ -776,7 +914,7 @@ private fun UnknownBarcodeCard(
         }
         val message = when (state) {
             "sending" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING)
-            "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكرًا إنك نبهتنا.")
+            "sent" -> ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SENT)
             "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
             "signin" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN)
             "limit" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT)
@@ -807,7 +945,9 @@ private fun ProductSuggestCard(services: AppServices) {
     var name by rememberSaveable { mutableStateOf("") }
     var source by rememberSaveable { mutableStateOf("") }
     var gtin by rememberSaveable { mutableStateOf("") }
-    var state by rememberSaveable { mutableStateOf("") }
+    var state by remember { mutableStateOf("") }
+    var reviewIntent by rememberSaveable { mutableStateOf("unsure") }
+    var alternativeTo by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val suggester = remember(services) {
         eg.rafeeq.app.products.HttpProductSuggester(services.http, services.auth)
@@ -826,6 +966,21 @@ private fun ProductSuggestCard(services: AppServices) {
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     MutedText(ProductsSearchAssistantChrome.tr("اقتراح للمراجعة، مش تعديل مباشر على سجل منشور. الفريق بيراجعه قبل أي نشر."))
+                    MutedText(ProductsSearchAssistantChrome.tr("نوع طلب المراجعة"))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                        eg.rafeeq.app.products.ProductReviewIntent.labels.forEach { (key, label) ->
+                            RfChip(ProductsSearchAssistantChrome.tr(label), selected = reviewIntent == key) {
+                                if (state != "sending") { reviewIntent = key; state = "" }
+                            }
+                        }
+                    }
+                    if (reviewIntent == "alternative") OutlinedTextField(
+                        value = alternativeTo, onValueChange = { alternativeTo = it.take(eg.rafeeq.app.products.ProductReviewIntent.ALTERNATIVE_MAX) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(ProductsSearchAssistantChrome.tr("بديل عن أي منتج؟")) },
+                        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
+                        colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+                    )
                     OutlinedTextField(
                         value = name, onValueChange = { name = it.take(100) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
@@ -844,7 +999,7 @@ private fun ProductSuggestCard(services: AppServices) {
                         text = if (state == "sending") ProductsSearchAssistantChrome.tr("بيتبعت…") else ProductsSearchAssistantChrome.tr("ابعت للمراجعة"),
                         enabled = state != "sending",
                         onClick = {
-                            val draft = eg.rafeeq.app.products.ProductSuggestLogic.Draft(name, source, gtin)
+                            val draft = eg.rafeeq.app.products.ProductSuggestLogic.Draft(name, source, gtin, reviewIntent = reviewIntent, alternativeTo = alternativeTo)
                             val problem = eg.rafeeq.app.products.ProductSuggestLogic.problem(draft)
                             if (problem != null) {
                                 state = "problem:$problem"

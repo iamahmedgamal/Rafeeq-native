@@ -151,6 +151,46 @@ class VaultRecoveryFlowTest {
     }
 
     @Test
+    fun `an answer-sealed wrap can be written, stored and read back`() {
+        // The answer source has its own KEK (24 Dec), and it used to be refused by the wrap's own whitelists: the
+        // write threw and the read returned null, so setting up a new lock with a security question crashed.
+        val store = MemoryStore()
+        val (key, _) = vault("123456")
+        val salt = VaultRecoveryKey.newSaltB64()
+        val wrap = VaultRecoveryKey.wrap(
+            key, VaultRecoveryKey.kekForAnswer("الرياض", salt), VaultRecoveryKey.SOURCE_ANSWER, salt,
+        )
+        VaultRecoveryFlow.saveWrap(store, wrap)
+
+        val read = VaultRecoveryFlow.readWrap(store)
+        assertTrue("an answer wrap survives the store", read != null)
+        assertEquals(VaultRecoveryKey.SOURCE_ANSWER, read!!.source)
+        val opened = VaultRecoveryKey.unwrap(read, VaultRecoveryKey.kekForAnswer("الرياض", salt))
+        assertTrue("the answer opens it", opened != null && opened.encoded.contentEquals(key.encoded))
+        assertNull("a different answer does not", VaultRecoveryKey.unwrap(read, VaultRecoveryKey.kekForAnswer("القاهرة", salt)))
+    }
+
+    @Test
+    fun `unlocking never replaces an answer-sealed wrap with the account wrap`() {
+        val store = MemoryStore()
+        val (key, meta) = vault("123456")
+        VaultLock(store).saveMeta(meta)
+        VaultRecoveryFlow.setOptIn(store, true)
+        val salt = VaultRecoveryKey.newSaltB64()
+        val answerWrap = VaultRecoveryKey.wrap(
+            key, VaultRecoveryKey.kekForAnswer("الرياض", salt), VaultRecoveryKey.SOURCE_ANSWER, salt,
+        )
+        VaultRecoveryFlow.saveWrap(store, answerWrap)
+        val before = store.get(VaultRecoveryFlow.KEY_WRAP)
+
+        // The account wrap would open for anyone holding the uid, which is not a secret; the answer wrap would not.
+        VaultRecoveryFlow.ensureEnrolled(store, key, uid)
+
+        assertEquals("the stronger wrap is left exactly as it was", before, store.get(VaultRecoveryFlow.KEY_WRAP))
+        assertEquals(VaultRecoveryKey.SOURCE_ANSWER, VaultRecoveryFlow.readWrap(store)?.source)
+    }
+
+    @Test
     fun `turning the opt-in off drops the wrap it wrote`() {
         val store = MemoryStore()
         val (key, meta) = vault("123456")

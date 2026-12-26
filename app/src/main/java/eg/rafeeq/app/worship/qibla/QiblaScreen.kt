@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,11 +32,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -157,6 +161,24 @@ fun QiblaScreen(
                 .padding(RafeeqSpacing.md),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                // زر الرجوع سهم في أول الصف بهدف لمس 48dp، زي باقي الشاشات (b7-3).
+                if (onBack != null) {
+                    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(RafeeqRadius.control))
+                            .clickable(role = Role.Button, onClick = onBack),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(if (isRtl) R.drawable.rf_arrow_right else R.drawable.rf_arrow_left),
+                            contentDescription = WorshipChrome.tr("رجوع"),
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Text(
                         WorshipChrome.tr("اتجاه القبلة"),
@@ -174,17 +196,6 @@ fun QiblaScreen(
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                // Back lives inside the screen header; a lane wrapper button above the
-                // full-screen root squeezed the compass and double-counted insets.
-                if (onBack != null) Text(
-                    WorshipChrome.tr("رجوع"),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = RafeeqType.body,
-                    maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onBack)
-                        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
-                )
             }
         }
 
@@ -360,7 +371,7 @@ fun QiblaScreen(
                 val needleAngle = Math.toRadians(Qibla.canvasAngleDeg(needle))
                 val dir = Offset(cos(needleAngle).toFloat(), sin(needleAngle).toFloat())
                 val side = Offset(-dir.y, dir.x)
-                val tipR = radius - 30.dp.toPx()
+                val tipR = radius * 0.56f
                 val tip = center + dir * tipR
                 val baseHalf = 7.dp.toPx()
                 val needlePath = Path().apply {
@@ -381,7 +392,7 @@ fun QiblaScreen(
 
                 // Kaaba marker at the needle tip: a dark cube with a brass
                 // band and door, ringed in white so it reads on the deep face.
-                val half = 13.dp.toPx()
+                val half = 11.dp.toPx()
                 drawRoundRect(
                     color = Color(0xFF101418),
                     topLeft = Offset(tip.x - half, tip.y - half),
@@ -390,13 +401,13 @@ fun QiblaScreen(
                 )
                 drawRect(
                     color = p.brass,
-                    topLeft = Offset(tip.x - half, tip.y - half + 4.dp.toPx()),
-                    size = Size(half * 2, 5.dp.toPx()),
+                    topLeft = Offset(tip.x - half, tip.y - half + 3.5.dp.toPx()),
+                    size = Size(half * 2, 4.dp.toPx()),
                 )
                 drawRect(
                     color = p.brass,
                     topLeft = Offset(tip.x + 2.dp.toPx(), tip.y + 1.dp.toPx()),
-                    size = Size(6.dp.toPx(), half - 1.dp.toPx()),
+                    size = Size(5.dp.toPx(), half - 1.dp.toPx()),
                 )
                 drawRoundRect(
                     color = if (dark) Color.White.copy(alpha = .9f) else p.nile.copy(alpha = .9f),

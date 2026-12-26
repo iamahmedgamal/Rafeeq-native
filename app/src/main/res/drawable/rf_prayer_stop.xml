@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The reader's one button stops: it silences the engine and clears the queue (MushafPlayback.stop), so its glyph
+     is a stop square, not the pause bars it carried (Claude's review, item 10). Pause belongs to the media
+     notification, where the action really is a pause that keeps its position. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M 8 6 H 16 Q 18 6 18 8 V 16 Q 18 18 16 18 H 8 Q 6 18 6 16 V 8 Q 6 6 8 6 Z" android:fillColor="#FF000000"/>
+</vector>

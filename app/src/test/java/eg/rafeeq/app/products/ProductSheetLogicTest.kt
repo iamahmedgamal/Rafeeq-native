@@ -99,7 +99,8 @@ class ProductSheetLogicTest {
 
     @Test fun barcodeDisplayDropsLeadingZero() {
         assertEquals("5449000000996", ProductSheetLogic.barcodeText("05449000000996"))
-        assertEquals("6223001234567", ProductSheetLogic.barcodeText("6223001234567"))
+        assertEquals("6223001234562", ProductSheetLogic.barcodeText("6223001234562"))
+        assertEquals("", ProductSheetLogic.barcodeText("6223001234567")) // invalid check digit
         assertEquals("", ProductSheetLogic.barcodeText(null))
     }
 

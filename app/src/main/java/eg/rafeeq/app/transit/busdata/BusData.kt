@@ -237,7 +237,10 @@ object BusDataParser {
             gtfsRouteIds = gtfsIds,
             firstStop = row.str("gtfs_first_stop"),
             lastStop = row.str("gtfs_last_stop"),
-            stopCount = if (row.has("gtfs_stop_count")) row.optInt("gtfs_stop_count") else null,
+            // A key that is present but null is "not known", not zero stations (build review, 25 Dec):
+            // has() answered true for it and optInt answered 0, so the row claimed a route with no stops.
+            stopCount = if (row.isNull("gtfs_stop_count")) null
+                else row.optInt("gtfs_stop_count").takeIf { row.has("gtfs_stop_count") },
             logo = null,
             gaps = GapFlags(
                 hasRouteText = !routeAr.isNullOrBlank(),

@@ -126,7 +126,7 @@ fun SubscriptionCard(
                     }
                     Column(Modifier.weight(1f)) {
                         when {
-                            loading -> Text(ProTravelChrome.tr("جاري التحقق من الباقة..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted)
+                            loading -> Text(ProTravelChrome.tr("جارٍ التحقق من الباقة..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted)
                             isPro -> Text(buildString {
                                 append(status?.packageName?.ifEmpty { ProTravelChrome.tr("رفيق Pro") } ?: ProTravelChrome.tr("رفيق Pro")); append(" ✓")
                                 // The expiry is only stated when it is known: «حتى» with nothing after it is a
@@ -236,7 +236,7 @@ fun SubscriptionCard(
                                 if (onAndroid && playEnabled) {
                                     if (plans.isEmpty() && !loadingPlans) {
                                         RfTextAction(ProTravelChrome.tr("الباقات مش متاحة دلوقتي. حاول تاني"), onClick = { retry++ })
-                                    } else if (plans.isEmpty()) Text(ProTravelChrome.tr("جاري تحميل الباقات من جوجل بلاي..."), fontSize = RafeeqType.caption, color = muted)
+                                    } else if (plans.isEmpty()) Text(ProTravelChrome.tr("جارٍ تحميل الباقات من جوجل بلاي..."), fontSize = RafeeqType.caption, color = muted)
                                     plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         planRow.forEach { plan ->
@@ -312,7 +312,7 @@ fun SubscriptionCard(
                                     } finally { busy = false; promoGuard.set(false) }
                                 }
                             }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-                                Text(if (busy) ProTravelChrome.tr("جاري التفعيل...") else ProTravelChrome.tr("تفعيل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper.copy(alpha = if (can || busy) 1f else 0.5f))
+                                Text(if (busy) ProTravelChrome.tr("جارٍ التفعيل...") else ProTravelChrome.tr("تفعيل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper.copy(alpha = if (can || busy) 1f else 0.5f))
                             }
                         }
                         if (msg.second.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

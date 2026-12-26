@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-30-64-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "المنصورة",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "المنصورة",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=64&tripDate=25/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-30-145-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "ميامى",
+  "originAr": "المنصورة",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "المنصورة",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=145&tripDate=25/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ }
+]

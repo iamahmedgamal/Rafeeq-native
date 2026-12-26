@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only tooling. Nothing here is part of a release build: the debug source set is not compiled into
+     assembleWebsiteRelease or bundlePlayRelease. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <activity
+        android:name="eg.rafeeq.app.debug.WidgetGalleryActivity"
+        android:exported="true"
+        android:label="Widget gallery (debug)">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

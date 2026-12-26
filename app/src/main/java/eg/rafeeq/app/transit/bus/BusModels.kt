@@ -223,7 +223,20 @@ data class BusSeatMap(
 
     /** True when the operator's answer carries the coordinates the map needs. Without them there is no map. */
     val drawable: Boolean
-        get() = (minX ?: 0) < (maxX ?: 0) && (minY ?: 0) <= (maxY ?: 0)
+        get() = seats.isNotEmpty() && seats.size == total &&
+            seats.map { it.no }.distinct().size == total &&
+            seats.all { it.posX != null && it.posX in -1_000_000..1_000_000 &&
+                it.posY != null && it.posY in -1_000_000..1_000_000 } &&
+            seats.map { it.posX to it.posY }.distinct().size == seats.size &&
+            (minX ?: 0) < (maxX ?: 0) && (minY ?: 0) <= (maxY ?: 0)
+
+    /** The read is only valid for this provider's exact trip/sub-trip, not another duty or bus class. */
+    fun isForTrip(trip: BusTrip): Boolean = trip.operator == BusOperatorIds.GOBUS &&
+        trip.originKind == BusTripOrigin.LIVE && trip.tripDataId != null && trip.tripSubDataId != null &&
+        sourceUrl == BusEndpoints.gobusSeatsUrl(trip.tripDataId.toString(), trip.tripSubDataId.toString())
+
+    fun isCurrent(nowMillis: Long): Boolean =
+        nowMillis >= readAtMillis && nowMillis - readAtMillis < 120_000L
 
     /**
      * The distance between two rows of seats in the operator's own units. Read from the answer rather than assumed:
@@ -289,7 +302,7 @@ fun seatGeometry(
  * number the screen invented (main, 22 Dec).
  */
 fun honestSeatCount(remainChairs: Int?, map: BusSeatMap?): Int? =
-    if (map != null && remainChairs != null && remainChairs >= 0 && remainChairs == map.available) remainChairs else null
+    if (map != null && map.unknown == 0 && remainChairs != null && remainChairs >= 0 && remainChairs == map.available) remainChairs else null
 
 /** Availability of one bus trip — the same three states as trains, and the same rule: missing ≠ sold out. */
 fun BusTrip.availability(): BusAvailability = when {

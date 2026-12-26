@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -216,6 +217,12 @@ fun ProPaywallScreen(
     val products by controller.products.collectAsState()
     val busy by controller.busy.collectAsState()
     val messageAr by controller.messageAr.collectAsState()
+
+    // The tab bar goes away while the checkout is open, the same way the mushaf reader hides it.
+    DisposableEffect(Unit) {
+        ProCheckoutVisibility.open = true
+        onDispose { ProCheckoutVisibility.open = false }
+    }
 
     // Prices are read from Play when the screen opens, every time.
     LaunchedEffect(controller) { controller.load() }

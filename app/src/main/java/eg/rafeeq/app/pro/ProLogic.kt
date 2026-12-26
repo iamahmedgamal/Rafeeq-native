@@ -13,6 +13,11 @@ data class SubscriptionDoc(
     val startsAt: String? = null, val packageName: String? = null, val lastCode: String? = null,
     /** True when the document has an expiresAt field at all (the JS tests it for truthiness before parsing). */
     val hasExpiresAt: Boolean = expiresAtMs != null,
+    /**
+     * The document carries an expiresAt this app could not read (Ahmed, 24 Dec): not "no expiry" and not "expired" -
+     * unknown. The reader answers with the last state the device knew and asks the server again.
+     */
+    val expiresUnreadable: Boolean = false,
 )
 
 data class SubscriptionStatus(

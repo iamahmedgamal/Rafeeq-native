@@ -87,11 +87,14 @@ class SweepDefectsGuardTest {
         // inside the card pads 16dp and is not the card edge. Narrowed to the line that actually decides it.
         assertTrue(
             "prayer card content inset must be 20dp, not 16dp",
-            hero.contains("heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)"),
+            hero.contains("heightIn(min = 108.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)"),
         )
+        assertTrue("the photograph fills the same content-measured card and has no separate photo height",
+            hero.contains("ContentScale.Crop") && hero.contains("alignment = Alignment.Center") &&
+                hero.contains("modifier = Modifier.matchParentSize()") && !hero.contains("aspectRatio(1200f / 498f)"))
         assertFalse(
             "the card's content inset must not be 16dp",
-            hero.contains("heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 16.dp)"),
+            hero.contains("heightIn(min = 108.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 16.dp)"),
         )
     }
 }

@@ -140,5 +140,8 @@ object MushafAutomations {
     /** AlAdhan month-calendar URL for the auto-refresh (verified live). */
     fun prayerMonthUrl(city: String, country: String, method: Int, year: Int, month: Int): String =
         "https://api.aladhan.com/v1/calendarByCity/$year/$month" +
-            "?city=${city}&country=${country}&method=${method}"
+            // Encoded (main, 24 Dec): an Arabic city name or one with a space went into the URL raw, and the
+            // request came back empty - the month never refreshed for those places.
+            "?city=${java.net.URLEncoder.encode(city, "UTF-8")}" +
+            "&country=${java.net.URLEncoder.encode(country, "UTF-8")}&method=$method"
 }

@@ -293,6 +293,11 @@ object ManualPaymentRules {
         // A plan with no real amount or a route that is not https is a broken
         // config, not something to collect a payment screenshot against.
         !plan.amount.isFinite() || plan.amount <= 0 -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
+        // A PayPal route needs a dollar amount (reviewer, 24 Dec): the request would be recorded in pounds and the
+        // server refuses it at review time (server/_paymentReview.js:37 wants USD for anything but InstaPay), so the
+        // person waits on a request that can never be approved. `!(amountUsd > 0)` on purpose: it refuses NaN too,
+        // which `<= 0` would let through.
+        route.id.contains("paypal", true) && !(plan.amountUsd > 0) -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         !route.url.startsWith("https://") -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         screenshot.isBlank() -> ProTravelChrome.tr(ManualPro.NEED_SCREENSHOT)
         // Anything that is not an image data URL arrives as unopenable "proof".

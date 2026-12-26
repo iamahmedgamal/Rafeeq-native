@@ -49,10 +49,10 @@ object TrainNotifCopy {
     /** «رحلة واحدة» / «رحلتين» / «{n} رحلات» — the forms Arabic actually uses, not «1 رحلة». */
     fun weeklySummaryBody(tripCount: Int, mostUsedRouteAr: String?): String {
         val trips = when {
-            tripCount == 1 -> NotificationsChrome.tr("رحلة واحدة هذا الأسبوع")
-            tripCount == 2 -> NotificationsChrome.tr("رحلتين هذا الأسبوع")
-            tripCount in 3..10 -> NotificationsChrome.tr("{n} رحلات هذا الأسبوع", mapOf("n" to tripCount))
-            else -> NotificationsChrome.tr("{n} رحلة هذا الأسبوع", mapOf("n" to tripCount))
+            tripCount == 1 -> NotificationsChrome.tr("رحلة واحدة الأسبوع ده")
+            tripCount == 2 -> NotificationsChrome.tr("رحلتين الأسبوع ده")
+            tripCount in 3..10 -> NotificationsChrome.tr("{n} رحلات الأسبوع ده", mapOf("n" to tripCount))
+            else -> NotificationsChrome.tr("{n} رحلة الأسبوع ده", mapOf("n" to tripCount))
         }
         return trips + (mostUsedRouteAr?.let {
             NotificationsChrome.tr(" — أكثر خط: {route}", mapOf("route" to it))

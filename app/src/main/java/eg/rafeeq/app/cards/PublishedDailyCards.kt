@@ -79,6 +79,8 @@ object PublishedDailyCards {
                         kind = if (kind == "devotional") "devotional" else "advice",
                         palette = palette,
                         source = if (attribution.isEmpty()) source else "$attribution — $source",
+                        // نفس سطر المصدر بس لوحده، للرسم على صورة الكارت (DailyCardArt).
+                        attribution = attribution.ifEmpty { null },
                     )
                 )
             }

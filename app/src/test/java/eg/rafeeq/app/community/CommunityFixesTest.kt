@@ -254,4 +254,53 @@ class CommunityFixesTest {
         assertFalse(CommunityDoc.isVisible(mapOf("status" to "Deleted")))
         assertTrue(CommunityDoc.isVisible(mapOf("status" to "active")))
     }
+
+    @Test fun apiVoteTogglesPressedDirectionAndUsesServerCounts() {
+        assertEquals(0, CommunityVotes.nextAfterPress(1, 1))
+        assertEquals(0, CommunityVotes.nextAfterPress(-1, -1))
+        assertEquals(-1, CommunityVotes.nextAfterPress(1, -1))
+        val row = mapOf("likesCount" to 5, "dislikesCount" to 4, "myVote" to 1)
+        val result = CommunityVotes.applyResult(row, 1,
+            CommunityRepository.VoteResult(myVote = 0, likesCount = 11, dislikesCount = 2))
+        assertEquals(0, result["myVote"])
+        assertEquals(11, result["likesCount"])
+        assertEquals(2, result["dislikesCount"])
+        assertEquals("comment_c1_u1", CommunityVotes.documentId("comment", "c1", "u1"))
+        assertEquals(false, CommunityVotes.withViewerVote(row, null)["myVoteKnown"])
+    }
+
+    @Test fun serverCountersWinAndHeldRowsAreNotPublic() {
+        val row = CommunityDoc.normalizePost(mapOf("likeCount" to 1, "likesCount" to 9,
+            "commentCount" to 2, "commentsCount" to 4), "p1")
+        assertEquals(9, row["likesCount"])
+        assertEquals(4, row["commentsCount"])
+        assertFalse(CommunityDoc.isVisible(mapOf("status" to "hold")))
+        assertNull(CommunityDoc.publicProfileUid(mapOf("authorUid" to "staff", "isOfficialRafeeq" to true)))
+    }
+
+    @Test fun rawAnchorCanAdvanceThroughAnEmptyVisiblePage() {
+        assertEquals("hidden-tail", Comments.nextAnchor(true, null, "hidden-tail"))
+        assertNull(Comments.nextAnchor(true, "same", "same"))
+        assertNull(Comments.nextAnchor(false, null, "tail"))
+    }
+
+    @Test fun deepReplyRetainsActualParentButRendersBelowRoot() {
+        val rows: List<JMap> = listOf(
+            mapOf("id" to "a"),
+            mapOf("id" to "b", "parentCommentId" to "a"),
+            mapOf("id" to "c", "parentCommentId" to "b")
+        )
+        val tree = Comments.threadedRows(rows)
+        assertEquals(listOf("a"), tree.roots.map { it["id"] })
+        assertEquals(listOf("b", "c"), tree.replies["a"]?.map { it["id"] })
+        assertEquals("b", tree.replies["a"]?.last()?.get("parentCommentId"))
+    }
+
+    @Test fun optionalTitleAndReplyValidationMatchPublishingLimits() {
+        assertNull(PostDraft.error("", "نص مفيد"))
+        assertFalse(ReplyDraft.canSend("@sara ", false, "@sara "))
+        assertTrue(ReplyDraft.canSend("@sara رد", false, "@sara "))
+        assertFalse(ReplyDraft.canSend("x".repeat(1001), false))
+        assertFalse(ReplyDraft.canSend("رقمي ٠١٠١٢٣٤٥٦٧٨", false))
+    }
 }

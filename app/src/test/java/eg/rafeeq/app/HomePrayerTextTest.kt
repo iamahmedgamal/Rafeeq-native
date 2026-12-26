@@ -74,7 +74,12 @@ class HomePrayerTextTest {
     @Test fun fallbackLineIsWeekdayAndHijriOnly() {
         // No occasion/fast: «الثلاثاء · 26 جمادى الآخرة 1448» — no numeric
         // Gregorian date crowding the card (Ahmed delegated the choice).
-        assertEquals("الثلاثاء · 26 جمادى الآخرة 1448", HomePrayerText.fallbackLine("الثلاثاء", "26 جمادى الآخرة 1448"))
+        // Same content, and one place to break (main, 25 Dec): the weekday keeps the separator, the Hijri date is one
+        // unbreakable run, so at a large text size the year cannot end up alone on a line under the date.
+        val n = HomePrayerText.NBSP
+        val line = HomePrayerText.fallbackLine("الثلاثاء", "26 جمادى الآخرة 1448")
+        assertEquals("الثلاثاء${n}· 26${n}جمادى${n}الآخرة${n}1448", line)
+        assertEquals("exactly one breakable space", 1, line.count { it == ' ' })
     }
 
     @Test fun hijri() {

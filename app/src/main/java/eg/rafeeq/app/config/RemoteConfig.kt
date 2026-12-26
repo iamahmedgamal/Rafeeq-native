@@ -55,6 +55,8 @@ data class RemoteSection(
     val state: String = "active",
     val maintenance: String = "",
     val title: String = "",
+    val titleEn: String = "",
+    val maintenanceEn: String = "",
 )
 
 data class PointsRules(
@@ -97,8 +99,8 @@ data class RemoteConfig(
         REMOTE_SECTION_IDS.filter { !isEnabled(it, healthFeatures) }.toSet()
 
     /** Title overrides for home tiles (blank ignored downstream). */
-    fun labels(): Map<String, String> =
-        sections.mapValues { it.value.title }.filterValues { it.isNotBlank() }
+    fun labels(en: Boolean = false): Map<String, String> =
+        sections.mapValues { if (en) it.value.titleEn else it.value.title }.filterValues { it.isNotBlank() }
 
     fun visibleCatalog(): List<CatalogItem> = catalog.filter { it.visible }
 
@@ -131,6 +133,8 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
                 // for cards and the dashboard title path did not, so an old publish like «ورقك ومصالحك» returned
                 // as a Home tile name.
                 title = row.boundedText("title", 65).takeUnless { it.isBannedLabel() } ?: "",
+                titleEn = row.boundedText("titleEn", 65).takeUnless { it.isBannedLabel() } ?: "",
+                maintenanceEn = row.boundedText("maintenanceEn", 180),
             )
         }
     }
@@ -185,7 +189,7 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
     // Absent or empty = no dashboard order, bundled behaviour stands.
     // A banner with no card order is still a publish (review, 8.3): takeIf on the card list alone dropped the
     // whole LiveConfig, so an announcement published without a card order never showed.
-    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() || it.banner.showOnSite }
+    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() || it.banner.text.isNotBlank() || it.banner.textEn.isNotBlank() }
 
     return RemoteConfig(sections, points, catalog, live)
 }

@@ -72,8 +72,17 @@ object VaultLane : LaneEntry {
             onForgotPin = if (proof != null) ({ recovering = true }) else null,
             onSignIn = {
                 scope.launch {
-                    val token = services.googlePicker.idToken()
-                    if (token != null) services.auth.signInWithGoogle(token)
+                    // A sign-in that fails says so (Claude's review, item 27): the token request and the Firebase call
+                    // both ran unguarded inside this coroutine, so a cancelled picker or a failed call was nothing at
+                    // all - the button simply did nothing and the person was left guessing.
+                    val failed = eg.rafeeq.app.i18n.VaultChrome.tr("مقدرناش نسجّل الدخول — جرّب تاني.")
+                    try {
+                        val token = services.googlePicker.idToken()
+                        if (token != null) services.auth.signInWithGoogle(token)
+                        else android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_LONG).show()
+                    }
                 }
             },
         )

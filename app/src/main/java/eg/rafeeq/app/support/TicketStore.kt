@@ -126,7 +126,9 @@ class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
 
 object TicketStore {
     const val KEY = "rafeeq_support_tickets"
-    val LOAD_ERROR = HomeProfileChrome.tr("سجل المحادثات ما اتحمّلش. جرّب تاني.")
+    // A getter, not a stored val (main, 24 Dec): a val is evaluated when the object is first touched, which can
+    // be before the person's language is known - the sentence then stays in that language for the whole process.
+    val LOAD_ERROR: String get() = HomeProfileChrome.tr("سجل المحادثات ما اتحمّلش. جرّب تاني.")
 
     /** The seam's read: a stored list that will not parse is a failure to show, not an empty list to hide. */
     fun read(s: KeyValueStore): TicketLoad = try {

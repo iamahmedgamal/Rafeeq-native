@@ -163,7 +163,7 @@ object GoBusLiveNormalizers {
      * until the exact envelope is pinned live. RemainChairs missing =
      * uncertain (null), 0 = sold out. TotalChairs only when positive.
      */
-    fun parseTrips(payload: Any?, fromName: String, toName: String): List<LiveTrip> {
+    fun parseTrips(payload: Any?, fromName: String, toName: String, date: LocalDate): List<LiveTrip> {
         val rows = lsList(payload)
             ?: lsMap(payload)?.let { root ->
                 lsList(root["data"]) ?: lsList(root["Trips"]) ?: lsList(root["result"])
@@ -176,6 +176,9 @@ object GoBusLiveNormalizers {
             val total = lsSeats(row["TotalChairs"])?.takeIf { it > 0 }
             if (seats == null && total == null && firstText(row, DEPART_KEYS).isEmpty()) continue
             val departRaw = firstText(row, DEPART_KEYS)
+            // The endpoint has returned the first 100 trips on an invalid/misread date (see primary normalizer).
+            // A fallback must not resurrect another day's seat count or turn a missing day into the selected day.
+            if (!departRaw.startsWith("${date}T") && !departRaw.startsWith("${date} ")) continue
             trips += LiveTrip(
                 id = "gobus:${lsText(row["TripData_Id"])}:${lsText(row["TripSubData_Id"])}:$departRaw",
                 operator = BusOperatorIds.GOBUS,
@@ -284,13 +287,13 @@ class GoBusLiveSeatsSource(
         val toCode = stationCodeOf(toId)
         if (fromCode.isNotEmpty() && toCode.isNotEmpty()) {
             val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromCode, toCode, date)) ?: return null
-            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
+            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName(), date)
         }
         val catalog = stations()
         if (catalog == null) {
             // No catalogue injected: ask with the value exactly as it came (the pre-2026-12-15 behaviour).
             val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromId, toId, date)) ?: return null
-            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
+            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName(), date)
         }
         val everyPair = GoBusStationPairs.everyPair(catalog, fromId, toId)
         val pairs = everyPair.take(maxPairs)
@@ -322,7 +325,7 @@ class GoBusLiveSeatsSource(
                     val payload = answers[index] ?: return@forEachIndexed
                     answered += 1
                     // The station's own published name, so a swept board says which stop each bus leaves from.
-                    rows += GoBusLiveNormalizers.parseTrips(payload, pair.first.name, pair.second.name)
+                    rows += GoBusLiveNormalizers.parseTrips(payload, pair.first.name, pair.second.name, date)
                 }
             }
         }

@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
-import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.services.ServiceEntity
 import eg.rafeeq.app.services.ServicesEntities
@@ -37,11 +36,9 @@ import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.mutedText
 
 /**
@@ -135,19 +132,8 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            if (entity.choices > 0) {
-                Text(
-                    entity.choices.toString(),
-                    fontSize = 13.sp,
-                    lineHeight = RafeeqType.lineHeight(13.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = p.brandText,
-                    modifier = Modifier
-                        .heightIn(min = 26.dp)
-                        .background(p.selectedFill, RoundedCornerShape(RafeeqRadius.small))
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                )
-            }
+            // The bare «1» «5» «3» badge is gone (Muse, 24 Dec): a number with no noun says nothing, and the
+            // card already names its choices under the title. The chevron alone says the card opens.
             Spacer(Modifier.width(RafeeqSpacing.xs))
             EndChevron(p.brandText)
         }
@@ -227,15 +213,17 @@ internal fun ServiceEntityPage(entity: ServiceEntity, nav: Nav) {
             lineHeight = RafeeqType.lineHeight(20.sp),
             fontWeight = FontWeight.ExtraBold,
         )
-        Text(
-            entity.section + " · " + TransitServicesChrome.tr(
-                if (entity.opens) "{count} إجراء" else "{count} اختيار",
-                mapOf("count" to entity.choices),
-            ),
-            fontSize = 13.sp,
-            lineHeight = RafeeqType.lineHeight(13.sp),
-            color = p.mutedText,
-        )
+        // جوه الكيان مفيش سطر ملخص (main، ٢٤ ديسمبر): كل اختيار بقى كارت لوحده تحت، فملخص لقايمة
+        // هتتعرض كاملة redundant — و«قسم · ٧ اختيارات» كان بيقول الرقم ده مرتين. القسم بيفضل بس
+        // لما يضيف معلومة مش مكررة في العنوان اللي فوقه.
+        if (entity.section.isNotBlank() && entity.section != entity.name) {
+            Text(
+                entity.section,
+                fontSize = 13.sp,
+                lineHeight = RafeeqType.lineHeight(13.sp),
+                color = p.mutedText,
+            )
+        }
         Spacer(Modifier.heightIn(min = 4.dp))
         for (procedure in entity.procedures) {
             val target = procedure.firstServiceId ?: continue

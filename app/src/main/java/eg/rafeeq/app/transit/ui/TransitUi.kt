@@ -115,7 +115,15 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
             .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(RafeeqRadius.control))
+            // The field's edge is the muted ink at 40%, not the hairline (main, 25 Dec, from the independent
+            // review, item 12): p.line is #DCE6E3 on a white card - about 1.2:1 - so the field read as an unframed
+            // wash. The selected state keeps its own brand border; only the resting edge changes, and it changes
+            // for every place field that shares this composable.
+            .border(
+                1.dp,
+                if (chosen) p.selectedBorder else p.mutedText.copy(alpha = 0.4f),
+                RoundedCornerShape(RafeeqRadius.control),
+            )
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -134,30 +142,37 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
  * the two fields, the same size and the same drawn glyph wherever a from/to pair exists. No text-as-icon, no new
  * drawable — the glyph is six lines on a canvas, as it already was in three places.
  */
-@Composable internal fun TransitSwapButton(description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+@Composable internal fun TransitSwapButton(description: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalRafeeq.current
+    // Disabled is a look, not only a flag (Gemini's 48-shot review, item 12): the button kept its selected fill and
+    // its full-strength glyph over two empty fields. It keeps its size and its 48dp target, loses the click, and
+    // its ink drops to the muted colour.
     Box(
-        modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(p.selectedFill)
-            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+        modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
+            .background(if (enabled) p.selectedFill else p.selectedFill.copy(alpha = .5f))
+            .border(1.dp, if (enabled) p.selectedBorder else p.selectedBorder.copy(alpha = .5f), RoundedCornerShape(999.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { TransitSwapGlyph(color = p.selectedText) }
+    ) { TransitSwapGlyph(color = if (enabled) p.selectedText else p.mutedText) }
 }
 
-/** Two vertical arrows: up on the right, down on the left. */
+/** Two horizontal arrows (main, 25 Dec, from the ten-shot review): the fields sit side by side, so the glyph
+ *  that says «swap these two» is ⇄, not ↑↓. Top arrow runs one way, bottom arrow runs back. */
 @Composable private fun TransitSwapGlyph(color: Color) {
     Canvas(Modifier.size(20.dp)) {
         val w = size.width
         val h = size.height
         val stroke = 2.dp.toPx()
         val head = 4.dp.toPx()
-        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
+        // Top: left to right, head at the right end.
+        drawLine(color, Offset(w * 0.18f, h * 0.32f), Offset(w * 0.82f, h * 0.32f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.82f, h * 0.32f), Offset(w * 0.82f - head, h * 0.32f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.82f, h * 0.32f), Offset(w * 0.82f - head, h * 0.32f + head), stroke, StrokeCap.Round)
+        // Bottom: right to left, head at the left end.
+        drawLine(color, Offset(w * 0.82f, h * 0.68f), Offset(w * 0.18f, h * 0.68f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.18f, h * 0.68f), Offset(w * 0.18f + head, h * 0.68f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.18f, h * 0.68f), Offset(w * 0.18f + head, h * 0.68f + head), stroke, StrokeCap.Round)
     }
 }
 

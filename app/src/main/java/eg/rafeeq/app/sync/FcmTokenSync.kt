@@ -3,7 +3,6 @@ package eg.rafeeq.app.sync
 import android.content.Context
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
-import eg.rafeeq.app.expenses.Json
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -18,11 +17,9 @@ import kotlinx.coroutines.tasks.await
  * config this is a silent no-op instead of a crash.
  *
  * What this does: fetches the device's FCM registration token (when signed in and
- * configured) and stores it in `users/{uid}/sync/meta` (`fcmToken`,
- * `fcmTokenUpdatedAt`), where a future push sender can read it. What it does NOT
- * do: no `FirebaseMessagingService`, no message handling, no notification display —
- * there is no push sender anywhere in the app yet, so a token alone sends nothing.
- * Receiving pushes is a follow-up (service + channels + the sender side).
+ * configured) and stores it in fcmTokens/{uid}, the collection read by api/notify.js.
+ * User sync's users/{uid}/sync/meta is the document-stamp index, not a token store.
+ * The receiver mirrors rotations via RafeeqMessagingService.
  */
 object FcmTokenSync {
 
@@ -34,16 +31,8 @@ object FcmTokenSync {
             val token = FirebaseMessaging.getInstance().token.await()
             if (token.isNullOrBlank()) return false
             val now = System.currentTimeMillis()
-            val payload = Json.write(
-                linkedMapOf<String, Any?>(
-                    "fcmToken" to token,
-                    "fcmTokenUpdatedAt" to now
-                )
-            )
             val uid = backend.currentUid ?: return false
-            // Mirror to fcmTokens/{uid} (Muse #8, 22 Dec): firestore.rules allows a write there only for that
-            // signed-in uid and api/notify.js reads exactly that document. Without this the sender never saw a
-            // token - the client was writing users/{uid}/sync/meta only, which nothing sends from.
+            // The sender reads fcmTokens/{uid}; never overwrite the SyncDocs.META stamp index during token refresh.
             runCatching {
                 com.google.firebase.firestore.FirebaseFirestore.getInstance()
                     .collection("fcmTokens")
@@ -57,8 +46,8 @@ object FcmTokenSync {
                         ),
                         com.google.firebase.firestore.SetOptions.merge(),
                     )
-            }
-            backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload), uid)
+                    .await()
+            }.isSuccess
         } catch (e: Exception) {
             false
         }

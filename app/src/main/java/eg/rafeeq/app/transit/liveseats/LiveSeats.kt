@@ -85,7 +85,7 @@ data class LiveSeatsResult(
      */
     fun effectiveFreshness(now: Instant): LiveFreshness =
         if (freshness == LiveFreshness.LIVE &&
-            now.toEpochMilli() - fetchedAt.toEpochMilli() > liveWindowMs
+            (fetchedAt.isAfter(now) || now.toEpochMilli() - fetchedAt.toEpochMilli() > liveWindowMs)
         ) LiveFreshness.STALE else freshness
 
     /** Arabic stale label with its age, Western digits; null while truly live. */
@@ -120,6 +120,8 @@ interface LiveSeatsSource {
     val operator: String
     val bookingUrl: String?
     suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>?
+    /** Actual read time of a returned cached list, when a provider has its own rate-limit cache. */
+    fun dataReadAt(fromId: String, toId: String, date: LocalDate): Instant? = null
 
     /**
      * How long a cached board for [date] stays live. Fifteen minutes for every source except the one that was
@@ -165,7 +167,7 @@ class LiveSeatsEngine(
         fun staleOrUnavailable(): LiveSeatsResult =
             cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl, window) }
                 ?: LiveSeatsResult(operator, LiveFreshness.UNAVAILABLE, emptyList(), t, source.bookingUrl, window)
-        if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= window) {
+        if (cached != null && !cached.fetchedAt.isAfter(t) && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= window) {
             return LiveSeatsResult(operator, LiveFreshness.LIVE, cached.trips, cached.fetchedAt, source.bookingUrl, window)
         }
         if (operator in breakerOpen) return staleOrUnavailable()
@@ -205,8 +207,13 @@ class LiveSeatsEngine(
             }
             else -> {
                 consecutiveFailures.remove(operator)
-                cache[key] = Entry(fresh, t)
-                LiveSeatsResult(operator, LiveFreshness.LIVE, fresh, t, source.bookingUrl, window)
+                // A source may rate-limit itself by returning the same previously read list. Preserve that
+                // provenance; reusing it is not a fresh seat query.
+                val completedAt = now()
+                val actualRead = source.dataReadAt(fromId, toId, date) ?: t
+                cache[key] = Entry(fresh, actualRead)
+                val freshness = if (!actualRead.isAfter(completedAt) && completedAt.toEpochMilli() - actualRead.toEpochMilli() <= window) LiveFreshness.LIVE else LiveFreshness.STALE
+                LiveSeatsResult(operator, freshness, fresh, actualRead, source.bookingUrl, window)
             }
         }
     }

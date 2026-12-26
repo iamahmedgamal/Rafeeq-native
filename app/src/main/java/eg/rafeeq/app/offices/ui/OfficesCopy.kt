@@ -17,7 +17,7 @@ object OfficesCopy {
     val HEADING: String get() = TransitServicesChrome.tr("دليل المكاتب")
     val RESET: String get() = TransitServicesChrome.tr("الكل")
 
-    val LOADING: String get() = TransitServicesChrome.tr("جاري تحميل دليل المكاتب من التطبيق.")
+    val LOADING: String get() = TransitServicesChrome.tr("جارٍ تحميل دليل المكاتب من التطبيق.")
     val SOURCE_FAILED: String get() = TransitServicesChrome.tr("دليل المكاتب ما اتحمّلتش.")
     val SOURCE_FAILED_HINT: String get() = TransitServicesChrome.tr("تحديث دليل المكاتب ما اكتملش. جرّب تاني، ولو فضلت المشكلة راجع المكتب قبل ما تروح.")
     val SOURCE_READY: String get() = TransitServicesChrome.tr("اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مكتب.")
@@ -59,7 +59,7 @@ object OfficesCopy {
     val OPEN_MAPS: String get() = TransitServicesChrome.tr("ابدأ المسار")
 
     val NEAREST: String get() = TransitServicesChrome.tr("أقرب مكتب لي الآن")
-    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جاري التحديد...")
+    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جارٍ التحديد...")
     val NEAREST_DENIED: String get() = TransitServicesChrome.tr("مش قادرين نحدد موقعك دلوقتي.")
     val NEAREST_EMPTY: String get() = TransitServicesChrome.tr("الدليل مفيهوش مكاتب بإحداثيات متاحة في الشريحة دي.")
     val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. المكاتب اللي من غير إحداثيات مش بتدخل في الأقرب.")

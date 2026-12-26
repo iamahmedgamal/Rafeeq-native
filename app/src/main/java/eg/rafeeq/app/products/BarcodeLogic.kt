@@ -61,12 +61,17 @@ object BarcodeLogic {
      */
     fun gtinOrNull(raw: String?): String? {
         // A QR URL or arbitrary text may contain a valid GTIN as a substring. It is still text.
-        if (raw.isNullOrBlank() || raw.any { it !in '0'..'9' && it !in '٠'..'٩' && it !in '۰'..'۹' && !it.isWhitespace() && it != '-' }) return null
-        return clean(raw).takeIf { mod10Valid(it) }
+        return formattedDigitsOrNull(raw)?.takeIf { mod10Valid(it) }
     }
 
+    fun formattedDigitsOrNull(raw: String?): String? =
+        if (containsOnlyBarcodeChars(raw)) clean(raw).takeIf { it.isNotEmpty() } else null
+
+    private fun containsOnlyBarcodeChars(raw: String?): Boolean =
+        !raw.isNullOrBlank() && raw.all { it in '0'..'9' || it in '٠'..'٩' || it in '۰'..'۹' || it.isWhitespace() || it == '-' }
+
     fun mod10Valid(code: String): Boolean {
-        if (!hasUsableLength(code) || !code.all(Char::isDigit)) return false
+        if (!hasUsableLength(code) || !code.all { it in '0'..'9' } || code.all { it == '0' }) return false
         var sum = 0
         for (i in 0 until code.length - 1) {
             val digit = code[i] - '0'
@@ -84,17 +89,20 @@ object BarcodeLogic {
     fun canonical(code: String): String = code.padStart(14, '0')
 
     fun lookup(products: List<Product>, raw: String?): Lookup {
+        // Manual entry must obey exactly the scanner's identity rule. A URL or invoice
+        // reference containing a valid GTIN as a substring is not that product.
         val code = clean(raw)
-        if (!hasUsableLength(code)) {
+        if (!containsOnlyBarcodeChars(raw) || !hasUsableLength(code)) {
             return Lookup.Invalid("الباركود لازم يكون 8 أو 12 أو 13 أو 14 رقم.")
         }
         if (!mod10Valid(code)) {
             return Lookup.Invalid("رقم التحقق في الباركود مش مظبوط — راجع الأرقام وحاول تاني.")
         }
         val wanted = canonical(code)
-        val hit = products.firstOrNull { product ->
-            val gtin = clean(product.gtin)
-            gtin.isNotEmpty() && canonical(gtin) == wanted
+        // More than one row for the same identity is an ambiguous catalogue error,
+        // not permission to choose whichever verdict happens to come first.
+        val hit = products.singleOrNull { product ->
+            gtinOrNull(product.gtin)?.let(::canonical) == wanted
         }
         return if (hit != null) Lookup.Found(hit) else Lookup.Unknown(code)
     }

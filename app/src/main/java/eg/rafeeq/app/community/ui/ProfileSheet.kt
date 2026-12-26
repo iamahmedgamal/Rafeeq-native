@@ -44,7 +44,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
         if (profile == null) { LoadingState(); return@RfCard }
         val tier = CommunityProfile.tierForPoints(profile["points"] ?: 0.0)
         val pro = profile["isPro"] == true
-        val official = profile["isOfficial"] == true || profile["isOfficialRafeeq"] == true
+        val official = IdentityBadge.profile(profile) == IdentityBadge.OFFICIAL
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
             AvatarView(profile.s("avatarId"), profile.s("frameId").ifEmpty { "default" }, official, pro, "lg")
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -52,10 +52,11 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                     Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     // A badge, so its corners are a capsule on purpose (main, 22 Dec): a short badge with square
                     // corners reads as a rectangle that lost its shape. small is the chip step.
-                    if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
+                    if (health && pro && !official) Text("PRO", Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
-                if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = if (dark) pal.muted else pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
+                IdentityBadgeView(IdentityBadge.profile(profile))
+                if (Usernames.isStored(profile.s("username"))) Text(ltr("@${profile.s("username")}"), fontSize = RafeeqType.caption, color = if (dark) pal.muted else pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (!official) Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RankInsignia(tier.id, 20.dp)
                     Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityProfile.formatPoints(profile["points"] ?: 0.0)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)

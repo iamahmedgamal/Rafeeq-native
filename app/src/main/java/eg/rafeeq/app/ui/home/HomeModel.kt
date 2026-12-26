@@ -24,8 +24,8 @@ object HomeModel {
         // point and opens the real CardsLane screen; a second tile would duplicate it.
         Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
         Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.rf_services_landmark),
-        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_train),
-        Base("worship", HomeProfileChrome.tr("صلاتك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_book_open),
+        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_bus),
+        Base("worship", HomeProfileChrome.tr("صلاتك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_moon),
     ) + listOf(
         // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
         Base("bills", HomeProfileChrome.tr("فاتورتك بكام؟"), HomeProfileChrome.tr("حاسبة شرائح الكهرباء والمياه"), R.drawable.rf_zap),
@@ -88,7 +88,7 @@ object HomeModel {
      * @param disabledTabs ids hidden by the app config
      * @param userOrder rfq_home_order from storage, or null
      */
-    fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null): List<Group> {
+    fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null, en: Boolean = false): List<Group> {
         val base = homeCardsBase(health)
         val tx = i18n(health)
         fun title(b: Base, liveTitle: String?): String {
@@ -116,7 +116,7 @@ object HomeModel {
         // unnamed remainder jump to source order, a second silent reorder.
         // A user's own saved order still wins over the dashboard's (below).
         val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
-        val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
+        val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, en).map { card(it.card, it.liveTitle, it.liveDescription) } }
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
             .filter { it.id == "emergency" || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {

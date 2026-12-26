@@ -25,7 +25,7 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
 
 /**
  * Delete confirmation, the native stand-in for the legacy ConfirmModal + communityDeletePrompt:
- * same prompt text from [DeletePrompt.build], the same «جاري الحذف…» state on the confirm control,
+ * same prompt text from [DeletePrompt.build], the same «جارٍ الحذف…» state on the confirm control,
  * and the delete error line kept under the prompt. Content only: the host draws the scrim.
  */
 @Composable fun ConfirmSheet(prompt: DeletePrompt.Prompt, busy: Boolean, error: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
@@ -37,7 +37,7 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
         Text(prompt.message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtle else pal.muted)
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pal.danger) }
         Spacer(Modifier.height(12.dp))
-        Text(if (busy) CommunityChrome.tr("جاري الحذف…") else prompt.confirmText,
+        Text(if (busy) CommunityChrome.tr("جارٍ الحذف…") else prompt.confirmText,
             // A delete confirm is the one place the target may never be short (22 Dec): 10dp of padding around a
             // caption left about 38dp, and the colours were three literals rather than the palette's danger roles.
             Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.actionHeight)

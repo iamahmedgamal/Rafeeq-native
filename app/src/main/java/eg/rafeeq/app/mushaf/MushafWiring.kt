@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,11 +19,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.drawWithContent
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -275,24 +280,27 @@ class MushafModule private constructor(
      * Fetches the ayahinfo coordinate DB from the pages archive into
      * [ayahinfoFile] when it is not already on disk. BLOCKING (HEAD +
      * Range GET, ~2.2 MB stored) — call only off the main thread;
-     * [MushafReaderHost] calls it before opening the page, so the
-     * opened page's snapshot already sees the store as available.
+     * [MushafReaderHost] opens the page first and fetches this in the background.
      * Returns null when nothing was fetched (file already on disk, no
      * archive, or an attempt already happened for this module), else
      * the archive's [MushafArchive.DbFetch]. A failure leaves the
      * reader on the ayah-list fallback — the DB upgrades precision,
      * it never gates the feature.
      */
-    fun ensureAyahinfoDb(forceRetry: Boolean = false): MushafArchive.DbFetch? {
-        // Muse, 16 Dec: the DB stays out of the APK (the pages themselves are a first-open
-        // download, so a bundled coordinate DB alone buys no offline Mushaf) — but a failed
-        // fetch must never leave long-press selection silently dead. The reader says so and
-        // offers this retry; forceRetry is that explicit user tap, not a per-page retry loop.
-        if (ayahinfoFetchAttempted && !forceRetry) return null
-        if (ayahinfoFile.isFile && ayahinfoFile.length() > 0) return null
-        val archive = archive ?: return null
+    fun ensureAyahinfoDb(
+        forceRetry: Boolean = false,
+        onProgress: ((read: Long, total: Long) -> Unit)? = null
+    ): MushafArchive.DbFetch? = MushafAyahinfoDownloadGate.ensure(ayahinfoFile) {
+        if (ayahinfoFetchAttempted && !forceRetry) {
+            android.util.Log.i("MushafWiring", "ayahinfo: an attempt already ran this session, not retrying")
+            return@ensure null
+        }
+        val availableArchive = archive ?: run {
+            android.util.Log.w("MushafWiring", "ayahinfo: no pages archive in this build (offsets asset missing or rejected)")
+            return@ensure null
+        }
         ayahinfoFetchAttempted = true
-        return archive.fetchAyahinfoDb()
+        availableArchive.fetchAyahinfoDb(onProgress = onProgress)
     }
 
     /** المدخل اللي بيتبعت لشاشة المصحف. */
@@ -340,12 +348,20 @@ class MushafModule private constructor(
             val engine = MediaPlayerMushafAudioEngine()
             val playback = MushafPlaybackController(engine)
             engine.onTrackEnded = { playback.onTrackEnded() }
-            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
+            val pageStore = eg.rafeeq.app.lanes.KvWorship(services.store)
+            fun pageMeta(page: Int): MushafAyahinfo.PageMeta? {
+                val fetch = eg.rafeeq.app.worship.MushafPageFetch
+                // The store cache first (a corrected page can be carried without a rebuild), then the bundled pack,
+                // which carries all 604 pages and needs no network (main, 25 Dec). The API is the last fallback for
+                // a page neither of them has, so the reader's "no text" state stays reachable.
+                fetch.readCache(pageStore, page)?.let { return MushafAyahinfo.fromTextPage(it) }
+                eg.rafeeq.app.worship.MushafMetaPack.page(appContext, page)?.let { return MushafAyahinfo.fromTextPage(it) }
+                val fresh = MushafAyahinfo.fetchPageMeta(http, page) ?: return null
+                fetch.writeCache(pageStore, page, MushafAyahinfo.toTextPage(fresh))
+                return fresh
             }
-            val tafsir = MushafTafsirRepository(http, keyValue) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
-            }
+            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page -> pageMeta(page) }
+            val tafsir = MushafTafsirRepository(http, keyValue) { page -> pageMeta(page) }
             // التلاوة المسموعة (mp3quran v4): عميل + كتالوج بيتكاش + مخزن الصوت + المشغل المتوقّت.
             // مفيش أي شبكة هنا — كلهم كائنات بتتفتح على الطلب، زي باقي الموديول.
             val recitationApi = Mp3QuranV4(http)
@@ -394,6 +410,12 @@ object MushafReaderVisibility {
     internal fun setGround(value: androidx.compose.ui.graphics.Color?) { ground = value }
 }
 
+private fun mushafHasNetwork(context: Context): Boolean = runCatching {
+    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    manager.getNetworkCapabilities(manager.activeNetwork)
+        ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+}.getOrDefault(false)
+
 /**
  * Mounts the new reader for [startPage] over the worship tab. The old
  * reader overlay in WorshipScreen is replaced by this host: same entry
@@ -412,30 +434,82 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onDispose { MushafReaderVisibility.set(false) }
     }
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf<MushafReader.ReaderState?>(null) }
     val reader = module.reader
-    DisposableEffect(reader) {
+    var state by remember(reader, startPage) { mutableStateOf<MushafReader.ReaderState?>(null) }
+    val painted = remember(reader, startPage) { java.util.concurrent.atomic.AtomicBoolean(false) }
+    DisposableEffect(reader, startPage) {
+        // The memory-only listener registration cannot hold the first frame
+        // on a coordinate DB query or directory scan. Ignore stale states
+        // from an earlier opening until the requested page starts loading.
+        var active = true
+        var awaitingOpen = true
         val listener = object : MushafReader.Listener {
             override fun onReaderChanged(s: MushafReader.ReaderState) {
-                // Reader emits from worker threads; state is set on the main thread.
-                scope.launch { state = s }
+                scope.launch {
+                    if (!active) return@launch
+                    if (awaitingOpen) {
+                        if (s.page != startPage.coerceIn(1, MushafConfig.TOTAL_PAGES) ||
+                            s.pageState != MushafReader.PageState.LOADING) return@launch
+                        awaitingOpen = false
+                    }
+                    state = s
+                }
             }
         }
-        reader.addListener(listener) // emits the current snapshot immediately
+        reader.addListener(listener)
         onDispose {
+            active = false
+            // Closing the reader is the moment the resume is real (main, 25 Dec): the page on screen is the one
+            // the user stopped on. Recorded before the listener goes, from the reader's own state.
+            reader.recordResumeOnClose()
             reader.removeListener(listener)
             reader.stopPlayback()
         }
     }
+    // The ayahinfo coordinate DB is not in the APK (Muse, 16 Dec): ~2.2 MB fetched from the pages archive. It used
+    // to be fetched BEFORE the first page opened, so a slow connection held the whole reader on «جارٍ تحميل
+    // المصحف…» behind a download nobody asked for (main, 25 Dec). The page opens first now and the DB follows in
+    // the background, with a real progress line and three attempts 5/30/120 seconds apart - one failed fetch used
+    // to cost the person long-press selection until the app was restarted.
+    // Archive progress arrives on IO; StateFlow is safe there, and Compose
+    // collects/updates its own state in the host context.
+    val ayahinfoProgress = remember(reader, startPage) { MutableStateFlow<Float?>(null) }
+    val progress by ayahinfoProgress.collectAsState()
+    var manualAyahinfoRetry by remember { mutableStateOf(false) }
     LaunchedEffect(startPage) {
-        withContext(Dispatchers.IO) {
-            // Fetch the ayahinfo DB first (no-op when it is already on
-            // disk): the fetch is blocking network, so it runs here on
-            // IO, never in MushafModule.create() (main thread). Fetching
-            // before openPage means the opened page's snapshot already
-            // reports highlights as available when the DB landed.
-            module.ensureAyahinfoDb()
-            reader.openPage(startPage)
+        // On the composition thread, not inside withContext(IO) (main, 25 Dec): openPage does no IO of its own -
+        // it sets the page, emits LOADING and starts its own worker.
+        reader.openPage(startPage)
+        val waits = longArrayOf(5_000L, 30_000L, 120_000L)
+        var attempt = 0
+        while (true) {
+            // Optional coordinate downloading is not a reason to probe a
+            // disconnected phone repeatedly or to hold up cached reading.
+            if (!withContext(Dispatchers.IO) { mushafHasNetwork(hostContext) }) {
+                ayahinfoProgress.value = null
+                break
+            }
+            val outcome = withContext(Dispatchers.IO) {
+                module.ensureAyahinfoDb(forceRetry = attempt > 0) { read, total ->
+                    if (total > 0) ayahinfoProgress.value = (read.toFloat() / total).coerceIn(0f, 1f)
+                }
+            }
+            // null means "nothing to do": already on disk, or no archive in this build. Either way there is
+            // nothing to wait for and no line to draw.
+            android.util.Log.i("MushafWiring", "ayahinfo attempt ${attempt + 1}: ${outcome ?: "nothing to do"}")
+            if (outcome == null || outcome is MushafArchive.DbFetch.Downloaded) {
+                ayahinfoProgress.value = null
+                // The pack may have stored the DB while we waited. Refresh optional data
+                // even for a null result without reopening or changing the page.
+                withContext(Dispatchers.IO) { reader.refreshOptionalState() }
+                break
+            }
+            if (attempt >= waits.size) {
+                ayahinfoProgress.value = null
+                break
+            }
+            delay(waits[attempt])
+            attempt++
         }
     }
     BackHandler {
@@ -443,25 +517,49 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onClose()
     }
     val current = state
+    val firstDrawProbe = Modifier.testTag("mushaf_reader").drawWithContent {
+        drawContent()
+        if (painted.compareAndSet(false, true)) {
+        }
+    }
     if (current != null) {
         MushafReaderScreen(
             reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,
+            modifier = firstDrawProbe,
             onClose = { reader.stopPlayback(); onClose() },
             onRetryAyahinfo = {
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        module.ensureAyahinfoDb(forceRetry = true)
-                        reader.openPage(current.page)
+                if (!manualAyahinfoRetry) {
+                    manualAyahinfoRetry = true
+                    scope.launch {
+                        try {
+                            if (!withContext(Dispatchers.IO) { mushafHasNetwork(hostContext) }) {
+                                android.widget.Toast.makeText(
+                                    hostContext, WorshipChrome.tr("تحميل بيانات تحديد الآيات محتاج إنترنت."),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                                return@launch
+                            }
+                            withContext(Dispatchers.IO) {
+                                module.ensureAyahinfoDb(forceRetry = true) { read, total ->
+                                    if (total > 0) ayahinfoProgress.value = (read.toFloat() / total).coerceIn(0f, 1f)
+                                }
+                                reader.refreshOptionalState(retryMeta = true)
+                            }
+                        } finally {
+                            ayahinfoProgress.value = null
+                            manualAyahinfoRetry = false
+                        }
                     }
                 }
-            }
+            },
+            ayahinfoProgress = progress,
         )
     } else {
         // Opaque like the reader itself: a transparent loading box let
         // the worship tab's text show through around the loading line.
         val colors = readerColors(module.settings.mode)
         Box(
-            Modifier.fillMaxSize().background(colors.bg),
+            Modifier.fillMaxSize().background(colors.bg).then(firstDrawProbe),
             contentAlignment = Alignment.Center
         ) {
             Text(WorshipChrome.tr("جارٍ تحميل المصحف…"), color = colors.ink)

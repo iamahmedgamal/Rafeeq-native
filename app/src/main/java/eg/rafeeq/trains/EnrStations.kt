@@ -208,6 +208,21 @@ object EnrStations {
         return (listOfNotNull(findByName(query)) + contains).distinct()
     }
 
+    /**
+     * Search suggestions for a place field (main, 24 Dec): the same local catalogue, nothing else - no outside
+     * source, no remembered history, nothing written down. Two letters minimum, six at most, the names that
+     * begin with what was typed before the ones that merely contain it. An empty list means the list is not
+     * shown at all, so the field never says «no results» over the keyboard.
+     */
+    fun suggest(query: String, limit: Int = 6): List<EnrStation> {
+        val key = searchKey(query)
+        if (key.length < 2) return emptyList()
+        val matches = search(query)
+        val prefix = matches.filter { searchKey(it.ar).startsWith(key) || searchKey(it.en).startsWith(key) }
+        val rest = matches.filterNot { it in prefix }
+        return (prefix + rest).take(limit)
+    }
+
     // Mirror of web isEnrServicePoint: ticket/subscription/collecting offices are
     // classified, never deleted, and never offered as a boarding station.
     private val SERVICE_POINT_AR = Regex("مكتب|مكاتب|اشتراكات|متحصلات|تذاكر")

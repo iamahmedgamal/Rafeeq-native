@@ -120,8 +120,10 @@ object GoalsStore {
 
     fun readState(text: String?, deletedText: String? = null): eg.rafeeq.app.storage.Stored<List<Goal>> =
         eg.rafeeq.app.storage.StoredRead.parse(text) { raw ->
-            val parsed = Json.asArray(Json.parse(raw)) ?: return@parse null
-            withoutDeleted(parsed.mapNotNull { item -> Json.asObject(item)?.let { fromJson(it) } }, deletedText)
+            val parsed = Json.asArray(Json.parseComplete(raw)) ?: return@parse null
+            val rows = parsed.map { item -> Json.asObject(item)?.let { fromJson(it) } ?: return@parse null }
+            if (rows.any { it.id.isBlank() }) return@parse null
+            withoutDeleted(rows, deletedText)
         }
 
     fun read(text: String?, deletedText: String? = null): List<Goal> =

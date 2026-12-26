@@ -167,23 +167,42 @@ class MushafArchive(
      */
     fun fetchAyahinfoDb(
         width: Int = MushafConfig.ARCHIVE_IMAGE_WIDTH,
-        timeoutMs: Int = 60_000
+        timeoutMs: Int = 60_000,
+        /**
+         * Bytes read so far and the entry's stored length, called from the downloading thread as it goes (main,
+         * 25 Dec: the reader needs a real progress line, not a sentence that says nothing). Optional, so every
+         * existing caller keeps its behaviour.
+         */
+        onProgress: ((read: Long, total: Long) -> Unit)? = null
     ): DbFetch {
-        val entry = ayahinfoEntry() ?: return DbFetch.Failed(ArchiveError.EntryMissing)
-        verifyArchive()?.let { return DbFetch.Failed(it) }
-        return when (val bytes = fetchEntryBytes(entry, timeoutMs)) {
-            is EntryBytes.Failed -> DbFetch.Failed(bytes.error)
+        val entry = ayahinfoEntry() ?: return fail(ArchiveError.EntryMissing)
+        verifyArchive()?.let { return fail(it) }
+        return when (val bytes = fetchEntryBytes(entry, timeoutMs, onProgress)) {
+            is EntryBytes.Failed -> fail(bytes.error)
             is EntryBytes.Ok -> {
                 if (!MushafHttpClient.isSqliteMagic(bytes.bytes)) {
-                    return DbFetch.Failed(ArchiveError.BadMagic(entry.name, "SQLite format 3"))
+                    return fail(ArchiveError.BadMagic(entry.name, "SQLite format 3"))
                 }
                 val target = store.ayahinfoFile(width)
                 if (!writeAtomically(target, bytes.bytes)) {
-                    return DbFetch.Failed(ArchiveError.IoError("write failed: ${target.path}"))
+                    return fail(ArchiveError.IoError("write failed: ${target.path}"))
                 }
                 DbFetch.Downloaded(target)
             }
         }
+    }
+
+    /**
+     * A failed ayahinfo fetch, logged on its way out (main, 25 Dec).
+     *
+     * The emulator run showed `ayahinfo_bytes = 0` after twelve attempts and said nothing else: the error was built,
+     * returned and dropped, so the only way to tell a missing entry from a 200-instead-of-206 was to read the source.
+     * Every failure now leaves one line in logcat with the archive's own reason, and the reader shows the same reason
+     * instead of a bare "needs the internet".
+     */
+    private fun fail(error: ArchiveError): DbFetch.Failed {
+        android.util.Log.w("MushafArchive", "ayahinfo fetch failed: $error")
+        return DbFetch.Failed(error)
     }
 
     /**
@@ -234,7 +253,11 @@ class MushafArchive(
      * is refused WITHOUT reading the stream — a 200 to a Range request
      * would be the whole 79 MB archive.
      */
-    private fun fetchEntryBytes(entry: ArchiveEntry, timeoutMs: Int): EntryBytes {
+    private fun fetchEntryBytes(
+        entry: ArchiveEntry,
+        timeoutMs: Int,
+        onProgress: ((Long, Long) -> Unit)? = null
+    ): EntryBytes {
         if (entry.length <= 0) {
             return EntryBytes.Failed(ArchiveError.IoError("zero-length entry: ${entry.name}"))
         }
@@ -269,7 +292,7 @@ class MushafArchive(
         val compressed: ByteArray
         try {
             stream.use {
-                val read = readExactly(it, entry.length)
+                val read = readExactly(it, entry.length, onProgress)
                 if (!read.complete) {
                     return EntryBytes.Failed(
                         ArchiveError.ShortBody(entry.length, read.bytes.size.toLong())
@@ -311,17 +334,30 @@ class MushafArchive(
     /** Reads up to [length] bytes; [ReadResult.complete] is false when the stream ended early. */
     private data class ReadResult(val bytes: ByteArray, val complete: Boolean)
 
-    private fun readExactly(stream: InputStream, length: Long): ReadResult {
+    private fun readExactly(
+        stream: InputStream,
+        length: Long,
+        onProgress: ((Long, Long) -> Unit)? = null
+    ): ReadResult {
         val out = ByteArrayOutputStream(length.coerceAtMost(8_000_000L).toInt())
         val buf = ByteArray(8192)
         var remaining = length
+        var lastReport = 0L
         while (remaining > 0) {
             val want = minOf(buf.size.toLong(), remaining).toInt()
             val n = stream.read(buf, 0, want)
             if (n < 0) return ReadResult(out.toByteArray(), complete = false)
             out.write(buf, 0, n)
             remaining -= n
+            // Reported in ~64 KB steps rather than per 8 KB read: the reader redraws a progress line from this, and
+            // a callback per socket read would be hundreds of state writes for one download.
+            val read = length - remaining
+            if (onProgress != null && read - lastReport >= 65_536L) {
+                lastReport = read
+                onProgress(read, length)
+            }
         }
+        onProgress?.invoke(length, length)
         return ReadResult(out.toByteArray(), complete = true)
     }
 
@@ -340,18 +376,17 @@ class MushafArchive(
 
     /** Temp file + rename, so a failed/interrupted write never leaves a partial page/DB. */
     private fun writeAtomically(target: File, bytes: ByteArray): Boolean {
+        var tmp: File? = null
         return try {
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.tmp")
-            FileOutputStream(tmp).use { it.write(bytes) }
-            if (!tmp.renameTo(target)) {
-                tmp.delete()
-                false
-            } else {
-                true
-            }
+            val pending = File.createTempFile("mushaf-", ".tmp", target.parentFile)
+            tmp = pending
+            FileOutputStream(pending).use { it.write(bytes) }
+            pending.renameTo(target)
         } catch (_: Exception) {
             false
+        } finally {
+            tmp?.delete()
         }
     }
 }

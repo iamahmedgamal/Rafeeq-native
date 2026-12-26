@@ -233,6 +233,33 @@ fun TransportPricesView(
                 )
             )
         }
+        // The day on screen is one the publisher has not finished reading (main, 25 Dec): the web says so in red,
+        // and Ahmed's rule is that incomplete data never reads as the whole day. It sits beside the past-day line
+        // and the partial-newest line rather than replacing either - they explain different things, and a day can
+        // be both behind and unfinished. A day the file marks complete says nothing here.
+        val shownComplete = if (mode == "train") {
+            index.trainSets.firstOrNull { it.date == shownDay }?.complete
+        } else {
+            index.busSets.firstOrNull { it.date == shownDay }?.complete
+        }
+        if (shownDay.isNotEmpty() && shownComplete != true) {
+            Muted(
+                TransitServicesChrome.tr(
+                    "داتا يوم {date} لسه ناقصة — مش كل الرحلات اتقرت",
+                    mapOf("date" to DateFormat.dmy(shownDay)),
+                )
+            )
+        }
+        // The newest published day is partial and the section opened on an earlier whole one (main, 25 Dec): say
+        // both days in one line, so nobody reads a 670-row day as if it were the 1424-row one it is not.
+        index.partialNewestBus?.let { (newest, shown) ->
+            Muted(
+                TransitServicesChrome.tr(
+                    "بيانات {new} لسه بتكمل — بتشوف {shown}",
+                    mapOf("new" to DateFormat.dmy(newest), "shown" to DateFormat.dmy(shown)),
+                )
+            )
+        }
         if (mode == "bus" && index.busDayRunning(shownDay)) {
             Muted(TransitServicesChrome.tr("رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم."))
         }
@@ -250,7 +277,7 @@ fun TransportPricesView(
             )
         }
         if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
-        else if (entry != null && rows == null) LoadingState(TransitServicesChrome.tr("جاري تحميل أسعار الخط…"), skeletons = false)
+        else if (entry != null && rows == null) LoadingState(TransitServicesChrome.tr("جارٍ تحميل أسعار الخط…"), skeletons = false)
         if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
         if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)

@@ -158,6 +158,17 @@ object SuggestionQueue {
         return parts.joinToString("_").take(128)
     }
 
+    // A support report may refer to a record the user cannot open. The
+    // manual_ prefix means a human review reference, not a canonical record ID.
+    fun manualTarget(kind: String, label: String): Target {
+        val clean = collapse(label).take(Limits.TARGET_LABEL_MAX)
+        val key = kind.takeIf { it in TARGET_KINDS } ?: "app"
+        return Target(key, if (clean.length >= 2) "manual_" + shortHash("$key|" + clean.lowercase(Locale.ROOT)) else "", clean)
+    }
+
+    fun correctionText(description: String, evidence: String): String =
+        collapse(description) + collapse(evidence).takeIf { it.isNotEmpty() }?.let { " — مصدر أو تفاصيل التحقق: $it" }.orEmpty()
+
     // ---- What the app may send ----
 
     /** The subject of a suggestion: what it is about, and the reference a reviewer can open. */

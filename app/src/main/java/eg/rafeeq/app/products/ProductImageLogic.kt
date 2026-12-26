@@ -92,8 +92,12 @@ object ProductImageLogic {
      */
     fun candidates(gtin: String?, remote: String?, brandMark: String?): List<String> = listOfNotNull(
         bundledBrandLogoPath(remote),
-        brandMark?.takeIf { it.isNotBlank() },
+        brandMark?.takeIf { isBrandMarkPath(it) },
     ).distinct()
+
+    /** Both reviewed artwork directories are logos, not product photographs. */
+    fun isBrandMarkPath(path: String): Boolean =
+        bundledBrandLogoPath(path) != null || path.matches(Regex("marks/[a-zA-Z0-9_.-]+[.]webp"))
 
     /**
      * The letter a row shows when the brand has no bundled mark: the brand's first two letters, and only then the

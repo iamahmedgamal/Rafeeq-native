@@ -131,6 +131,7 @@ class MushafDownloader(
         val lo = from.coerceIn(1, MushafConfig.TOTAL_PAGES)
         val hi = to.coerceIn(lo, MushafConfig.TOTAL_PAGES)
         val total = hi - lo + 1
+        if (shouldContinue?.invoke(lo) == false) return RunResult(0, total, 0, 0, emptyList())
         val probe = source.probePng()
         var done = 0
         var failed = 0
@@ -146,6 +147,7 @@ class MushafDownloader(
             }
             var stored = false
             for (attempt in 1..attempts.coerceIn(1, 3)) {
+                if (shouldContinue?.invoke(page) == false) break
                 if (fetchPage(page, probe).file != null) {
                     stored = true
                     break
@@ -225,11 +227,13 @@ class MushafDownloader(
     }
 
     private fun downloadToFile(url: String, target: File): Boolean {
+        // The temp file is named outside the try so the failure path can remove it (build review, 25 Dec): a
+        // copyTo that broke - connection dropped mid-page - left "${target.name}.tmp" on disk for good.
+        val tmp = File(target.parentFile, "${target.name}.tmp")
         return try {
             val res = http.get(url, timeoutMs = 30_000)
             val stream = res.stream ?: return false
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.tmp")
             stream.use { input ->
                 FileOutputStream(tmp).use { out -> input.copyTo(out) }
             }
@@ -239,6 +243,7 @@ class MushafDownloader(
             }
             true
         } catch (_: Exception) {
+            tmp.delete()
             false
         }
     }

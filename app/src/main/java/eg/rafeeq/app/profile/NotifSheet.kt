@@ -44,18 +44,20 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
 
-val ADHAN_STYLE_OPTIONS = listOf("voice" to HomeProfileChrome.tr("تنبيه صوتي باسم الصلاة"), "silent" to HomeProfileChrome.tr("تنبيه صامت"))
-val APP_TONE_OPTIONS = listOf("default" to HomeProfileChrome.tr("النغمة الافتراضية للموبايل"))
-val PRAYER_ROWS = eg.rafeeq.app.worship.Prayers.KEYS.map { it to HomeProfileChrome.tr(eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it)) }
-val PRAYER_MODE_OPTIONS = listOf("adhan" to HomeProfileChrome.tr("صوت"), "silent" to HomeProfileChrome.tr("صامت"), "off" to HomeProfileChrome.tr("إيقاف"))
+// Getters, not stored vals (build review, 25 Dec, and the same fix HomeTime needed): these six lists carry
+// HomeProfileChrome.tr() calls, and a top-level val is built once when the file is first touched - so every
+// label here stayed in the language the process started in, whatever the person chose afterwards.
+val ADHAN_STYLE_OPTIONS: List<Pair<String, String>> get() = listOf("voice" to HomeProfileChrome.tr("تنبيه صوتي باسم الصلاة"), "silent" to HomeProfileChrome.tr("تنبيه صامت"))
+val PRAYER_ROWS: List<Pair<String, String>> get() = eg.rafeeq.app.worship.Prayers.KEYS.map { it to HomeProfileChrome.tr(eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it)) }
+val PRAYER_MODE_OPTIONS: List<Pair<String, String>> get() = listOf("adhan" to HomeProfileChrome.tr("صوت"), "silent" to HomeProfileChrome.tr("صامت"), "off" to HomeProfileChrome.tr("إيقاف"))
 /** HEALTH_FEATURES is false on this build, so the family advice row is not offered. */
-val SMART_CAT_ROWS = listOf(
+val SMART_CAT_ROWS: List<Triple<String, String, String>> get() = listOf(
     Triple("smartAdhkar", HomeProfileChrome.tr("أذكار الصباح والمساء والنوم والجمعة"), HomeProfileChrome.tr("تذكير يومي بأذكار الصباح والمساء والنوم وسورة الكهف")),
     Triple("smartFasting", HomeProfileChrome.tr("صيام الاثنين والخميس والأيام البيض"), HomeProfileChrome.tr("تذكير ليلة الصيام بفضل صيام التطوع")),
     Triple("smartServices", HomeProfileChrome.tr("تذكيرات المصالح والفواتير والخدمات"), HomeProfileChrome.tr("قراءة العداد وتجديد الأوراق الرسمية")),
     Triple("smartGeneral", HomeProfileChrome.tr("إشعارات عامة وتربوية ودينية"), HomeProfileChrome.tr("رسائل تحفيزية وأدعية مختارة من رفيق")),
 )
-val SMART_MODE_OPTIONS = listOf(
+val SMART_MODE_OPTIONS: List<Triple<String, String, Int>> get() = listOf(
     Triple("sound", HomeProfileChrome.tr("بصوت"), R.drawable.rf_prayer_volume_2),
     Triple("silent", HomeProfileChrome.tr("صامت"), R.drawable.rf_bell_off),
     Triple("off", HomeProfileChrome.tr("إيقاف"), R.drawable.rf_ban),
@@ -66,7 +68,7 @@ object NotifCopy {
     val AUDIO_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
     val TONE_OK get() = HomeProfileChrome.tr("تم تشغيل نغمة الإشعار")
     val TONE_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
-    val PREPARING get() = HomeProfileChrome.tr("جاري تجهيز إشعار تجريبي...")
+    val PREPARING get() = HomeProfileChrome.tr("جارٍ تجهيز إشعار تجريبي...")
     val TEST_FAIL get() = HomeProfileChrome.tr("فشل الاختبار: ")
     val FALLBACK get() = HomeProfileChrome.tr("حاول مرة أخرى.")
     val NO_SCHEDULE get() = HomeProfileChrome.tr("تعذر جدولة الإشعار.")
@@ -456,7 +458,7 @@ fun NotifSheetBody(
         }
 
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).clickable(enabled = !testBusy, role = Role.Button) { actions.testNotification() }.padding(vertical = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-            Text(if (testBusy) HomeProfileChrome.tr("جاري الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
+            Text(if (testBusy) HomeProfileChrome.tr("جارٍ الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
         }
         if (message.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {

@@ -21,6 +21,14 @@ import java.util.TimeZone
  * fixture — and the fixture follows, so the gate compares behaviour rather than a typo.
  * The vendored legacy source still has the old spelling; whoever regenerates these fixtures
  * has to carry this change over, or this note is what the mismatch will point at.
+ *
+ * Third deliberate divergence (main, 2026-12-26): `ayahAudioUrls#4` is an unknown reciter id and
+ * the port returns nothing for it. A regenerated fixture (native/parity/worship/out/js.json,
+ * 25 Dec) instead falls back to Husary's files, which would start playing a reciter the person
+ * never chose. The fallback is NOT adopted: an unknown id keeps returning nothing until someone
+ * can point at the legacy change that introduced the fallback and say why. The tree that produced
+ * that regenerated fixture is not the web repo we have (the code behind these values is not in
+ * `iamahmedgamal/Rafeeq` at all), so the fallback cannot be attributed to a reviewed commit yet.
  */
 class WorshipParityTest {
 
@@ -54,7 +62,27 @@ class WorshipParityTest {
     fun everyLegacyCaseIsCompared() {
         val legacy = legacy()
         val actual = buildResults()
-        assertEquals("case count drifted from the legacy fixture", caseKeys(legacy).size, actual.size)
+        // The retired families' cases are counted out explicitly, not dropped: their names come from
+        // RETIRED_FAMILIES, so the number below is "the legacy cases minus the ones whose Kotlin function no longer
+        // exists", and any other family that stops being compared still changes the count.
+        val retired = caseKeys(legacy).filter { it.substringBefore('#') in RETIRED_FAMILIES }
+        assertEquals("case count drifted from the legacy fixture", caseKeys(legacy).size - retired.size, actual.size)
+    }
+
+    /**
+     * The gate's own guard on the retirement list: what the port stopped comparing must be exactly what the list
+     * says, no more and no less. A family that silently stops emitting fails here; a retired family that starts
+     * emitting again fails here too.
+     */
+    @Test
+    fun onlyTheRetiredFamiliesAreMissing() {
+        val legacyFamilies = caseKeys(legacy()).map { it.substringBefore('#') }.toSet()
+        val actualFamilies = buildResults().keys.map { it.substringBefore('#') }.toSet()
+        assertEquals(
+            "the set of families the port no longer compares must be exactly RETIRED_FAMILIES",
+            RETIRED_FAMILIES.sorted(),
+            (legacyFamilies - actualFamilies).sorted(),
+        )
     }
 
     @Test
@@ -66,6 +94,9 @@ class WorshipParityTest {
         // type that carried it; the two mean the same thing here and the app is not asked to change.
         fun norm(v: String) = if (v == "null") "" else v
         for (key in caseKeys(legacy)) {
+            // Retired families are not compared - their Kotlin function was deleted - and onlyTheRetiredFamiliesAre
+            // Missing holds that list to account. Every other key is compared, always.
+            if (key.substringBefore('#') in RETIRED_FAMILIES) continue
             val expected = legacy.optString(key)
             val got = actual[key] ?: "<missing>"
             if (norm(got) != norm(expected)) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"

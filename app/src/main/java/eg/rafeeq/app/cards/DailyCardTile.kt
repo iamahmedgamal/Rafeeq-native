@@ -2,11 +2,11 @@ package eg.rafeeq.app.cards
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,14 +26,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.calmCard
 import eg.rafeeq.app.ui.theme.calmCardAccent
-import eg.rafeeq.app.ui.theme.calmCardMuted
-import eg.rafeeq.app.ui.theme.calmCardText
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
@@ -70,22 +67,23 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             // رفيق and its attribution says so; a mark in the corner adds a second voice to a card that is meant to
             // be the text, not the app.
         }
-        Spacer(Modifier.height(4.dp))
-        // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
-        // broken dua. The card grows; the attribution below keeps its own lines.
-        Text(card.title, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = p.calmCardText)
-        Spacer(Modifier.height(4.dp))
-        Text(card.body, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.calmCardText)
+        Spacer(Modifier.height(6.dp))
+        // الكارت نفسه بيتعرض كصورة تصميم (أحمد، 2026-12-23): العنوان والنص وسطر المصدر
+        // واللوجو كلهم جوه الرسم، فمفيش نص مكرر تحته. الرسم شغال أوفلاين ومش بيحمّل صورة.
+        // The art's corners take the card's own radius, not the row's (main, 25 Dec, from the independent review,
+        // item 13): a row radius inside a card radius read as a rectangle dropped into a card - the two edges were
+        // different shapes in the same frame. One radius family, one shape.
+        DailyCardArt.CardArt(card, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(RafeeqRadius.card)))
         Spacer(Modifier.height(12.dp))
         Row(
             Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                fontWeight = FontWeight.Medium, color = p.calmCardMuted,
-                modifier = Modifier.weight(1f),
-            )
+            // سطر المصدر بقى جوه الرسم، فالنص ده بيفضل بس لو مفيش رسم… وهو دايماً موجود،
+            // فبنحتفظ بالمساحة لزر المشاركة.
+            // The button sits on the card's START edge (main, 25 Dec, item 13): a weight(1f) spacer ahead of it
+            // pushed it to the far end and left a third of the row empty beside it, so «مشاركة» read as a control
+            // that had floated away from the card it belongs to.
             if (onShare != null) {
                 Row(
                     Modifier.clip(RoundedCornerShape(50))

@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-23-24-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مرسى علم",
+  "destination": "القصير",
+  "originAr": "مرسى علم",
+  "destinationAr": "القصير",
+  "stopsAr": [
+   "مرسى علم",
+   "القصير"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=23&to=24&tripDate=25/12/2026",
+  "startFrom": 185,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ }
+]

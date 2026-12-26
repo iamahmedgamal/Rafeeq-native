@@ -16,7 +16,9 @@ import eg.rafeeq.app.pro.billing.PurchaseOutcome
 import eg.rafeeq.app.ui.kit.rememberProState
 
 /** Adapter: the wall sells through the same Play gateway as the paywall, never a dead card. */
-private class WallPlayBilling(
+// internal, not private (main, 24 Dec): the account screen's SubscriptionCard is the second place a Play purchase
+// can start, and it was mounted with NoPlayBilling - so the card told a Play user the subscription was not open.
+internal class WallPlayBilling(
     private val gateway: PlayBillingGateway,
     private val verifier: HttpPlayVerifier,
     private val accountId: () -> String?,

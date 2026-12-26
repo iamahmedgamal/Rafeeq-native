@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_radio_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="locale"
+    android:background="@drawable/rafeeq_widget_radio_surface"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+            android:id="@+id/widget_radio_live"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/rafeeq_widget_live_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:visibility="gone">
+
+            <!-- An ImageView, not a bare View: RemoteViews only inflates a known set of views, and a plain
+                 View made the whole preview fail to load ("Can't load widget"). -->
+            <ImageView
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/rafeeq_widget_live_dot" />
+
+            <TextView
+                style="@style/RafeeqWidgetTextBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:id="@+id/widget_radio_live_label"
+                android:text="@string/widget_radio_live"
+                android:textColor="@color/widget_accent"
+                android:textSize="11sp" />
+        </LinearLayout>
+    <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_radio_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="13sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            style="@style/RafeeqWidgetTextBold"
+            android:id="@+id/widget_radio_main"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="24sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textStyle="bold" />
+        <TextView
+        style="@style/RafeeqWidgetTextBold"
+        android:id="@+id/widget_radio_btn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/rafeeq_widget_action_circle"
+        android:contentDescription="@string/widget_radio_play"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="▶"
+        android:textColor="@color/widget_action_ink"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_radio_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    <ProgressBar
+            android:id="@+id/widget_radio_progress"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:max="1000"
+            android:progressDrawable="@drawable/rafeeq_widget_progress" />
+</LinearLayout>

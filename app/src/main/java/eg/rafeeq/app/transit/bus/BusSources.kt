@@ -43,8 +43,8 @@ class BusSourcesProvider(
         }
         priceSource?.let { BusFallback.snapshotMeta(it) }?.let { (travelDate, fetchedAt) ->
             entries += SourceEntry(
-                titleAr = TransitServicesChrome.tr("أتوبيسات بين المدن — عينة أسعار محفوظة"),
-                detailAr = TransitServicesChrome.tr("عينة ليوم {date}، اتقرت {read} — أسعار بداية مش ثابتة، ومش مقاعد حية", mapOf("date" to travelDate, "read" to fetchedAt)),
+                titleAr = TransitServicesChrome.tr("أتوبيسات بين المدن — أسعار محفوظة"),
+                detailAr = TransitServicesChrome.tr("أسعار ليوم {date}، اتقرت {read} — أسعار بداية مش ثابتة، ومش مقاعد حية", mapOf("date" to travelDate, "read" to fetchedAt)),
                 url = null,
                 readAt = null,
                 datasetCheckedAt = fetchedAt,

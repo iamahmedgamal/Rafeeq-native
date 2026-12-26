@@ -82,6 +82,7 @@ class GoBusLiveSweepTest {
             listOf(row(3497474, 22194390, "23:00", seats = 10, total = 13, price = 390)),
             "عبد المنعم رياض",
             "سيدي جابر",
+            LocalDate.of(2026, 12, 15),
         )
         assertEquals(1, trips.size)
         val trip = trips.first()

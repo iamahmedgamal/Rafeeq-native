@@ -25,6 +25,24 @@ object BusDepartureIndex {
             .toSortedMap()
             .map { (hour, count) -> BusDepartureHour(hour, count) }
 
+    /** An unavailable selection must never hide the only controls that could clear it. */
+    fun visibleHour(requested: Int?, hours: List<BusDepartureHour>): Int? =
+        requested?.takeIf { hours.size > 1 && hours.any { h -> h.hour == it } }
+
+    /** One left-to-right isolation for the complete clock range; no ambiguous count or reversed number. */
+    fun hourLabel(hour: Int): String {
+        require(hour in 0..23)
+        val h = hour.toString().padStart(2, '0')
+        return "\u2066$h:00–$h:59\u2069"
+    }
+
+    /** Preserve published class spelling; only isolate Latin-only labels from surrounding RTL text. */
+    fun isolateLatinLabel(label: String): String =
+        if (label.any { it in 'A'..'Z' || it in 'a'..'z' } &&
+            label.none { Character.getDirectionality(it) == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
+                Character.getDirectionality(it) == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC })
+            "\u2066$label\u2069" else label
+
     /** The positions of the trips that leave in [hour]; timeless rows never match an hour. */
     fun positionsInHour(departAt: List<String?>, hour: Int): List<Int> =
         departAt.indices.filter { minutesOfDay(departAt[it])?.div(60) == hour }

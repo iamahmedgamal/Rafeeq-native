@@ -27,6 +27,20 @@ object LucidePaths {
         "M 9.41 16.4a 1.4 1.4 0 1 0 2.8 0a 1.4 1.4 0 1 0 -2.8 0M 15.81 16.4a 1.4 1.4 0 1 0 2.8 0a 1.4 1.4 0 1 0 -2.8 0",
         "M 5.71 19.2h 13.6",
     )
+    /** Transport: a bus, not a train (Ahmed, 24 Dec, D4-10). The section is metro, buses and trains together, and
+     *  the train read as one operator's mark. Path data is the approved family's own (`rf_transport_bus`), stroke
+     *  and caps identical to the rest of the bar. */
+    val bus: List<String> = listOf(
+        "M3 7 Q3 4.5 5.5 4.5 H19 Q21 4.5 21 7 V16 H3 Z M3 12 H21 M7 16 V12 M15 5 V12 M21 9 H17",
+        "M 5 18.4 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 Z",
+        "M 15 18.4 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 Z",
+    )
+    /** Prayer: the crescent, not an open book (Ahmed, 24 Dec, D4-10). A book said "reading", and the mushaf already
+     *  has its own screen; the moon is the prayer mark in the same family (`rf_prayer_moon`). */
+    val moon: List<String> = listOf(
+        "M19.8 15.8 A8.8 8.8 0 0 1 8.2 4.2 A8.8 8.8 0 1 0 19.8 15.8 Z",
+        "M17.6 3 L18.4 5.5 L21 6.3 L18.4 7.1 L17.6 9.6 L16.8 7.1 L14.3 6.3 L16.8 5.5 Z",
+    )
     val book_open: List<String> = listOf(
         "M 12.005 6.025Q 7.005 2.525 3.005 5.025V 19.025Q 7.005 16.525 12.005 20.025Q 17.005 16.525 21.005 19.025V 5.025Q 17.005 2.525 12.005 6.025ZM 12.005 6.025V 20.025M 6.005 8.525Q 8.005 8.025 9.505 9.025M 6.005 12.025Q 8.005 11.525 9.505 12.525M 14.505 9.025Q 16.005 8.025 18.005 8.525M 14.505 12.525Q 16.005 11.525 18.005 12.025",
     )

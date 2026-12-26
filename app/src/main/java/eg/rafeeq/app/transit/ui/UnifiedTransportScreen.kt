@@ -1,6 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.kit.RfTextAction
 import androidx.compose.foundation.background
@@ -33,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -52,6 +55,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -64,8 +68,10 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.unified.DepartureOrigin
+import eg.rafeeq.app.transit.unified.UnifiedCommercialFreshness
 import eg.rafeeq.app.transit.unified.UnifiedBooking
 import eg.rafeeq.app.transit.unified.UnifiedDeparture
+import eg.rafeeq.app.transit.unified.UnifiedResultOrder
 import eg.rafeeq.app.transit.unified.UnifiedMode
 import eg.rafeeq.app.transit.unified.UnifiedOperatorResult
 import eg.rafeeq.app.transit.unified.UnifiedOperatorStatus
@@ -245,6 +251,15 @@ private fun UnifiedTransportContent(
         mutableStateOf(false)
     }
 
+    // The three chips above the results (main, 24 Dec): the date the search is for, a departure time floor, and the
+    // one order the list is sorted by. -1 is "any time", the same sentinel the intercity board uses, so the state
+    // survives a save and a restore without a nullable Int in rememberSaveable.
+    var sortMode by rememberSaveable { mutableStateOf(UnifiedResultOrder.Mode.Nearest) }
+    var departAfter by rememberSaveable { mutableStateOf(-1) }
+    var availableOnly by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
+    val afterMinutes = departAfter.takeIf { it >= 0 }
+
     var request by remember(engine) {
         mutableStateOf<UnifiedScreenRequest?>(null)
     }
@@ -255,6 +270,12 @@ private fun UnifiedTransportContent(
 
     var collectionFailed by remember(engine) {
         mutableStateOf(false)
+    }
+
+    // Said in words when the keyboard's ✓ was pressed on half a query (main, 25 Dec, item 4): the field that is
+    // still empty, named, instead of an empty result that looks like «no trips».
+    var emptyFieldNotice by remember(engine) {
+        mutableStateOf<String?>(null)
     }
 
     val listState = rememberLazyListState()
@@ -270,6 +291,18 @@ private fun UnifiedTransportContent(
     }
 
     fun submitSearch() {
+        // The keyboard's ✓ is the system's, not ours - it cannot be greyed out (main, 25 Dec, from the 48-shot
+        // review, item 4). What we can do is refuse to search on half a query: with either field blank nothing is
+        // submitted, and the screen says which one is missing instead of opening an empty result.
+        if (fromText.isBlank() || toText.isBlank()) {
+            emptyFieldNotice = if (fromText.isBlank()) {
+                unifiedTr("اكتب محطة القيام الأول")
+            } else {
+                unifiedTr("اكتب محطة الوصول الأول")
+            }
+            return
+        }
+        emptyFieldNotice = null
         result = null
         collectionFailed = false
 
@@ -302,8 +335,7 @@ private fun UnifiedTransportContent(
      * LaunchedEffect cancels the previous Flow collection on a
      * changed request, without waiting for every operator to answer.
      *
-     * Each emission replaces the previous presentation snapshot.
-     * There is no UI-side merging, ordering or filtering.
+     * Each emission replaces the previous presentation snapshot; availability filtering below is presentation-only.
      */
     LaunchedEffect(engine, request) {
         val active = request ?: return@LaunchedEffect
@@ -328,6 +360,40 @@ private fun UnifiedTransportContent(
     }
 
     val snapshot = result
+    // Expire using a local clock only; no network refresh and no background collector.
+    var showAt by remember(snapshot) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(snapshot) {
+        while (snapshot != null) {
+            val now = Instant.now()
+            showAt = now
+            val next = snapshot.departures.asSequence()
+                .filter { UnifiedCommercialFreshness.isCurrent(it, now) }
+                .mapNotNull { it.readAt?.plusSeconds(UnifiedCommercialFreshness.MAX_AGE_SECONDS) }
+                .minOrNull() ?: break
+            kotlinx.coroutines.delay(java.time.Duration.between(now, next).toMillis().coerceAtLeast(1))
+        }
+    }
+    val currentDepartures = remember(snapshot, showAt) {
+        snapshot?.departures.orEmpty().map { UnifiedCommercialFreshness.forDisplay(it, showAt) }
+    }
+
+    // The one order and the departure-time floor (main, 24 Dec). Computed here, above the LazyColumn: its item scope
+    // is not a composable context, so a remember inside items() does not compile.
+    val orderedDepartures = remember(currentDepartures, showAt, availableOnly, afterMinutes, sortMode) {
+            UnifiedResultOrder.apply(
+                rows = if (availableOnly) currentDepartures.filter {
+                     UnifiedCommercialFreshness.isConfirmedAvailable(it, showAt)
+                 } else currentDepartures,
+                after = afterMinutes,
+                mode = sortMode,
+                keys = UnifiedResultOrder.Keys(
+                    minutesOfDay = { d -> d.departure?.let { it.hour * 60 + it.minute } },
+                    durationMinutes = { d -> d.durationMinutes },
+                    fare = { d -> d.fareEgp },
+                    operator = { d -> d.operatorNameAr },
+                ),
+            )
+    }
     val submitted = request != null
 
     LazyColumn(
@@ -386,6 +452,26 @@ private fun UnifiedTransportContent(
                     submitSearch()
                 },
             )
+            emptyFieldNotice?.let { notice ->
+                Text(
+                    notice,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                    fontSize = RafeeqType.caption,
+                    color = LocalRafeeq.current.danger,
+                )
+            }
+        }
+
+        item(key = "door-to-door-journey") {
+            DoorToDoorJourney(selectedDate, orderedDepartures) { station ->
+                clearSearch()
+                fromText = station
+                fromIsStop = true
+            }
+        }
+
+        item(key = "local-access-legs") {
+            LocalAccessLegs()
         }
 
         if (!submitted) {
@@ -416,6 +502,22 @@ private fun UnifiedTransportContent(
                     result = snapshot,
                     collectionFailed = collectionFailed,
                 )
+            }
+
+            item(key = "unified-filters") {
+                UnifiedFilterRow(
+                    dateLabel = DateFormat.travelDay(selectedDate, LocalDate.now(CAIRO_ZONE)),
+                    onDateClick = { showDatePicker = true },
+                    afterMinutes = afterMinutes,
+                    onAfterClick = { showTimePicker = true },
+                    mode = sortMode,
+                    availableOnly = availableOnly,
+                    onAvailableClick = { availableOnly = !availableOnly },
+                    onModeSelected = { sortMode = it },
+                )
+                if (sortMode == UnifiedResultOrder.Mode.Balanced) {
+                    UnifiedMutedText(unifiedTr("التوازن بين السعر والمدة المعلنين بالتساوي؛ الرحلات ببيانات ناقصة في الآخر."))
+                }
             }
 
             /*
@@ -462,13 +564,13 @@ private fun UnifiedTransportContent(
             }
 
             /*
-             * Direct projection of the engine's list.
-             *
-             * No sortedBy, filter, distinctBy, grouping, fare
-             * arithmetic, availability inference or source lookup.
+             * The engine's list, ordered by the one rule in UnifiedResultOrder (main, 24 Dec) and filtered by the
+             * departure-time floor the chip sets. That object replaced the copy inside UnifiedDepartures.kt, which
+             * nothing called. Still no distinctBy, grouping, fare arithmetic, availability inference or source
+             * lookup: the rows are the engine's rows, only their order and the time floor are the screen's.
              */
             items(
-                items = snapshot.departures,
+                items = orderedDepartures,
                 key = { departure ->
                     "unified-trip:${departure.id}"
                 },
@@ -483,7 +585,24 @@ private fun UnifiedTransportContent(
                 ) {
                     UnifiedDepartureCard(
                         departure = departure,
+                        commercialExpired = departure.origin == DepartureOrigin.LIVE &&
+                            !UnifiedCommercialFreshness.isCurrent(departure, showAt),
                     )
+                }
+            }
+
+            if (snapshot.hasDepartures && orderedDepartures.isEmpty()) {
+                item(key = "unified-filter-empty") {
+                    RfCard {
+                        if (availableOnly) {
+                            UnifiedMutedText(unifiedTr("مفيش رحلات معروضة للبيع بالاختيارات دي"))
+                            UnifiedMutedText(unifiedTr("التوافر غير مؤكد — مش معناه إن التذاكر نفدت"))
+                            RfButtonSecondary(unifiedTr("الكل"), onClick = { availableOnly = false })
+                        } else {
+                            UnifiedMutedText(unifiedTr("مفيش رحلات بعد الوقت اللي اخترته."))
+                        }
+                        if (departAfter >= 0) RfButtonSecondary(unifiedTr("أي وقت"), onClick = { departAfter = -1 })
+                    }
                 }
             }
 
@@ -540,6 +659,32 @@ private fun UnifiedTransportContent(
                 }
             }
         }
+    }
+
+    if (showTimePicker) {
+        val timeState = rememberTimePickerState(
+            initialHour = (afterMinutes ?: (8 * 60)) / 60,
+            initialMinute = (afterMinutes ?: (8 * 60)) % 60,
+            is24Hour = true,
+        )
+        // A picker is not a confirmation: the app's own panel, the same one the intercity board opens (main, 22 Dec).
+        eg.rafeeq.app.ui.kit.RfPickerDialog(
+            open = showTimePicker,
+            title = unifiedTr("القيام بعد"),
+            onDismiss = { showTimePicker = false },
+            content = { TimePicker(state = timeState) },
+            actions = {
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("اختار"), {
+                    departAfter = timeState.hour * 60 + timeState.minute
+                    showTimePicker = false
+                })
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("أي وقت"), {
+                    departAfter = -1
+                    showTimePicker = false
+                })
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("إلغاء"), { showTimePicker = false })
+            },
+        )
     }
 
     if (showDatePicker) {
@@ -680,6 +825,8 @@ private fun UnifiedSearchForm(
                 isStop = fromIsStop,
                 onTextChanged = onFromChanged,
                 onKindChanged = onFromKindChanged,
+                onPick = { picked -> onFromChanged(picked); if (toText.isNotBlank()) onSearch() },
+                imeAction = androidx.compose.ui.text.input.ImeAction.Next,
             )
 
             Row(
@@ -696,6 +843,11 @@ private fun UnifiedSearchForm(
 
                 TransitSwapButton(
                     unifiedTr("بدّل القيام والوصول"),
+                    // Nothing to swap while both fields are empty (Gemini's 48-shot review, item 12): a lit round
+                    // button over two empty fields promises an action that does nothing.
+                    // Both fields, not either (main, 25 Dec): with one side empty there is nothing to swap, and a
+                    // lit round button over an empty field promises an action that does nothing.
+                    enabled = fromText.isNotBlank() && toText.isNotBlank(),
                 ) {
                     onSwap()
                 }
@@ -712,6 +864,8 @@ private fun UnifiedSearchForm(
                 isStop = toIsStop,
                 onTextChanged = onToChanged,
                 onKindChanged = onToKindChanged,
+                onPick = { picked -> onToChanged(picked); if (fromText.isNotBlank()) onSearch() },
+                imeAction = androidx.compose.ui.text.input.ImeAction.Search,
             )
 
             Row(
@@ -788,7 +942,7 @@ private fun UnifiedSearchForm(
                         if (hasBothInputs) {
                             p.brand
                         } else {
-                            p.night2
+                            p.actionSoft
                         },
                     )
                     .then(
@@ -836,6 +990,8 @@ private fun UnifiedPlaceField(
     isStop: Boolean,
     onTextChanged: (String) -> Unit,
     onKindChanged: (Boolean) -> Unit,
+    onPick: ((String) -> Unit)? = null,
+    imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Done,
 ) {
     val p = LocalRafeeq.current
 
@@ -854,7 +1010,46 @@ private fun UnifiedPlaceField(
             label = label,
             placeholder = if (isStop) unifiedTr("اسم المحطة") else unifiedTr("اسم المدينة"),
             singleLine = true,
+            // «منين؟» sends the person to «رايح فين؟» and «رايح فين؟» runs the search (Gemini's 48-shot review,
+            // item 5): both fields used to say «تم», which closed the keyboard on a form that was not finished.
+            // autoCorrect off (Gemini's 48-shot review, item 5): the field takes station and city names, and the
+            // keyboard was correcting «Shobra» to «Shoves». The parameter is `autoCorrect` because this project
+            // sits on compose-bom 2024.06.00 (Foundation 1.6.8), where `autoCorrectEnabled` does not exist yet.
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                imeAction = imeAction,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                autoCorrect = false,
+            ),
         )
+
+        // Suggestions come from the bundled station catalogue and nowhere else (main, 24 Dec): two letters
+        // minimum, six at most, names that begin with the typed letters first. Nothing is remembered or sent
+        // anywhere, and an empty result hides the list instead of saying «no results» above the keyboard.
+        if (isStop) {
+            val suggestions = eg.rafeeq.trains.EnrStations.suggest(text)
+            if (suggestions.isNotEmpty()) {
+                RfCard {
+                    Column(Modifier.fillMaxWidth()) {
+                        suggestions.forEach { station ->
+                            Text(
+                                station.ar,
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable(role = Role.Button) {
+                                        if (onPick != null) onPick(station.ar) else onTextChanged(station.ar)
+                                    }
+                                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                color = p.onCardText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1033,7 +1228,7 @@ private fun UnifiedOperatorStateRow(
 
     val statusLabel = when (operator.status) {
         UnifiedOperatorStatus.LOADING ->
-            unifiedTr("جاري البحث")
+            unifiedTr("جارٍ البحث")
 
         UnifiedOperatorStatus.RESULTS ->
             unifiedTr("وصلت الرحلات")
@@ -1168,6 +1363,7 @@ private fun UnifiedOperatorStateRow(
 @Composable
 private fun UnifiedDepartureCard(
     departure: UnifiedDeparture,
+    commercialExpired: Boolean,
 ) {
     val p = LocalRafeeq.current
     val uri = LocalUriHandler.current
@@ -1321,7 +1517,8 @@ private fun UnifiedDepartureCard(
              */
             if (
                 departure.fareEgp != null ||
-                departure.seats != UnifiedSeats.Unknown
+                departure.seats != UnifiedSeats.Unknown ||
+                (departure.origin == DepartureOrigin.LIVE && !commercialExpired)
             ) {
                 HorizontalDivider(
                     color = p.dividerLine,
@@ -1350,7 +1547,9 @@ private fun UnifiedDepartureCard(
                 }
             }
 
-            if (
+            if (commercialExpired) {
+                UnifiedMutedText(unifiedTr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
+            } else if (
                 departure.origin ==
                 DepartureOrigin.TIMETABLE
             ) {
@@ -1602,8 +1801,8 @@ private fun UnifiedSeatLabel(
         }
 
         UnifiedSeats.Unknown -> {
-            // Unknown is neither zero nor sold out.
-            // No seat badge or invented availability.
+            // Unknown is neither zero nor sold out. Do not imply inventory was omitted by the UI.
+            UnifiedNoticePill(text = unifiedTr("التوافر غير مؤكد"))
         }
     }
 }
@@ -1721,4 +1920,55 @@ private fun UnifiedMutedText(
         lineHeight = RafeeqType.lineHeight(RafeeqType.label),
         modifier = modifier,
     )
+}
+
+/**
+ * The three chips above the results (main, 24 Dec): the travel day, the departure-time floor, and the one order the
+ * list is sorted by. They control the trips list and nothing else - the eight section tiles are not filters.
+ *
+ * The date is display, not a second picker: the value comes from the screen's own date and the chip opens the picker
+ * the screen already has. The fourth option is explicitly a price/duration tradeoff, not a claim of universally best.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnifiedFilterRow(
+    dateLabel: String,
+    onDateClick: () -> Unit,
+    afterMinutes: Int?,
+    onAfterClick: () -> Unit,
+    mode: UnifiedResultOrder.Mode,
+    availableOnly: Boolean,
+    onAvailableClick: () -> Unit,
+    onModeSelected: (UnifiedResultOrder.Mode) -> Unit,
+) {
+    var sortOpen by rememberSaveable { mutableStateOf(false) }
+    fun label(value: UnifiedResultOrder.Mode) = when (value) {
+        UnifiedResultOrder.Mode.Fastest -> unifiedTr("الترتيب: الأسرع")
+        UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الترتيب: الأرخص")
+        UnifiedResultOrder.Mode.Nearest -> unifiedTr("الترتيب: الأقرب في المغادرة")
+        UnifiedResultOrder.Mode.Balanced -> unifiedTr("الترتيب: توازن السعر والمدة")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            eg.rafeeq.app.ui.kit.RfFilterValue(text = dateLabel, onClick = onDateClick)
+            eg.rafeeq.app.ui.kit.RfFilterValue(
+                text = eg.rafeeq.app.transit.DepartAfterText.label(afterMinutes) {
+                    UnifiedResultOrder.clockLabel(it)
+                },
+                onClick = onAfterClick,
+            )
+            eg.rafeeq.app.ui.kit.RfFilterValue(text = label(mode), onClick = { sortOpen = !sortOpen })
+            RfChip(text = unifiedTr("المتاح بس"), selected = availableOnly, onClick = onAvailableClick)
+        }
+        if (sortOpen) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                UnifiedResultOrder.Mode.values().forEach { option ->
+                    RfChip(label(option), selected = option == mode, onClick = {
+                        onModeSelected(option)
+                        sortOpen = false
+                    })
+                }
+            }
+        }
+    }
 }

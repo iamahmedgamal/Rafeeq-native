@@ -89,6 +89,7 @@ object SyncOwner {
     const val OWNER_KEY = "rfq_sync_owner_uid_v1"
 
     /** Returns true when the account changed and meta was reset. */
+    @Synchronized
     fun bind(store: KeyValueStore, uid: String?): Boolean {
         if (uid.isNullOrBlank()) return false
         val previous = store.get(OWNER_KEY)

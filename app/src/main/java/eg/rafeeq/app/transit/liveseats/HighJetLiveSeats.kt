@@ -72,6 +72,8 @@ object HighJetLiveNormalizers {
         for (raw in rows) {
             val row = lsMap(raw) ?: continue
             val status = lsText(row["status"])
+            // Like the primary board, require the trip's own published day. A request parameter is not a receipt.
+            if (lsText(row["trip_date"]).take(10) != date.toString()) continue
             if (status.isNotEmpty() && !status.equals("scheduled", ignoreCase = true)) continue
             val seats = lsSeats(row["available_seats"])
             val departTime = lsText(row["departure_time"])

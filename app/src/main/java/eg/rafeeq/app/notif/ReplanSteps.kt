@@ -19,7 +19,23 @@ object ReplanSteps {
     fun <T> attempt(block: () -> T): Attempt<T> = try {
         Attempt(block(), "")
     } catch (e: Exception) {
-        Attempt(null, reason(e))
+        Attempt(null, reason(e), displayReason(e))
+    }
+
+    /**
+     * The same failure in words a person can read (review, 25 Dec): «تنبيهات الصلاة» printed
+     * «الجدولة فشلت: IllegalStateException: 1 prayer alarms failed to schedule» - a class name and an English
+     * sentence inside an Arabic line. [reason] stays the technical form for the log; this is the only form that
+     * is written where a screen reads it, and it never carries a class name or English.
+     */
+    fun displayReason(e: Throwable): String = when (e) {
+        is PrayerAlarmsNotScheduled -> eg.rafeeq.app.i18n.WorshipChrome.tr(
+            "مقدرناش نضبط {n} منبه من منبهات الصلاة.", mapOf("n" to e.failed.toString()),
+        )
+        is SecurityException -> eg.rafeeq.app.i18n.WorshipChrome.tr("التطبيق مش مسموح له يضبط المنبهات.")
+        is java.time.DateTimeException -> eg.rafeeq.app.i18n.WorshipChrome.tr("تاريخ الصلاة محسوب غلط.")
+        is IllegalArgumentException -> eg.rafeeq.app.i18n.WorshipChrome.tr("بيانات الجدولة مش مكتملة.")
+        else -> eg.rafeeq.app.i18n.WorshipChrome.tr("حصل خطأ غير متوقع في جدولة التنبيهات.")
     }
 
     /**
@@ -33,7 +49,7 @@ object ReplanSteps {
     /** [attempt], for a step whose result is thrown away. */
     fun run(block: () -> Unit): String = attempt(block).failure
 
-    data class Attempt<T>(val value: T?, val failure: String) {
+    data class Attempt<T>(val value: T?, val failure: String, val display: String = failure) {
         val ok: Boolean get() = failure.isEmpty()
     }
 

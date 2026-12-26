@@ -7,10 +7,10 @@ import eg.rafeeq.app.transit.bus.BusTripsResult
 import eg.rafeeq.app.transit.bus.availability
 import eg.rafeeq.trains.BusAvailability
 import eg.rafeeq.trains.CAIRO_ZONE
-import eg.rafeeq.trains.ClassAvailability
+import eg.rafeeq.trains.TrainBoardSeatKind
 import eg.rafeeq.trains.EnrEndpoints
 import eg.rafeeq.trains.Train
-import eg.rafeeq.trains.availability
+import eg.rafeeq.trains.boardSeats
 import eg.rafeeq.trains.displayAr
 import java.time.Instant
 import java.time.LocalDateTime
@@ -41,30 +41,15 @@ object UnifiedMerge {
     private fun validFare(value: Double?): Double? =
         value?.takeIf { it.isFinite() && it >= 0.0 }
 
+    /** Reuse the exact booking-evidence decision of the dedicated trains tab (requires train-seats patch). */
     fun railSeats(train: Train): UnifiedSeats {
-        if (!train.onSale || train.classes.isEmpty()) {
-            return UnifiedSeats.Unknown
+        val evidence = boardSeats(train, "", true)
+        return when (evidence.kind) {
+            TrainBoardSeatKind.AVAILABLE -> evidence.count?.takeIf { it > 0 }?.let { UnifiedSeats.Count(it) } ?: UnifiedSeats.Unknown
+            TrainBoardSeatKind.SOLD_OUT -> UnifiedSeats.SoldOut
+            TrainBoardSeatKind.COUNTER_ZERO -> UnifiedSeats.CounterZero
+            TrainBoardSeatKind.UNKNOWN -> UnifiedSeats.Unknown
         }
-
-        if (train.classes.all {
-                it.availability() == ClassAvailability.SOLD_OUT
-            }
-        ) {
-            return UnifiedSeats.SoldOut
-        }
-
-        if (train.totalSeats > 0) {
-            return UnifiedSeats.Count(train.totalSeats)
-        }
-
-        if (train.classes.any {
-                it.availability() == ClassAvailability.COUNTER_ZERO
-            }
-        ) {
-            return UnifiedSeats.CounterZero
-        }
-
-        return UnifiedSeats.Unknown
     }
 
     fun busSeats(trip: BusTrip): UnifiedSeats =

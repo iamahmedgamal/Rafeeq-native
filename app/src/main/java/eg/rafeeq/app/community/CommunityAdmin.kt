@@ -22,7 +22,9 @@ object CommunityAdmin {
 
     /** True when this account may use the official identity and the moderation tools. */
     fun isAdmin(user: AuthUser?): Boolean {
-        val email = user?.email?.trim()?.lowercase() ?: return false
+        // Locale.ROOT, not the device default (Gemini review, 24 Dec): in a Turkish locale «GMAIL» lowercases to
+        // «gmaıl» and the admin would lose the official identity and the moderation tools on their own phone.
+        val email = user?.email?.trim()?.lowercase(java.util.Locale.ROOT) ?: return false
         return user.emailVerified && email in emails
     }
 }

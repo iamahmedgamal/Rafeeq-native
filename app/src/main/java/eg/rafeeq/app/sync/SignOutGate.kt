@@ -10,9 +10,9 @@ package eg.rafeeq.app.sync
  * It never refuses: a person who wants to leave an account may leave, even when the account is unreachable. It says what
  * will be lost and lets them decide.
  *
- * - null report or any FAILED: something on this phone is not on the account. Warn.
- * - every UNAVAILABLE: there is no sync lane at all (a build with no Firebase config). Nothing to lose: proceed.
- * - some UNAVAILABLE: the pass lost its identity half way. Warn.
+ * - null report, any FAILED or SKIPPED_TOO_LARGE: something on this phone may not be on the account. Warn.
+ * - UNAVAILABLE on a configured backend: an identity was lost or could not be checked. Warn.
+ * - all UNAVAILABLE on an explicitly unconfigured backend: there is no sync lane; proceed.
  */
 object SignOutGate {
     /** Go ahead, or say what will be lost and let the person decide. Never "you may not". */
@@ -22,11 +22,9 @@ object SignOutGate {
         if (report == null) return Answer.WARN
         val outcomes = report.outcomes.values
         if (outcomes.isEmpty()) return Answer.WARN
-        if (outcomes.any { it == SyncAction.FAILED }) return Answer.WARN
+        if (outcomes.any { it == SyncAction.FAILED || it == SyncAction.SKIPPED_TOO_LARGE }) return Answer.WARN
         val unavailable = outcomes.count { it == SyncAction.UNAVAILABLE }
-        // Every document unavailable: there is no sync lane in this build, so there is nothing to lose and nothing to
-        // wait for. Some of them: the pass lost its identity half way, which is worth a warning.
-        if (unavailable == 0 || unavailable == outcomes.size) return Answer.PROCEED
+        if (unavailable == 0 || (unavailable == outcomes.size && !report.syncConfigured)) return Answer.PROCEED
         return Answer.WARN
     }
 }

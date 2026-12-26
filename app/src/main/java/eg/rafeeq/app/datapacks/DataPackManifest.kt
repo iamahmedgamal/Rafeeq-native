@@ -1,6 +1,8 @@
 package eg.rafeeq.app.datapacks
 
 import java.security.MessageDigest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Versioned data packs (Ahmed data direction, 2026-12-11): base data ships
@@ -28,6 +30,12 @@ data class DataManifest(
     val generatedAt: String,
     val packs: List<PackEntry>,
 )
+
+/** Serializes the stamp check, fetch, install and final retry stamp as one suspendable operation. */
+internal class DataPackCheckGate {
+    private val mutex = Mutex()
+    suspend fun <T> run(block: suspend () -> T): T = mutex.withLock { block() }
+}
 
 object DataPackLogic {
 

@@ -61,9 +61,9 @@ object BusStationExpansion {
         // none under that name, the city place itself is still the honest answer (never an invented station).
         // A Super Jet city place carries no Distribusion city code, so `picked.isCity` is false for a city only
         // Super Jet serves — its own id prefix is what says "this is a city, not a station".
-        val ownIsOnlyACityId = own.isNotEmpty() && own.all { it.id.startsWith("sj-city:") }
-        if (operatorId in CITY_ID_NOT_SEARCHABLE && (picked.isCity || ownIsOnlyACityId)) {
-            return byRegion.ifEmpty { own.take(cap) }
+        val ownIsACityId = own.any { it.id.startsWith("sj-city:") }
+        if (operatorId in CITY_ID_NOT_SEARCHABLE && (picked.isCity || ownIsACityId)) {
+            return (byRegion + own.filter { it.id.startsWith("sj-station:") }).distinctBy { it.id }.take(cap)
         }
         if (own.isNotEmpty()) return own.take(cap)
         return byRegion

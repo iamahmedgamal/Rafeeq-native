@@ -52,11 +52,13 @@ object NotifPrefsStore {
 
     fun sanitizeAdvicePolicy(raw: JSONObject?): AdvicePolicy {
         val nRaw = raw?.opt("maxPerDay")
-        val n = when (nRaw) { is Number -> nRaw.toDouble(); is String -> nRaw.trim().let { if (it.isEmpty()) 0.0 else it.toDoubleOrNull() ?: Double.NaN }; is Boolean -> if (nRaw) 1.0 else 0.0; null, JSONObject.NULL -> 0.0; else -> Double.NaN }
+        val n = when (nRaw) { is Number -> nRaw.toDouble(); is String -> nRaw.trim().let { if (it.isEmpty()) 0.0 else it.toDoubleOrNull() ?: Double.NaN }; is Boolean -> if (nRaw) 1.0 else 0.0; null, JSONObject.NULL -> Double.NaN; else -> Double.NaN }
         val q = raw?.opt("quiet") as? JSONObject
         val cd = raw?.opt("categoryDefaults") as? JSONObject
         val cats = ADVICE_CATS.associateWith { c -> str(cd, c)?.takeIf { it in STATES } ?: ADVICE_CAT_DEFAULTS.getValue(c) }
         val ut = (raw?.opt("updateText") as? String)?.replace(Regex("[\\u0000-\\u001f\\u007f<>]"), " ")?.replace(Regex("\\s+"), " ")?.trim()?.take(100) ?: ""
+        // An absent maxPerDay is the default (3), not zero (main, 24 Dec): it read as 0.0, passed the range check
+        // and turned every advice off for anyone whose remote config simply did not name the field.
         return AdvicePolicy(
             enabled = raw?.opt("enabled") != false,
             maxPerDay = if (n == Math.floor(n) && n >= 0 && n <= 5) n.toInt() else 3,

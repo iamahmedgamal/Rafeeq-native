@@ -59,7 +59,18 @@ object WhiteBusLiveNormalizers {
      */
     fun updateUri(html: String): String? {
         val m = Regex(""""uri":"([^"]+)"""").find(html) ?: return null
-        return m.groupValues[1].replace("\\/", "/")
+        // What the page says is data from someone else's server, so it is resolved and checked before it is used
+        // as a destination (build review, 25 Dec): a relative path is joined onto this site, and anything that is
+        // not https on the same host is refused rather than posted to. Before this, an absolute URL in the page
+        // would have sent the Livewire payload - and its CSRF token - wherever that URL pointed.
+        val raw = m.groupValues[1].replace("\\/", "/").trim()
+        if (raw.isEmpty()) return null
+        val absolute = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else WhiteBusLiveEndpoints.BASE + "/" + raw.trimStart('/')
+        val parsed = runCatching { java.net.URI(absolute) }.getOrNull() ?: return null
+        val host = parsed.host?.lowercase() ?: return null
+        if (parsed.scheme?.lowercase() != "https") return null
+        if (host != java.net.URI(WhiteBusLiveEndpoints.BASE).host?.lowercase()) return null
+        return absolute
     }
 
     /**
@@ -197,6 +208,8 @@ class WhiteBusLiveSeatsSource(
 
     private data class Entry(val trips: List<LiveTrip>, val at: Instant)
     private val selfCache = HashMap<String, Entry>()
+    override fun dataReadAt(fromId: String, toId: String, date: LocalDate): Instant? =
+        selfCache["$fromId>$toId@$date"]?.at
 
     override suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>? {
         if (fromId.isEmpty() || toId.isEmpty()) return null

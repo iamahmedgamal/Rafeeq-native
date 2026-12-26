@@ -120,7 +120,7 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
             // (review, 20 Dec).
             // The mark that is ACTUALLY drawn decides the scale: `product.imageUrl` is null for a row that carries a
             // bundled mark, so testing it kept every logo on Crop (main, 21 Dec).
-            val brandMark = loaded?.first?.startsWith("brand-logos/") == true
+            val brandMark = loaded?.first?.let(ProductImageLogic::isBrandMarkPath) == true
             Image(
                 shown.asImageBitmap(), contentDescription = null,
                 contentScale = if (brandMark) ContentScale.Fit else ContentScale.Crop,

@@ -128,6 +128,10 @@ class SurahAudioStore(private val root: File) {
             }
         } catch (_: IOException) {
             part.delete()
+            // The timings were written first, on purpose (the audio and its timings must never disagree), so a
+            // failed audio write has to take them with it (review item, 25 Dec): the cancel and short-file paths
+            // already did, and this one left a .json behind with no audio to go with it.
+            timingsFile(recitationCode, surah).delete()
             return SaveResult.Failed("انقطع التحميل")
         }
         if (written < MIN_AUDIO_BYTES) {

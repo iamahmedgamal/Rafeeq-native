@@ -93,7 +93,7 @@ class NotifReceiver : BroadcastReceiver() {
                 android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
                 // The reason survives on the device: «تنبيهات الصلاة» says the last post failed instead of
                 // looking exactly like a phone that is working.
-                runCatching { AdhanScheduleStatus.recordFailure(ctx, "post: " + (e.javaClass.simpleName)) }
+                runCatching { AdhanScheduleStatus.recordFailure(ctx, "post") }
             }
         }
     }

@@ -3,6 +3,7 @@ package parity.worship
 import org.json.JSONObject
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +57,16 @@ class WorshipParityFamiliesTest(private val family: String) {
     fun kotlinPortMatchesLegacyJs() {
         val legacy = legacy()
         val actual = buildResults()
+        // A retired family keeps its own test in the list rather than disappearing from it (main, 25 Dec): the name
+        // still shows up in the report, and what it asserts is the retirement itself - the port emits nothing for it,
+        // because the function it used to exercise is gone from app/src/main.
+        if (family in RETIRED_FAMILIES) {
+            assertTrue(
+                "$family is retired, so the port must not emit it any more",
+                actual.keys.none { it.substringBefore('#') == family },
+            )
+            return
+        }
         fun norm(v: String) = if (v == "null") "" else v
         val mismatches = ArrayList<String>()
         for (key in legacy.keys().asSequence().filter { it.substringBefore('#') == family && !it.startsWith("__") }) {

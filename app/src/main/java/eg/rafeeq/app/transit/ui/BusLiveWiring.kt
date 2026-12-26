@@ -129,7 +129,19 @@ object BusLiveWiring {
                 when (conn.responseCode) {
                     in 200..299 -> {
                         conn.headerFields["Set-Cookie"]?.let { set ->
-                            cookies = set.joinToString("; ") { it.substringBefore(';') }
+                            // Merge, not replace (build review, 25 Dec): the jar was overwritten with whatever this
+                            // one response set, so a session cookie handed out earlier disappeared and the next call
+                            // arrived unauthenticated. A name that comes back again takes the newer value.
+                            val jar = LinkedHashMap<String, String>()
+                            cookies.split(';').map { it.trim() }.filter { it.isNotEmpty() }.forEach { pair ->
+                                val name = pair.substringBefore('=').trim()
+                                if (name.isNotEmpty()) jar[name] = pair
+                            }
+                            set.map { it.substringBefore(';').trim() }.filter { it.isNotEmpty() }.forEach { pair ->
+                                val name = pair.substringBefore('=').trim()
+                                if (name.isNotEmpty()) jar[name] = pair
+                            }
+                            cookies = jar.values.joinToString("; ")
                         }
                         conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                     }

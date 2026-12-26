@@ -79,7 +79,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Text(if (catalogueOpen) "▴" else "▾", color = p.selectedText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
             }
             if (catalogueOpen) {
-            Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
+            // The heading names what this card is and how it differs from the live board above it: Ahmed read the
+            // directory as a repeat of the chips («ليه تكرار؟», his video, 25 Dec). It is not a repeat - it is every
+            // company's recorded fare and schedule, not today's trips - and now it says so.
+            Column(Modifier.fillMaxWidth()) {
+                Bold(TransitServicesChrome.tr("دليل الشركات"), 14)
+                Muted(TransitServicesChrome.tr("أسعار ومواعيد مسجّلة من كل شركة — مش رحلات النهارده"))
+            }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") TransitServicesChrome.tr("الشركة: الكل") else it })

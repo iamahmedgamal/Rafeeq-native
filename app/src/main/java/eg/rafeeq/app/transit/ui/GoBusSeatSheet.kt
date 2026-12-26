@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,7 +96,8 @@ private const val MAX_SEATS = 6
 fun GoBusSeatSheet(
     trip: BusTrip,
     companyNameAr: String,
-    map: BusSeatMap?,
+    receivedMap: BusSeatMap?,
+    fareFresh: Boolean,
     busy: Boolean,
     failed: Boolean,
     notice: String?,
@@ -104,11 +106,19 @@ fun GoBusSeatSheet(
     onDismiss: () -> Unit,
 ) {
     val p = LocalRafeeq.current
-    var chosen by remember(trip.id) { mutableStateOf(emptySet<Int>()) }
+    var now by remember(receivedMap) { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(receivedMap) {
+        val read = receivedMap ?: return@LaunchedEffect
+        val remaining = read.readAtMillis + 120_000L - System.currentTimeMillis()
+        if (remaining > 0) kotlinx.coroutines.delay(remaining)
+        now = System.currentTimeMillis()
+    }
+    val map = receivedMap?.takeIf { !busy && it.isForTrip(trip) && it.isCurrent(now) }
+    var chosen by remember(trip.id, map?.readAtMillis) { mutableStateOf(emptySet<Int>()) }
     var capNotice by remember(trip.id) { mutableStateOf(false) }
     // The chosen seats, read back from the map so a seat that is no longer free cannot be carried forward.
-    val chosenSeats = map?.seats?.filter { it.no in chosen && it.selectable }.orEmpty()
-    val honest = honestSeatCount(trip.seatsLeft, map)
+    val chosenSeats = map?.takeIf { it.drawable }?.seats?.filter { it.no in chosen && it.selectable }.orEmpty()
+    val honest = honestSeatCount(trip.seatsLeft.takeIf { fareFresh }, map)
     val total = chosenSeats.mapNotNull { it.priceEgp }.takeIf { it.size == chosenSeats.size }?.sum()
 
     // A dialog, not a Box inside the card: the sheet is opened from a card that sits inside a scrolling column,
@@ -158,6 +168,9 @@ fun GoBusSeatSheet(
                     // The date is on the sheet because the booking link cannot carry it: GoBus's search page rewrites
                     // its own date on load, so the traveller reads the day here and carries it over (verified in a
                     // browser, 22 Dec). Without this line the sheet would show a trip with no day on it.
+                    eg.rafeeq.app.transit.bus.BusClassNames.display(trip.operator, trip.className)?.let { busClass ->
+                        Text(busClass, fontSize = RafeeqType.label, color = p.onCardText)
+                    }
                     trip.departAt?.take(10)?.let { day ->
                         Text(
                             TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to day)),
@@ -181,13 +194,13 @@ fun GoBusSeatSheet(
                         // out entirely, so the sheet went silent about availability. One sentence, no invented number.
                         else if (map != null) {
                             Text(
-                                TransitServicesChrome.tr("الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة"),
+                                TransitServicesChrome.tr("العدد غير مؤكد من رد الشركة"),
                                 fontSize = RafeeqType.caption,
                                 color = p.mutedText,
                             )
                         }
                         Spacer(Modifier.width(RafeeqSpacing.sm))
-                        trip.fareEgp?.let {
+                        trip.fareEgp?.takeIf { fareFresh }?.let {
                             Text(
                                 TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to egp(it))),
                                 fontSize = RafeeqType.body,
@@ -203,9 +216,10 @@ fun GoBusSeatSheet(
                     Box(Modifier.fillMaxWidth().weight(1f)) {
                         when {
                             busy && map == null -> SeatSkeleton()
-                            failed && map == null -> Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                            (failed || receivedMap != null && map == null) && !busy -> Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                                 Text(
-                                    TransitServicesChrome.tr("خريطة الكراسي ما وصلتش من جو باص دلوقتي."),
+                                    if (receivedMap != null) TransitServicesChrome.tr("خريطة المقاعد قديمة أو مش تخص الرحلة دي — حدّثها.")
+                                    else TransitServicesChrome.tr("خريطة الكراسي ما وصلتش من جو باص دلوقتي."),
                                     fontSize = RafeeqType.body,
                                     color = p.mutedText,
                                 )
@@ -224,7 +238,7 @@ fun GoBusSeatSheet(
                                     color = p.brandText,
                                 )
                                 else Text(
-                                    TransitServicesChrome.tr("الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة"),
+                                    TransitServicesChrome.tr("العدد غير مؤكد من رد الشركة"),
                                     fontSize = RafeeqType.caption,
                                     color = p.mutedText,
                                 )
@@ -299,6 +313,7 @@ private fun SeatLegend() {
         LegendChip(TransitServicesChrome.tr("متاح"), BusSeatState.FREE)
         LegendChip(TransitServicesChrome.tr("محجوز"), BusSeatState.TAKEN)
         LegendChip(TransitServicesChrome.tr("مش أونلاين"), BusSeatState.OFFLINE)
+        LegendChip(TransitServicesChrome.tr("غير مؤكدة"), BusSeatState.UNKNOWN)
         LegendChip(TransitServicesChrome.tr("مختار"), null)
     }
 }
@@ -331,11 +346,11 @@ private fun SeatMapCanvas(map: BusSeatMap, chosen: Set<Int>, onPick: (BusSeat) -
             val height = seat + geometry.scaleDpPerUnit.dp * spanY.toFloat()
             Box(Modifier.fillMaxWidth().height(height)) {
                 map.seats.forEach { seatModel ->
-                    val x = seatModel.posX?.let { geometry.scaleDpPerUnit.dp * (it - minX).toFloat() } ?: 0.dp
-                    val y = seatModel.posY?.let { geometry.scaleDpPerUnit.dp * (it - minY).toFloat() } ?: 0.dp
+                    val x = seatModel.posX?.let { geometry.scaleDpPerUnit.dp * (it - minX).toFloat() } ?: return@forEach
+                    val y = seatModel.posY?.let { geometry.scaleDpPerUnit.dp * (it - minY).toFloat() } ?: return@forEach
                     Box(
                         Modifier
-                            .offset(x = x, y = y)
+                            .absoluteOffset(x = x, y = y)
                             // The touch target is at least as large as the row allows, up to 44dp, with the seat
                             // centred inside it: a 37dp seat on a 320dp screen still answers a thumb.
                             .size(touch)
@@ -376,6 +391,7 @@ private fun SeatFace(seat: BusSeat?, state: BusSeatState?, chosen: Boolean, size
         chosen -> TransitServicesChrome.tr("كرسي {n} مختار", mapOf("n" to label))
         state == BusSeatState.FREE -> TransitServicesChrome.tr("كرسي {n} متاح", mapOf("n" to label))
         state == BusSeatState.TAKEN -> TransitServicesChrome.tr("كرسي {n} محجوز", mapOf("n" to label))
+        state == BusSeatState.UNKNOWN -> TransitServicesChrome.tr("حالة كرسي {n} غير مؤكدة", mapOf("n" to label))
         else -> TransitServicesChrome.tr("كرسي {n} — مش معروض أونلاين", mapOf("n" to label))
     }
     val shape = RoundedCornerShape(radius)
@@ -406,6 +422,13 @@ private fun SeatFace(seat: BusSeat?, state: BusSeatState?, chosen: Boolean, size
                     drawLine(ink, Offset(size.toPx() * 0.28f, size.toPx() * 0.28f), Offset(size.toPx() * 0.72f, size.toPx() * 0.72f), s)
                     drawLine(ink, Offset(size.toPx() * 0.72f, size.toPx() * 0.28f), Offset(size.toPx() * 0.28f, size.toPx() * 0.72f), s)
                 }
+                state == BusSeatState.UNKNOWN -> Modifier.background(p.dividerLine.copy(alpha = 0.33f)).drawBehind {
+                    drawRoundRect(
+                        color = p.mutedText,
+                        cornerRadius = CornerRadius(radius.toPx()),
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
                 else -> Modifier.background(Color.Transparent).drawBehind {
                     drawRoundRect(
                         color = p.mutedText.copy(alpha = 0.75f),
@@ -419,9 +442,11 @@ private fun SeatFace(seat: BusSeat?, state: BusSeatState?, chosen: Boolean, size
             },
         )
     Box(modifier, contentAlignment = Alignment.Center) {
-        if (label.isNotEmpty() && size > 16.dp) {
+        if (state == BusSeatState.UNKNOWN && label.isEmpty()) {
+            Text("?", fontSize = RafeeqType.caption, color = p.mutedText)
+        } else if (label.isNotEmpty() && size > 16.dp) {
             Text(
-                label,
+                if (state == BusSeatState.UNKNOWN) "$label?" else label,
                 fontSize = RafeeqType.caption,
                 fontWeight = if (chosen || state == BusSeatState.FREE) FontWeight.Bold else FontWeight.Normal,
                 color = when {

@@ -73,7 +73,11 @@ fun rememberVaultImagePicker(): VaultImagePicker {
     }
     return remember(launcher) {
         AndroidVaultImagePicker(ctx) { answer ->
+            // One picker at a time (build review, 25 Dec): a second tap replaced `pending` and the first caller
+            // waited on a deferred that could never complete. Same guard as GooglePicker: answer the earlier one.
+            val previous = pending.value
             pending.value = answer
+            previous?.complete(emptyList())
             launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }

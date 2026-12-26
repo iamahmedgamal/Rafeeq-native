@@ -63,7 +63,13 @@ class FixedNotifPermission(override val state: PermState, private val grantOnReq
 
 /** Reads the real notification state (channel setting plus the runtime permission on 33+). */
 class AndroidNotifPermission(private val ctx: Context, private val askUser: (suspend () -> Boolean)? = null) : NotifPermission {
-    private var refused = false
+    // Remembered on disk, not in a field (reviewer, 24 Dec): a refusal that lived in memory only was gone after a
+    // restart, so the state went back to UNKNOWN and the tutorial, the permission panels and the gate all asked
+    // again as if the person had never answered.
+    private val prefs = ctx.applicationContext.getSharedPreferences("rafeeq_local", Context.MODE_PRIVATE)
+    private var refused: Boolean
+        get() = prefs.getBoolean(REFUSED_KEY, false)
+        set(value) { prefs.edit().putBoolean(REFUSED_KEY, value).apply() }
 
     override val state: PermState get() = when {
         allowed() -> PermState.GRANTED
@@ -76,6 +82,8 @@ class AndroidNotifPermission(private val ctx: Context, private val askUser: (sus
         if (!ok) refused = true
         return ok
     }
+
+    private companion object { const val REFUSED_KEY = "rfq_notif_refused" }
 
     private fun allowed(): Boolean {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return false

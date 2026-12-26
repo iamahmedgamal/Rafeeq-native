@@ -59,7 +59,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
 /** ProGate: children when Pro, a loading state while checking, otherwise the locked card plus the subscription card slot. */
 @Composable
 fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr("ميزة رفيق Pro"), description: String = "", subscriptionCard: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
-    if (loading) { LoadingState(ProTravelChrome.tr("جاري التحقق من حالة الاشتراك...")); return }
+    if (loading) { LoadingState(ProTravelChrome.tr("جارٍ التحقق من حالة الاشتراك...")); return }
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {

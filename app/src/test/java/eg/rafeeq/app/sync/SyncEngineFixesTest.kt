@@ -3,6 +3,7 @@ package eg.rafeeq.app.sync
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,7 +57,8 @@ class SyncEngineFixesTest {
         var metaWrites = 0
         var lastEnvelope: SyncEnvelope? = null
         override val available: Boolean = true
-        override val currentUid: String = "uid-1"
+        override var currentUid: String? = "uid-1"
+        var duringUpload: (() -> Unit)? = null
         override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
             // Only the document under test exists on the account: a fake that answered every id with the same
             // document would be testing a shape the real backend never returns.
@@ -70,6 +72,8 @@ class SyncEngineFixesTest {
             writes += 1
             stored = envelope
             lastEnvelope = envelope
+            duringUpload?.invoke()
+            duringUpload = null
             return true
         }
         override suspend fun meta(expectedUid: String): Map<String, Long>? {
@@ -187,6 +191,55 @@ class SyncEngineFixesTest {
         engine.syncNow()
 
         assertEquals("the edit made during the read survives the apply", "typed-during-download", store.get(LIMIT))
+    }
+
+    @Test
+    fun `a download from a former account must not mutate the new account store`() = runBlocking {
+        val store = Store()
+        val backend = FakeBackend(
+            stored = SyncEnvelope(updatedAt = 2_000L, payload = keysPayload(LIMIT to "old-account")),
+        )
+        backend.duringDownload = {
+            backend.currentUid = "uid-2"
+            SyncOwner.bind(store, "uid-2")
+            store.set(LIMIT, "new-account")
+        }
+        val report = engine(store, backend).syncNow()
+        assertEquals(SyncAction.UNAVAILABLE, report.outcomes[SyncDocs.EXPENSES])
+        assertEquals("new-account", store.get(LIMIT))
+        assertEquals("uid-2", store.get(SyncOwner.OWNER_KEY))
+        assertEquals(0, backend.writes)
+        assertEquals(0, backend.metaWrites)
+    }
+
+    @Test
+    fun `a successful late upload must not mark the new account synced`() = runBlocking {
+        val store = Store()
+        store.set(LIMIT, "old-account")
+        val backend = FakeBackend()
+        backend.duringUpload = {
+            backend.currentUid = "uid-2"
+            SyncOwner.bind(store, "uid-2")
+            store.set(LIMIT, "new-account")
+            SyncMeta.update(store, SyncDocs.EXPENSES) { it.copy(lastUploadedHash = "new-owner-hash") }
+        }
+        val report = engine(store, backend).syncNow()
+        assertEquals(SyncAction.UNAVAILABLE, report.outcomes[SyncDocs.EXPENSES])
+        assertEquals("new-account", store.get(LIMIT))
+        assertEquals("new-owner-hash", SyncMeta.load(store)[SyncDocs.EXPENSES]?.lastUploadedHash)
+        assertEquals(0, backend.metaWrites)
+    }
+
+    @Test
+    fun `cancellation during a download is not a successful sync`() = runBlocking {
+        val store = Store()
+        store.set(LIMIT, "local")
+        val backend = FakeBackend(duringDownload = { throw CancellationException("test cancellation") })
+        var cancelled = false
+        try { engine(store, backend).syncNow() } catch (_: CancellationException) { cancelled = true }
+        assertTrue(cancelled)
+        assertEquals("local", store.get(LIMIT))
+        assertEquals(0, backend.writes)
     }
 
     // 4 --------------------------------------------------------------------------------------------------------
@@ -422,10 +475,29 @@ class SyncEngineFixesTest {
 
         val report = engine(store, backend).syncNow()
 
-        assertEquals(SyncAction.DOWNLOADED, report.outcomes[SyncDocs.EXPENSES])
+        assertEquals(SyncAction.SKIPPED_TOO_LARGE, report.outcomes[SyncDocs.EXPENSES])
+        assertTrue("the size warning remains until a safe upload", SyncMeta.load(store)[SyncDocs.EXPENSES]?.tooLarge == true)
         assertEquals("the edit made on this phone survives the download", big, store.get(LIMIT))
         assertEquals("and the account's other key still arrives", "[]", store.get(CATEGORIES))
         assertEquals("nothing is uploaded from the over-limit branch", 0, backend.writes)
+    }
+
+    @Test
+    fun `an oversized chat list is never replaced by another device's newer list`() = runBlocking {
+        val store = Store()
+        val mine = "[{\"id\":\"mine\",\"updatedAt\":5,\"content\":\"" + "x".repeat(SyncDocs.MAX_PAYLOAD_BYTES + 10) + "\"}]"
+        val theirs = "[{\"id\":\"theirs\",\"updatedAt\":6}]"
+        store.set("rfq_ai_chats_v1", mine)
+        SyncMeta.update(store, SyncDocs.CHATS) { it.copy(lastDownloadedAt = 1_000L, firstSyncDone = true) }
+        val backend = FakeBackend(
+            stored = SyncEnvelope(updatedAt = 5_000L, payload = theirs),
+            metaStamps = mapOf(SyncDocs.CHATS to 5_000L),
+            docUnderTest = SyncDocs.CHATS,
+        )
+        val report = engine(store, backend).syncNow()
+        assertEquals(SyncAction.SKIPPED_TOO_LARGE, report.outcomes[SyncDocs.CHATS])
+        assertEquals(mine, store.get("rfq_ai_chats_v1"))
+        assertEquals(0, backend.writes)
     }
 
     private companion object {

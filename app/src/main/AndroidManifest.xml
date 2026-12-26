@@ -2,6 +2,14 @@
   <!-- The app's own need, declared rather than inherited from a library: every backend call, the prayer
        times, the community feed and the assistant go over the network. -->
   <uses-permission android:name="android.permission.INTERNET"/>
+
+  <!-- Android 11+ package visibility: discover an on-device speech recognizer
+       when the user explicitly requests voice expense entry. -->
+  <queries>
+    <intent>
+      <action android:name="android.speech.RecognitionService"/>
+    </intent>
+  </queries>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
@@ -70,12 +78,14 @@
     <receiver android:name=".widget.ExpensesWidgetProvider" android:exported="false" android:label="@string/widget_expenses_label">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_expenses_info"/>
     </receiver>
     <receiver android:name=".widget.RadioWidgetProvider" android:exported="false" android:label="@string/widget_radio_label">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_radio_info"/>
     </receiver>

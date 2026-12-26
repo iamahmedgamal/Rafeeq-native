@@ -45,30 +45,32 @@ interface AlarmSink {
 }
 
 object AlarmPlan {
-    /**
-     * القرار النقي (خطة الإثبات، ٢١ ديسمبر): لو الإذن موجود نجرب الدقيق، ولو رمى أو الإذن مش موجود
-     * بنحط غير دقيق — **المنبه لازم يتعمل في كل الحالات**. بيرجّع true بس لما اتحط دقيق.
-     */
-    fun set(sink: AlarmSink, granted: Boolean, atMillis: Long): Boolean {
+    enum class Outcome { EXACT, INEXACT, FAILED }
+
+    /** A successful inexact alarm is not the same thing as a rejected alarm. */
+    fun setResult(sink: AlarmSink, granted: Boolean, atMillis: Long): Outcome {
         if (granted) {
             try {
                 sink.exact(atMillis)
-                return true
-            } catch (e: SecurityException) {
-                // The grant can be withdrawn between the check and the call; the alarm still has to exist.
+                return Outcome.EXACT
+            } catch (_: Exception) {
+                // The grant or platform can refuse an exact alarm. Still try the fallback.
             }
         }
         return try {
             sink.inexact(atMillis)
-            false
-        } catch (e: Exception) {
-            false
+            Outcome.INEXACT
+        } catch (_: Exception) {
+            Outcome.FAILED
         }
     }
 
-    /** Returns true when the alarm was set exactly. */
-    fun set(ctx: Context, atMillis: Long, pi: PendingIntent): Boolean {
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+    /** Compatibility for callers that only want to know whether an alarm is exact. */
+    fun set(sink: AlarmSink, granted: Boolean, atMillis: Long): Boolean =
+        setResult(sink, granted, atMillis) == Outcome.EXACT
+
+    fun setResult(ctx: Context, atMillis: Long, pi: PendingIntent): Outcome {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return Outcome.FAILED
         val sink = object : AlarmSink {
             override fun exact(atMillis: Long) {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
@@ -78,6 +80,9 @@ object AlarmPlan {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
             }
         }
-        return set(sink, ExactAlarms.granted(ctx), atMillis)
+        return setResult(sink, ExactAlarms.granted(ctx), atMillis)
     }
+
+    fun set(ctx: Context, atMillis: Long, pi: PendingIntent): Boolean =
+        setResult(ctx, atMillis, pi) == Outcome.EXACT
 }

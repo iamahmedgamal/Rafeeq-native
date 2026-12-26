@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The capital train, LRT (Ahmed, 24 Dec): one light car with a pantograph on an overhead wire. The trains tile
+     and this one were pixel-identical (IoU 1.000), so the capital train had no silhouette of its own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M2.6 2.8H21.4" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M12 5.6L9.6 2.8M12 5.6L14.4 2.8" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M6.2 8.2H17.8Q20 8.2 20 10.4V15.4Q20 17.6 17.8 17.6H6.2Q4 17.6 4 15.4V10.4Q4 8.2 6.2 8.2Z" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M4 11.8H20" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M8.3 19.8a1 1 0 1 0 2 0a1 1 0 1 0-2 0M13.3 19.8a1 1 0 1 0 2 0a1 1 0 1 0-2 0" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

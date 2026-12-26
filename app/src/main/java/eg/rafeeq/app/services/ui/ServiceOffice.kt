@@ -55,6 +55,7 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
     val offices = remember(kind) { Offices.of(context, kind) }
     var nearest by remember(kind) { mutableStateOf<Pair<Offices.Office, Double>?>(null) }
     var failure by remember(kind) { mutableStateOf<String?>(null) }
+    var locating by remember(kind) { mutableStateOf(false) }
     var openList by remember(kind) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -69,22 +70,36 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
         )
         return
     }
-    if (kind.located) {
+    if (offices.any { it.hasCoordinate }) {
         RfButton(
-            TransitServicesChrome.tr("أقرب مكتب"),
+            text = if (locating) TransitServicesChrome.tr("جارٍ التحديد...") else TransitServicesChrome.tr("أقرب مكتب"),
+            enabled = !locating,
             onClick = {
+                locating = true
+                nearest = null
+                failure = null
                 scope.launch {
-                    if (!services.location.permitted && !services.location.requestPermission()) {
-                        failure = TransitServicesChrome.tr("محتاج إذن الموقع عشان أحسب الأقرب. تقدر تشوف القايمة كلها.")
-                        return@launch
-                    }
-                    val fix = services.location.current()
-                    if (fix == null) {
+                    try {
+                        if (!services.location.permitted && !services.location.requestPermission()) {
+                            failure = TransitServicesChrome.tr("محتاج إذن الموقع عشان أحسب الأقرب. تقدر تشوف القايمة كلها.")
+                            return@launch
+                        }
+                        val fix = services.location.current()
+                        if (fix == null || !eg.rafeeq.app.offices.OfficeFixQuality.acceptable(
+                                fix.lat, fix.lng, fix.accuracyM, fix.timeMs, System.currentTimeMillis(),
+                            )) {
+                            failure = TransitServicesChrome.tr("محتاج موقع حديث ودقيق عشان نحدد الأقرب. القايمة لسه متاحة.")
+                            return@launch
+                        }
+                        nearest = Offices.nearest(offices, fix.lat, fix.lng)
+                        failure = if (nearest == null) TransitServicesChrome.tr("مفيش مكتب بإحداثي رسمي في القايمة.") else null
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
                         failure = TransitServicesChrome.tr("مقدرتش أحدد موقعك دلوقتي. القايمة كلها تحت.")
-                        return@launch
+                    } finally {
+                        locating = false
                     }
-                    nearest = Offices.nearest(offices, fix.lat, fix.lng)
-                    failure = if (nearest == null) TransitServicesChrome.tr("مفيش مكتب بإحداثي رسمي في القايمة.") else null
                 }
             },
             // The pill floats over this page and this button never scrolls away from it, so the call to action
@@ -101,13 +116,13 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
         Column(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(office.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                TransitServicesChrome.tr("على بعد {km} كم", mapOf("km" to String.format(java.util.Locale.US, "%.1f", km))),
+                TransitServicesChrome.tr("مسافة خط مستقيم تقريبية: {km} كم", mapOf("km" to String.format(java.util.Locale.US, "%.1f", km))),
                 fontSize = RafeeqType.caption, color = p.mutedText,
             )
             if (office.address.isNotBlank()) Text(office.address, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
             RfButtonSecondary(
-                TransitServicesChrome.tr("افتح في الخرائط"),
-                onClick = { services.urlOpener.open("https://www.google.com/maps/search/?api=1&query=" + office.lat + "," + office.lon) },
+                TransitServicesChrome.tr("ابدأ المسار"),
+                onClick = { office.directionsUrl()?.let(services.urlOpener::open) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
             )
         }
@@ -166,14 +181,13 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                         if (office.governorate.isNotBlank()) Text(office.governorate, fontSize = RafeeqType.caption, color = p.mutedText)
                     }
                     if (office.address.isNotBlank()) Text(office.address, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
-                    // Search by name, never by a coordinate the data does not have.
-                    val maps = if (office.hasCoordinate) "https://www.google.com/maps/search/?api=1&query=" + office.lat + "," + office.lon
-                    else "https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(office.name + " " + office.governorate)
-                    Text(
-                        TransitServicesChrome.tr("افتح في الخرائط"),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
-                        modifier = Modifier.heightIn(min = 44.dp).clickable { services.urlOpener.open(maps) },
-                    )
+                    val maps = office.directionsUrl()
+                    if (maps != null) {
+                        RfButtonSecondary(TransitServicesChrome.tr("ابدأ المسار"), onClick = { services.urlOpener.open(maps) })
+                    } else {
+                        Text(TransitServicesChrome.tr("مفيش إحداثيات موثّقة للمكتب ده. راجع العنوان قبل ما تروح."),
+                            fontSize = RafeeqType.caption, color = p.mutedText)
+                    }
                 }
             }
             if (shown.size < inGov.size) {

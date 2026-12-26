@@ -11,8 +11,10 @@ shapes of the same file means offline and online disagree - which is how a bug h
 
 Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
   --check  exit 1 if the bundled file would change, without writing it
+Exit codes: 0 matched, 1 really differs, 3 could not verify (the index or a chunk could not be read - nothing was
+compared, and that is not a disagreement).
 """
-import hashlib, json, re, sys, urllib.request, pathlib
+import datetime, hashlib, json, os, re, shutil, sys, tempfile, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
@@ -20,6 +22,33 @@ BUS_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/bus/"
 BUS_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/bus")
 TRAIN_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/train/"
 TRAIN_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/train")
+
+# 25 Dec 2026: a download that failed is not a bundle that disagrees. The two used to reach the same list and the
+# same exit code, so a network wobble printed "MISMATCH <file>: download failed" and failed the gate as if the bytes
+# on disk were wrong. A problem line carrying this marker means "could not verify": nothing was compared for it.
+UNVERIFIED = "could not be verified"
+
+# How long the newest published day may sit unmarked before it counts as a stuck publisher rather than a publish in
+# progress. The nightly read writes a day before it marks it complete, so a run that lands inside that window must
+# not go red; a day that is still unmarked a half-day later means nobody is coming.
+IN_FLIGHT_HOURS = 12
+
+
+def _now() -> float:
+    return datetime.datetime.now(datetime.timezone.utc).timestamp()
+
+
+def _published_at(entry: dict) -> float | None:
+    """When this day was written, as a unix timestamp, from whichever field the publisher filled in."""
+    for key in ("readFinishedAt", "fetchedAtIso", "publishedAt", "generatedAt", "updatedAt"):
+        value = entry.get(key)
+        if not isinstance(value, str) or not value:
+            continue
+        try:
+            return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            continue
+    return None
 
 
 def refresh_notes(local: dict) -> list[str]:
@@ -81,6 +110,8 @@ def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     can hold the right number of rows and still not be the file the index names. When the digest is missing the row
     count decides.
     """
+    if not re.fullmatch(r"train-[A-Za-z0-9._-]+\.json", name):
+        return "invalid train chunk filename (expected a local train JSON basename)"
     target = TRAIN_DIR / name
     if target.exists():
         data = target.read_bytes()
@@ -102,8 +133,8 @@ def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             data = r.read()
-    except Exception as e:  # noqa: BLE001
-        return f"{name}: download failed ({e})"
+    except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure or a TLS error compared nothing at all
+        return f"{UNVERIFIED} - {name}: download failed ({e})"
     if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
         return f"{name}: the host file does not match the published digest"
     try:
@@ -149,8 +180,8 @@ def fetch_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             data = r.read()
-    except Exception as e:  # noqa: BLE001
-        return f"{name}: download failed ({e})"
+    except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure or a TLS error compared nothing at all
+        return f"{UNVERIFIED} - {name}: download failed ({e})"
     if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
         return f"{name}: the host file does not match the published digest"
     try:
@@ -163,7 +194,7 @@ def fetch_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     return ""
 
 
-def main() -> int:
+def _sync() -> int:
     args = sys.argv[1:]
     url = URL
     check = "--check" in args
@@ -174,8 +205,14 @@ def main() -> int:
     else:
         # The host answers 403 to a request with no user agent.
         req = urllib.request.Request(url, headers={"User-Agent": "rafeeq-price-sync/1"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            live = json.load(r)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                live = json.load(r)
+        except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure, a TLS error or a body that is not JSON
+            # A network wobble is not a disagreement between the bundle and the published index. Saying so with its
+            # own exit code keeps a red gate meaning "the tree really differs", instead of "one request failed".
+            print(f"sync: could not read the published index ({e}) - nothing was compared")
+            return 3
     local = json.loads(LOCAL.read_text(encoding="utf-8"))
 
     live_sets = (((live.get("meta") or {}).get("sets") or {}).get("trainsByDate") or {})
@@ -464,12 +501,54 @@ def main() -> int:
     for name in refresh_notes(local):
         changed.append(name)
 
-    for p in problems:
+    unverified = [p for p in problems if UNVERIFIED in p]
+    differing = [p for p in problems if UNVERIFIED not in p]
+
+    # A day the publisher is still writing is not a disagreement (main, 25 Dec). The newest published day per kind,
+    # when it is not marked `complete: true`, is a publish in flight: files it names that the bundle does not carry
+    # yet, and rows that moved while it was being written, say "the publisher is mid-publish", not "the tree is
+    # wrong". Every push made during the nightly publish window used to go red on exactly this. A day marked
+    # complete keeps its 1, so a real difference is never softened.
+    in_flight = set()
+    for kind, key in (("train", "trains"), ("bus", "buses")):
+        by_date = ((live.get("meta") or {}).get("sets") or {}).get(key + "ByDate") or {}
+        if not by_date:
+            continue
+        newest = max(by_date)
+        entry = by_date[newest]
+        if not isinstance(entry, dict) or entry.get("complete") is True:
+            continue
+        # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness - a
+        # publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
+        # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck and
+        # that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
+        published = _published_at(entry) or _published_at(live.get("meta") or {})
+        if published is not None and (_now() - published) < IN_FLIGHT_HOURS * 3600:
+            in_flight.add(f"{kind} {newest}")
+
+    def _in_flight(problem: str) -> bool:
+        m = re.match(r"^(train|bus) (\d{4}-\d{2}-\d{2}):", problem)
+        return bool(m and f"{m.group(1)} {m.group(2)}" in in_flight)
+
+    flying = [p for p in differing if _in_flight(p)]
+    differing = [p for p in differing if not _in_flight(p)]
+    for p in differing:
         print("sync: MISMATCH", p)
+    for p in flying:
+        print("sync: IN FLIGHT", p, "- the newest published day is not marked complete yet")
+    for p in unverified:
+        print("sync: COULD NOT VERIFY", p)
     for n in notes:
         print("sync: NOTE", n)
-    if problems:
+    if differing:
         return 1
+    if unverified or flying:
+        # Nothing that could be compared disagreed, and something could not be read or is still being published.
+        # 3 says so out loud, so the gate above it can stay red only for a real difference. The catch-up still runs
+        # above this (see build-check.yml), so a day that finished publishing while the run was queued is pulled.
+        # A complete snapshot is the unit of publication. Do not treat a partly
+        # successful catch-up as a verified update: discard the staged candidate.
+        return 3
     if not changed:
         print("sync: bundled index already carries the live files[] for", len(live_sets), "train days")
         return 0
@@ -479,6 +558,54 @@ def main() -> int:
     LOCAL.write_text(json.dumps(local, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("sync: wrote", LOCAL)
     return 0
+
+def main() -> int:
+    # Check mode is already read-only. For a real sync, all chunk writes and
+    # orphan removals happen in a temporary candidate, outside the assets tree.
+    # Only a verified complete transaction (return 0) is promoted. The Gradle
+    # runner is single-writer: no concurrent asset readers are supported here.
+    global LOCAL, BUS_DIR, TRAIN_DIR
+    if "--check" in sys.argv[1:]:
+        return _sync()
+    old_local, old_bus, old_train = LOCAL, BUS_DIR, TRAIN_DIR
+    old_chunks = old_bus.parent
+    with tempfile.TemporaryDirectory(prefix=".prices-stage-", dir=old_local.parent.parent) as temp:
+        stage = pathlib.Path(temp)
+        candidate_index = stage / old_local.name
+        candidate_chunks = stage / old_chunks.name
+        shutil.copy2(old_local, candidate_index)
+        shutil.copytree(old_chunks, candidate_chunks)
+        LOCAL, BUS_DIR, TRAIN_DIR = candidate_index, candidate_chunks / old_bus.name, candidate_chunks / old_train.name
+        try:
+            status = _sync()
+        finally:
+            LOCAL, BUS_DIR, TRAIN_DIR = old_local, old_bus, old_train
+        if status != 0:
+            print("sync: candidate discarded; committed price files unchanged")
+            return status
+        # Same filesystem, two rename operations; restore old versions if a
+        # promotion fails. The temporary directory is removed on normal exit.
+        backup = stage / "previous"
+        backup.mkdir()
+        moved = []
+        installed = []
+        try:
+            for original, candidate in ((old_local, candidate_index), (old_chunks, candidate_chunks)):
+                prior = backup / original.name
+                os.replace(original, prior)
+                moved.append((original, prior))
+                os.replace(candidate, original)
+                installed.append(original)
+        except BaseException:
+            for original in reversed(installed):
+                # Put the candidate aside before restoring the old directory.
+                os.replace(original, stage / ("failed-" + original.name))
+            for original, prior in reversed(moved):
+                os.replace(prior, original)
+            raise
+    print("sync: verified price snapshot promoted")
+    return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -441,9 +441,10 @@ object AvatarGlyphs {
             GlyphPrim("circle", mapOf("cx" to "17.4", "cy" to "19.2", "r" to "1.1", "fill" to "@fg")),
             GlyphPrim("circle", mapOf("cx" to "22.6", "cy" to "19.2", "r" to "1.1", "fill" to "@fg")),
             GlyphPrim("path", mapOf("d" to "M18 23c1.3.9 2.7.9 4 0", "stroke" to "@fg", "strokeWidth" to "1.2", "fill" to "none", "strokeLinecap" to "round")),
-            GlyphPrim("circle", mapOf("fill" to "@accent", "stroke" to "@fg", "strokeWidth" to "2.2", "strokeLinecap" to "round", "cx" to "20", "cy" to "16", "r" to "5", "fillOpacity" to "0.3")),
-            GlyphPrim("path", mapOf("fill" to "none", "stroke" to "@fg", "strokeWidth" to "2.2", "strokeLinecap" to "round", "d" to "M11 30c1.5-5 16.5-5 18 0")),
         ),
+        // The two prims that used to close eg_tech_man were the __default head-and-shoulders, pasted in by
+        // mistake (build review, 25 Dec): every tech avatar drew a second face over its own. They live in
+        // __default below and nowhere else.
         "__default" to listOf(
             GlyphPrim("circle", mapOf("fill" to "@accent", "fillOpacity" to "0.3", "stroke" to "@fg", "strokeWidth" to "2.2", "strokeLinecap" to "round", "cx" to "20", "cy" to "16", "r" to "5")),
             GlyphPrim("path", mapOf("fill" to "none", "stroke" to "@fg", "strokeWidth" to "2.2", "strokeLinecap" to "round", "d" to "M11 30c1.5-5 16.5-5 18 0")),

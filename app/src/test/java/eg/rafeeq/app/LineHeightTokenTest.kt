@@ -44,7 +44,7 @@ class LineHeightTokenTest {
         val offenders = ArrayList<String>()
         for (root in roots) {
             root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-                val rel = f.relativeTo(root).path
+                val rel = f.relativeTo(root).invariantSeparatorsPath
                 if (allowedSuffixes.any { rel.endsWith(it) }) return@forEach
                 f.readLines().forEachIndexed { i, raw ->
                     if (Regex("""lineHeight\s*=\s*\d+\.sp""").containsMatchIn(code(raw))) {

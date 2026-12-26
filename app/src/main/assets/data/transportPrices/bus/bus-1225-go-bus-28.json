@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-57-18-2026-12-25-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "الاقصر",
+  "destination": "محرم بك",
+  "originAr": "الاقصر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الاقصر",
+   "محرم بك"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=18&tripDate=25/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-57-10-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الاقصر",
+  "destination": "سفاجا",
+  "originAr": "الاقصر",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "الاقصر",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=10&tripDate=25/12/2026",
+  "startFrom": 385,
+  "departureCount": 4,
+  "seatsAvailable": 24
+ }
+]

@@ -2,6 +2,7 @@ package eg.rafeeq.app.offices.ui
 
 import eg.rafeeq.app.offices.Coords
 import eg.rafeeq.app.offices.OfficesLocation
+import eg.rafeeq.app.offices.OfficeFixQuality
 
 /**
  * The app's one location seam, adapted to what the nearest block asks for. No fix is ever invented.
@@ -17,6 +18,8 @@ class ProviderOfficesLocation(private val provider: eg.rafeeq.app.core.LocationP
     // obvious — not a silent DENIED. A refusal still returns null and the screen says so.
     override suspend fun coords(): Coords? {
         if (!provider.permitted && !provider.requestPermission()) return null
-        return provider.current()?.let { Coords(it.lat, it.lng) }
+        val fix = provider.current() ?: return null
+        if (!OfficeFixQuality.acceptable(fix.lat, fix.lng, fix.accuracyM, fix.timeMs, System.currentTimeMillis())) return null
+        return Coords(fix.lat, fix.lng)
     }
 }

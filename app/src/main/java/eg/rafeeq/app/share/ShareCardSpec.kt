@@ -25,17 +25,26 @@ object ShareCards {
         val footnote: String = "",
         val truncated: Boolean = false,
         val english: Boolean = false,
+        // Only a card that carries availability promises it: prayer times and papers never do.
+        val followAvailability: Boolean = false,
+        // Explicit text-only share can retain every source row while image keeps its bounded layout.
+        val textRows: List<Row> = rows,
+        val textTitle: String = title,
+        val textSubtitle: String = subtitle,
+        val textFootnote: String = footnote,
     ) {
         /** A card with no title or no rows is never rendered or shared. */
         val renderable: Boolean get() = title.isNotBlank() && rows.isNotEmpty()
     }
 
+    private fun normalized(value: String?): String = (value ?: "").replace(Regex("\\s+"), " ").trim()
+
     private fun clean(value: String?, max: Int = 160): String {
-        val text = (value ?: "").replace(Regex("\\s+"), " ").trim()
+        val text = normalized(value)
         return if (text.length <= max) text else text.take(max - 1).trimEnd() + "…"
     }
 
-    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String, english: Boolean = false): Spec {
+    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String, english: Boolean = false, followAvailability: Boolean = false): Spec {
         val kept = rows.map { Row(clean(it.label, 220), clean(it.value, 60), it.numbered) }
             .filter { it.label.isNotBlank() }
         return Spec(
@@ -44,8 +53,13 @@ object ShareCards {
             subtitle = clean(subtitle, 140),
             rows = kept.take(MAX_ROWS),
             footnote = clean(footnote, 200),
-            truncated = kept.size > MAX_ROWS,
+            truncated = kept.size > MAX_ROWS || normalized(title).length > 120 ||
+                normalized(subtitle).length > 140 || normalized(footnote).length > 200 ||
+                rows.any { normalized(it.label).length > 220 || normalized(it.value).length > 60 },
             english = english,
+            followAvailability = followAvailability,
+            textRows = rows.map { Row(normalized(it.label), normalized(it.value), it.numbered) }.filter { it.label.isNotBlank() },
+            textTitle = normalized(title), textSubtitle = normalized(subtitle), textFootnote = normalized(footnote),
         )
     }
 
@@ -95,6 +109,7 @@ object ShareCards {
             rows = rows,
             footnote = if (english) "Seats and prices can change, confirm on the Egyptian Railways site when you book." else "المقاعد والأسعار ممكن تتغير، اتأكد وقت الحجز من موقع سكك حديد مصر.",
             english = english,
+            followAvailability = true,
         )
     }
 
@@ -178,7 +193,26 @@ object ShareCards {
             }
         }
         if (spec.truncated) lines += if (spec.english) "and the rest is in the app" else "والباقي جوه التطبيق"
+        if (spec.footnote.isNotBlank()) lines += spec.footnote
         lines += if (spec.english) "Download Rafeeq free: $DOWNLOAD_URL" else "حمّل رفيق مجانًا: $DOWNLOAD_URL"
+        return lines.joinToString("\n")
+    }
+
+    /** Explicit text-only action: full sourced rows, qualifiers and plain canonical link, no image clipping. */
+    fun textOnly(spec: Spec): String {
+        if (!spec.renderable) return ""
+        val lines = mutableListOf(spec.textTitle + " — " + if (spec.english) "Rafeeq" else "رفيق")
+        if (spec.textSubtitle.isNotBlank()) lines += spec.textSubtitle
+        spec.textRows.forEach { row ->
+            lines += when {
+                row.numbered -> "${row.value}. ${row.label}"
+                row.value.isNotBlank() -> "${row.label}: ${row.value}"
+                else -> row.label
+            }
+        }
+        if (spec.textFootnote.isNotBlank()) lines += spec.textFootnote
+        lines += if (spec.english) "Rafeeq · Google Play — check availability: $DOWNLOAD_URL"
+                 else "رفيق • Google Play — تابع التوفر: $DOWNLOAD_URL"
         return lines.joinToString("\n")
     }
 

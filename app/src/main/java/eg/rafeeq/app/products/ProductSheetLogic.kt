@@ -36,7 +36,7 @@ object ProductSheetLogic {
      * «الباركود» (shot pv-brand, 20 Dec) — an id is not a code the person can scan.
      */
     fun barcodeText(gtin: String?): String =
-        present(gtin)?.takeIf { value -> value.all { it in '0'..'9' } }
+        BarcodeLogic.gtinOrNull(gtin)
             ?.replace(Regex("^0(?=\\d{13}$)"), "") ?: ""
 
     /**
@@ -147,6 +147,11 @@ object ProductSheetLogic {
             else "المنتج ده مش في قوايم المقاطعة اللي بنتبعها."
         }
 
+    /** A catalogue classification is not a source. Keep owner's recorded label but state missing evidence. */
+    fun missingVerdictEvidence(product: Product): Boolean =
+        product.verdict in setOf(VERDICT_YES, VERDICT_NO) &&
+            httpsUrl(product.source) == null && product.verdictBasis != BASIS_DECISION
+
     /** Label for the record's own link inside the sources sheet: it is the verdict's basis, so name it that. */
     fun verdictSourceLabel(product: Product, english: Boolean = false): String =
         when (product.verdictBasis?.trim()?.lowercase()) {
@@ -212,7 +217,10 @@ object ProductSheetLogic {
 
     /** Only https links open (legacy `isValidHttpsUrl`). */
     fun httpsUrl(raw: String?): String? =
-        present(raw)?.takeIf { it.startsWith("https://") && it.length > 8 }
+        present(raw)?.takeIf { url ->
+            runCatching { java.net.URI(url).let { it.scheme == "https" && !it.host.isNullOrBlank() && it.userInfo == null } }
+                .getOrDefault(false)
+        }
 
     fun sourceUrl(product: Product): String? = httpsUrl(product.source)
 
@@ -265,8 +273,7 @@ object ProductSheetLogic {
 
     /** Only the barcode goes to the existing review queue. */
     fun changeReportCode(product: Product): String {
-        val code = (product.gtin ?: "").filter(Char::isDigit)
-        return if (code.length in 8..14) code else ""
+        return BarcodeLogic.gtinOrNull(product.gtin).orEmpty()
     }
 
     data class ReportTarget(val code: String, val name: String)
@@ -315,9 +322,12 @@ object ProductSheetLogic {
 
     /** Report button + state wording, legacy sheet verbatim where it exists. */
     const val REPORT_BUTTON = "بلّغ إن فيه حاجة غلط في بيانات المنتج"
-    const val REPORT_SENDING = "جاري التبليغ…"
+    const val REPORT_SENDING = "جارٍ التبليغ…"
+    // The sentence used to say the report carried the product name and nothing about the person (main, 24 Dec).
+    // Half of that was wrong: a report travels on the account that filed it. It now says what the payload really is -
+    // account, barcode, time, and the product name on screen - and the privacy section says the same thing.
     const val REPORT_SENT =
-        "وصل البلاغ ومعاه اسم المنتج والباركود، من غير أي بيانات عنك."
+        "وصل البلاغ. بيتبعت من حسابك، ومحتواه الباركود ووقت الإبلاغ واسم المنتج اللي على الشاشة."
     const val REPORT_LIMIT =
         "وصلنا الحد اليومي للبلاغات من الجهاز ده. جرّب تاني بكرة."
     const val REPORT_FAILED =

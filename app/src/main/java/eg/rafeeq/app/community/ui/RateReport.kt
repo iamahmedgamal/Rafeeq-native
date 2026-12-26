@@ -34,8 +34,21 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
     val hasUrl = rateUrl.startsWith("https://")
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else p.warningInk, Modifier.weight(1f)) { if (hasUrl) uri.openUri(rateUrl) else onRateFallback?.invoke() }
-            Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) { open = !open; state = "idle" }
+            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else p.warningInk, Modifier.weight(1f)) {
+                // A device with no browser threw out of openUri and took the screen down (build review, 25 Dec);
+                // the fallback the caller already provides is the answer when the link cannot be opened.
+                if (hasUrl) runCatching { uri.openUri(rateUrl) }.onFailure { onRateFallback?.invoke() }
+                else onRateFallback?.invoke()
+            }
+            Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) {
+                // Reopening the form must not erase «وصلنا بلاغك» (build review, 25 Dec): the confirmation is the
+                // only sign the report landed, and one more tap on the same button used to wipe it. But the form
+                // has to open again afterwards too (review item 3, 25 Dec): «sent» used to keep it shut for the
+                // rest of the session, so a second report was impossible. Reopening after a send starts a clean
+                // form; the confirmation stays until the user asks to report again.
+                open = !open
+                if (open && state != "sending") { if (state == "sent") { text = ""; kind = "info" }; state = "idle" }
+            }
         }
         if (open && state != "sent") {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -47,7 +60,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
                 placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = RafeeqType.caption, color = p.muted)
-                Btn(CommunityChrome.tr(if (state == "sending") "جاري الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {
+                Btn(CommunityChrome.tr(if (state == "sending") "جارٍ الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {
                     val r = ReportDraft.build(text, kind, appVersion)
                     if (!r.ok) state = "short" else { state = "sending"; scope.launch { state = try { onSubmitReport(r.payload!!); text = ""; "sent" } catch (e: Exception) { "failed" } } }
                 }

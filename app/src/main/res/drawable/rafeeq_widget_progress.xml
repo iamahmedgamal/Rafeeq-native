@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same meaning and colours as the home prayer card bar: Afternoon Sun
-     #F4B942 is the time already gone, Mint #BDE5D9 is the time still left.
-     Fills from the right because the widget lays out RTL. -->
+<!-- Light theme (Ahmed's approved design, 26 Dec): burnt amber #B0700C is the time already gone,
+     the pale rule is what remains. The dark theme keeps gold #F4B942 in drawable-night. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="2dp" />
-            <solid android:color="#BDE5D9" />
+            <solid android:color="#D8E4E1" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
                 <corners android:radius="2dp" />
-                <solid android:color="#F4B942" />
+                <solid android:color="#B0700C" />
             </shape>
         </clip>
     </item>

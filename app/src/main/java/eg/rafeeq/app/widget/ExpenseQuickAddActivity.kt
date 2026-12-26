@@ -57,8 +57,12 @@ class ExpenseQuickAddActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applySavedLang(this)
+        // The popup starts independently of MainActivity. Use the app's persisted mode and
+        // language, not the phone's theme and RafeeqTheme's default Arabic layout direction.
+        val mode = eg.rafeeq.app.ui.theme.NightModes.normalise(PrefsStore(applicationContext).get("theme"))
+        val lang = eg.rafeeq.app.i18n.Strings.lang
         setContent {
-            RafeeqTheme {
+            RafeeqTheme(mode = mode, lang = lang) {
                 var amount by rememberSaveable { mutableStateOf("") }
                 var category by rememberSaveable { mutableStateOf("food") }
                 var dayOffset by rememberSaveable { mutableStateOf(0) }

@@ -65,12 +65,22 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
         val tok = cachedToken ?: return@withContext null
         val folder = ensureFolder() ?: return@withContext null
         if (fileId != null) {
-            // send() answers the body on 2xx and null on anything else, so a body is the success test here.
-            val body = send(
-                tok, "https://www.googleapis.com/upload/drive/v3/files/$fileId?uploadType=media",
-                "PATCH", json.toByteArray(Charsets.UTF_8), "application/json"
-            )
-            return@withContext if (body != null) fileId else null
+            // POST with X-HTTP-Method-Override, not PATCH (main, 24 Dec, P0): HttpURLConnection on Android rejects
+            // PATCH outright, so every update after the first backup failed silently and the Drive copy stayed at
+            // version one. Drive accepts the override header on the same endpoint.
+            val url = "https://www.googleapis.com/upload/drive/v3/files/$fileId?uploadType=media"
+            val bytes = json.toByteArray(Charsets.UTF_8)
+            var (body, code) = call(tok, url, "POST", bytes, "application/json", overrideMethod = "PATCH")
+                ?: ("" to -1)
+            if (code == 401) {
+                // The cached token expired: clear it and try once with a fresh one, instead of dropping the backup.
+                val fresh = refreshToken()
+                if (fresh != null) {
+                    val again = call(fresh, url, "POST", bytes, "application/json", overrideMethod = "PATCH")
+                    if (again != null) { body = again.first; code = again.second }
+                }
+            }
+            return@withContext if (code in 200..299) fileId else null
         }
         val meta = Json.write(mapOf("name" to VaultDriveBackup.FILE_NAME, "parents" to listOf(folder)))
         val boundary = "rafiq" + System.nanoTime()
@@ -92,8 +102,18 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
 
     override suspend fun deleteBackup(): Boolean = withContext(Dispatchers.IO) {
         val tok = cachedToken ?: return@withContext false
-        val folder = ensureFolder() ?: return@withContext false
-        val file = findBackup()?.first
+        // No ensureFolder here (build review, 25 Dec): deleting a backup that does not exist used to create the
+        // app's folder first, so "remove my backup" left a new empty folder in the person's Drive. A missing folder
+        // is not an error for a delete - there is nothing there to remove, which is the outcome asked for.
+        val folder = findId(tok, "mimeType = 'application/vnd.google-apps.folder' and name = '${VaultDriveBackup.FOLDER_NAME}' and trashed = false")
+            ?: return@withContext true
+        // findBackup() also calls ensureFolder(), so the backup is looked up here without it.
+        val q = "'$folder' in parents and name = '${VaultDriveBackup.FILE_NAME}' and trashed = false"
+        val url = "https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "&fields=files(id)&orderBy=modifiedTime%20desc&pageSize=1"
+        val body = get(tok, url)
+        val file = body?.let { b -> Json.asArray(Json.asObject(Json.parse(b))?.get("files"))?.firstOrNull() }
+            ?.let { first -> Json.string(Json.asObject(first)?.get("id")) }
         var ok = true
         if (file != null) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$file", "DELETE", null, null) != null
         if (ok) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$folder", "DELETE", null, null) != null
@@ -116,16 +136,38 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
         return Json.string(Json.asObject(Json.parse(response))?.get("id"))
     }
 
-    private fun get(tok: String, url: String): String? = call(tok, url, "GET", null, null)?.first
+    /** Clears the cached token and asks for a new one: the 401 path, not a retry loop. */
+    private fun refreshToken(): String? {
+        val account = try { GoogleSignIn.getLastSignedInAccount(ctx)?.account } catch (e: Exception) { null } ?: return null
+        // clearToken takes the token itself in this Play Services version, not (context, account, scope).
+        cachedToken?.let { old -> runCatching { GoogleAuthUtil.clearToken(ctx, old) } }
+        cachedToken = null
+        return runCatching { GoogleAuthUtil.getToken(ctx, account, scope) }.getOrNull()?.also { cachedToken = it }
+    }
+
+    private fun get(tok: String, url: String): String? = call(tok, url, "GET", null, null)
+        ?.takeIf { it.second in 200..299 }?.first
 
     /** Returns the body on 2xx and null on anything else: a failure is never read as an empty answer. */
     private fun send(tok: String, url: String, method: String, body: ByteArray, contentType: String): String? =
-        call(tok, url, method, body, contentType)?.first
+        call(tok, url, method, body, contentType)?.takeIf { it.second in 200..299 }?.first
 
-    private fun call(tok: String, url: String, method: String, body: ByteArray?, contentType: String?): Pair<String, Int>? {
+    /**
+     * One request. The status code comes back with the body, success or not (main, 24 Dec, P0): the caller has to
+     * tell 401 from 500 to know whether a fresh token would save the write, and the old shape threw the code away.
+     */
+    private fun call(
+        tok: String,
+        url: String,
+        method: String,
+        body: ByteArray?,
+        contentType: String?,
+        overrideMethod: String? = null,
+    ): Pair<String, Int>? {
         val conn = try { URL(url).openConnection() as HttpURLConnection } catch (e: Exception) { return null }
         return try {
             conn.requestMethod = method
+            if (overrideMethod != null) conn.setRequestProperty("X-HTTP-Method-Override", overrideMethod)
             conn.connectTimeout = 10_000
             conn.readTimeout = 30_000
             conn.setRequestProperty("Authorization", "Bearer $tok")
@@ -137,7 +179,7 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
             val code = conn.responseCode
             val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
                 ?.use { String(it.readBytes(), Charsets.UTF_8) } ?: ""
-            if (code in 200..299) text to code else null
+            text to code
         } catch (e: Exception) {
             null
         } finally {

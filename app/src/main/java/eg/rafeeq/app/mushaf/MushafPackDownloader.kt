@@ -1,6 +1,8 @@
 package eg.rafeeq.app.mushaf
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import eg.rafeeq.app.core.AndroidHttp
 import eg.rafeeq.app.datapacks.DataPackUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +46,8 @@ object MushafPackDownloader {
     val state: StateFlow<State> = _state
 
     private val running = AtomicBoolean(false)
+
+
     private const val PREFS = "mushaf_pack"
     private const val KEY_VERSION = "installed_version"
 
@@ -53,7 +57,12 @@ object MushafPackDownloader {
         if (!running.compareAndSet(false, true)) return
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                runCatching { run(appContext) }
+                run(appContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                val cached = runCatching { MushafCache(MushafDiskStore(File(appContext.filesDir, "mushaf"))).countCachedPages() }.getOrDefault(0)
+                _state.value = State.Incomplete(cached, 1)
             } finally {
                 running.set(false)
             }
@@ -69,20 +78,29 @@ object MushafPackDownloader {
         val cachedBefore = cache.countCachedPages()
         val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         val installedVersion = prefs.getInt(KEY_VERSION, 0)
+        if (!hasNetwork(context)) {
+            _state.value = if (cachedBefore >= MushafConfig.TOTAL_PAGES) State.Complete(cachedBefore)
+                else State.Incomplete(cachedBefore, 0)
+            return
+        }
         val manifestVersion = manifestVersion()
 
         when (MushafPackLogic.decide(cachedBefore, MushafConfig.TOTAL_PAGES, installedVersion, manifestVersion)) {
             MushafPackLogic.Action.NONE -> {
+                // The pages are already here, but the coordinate DB may not be: fetching it in this same run is what
+                // makes the first long press work without waiting for the reader's own 5/30/120s retries (main, 25 Dec).
+                ensureAyahinfoDb(context, diskStore)
                 _state.value = State.Complete(cachedBefore)
                 return
             }
             MushafPackLogic.Action.DOWNLOAD, MushafPackLogic.Action.RESUME -> {
                 val downloader = buildDownloader(context, diskStore, cache)
                 _state.value = State.Downloading(cachedBefore, MushafConfig.TOTAL_PAGES, 0)
-                val result = downloader.downloadRange(1, MushafConfig.TOTAL_PAGES, attempts = 2) { progress ->
+                val result = downloader.downloadRange(1, MushafConfig.TOTAL_PAGES, attempts = 2, shouldContinue = { hasNetwork(context) }) { progress ->
                     _state.value = State.Downloading(progress.done, progress.total, progress.failed)
                 }
-                finish(context, cache, installedVersion, manifestVersion, result.failed)
+                ensureAyahinfoDb(context, diskStore)
+                finish(context, cache, installedVersion, manifestVersion, result.failed + (result.total - result.done))
             }
             MushafPackLogic.Action.REFRESH -> {
                 val source = buildSource(context, diskStore)
@@ -90,6 +108,7 @@ object MushafPackDownloader {
                 var failed = 0
                 _state.value = State.Downloading(0, MushafConfig.TOTAL_PAGES, 0)
                 for (page in 1..MushafConfig.TOTAL_PAGES) {
+                    if (!hasNetwork(context)) break
                     // Archive fetch verifies CRC + PNG magic and writes
                     // atomically; on failure the working page stays.
                     when (source.fetchArchivePage(page)) {
@@ -98,8 +117,41 @@ object MushafPackDownloader {
                     }
                     _state.value = State.Downloading(replaced + failed, MushafConfig.TOTAL_PAGES, failed)
                 }
-                finish(context, cache, installedVersion, manifestVersion, failed)
+                ensureAyahinfoDb(context, diskStore)
+                finish(context, cache, installedVersion, manifestVersion, failed + (MushafConfig.TOTAL_PAGES - replaced - failed))
             }
+        }
+    }
+
+    private fun hasNetwork(context: Context): Boolean = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }.getOrDefault(false)
+
+    /**
+     * The ayah-coordinate DB, fetched with the pages (main, 25 Dec).
+     *
+     * The reader fetches it on open with three retries, so the first long press after an install answers nothing
+     * until those bytes land. It comes from the SAME archive as the pages (`databases/ayahinfo_1280.db`, 2,228,770
+     * stored bytes, 5,926,912 on disk) through the same verified pipeline (Range GET + inflate + CRC + SQLite magic +
+     * atomic write), so the first-open run that is already pulling 79 MB of pages is where it belongs. The reader's
+     * own path stays as the retry for a run that was offline. Both entry points share one download gate.
+     */
+    private fun ensureAyahinfoDb(context: Context, diskStore: MushafDiskStore) {
+        if (!hasNetwork(context)) return // the pack may have stopped mid-run
+        val target = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH)
+        when (val outcome = MushafAyahinfoDownloadGate.ensure(target) {
+            val archive = buildArchive(context, diskStore) ?: run {
+                android.util.Log.w("MushafPack", "ayahinfo: no pages archive in this build (offsets asset missing)")
+                return@ensure null
+            }
+            archive.fetchAyahinfoDb(width = MushafConfig.ARCHIVE_IMAGE_WIDTH)
+        }) {
+            is MushafArchive.DbFetch.Downloaded ->
+                android.util.Log.i("MushafPack", "ayahinfo: stored ${outcome.file.length()} bytes")
+            is MushafArchive.DbFetch.Failed ->
+                android.util.Log.w("MushafPack", "ayahinfo: failed (${outcome.error}); the reader retries on open")
+            null -> Unit
         }
     }
 

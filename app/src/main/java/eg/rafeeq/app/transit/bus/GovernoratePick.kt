@@ -133,6 +133,20 @@ fun buildGovernorateIndex(
     )
 }
 
+/** Search verified city/governorate aliases as well as terminal names. Exact station names rank first. */
+fun searchBusPickerPlaces(places: List<UnifiedBusPlace>, index: GovernorateIndex, query: String, governorate: String? = null): List<UnifiedBusPlace> {
+    val q = normaliseBusPlaceName(query)
+    val scope = governorate?.let { index.citiesOf(it).flatMap { city -> city.placeKeys }.toSet() }
+    val candidates = if (scope == null) places else places.filter { it.key in scope }
+    if (q.isBlank()) return candidates
+    val aliases = index.governorates.flatMap { gov -> gov.cities.filter { city ->
+        normaliseBusPlaceName(gov.governorate).contains(q) || normaliseBusPlaceName(city.city).contains(q)
+    }.flatMap { it.placeKeys } }.toSet()
+    return candidates.filter { place -> place.key.contains(q) || place.nameEn?.let(::normaliseBusPlaceName)?.contains(q) == true ||
+        place.regionName?.let(::normaliseBusPlaceName)?.contains(q) == true || place.key in aliases }
+        .sortedBy { if (it.key == q) 0 else 1 }
+}
+
 /**
  * The quick picks a screen may offer above a city field: the cities the operators actually sell, the ones more than
  * one operator publishes first, then by name. **No city name is written in code** — the list is the table, so a city

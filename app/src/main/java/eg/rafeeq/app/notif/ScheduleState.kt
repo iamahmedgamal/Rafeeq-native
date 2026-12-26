@@ -12,9 +12,21 @@ import eg.rafeeq.app.storage.KeyValueStore
 object ScheduleState {
     const val KEY = "rfq_notif_schedule_state"
 
-    enum class S { SCHEDULED, NO_DAYS, NO_FUTURE }
+    enum class S {
+        SCHEDULED,
+        NO_DAYS,
+        NO_FUTURE,
 
-    fun of(cachedDays: Int, planned: Int): S = when {
+        /**
+         * Nothing was planned because the person turned all five prayers off (main, 25 Dec). An empty plan used to be
+         * recorded as NO_FUTURE, and the settings screen reads that as «التنبيهات مش متظبطة» - a failure - when it is
+         * the one case where nothing is wrong: the alarms are off because they were switched off.
+         */
+        DISABLED_BY_USER,
+    }
+
+    fun of(cachedDays: Int, planned: Int, allPrayersOff: Boolean = false): S = when {
+        allPrayersOff -> S.DISABLED_BY_USER
         cachedDays <= 0 -> S.NO_DAYS
         planned <= 0 -> S.NO_FUTURE
         else -> S.SCHEDULED

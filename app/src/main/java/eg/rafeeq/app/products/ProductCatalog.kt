@@ -113,18 +113,23 @@ object ProductCatalog {
     // re-entering the screen must not re-read/re-parse/re-merge them.
     // Keyed by the installed pack identity so a dashboard diff landing
     // mid-process is picked up on the next entry, never served stale.
-    @Volatile private var cachedKey: String? = null
-    @Volatile private var cached: List<Product>? = null
+        // One field, not two (main, 25 Dec): the key and the value it belongs to were separate volatiles written
+        // one after the other, so a reader on another thread could pair the new value with the old key.
+    @Volatile private var cache: Pair<String, List<Product>>? = null
 
     /** Installed dashboard diff when present, otherwise the bundled asset, plus the OFF rows. */
     fun load(context: Context): List<Product> {
+        // The verdicts are a pack of their own (VERDICT_PACK_ID): a new verdicts release left the product cache
+        // key untouched, so the list kept serving the old verdicts until the process died.
         val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, PACK_ID).toString() +
-            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID)
-        cached?.takeIf { cachedKey == key }?.let { return it }
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID) +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, VERDICT_PACK_ID).toString() +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, VERDICT_PACK_ID)
+        cache?.let { (k, list) -> if (k == key) return list }
         return synchronized(this) {
-            cached?.takeIf { cachedKey == key } ?: loadFresh(context).also {
-                if (it.isNotEmpty()) { cached = it; cachedKey = key }
-            }
+            val hit = cache
+            if (hit != null && hit.first == key) hit.second
+            else loadFresh(context).also { if (it.isNotEmpty()) cache = key to it }
         }
     }
 
@@ -188,12 +193,19 @@ object ProductCatalog {
             }
             val patches = LinkedHashMap<String, ProductLogic.VerdictPatch>()
             val skipped = ArrayList<String>()
+            val seenCanonical = HashMap<String, String>()
+            val ambiguous = HashSet<String>()
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
-                val rawGtin = row.str("gtin")?.let(::latinDigits)
-                if (rawGtin == null) { skipped += "row $i: no gtin"; continue }
-                if (rawGtin.length < MIN_GTIN_DIGITS || rawGtin.any { !it.isDigit() }) {
-                    skipped += "$rawGtin: not a barcode (${rawGtin.length} chars)"; continue
+                // BarcodeLogic.clean, not latinDigits (build review, 25 Dec): clean also drops the spaces and
+                // dashes a published row can carry, so the key this map is built with is the same key the catalogue
+                // row produces below. latinDigits alone left "6221 0301 23456" as its own key, matched nothing, and
+                // the verdict vanished in silence.
+                val suppliedGtin = row.str("gtin")
+                if (suppliedGtin == null) { skipped += "row $i: no gtin"; continue }
+                val rawGtin = BarcodeLogic.gtinOrNull(suppliedGtin)
+                if (rawGtin == null) {
+                    skipped += "$suppliedGtin: not a valid GS1 barcode"; continue
                 }
                 val verdict = row.str("verdict")?.lowercase()
                 if (verdict != "yes" && verdict != "no") {
@@ -203,8 +215,17 @@ object ProductCatalog {
                 // without one would rewrite the verdict while leaving the row's old citation in place — a boycott
                 // claim standing next to a page that says the opposite. Same condition as the publisher, literally.
                 val source = row.str("source")?.trim().orEmpty()
-                if (!source.startsWith("https://")) {
+                if (ProductSheetLogic.httpsUrl(source) == null) {
                     skipped += "$rawGtin: no https source"; continue
+                }
+                val canonical = BarcodeLogic.canonical(rawGtin)
+                if (canonical in ambiguous) { skipped += "$rawGtin: duplicate barcode identity"; continue }
+                val previous = seenCanonical.put(canonical, rawGtin)
+                if (previous != null) {
+                    patches.remove(previous)
+                    ambiguous += canonical
+                    skipped += "$previous / $rawGtin: duplicate barcode identity"
+                    continue
                 }
                 patches[rawGtin] = ProductLogic.VerdictPatch(
                     verdict = verdict,
@@ -249,7 +270,9 @@ object ProductCatalog {
                         id = row.str("id"),
                         name = latinDigits(name),
                         nameEn = row.str("nameEn")?.let(::latinDigits),
-                        gtin = row.str("gtin"),
+                        // Stored cleaned, for the same reason the pack's key is: applyVerdicts and unmatchedGtins
+                        // compare this against the pack's keys, and a raw row never met a cleaned key.
+                        gtin = BarcodeLogic.formattedDigitsOrNull(row.str("gtin")),
                         brand = row.str("brand")?.let(::latinDigits),
                         parent = row.str("parent")?.let(::latinDigits),
                         origin = row.str("origin")?.let(::latinDigits),
@@ -257,6 +280,7 @@ object ProductCatalog {
                         ownership = row.str("ownership")?.let(::latinDigits),
                         identity = row.str("identity") ?: "product",
                         verdictBasis = row.str("verdictBasis"),
+                        sourceStatus = row.str("sourceStatus")?.lowercase()?.takeIf { it == "explicit" || it == "absent" },
                         classification = row.str("classification") ?: "unknown",
                         verdict = row.str("verdict") ?: "unknown",
                         campaign = row.str("campaign")?.let(::latinDigits),
@@ -326,31 +350,38 @@ object ProductLogic {
     /** The gtins a pack names that no catalogue row carries — published, applied to nothing, so reported. */
     fun unmatchedGtins(rows: List<Product>, patches: Map<String, VerdictPatch>): List<String> {
         if (patches.isEmpty()) return emptyList()
-        val present = rows.mapNotNull { it.gtin?.trim()?.takeIf { g -> g.isNotEmpty() } }.toSet()
-        return patches.keys.filter { it !in present }
+        val present = rows.mapNotNull { row -> BarcodeLogic.gtinOrNull(row.gtin)?.let(BarcodeLogic::canonical) }
+            .groupingBy { it }.eachCount()
+        return patches.keys.filter { supplied ->
+            val key = BarcodeLogic.gtinOrNull(supplied)?.let(BarcodeLogic::canonical)
+            key == null || present[key] != 1
+        }
     }
 
     fun applyVerdicts(rows: List<Product>, patches: Map<String, VerdictPatch>): List<Product> {
         if (patches.isEmpty()) return rows
+        val canonicalPatches = patches.entries.mapNotNull { (key, patch) ->
+            BarcodeLogic.gtinOrNull(key)?.let(BarcodeLogic::canonical)?.let { it to patch }
+        }.groupBy({ it.first }, { it.second })
+        val counts = rows.mapNotNull { BarcodeLogic.gtinOrNull(it.gtin)?.let(BarcodeLogic::canonical) }
+            .groupingBy { it }.eachCount()
         return rows.map { row ->
-            val key = row.gtin?.trim()?.takeIf { it.isNotEmpty() } ?: return@map row
-            val patch = patches[key] ?: return@map row
-            // A verdict moves its own class with it: the pack carries the verdict, and a row left `listed` while its
-            // verdict says `no` would sit in the boycott list it was just cleared from. An explicit classification
-            // in the pack still wins.
-            val derivedClass = when (patch.verdict) {
+            val key = BarcodeLogic.gtinOrNull(row.gtin)?.let(BarcodeLogic::canonical) ?: return@map row
+            if (counts[key] != 1) return@map row
+            val patch = canonicalPatches[key]?.singleOrNull() ?: return@map row
+            val source = ProductSheetLogic.httpsUrl(patch.source) ?: return@map row
+            val verdict = patch.verdict ?: return@map row
+            val derivedClass = when (verdict) {
                 "yes" -> CLASS_LISTED
                 "no" -> CLASS_REVIEWED
-                else -> null
+                else -> return@map row
             }
+            // A changed decision cannot inherit an old citation, reason, campaign or date.
+            // A contrary classification must never override the validated verdict.
             row.copy(
-                verdict = patch.verdict ?: row.verdict,
-                classification = patch.classification ?: derivedClass ?: row.classification,
-                verdictBasis = patch.basis ?: row.verdictBasis,
-                source = patch.source ?: row.source,
-                reason = patch.reason ?: row.reason,
-                verifiedAt = patch.verifiedAt ?: row.verifiedAt,
-                sourceStatus = patch.sourceStatus ?: row.sourceStatus,
+                verdict = verdict, classification = derivedClass, verdictBasis = patch.basis,
+                source = source, reason = patch.reason, verifiedAt = patch.verifiedAt,
+                campaign = null, campaignSource = null, sourceStatus = patch.sourceStatus,
             )
         }
     }
@@ -376,11 +407,12 @@ object ProductLogic {
         "baby" to "أطفال",
         "water" to "مياه",
         "canned" to "معلبات",
+        "other" to "تصنيف غير محدد",
     )
 
     fun categoryLabel(key: String): String =
-        CATEGORIES.firstOrNull { it.first == key }?.second
-            ?: key.trim().ifEmpty { "أخرى" }
+        CATEGORIES.firstOrNull { it.first == normaliseCategory(key) }?.second
+            ?: key.trim()
 
     /** Site host the bundled pack's relative `logo` paths (`/product-logos/…`) live on. */
     const val IMAGE_HOST = "https://rafeeq-eg.pages.dev"
@@ -427,7 +459,13 @@ object ProductLogic {
                 brand != null &&
                 name.equals(brand, ignoreCase = true)
             ) {
-                brand
+                if (product.identity != "brand") latinName(product)?.takeIf { candidate ->
+                    val candidateKey = searchKey(candidate)
+                    // The catalog sometimes puts only the brand in name, but publishes a
+                    // multi-word SKU in nameEn. Show that actual name, never invent a translation.
+                    candidateKey.startsWith(searchKey(brand) + " ") ||
+                        (candidateKey.split(" ").size >= 2 && product.aliases.none { searchKey(it) == candidateKey })
+                } ?: brand else brand
             } else {
                 name
             }
@@ -569,6 +607,7 @@ object ProductLogic {
         "سناكس" -> "snacks"
         "معلبات" -> "canned"
         "personal care" -> "personal"
+        "", "other", "Other", "أخرى", "اخري", "أخري" -> "other"
         else -> raw.trim()
     }
 
@@ -646,14 +685,14 @@ object ProductLogic {
     ): List<Product> {
         val matched = products.filter { product ->
             matchesClassification(product, classification) &&
-                (category == CATEGORY_ALL || product.category == category) &&
+                (category == CATEGORY_ALL || normaliseCategory(product.category) == normaliseCategory(category)) &&
                 matchesQuery(product, query)
         }
         val key = searchKey(query)
         fun verdictRank(product: Product) =
             if (product.classification == CLASS_LISTED) 0 else 1
         fun categoryRank(product: Product): Int {
-            val index = CATEGORIES.indexOfFirst { it.first == product.category }
+            val index = CATEGORIES.indexOfFirst { it.first == normaliseCategory(product.category) }
             return if (index >= 0) index else CATEGORIES.size
         }
         fun relevanceRank(product: Product): Int {
@@ -693,7 +732,7 @@ object ProductLogic {
 
     /** Categories actually present, in display order, with counts. */
     fun categoryCounts(products: List<Product>): List<Pair<String, Int>> {
-        val counts = products.groupingBy { it.category }.eachCount()
+        val counts = products.groupingBy { normaliseCategory(it.category) }.eachCount()
         val known = CATEGORIES.mapNotNull { (key, _) -> counts[key]?.let { key to it } }
         val unknown = counts.keys.filter { key -> CATEGORIES.none { it.first == key } }
             .sorted().map { it to (counts[it] ?: 0) }

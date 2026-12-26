@@ -27,8 +27,15 @@ class FirestoreTicketSource(
             // Legacy queries by owner and sorts on the client (App.jsx:789-790), so no index is required.
             // Bounded (main, 20 Dec): the list a person reads is the recent tickets, and an unbounded query bills
             // every document it returns each time the screen opens.
-            val snap = firestore.collection(TicketDoc.COLLECTION).whereEqualTo("uid", uid)
-                .limit(TICKETS_LIMIT.toLong()).get().await()
+            // Newest first, then the limit (main, 24 Dec): without an order the limit took an arbitrary page and
+            // the ticket a person just opened could be missing. `updatedAt` is the field TicketDoc writes.
+            // Ordered query first; if the project has no composite index (uid + updatedAt) Firestore answers
+            // FAILED_PRECONDITION, and the unordered page is still better than a list that will not load.
+            val base = firestore.collection(TicketDoc.COLLECTION).whereEqualTo("uid", uid)
+            val snap = runCatching {
+                base.orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+                    .limit(TICKETS_LIMIT.toLong()).get().await()
+            }.getOrElse { base.limit(TICKETS_LIMIT.toLong()).get().await() }
             val items = snap.documents.map { TicketDoc.toTicket(it.id, it.data.orEmpty()) }
                 .sortedByDescending { maxOf(it.updatedMs, it.tsMs) }
             TicketLoad.Loaded(items)

@@ -4,6 +4,8 @@ import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -175,46 +177,35 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
     }
     transportStateHolder.SaveableStateProvider("transit") {
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav) {
-        // All eight sections stay visible, in their fixed order, metro first (Ahmed, 2026-12-15/19).
+        // These are navigation choices, not content cards. All eight remain visible in fixed order.
         val sectionGrid: @Composable () -> Unit = {
-            // Tiles in fixed 3/2/3 rows (P3, 22 Dec): every tile is one third of
-            // the row, so the middle row's two tiles are the same width as their
-            // neighbours above and below — the empty third slot stays empty
-            // instead of stretching the two tiles to fill it. A hairline divider
-            // separates the five main sections from the three secondary ones
-            // (BRT / capital train / monorail), the grouping the order already
-            // carries. Selected = wash + 1.5 border + heavier weight, as every
-            // selection in the app. The banner above stays a card: it is an
-            // entrance to another screen, not a section choice.
-            val p = LocalRafeeq.current
-            // Two rows of four, one grid (main, 23 Dec, final): the eight sections were 3/2/3 with a divider between
-            // the five and the three, and the middle row's two tiles sat centred inside a three-tile width, so the
-            // screen read as unsymmetric beside a header that spans the full width. Four and four gives every tile
-            // the same width and the same height, no short row, no gap at either side, and no rule cutting the grid
-            // into two groups. The tile's selected border is drawn inside its own bounds, so selecting one never
-            // changes its size.
             val allSections = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                allSections.chunked(4).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (k, l) ->
-                            TransitSectionTile(
-                                label = TransitServicesChrome.tr(l),
-                                selected = sub == k,
-                                iconRes = transitSectionIcon(k),
-                                modifier = Modifier.weight(1f),
-                            ) { sub = k }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val columns = TransitGrid.columns(maxWidth.value, fontScale)
+                val compactRow = columns == 2
+                val gap = if (compactRow) TransitGrid.TWO_COLUMN_GAP_DP.dp else TransitGrid.FOUR_COLUMN_GAP_DP.dp
+                Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                    allSections.chunked(columns).forEach { row ->
+                        Row(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(gap),
+                        ) {
+                            row.forEach { (k, l) ->
+                                TransitSectionTile(
+                                    label = TransitServicesChrome.tr(l),
+                                    selected = sub == k,
+                                    iconRes = transitSectionIcon(k),
+                                    compactRow = compactRow,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                ) { sub = k }
+                            }
                         }
                     }
                 }
             }
         }
-        // Full width: the scaffold's 16dp on both sides, no side lane and no
-        // sideways shift for the floating R. Its bottom clearance is off for
-        // this screen; the one clearance is the spacer at the end of this
-        // scroll column below (84dp + this column's 12dp gap = the unified
-        // 96dp total), so the last line (LRT included) can always scroll
-        // clear of the button.
+        // The scaffold is the sole scroll and FAB-clearance owner for these sections.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             UnifiedTransportBanner(onClick = { openUnifiedTransport(nav) })
             sectionGrid()
@@ -253,24 +244,9 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             }
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
-            // The line is fixed at the end of the screen, so it cannot be scrolled out from under the floating
-            // button the way a card can (main, 23 Dec): it keeps the button's own width plus its end inset and a
-            // gap clear, so it wraps before the button instead of disappearing behind it. Cards are untouched -
-            // a card can always be scrolled clear, and the fold is accepted as the cost of a floating button.
-            MutedText(
-                TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."),
-                // absolutePadding(right), not padding(end): «end» is the physical LEFT in Arabic, and the pill
-                // stands on the physical right. The first run of this fix padded the wrong side and the line stayed
-                // under the button in the frame - the measurement is what caught it.
-                modifier = Modifier
-                    .absolutePadding(
-                        right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
-                    )
-                    // Ahmed's frame of 480 (f10): the end reserve kept the text out of the pill's column, but the
-                    // line still sat on the pill's own row and read as pinned against it. It now keeps the pill's
-                    // band under it, so the two are separated vertically and the line stands on its own.
-                    .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
-            )
+            // The disclaimer is part of the scroll, not a fixed footer. The scaffold already
+            // owns the bottom FAB clearance; a second spacer here was adding two empty bands.
+            MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
     }
@@ -284,26 +260,15 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
  * the transport section is never empty. Keyed by section so switching
  * tabs retries cleanly.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
-    var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
-    if (failed) {
-        EmptyState(
-            TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
-            TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
-        )
-    } else {
-        // Composition-time guard: catches synchronous source failures
-        // (bad pack, missing asset) at first compose of the section.
-        val result = runCatching { content() }
-        if (result.isFailure) {
-            LaunchedEffect(sectionKey) { failed = true }
-            EmptyState(
-                TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
-                TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
-            )
-        }
-    }
+    // No try/catch around a composable (main, 24 Dec): runCatching cannot undo a half-built composition - it
+    // swallows the throw, leaves whatever was already composed on screen, and the frame that follows is a lie
+    // about a section that never loaded. A section protects itself where its DATA is read (each one renders its
+    // own empty or error card), and a real composition failure belongs in the crash report.
+    // `sectionKey` stays in the signature so the call sites keep naming their section.
+    content()
 }
 
 /**
@@ -358,92 +323,72 @@ private fun transitSectionIcon(key: String): Int? = when (key) {
     // them were solid `ic_transport_*` glyphs beside four thin `rf_transport_*` ones at strokeWidth 1.8). All eight
     // are the line family now. There are seven transport line icons for eight sections, so two pairs repeat - and
     // they repeat across rows (metro/monorail, trains/lrt), never side by side.
+    // Eight tiles, eight drawings (Ahmed, 24 Dec, measured at 320/390/430dp): metro and monorail were the same
+    // tram front (IoU 0.978), trains and the capital train were pixel-identical (IoU 1.000), BRT carried the route
+    // line the «مسار الخطوط» button uses, and «مواقف» carried the map pin this app uses for a place everywhere
+    // else. Each one has its own silhouette now: a car hanging from a beam, a light car under a pantograph, a bus
+    // beside a lane divider, and a P sign.
     "metro" -> R.drawable.rf_transport_tram_front
     "trains" -> R.drawable.rf_transport_train
     "intercity" -> R.drawable.rf_transport_bus_front
     "buses" -> R.drawable.rf_transport_bus
-    "stands" -> R.drawable.rf_transport_map_pin
-    "brt" -> R.drawable.rf_transport_route
-    "lrt" -> R.drawable.rf_transport_train
-    "monorail" -> R.drawable.rf_transport_tram_front
+    "stands" -> R.drawable.rf_transport_parking
+    "brt" -> R.drawable.rf_transport_brt
+    "lrt" -> R.drawable.rf_transport_lrt
+    "monorail" -> R.drawable.rf_transport_monorail
     else -> null
 }
 
 /** One section tile: icon over a two-line label, 72dp tall, width from the row. */
+/**
+ * How many columns the transit section grid draws (muse, 24 Dec). Pure arithmetic on purpose: the rule is the thing
+ * worth testing, and a test that greps the composable's source text for `chunked(4)` was asserting the spelling of a
+ * rule rather than the rule - it went red the day the rule changed, which is the only thing it ever caught.
+ *
+ * The count follows the NARROWER of two constraints:
+ *  - the tile a four-column grid would produce, against [MIN_TILE_DP] - the width at which a 16-character label at
+ *    13sp still takes two lines inside the tile's own padding;
+ *  - the person's font scale, against [TWO_COLUMN_SCALE] - 1.17 is where two lines stop fitting a four-column tile
+ *    at 390 (57.5dp of text per line against 67.5dp available), and 1.2 is the first tenth above it.
+ */
+internal object TransitGrid {
+    /** 83.5 = 67.5dp of text (two lines of a 16-character label at 13sp) plus 16dp of padding. */
+    const val MIN_TILE_DP = 83.5f
+    const val TWO_COLUMN_SCALE = 1.2f
+    const val FOUR_COLUMN_GAP_DP = 8f
+    const val TWO_COLUMN_GAP_DP = 12f
+
+    fun columns(
+        contentWidthDp: Float,
+        fontScale: Float,
+        gapDp: Float = FOUR_COLUMN_GAP_DP,
+    ): Int {
+        val fourColumnTile = (contentWidthDp - gapDp * 3) / 4
+        return if (fourColumnTile < MIN_TILE_DP || fontScale >= TWO_COLUMN_SCALE) 2 else 4
+    }
+}
+
 @Composable
 private fun TransitSectionTile(
     label: String,
     selected: Boolean,
     iconRes: Int?,
+    compactRow: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)
-    // 84dp, not 72 (main, 22 Dec, list item 6): the tile draws a 24dp icon, a 4dp gap and two caption lines at
-    // 20dp each inside 8dp of padding - 84dp in all. At 72dp the label was squeezed into one line and «مواقف
-    // وميكروباص» came out as «مواقف وميكروب..»; at 1.3x it clipped further. heightIn rather than height so a larger
-    // font scale can still grow the tile instead of clipping it.
-    Column(
-        modifier = modifier
-            .heightIn(min = 84.dp)
-            .clip(shape)
-            .background(if (selected) p.selectedFill else p.card)
-            .border(
-                width = if (selected) 1.5.dp else 1.dp,
-                color = if (selected) p.selectedBorder else p.dividerLine,
-                shape = shape,
-            )
-            .semantics(mergeDescendants = true) { this.selected = selected }
-            .clickable(
-                role = androidx.compose.ui.semantics.Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        if (iconRes != null) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                // nile is a light-theme ink: on the dark card it disappeared (main, 23 Dec: «الأيقونات باهتة جدًا»).
-                // brandText is the brand in light and mint on night, the role built for exactly this.
-                tint = if (selected) p.selectedText else p.brandText,
-                modifier = Modifier.size(24.dp),
-            )
-            Spacer(Modifier.height(4.dp))
-        }
-        // The label shrinks to fit instead of ending in an ellipsis (main, 23 Dec, from shot 117): at 320dp@1.3
-        // «مواقف وميكروباص» drew as «مواقف وميكروبا…» - the same family as the tab bar's cut letter, one screen
-        // over. Two lines are already reserved, so the only lever left is the size: the label is measured at the
-        // tile's own width in the tile's own font and steps down until both lines fit, never below a rendered 9dp.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // The size comes from the shared rule (ui/kit/FitLabel.kt); the room is this tile's own width, which the
-            // label cannot change - the tile is fillMaxWidth inside a weighted row.
-            val size = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = listOf(label),
-                roomPx = constraints.maxWidth.toFloat(),
-                style = androidx.compose.material3.LocalTextStyle.current.copy(
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                ),
-                startSp = RafeeqType.caption.value,
-                maxLines = 2,
-            )
-            Text(
-                text = label,
-                color = if (selected) p.selectedText else p.onCard,
-                fontSize = size.sp,
-                lineHeight = RafeeqType.lineHeight(size.sp),
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                // Both lines reserved, so a one-line label does not make its row shorter than the row above it.
-                minLines = 2,
-                maxLines = 2,
-                // Only a single word wider than two lines can still reach this, and then a mark beats losing its end.
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    // Reuse the branded action treatment and pressed feedback; the 48dp floor is never reduced.
+    // Narrow/large-font layouts give the title the width beside its icon; four-column layouts
+    // stack icon above the full name. No ellipsis, no font shrink, rows can grow.
+    eg.rafeeq.app.ui.kit.RfAction(
+        text = label,
+        onClick = onClick,
+        modifier = modifier.semantics { this.selected = selected }.heightIn(min = if (compactRow) 48.dp else 64.dp),
+        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+        small = true,
+        selected = selected,
+        iconRes = iconRes,
+        stacked = !compactRow,
+        labelMaxLines = Int.MAX_VALUE,
+    )
 }

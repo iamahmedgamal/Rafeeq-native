@@ -88,6 +88,8 @@ object AssistantChat {
         else base + ChatMsg("assistant", if (timedOut) ProductsSearchAssistantChrome.tr("الرد اتأخر أكتر من اللازم.") else ProductsSearchAssistantChrome.tr("مقدرتش أوصل للسيرفر. اتأكد من النت."), error = true, retryText = query)
 
     fun remainingLine(remaining: Int, limit: Int) = ProductsSearchAssistantChrome.tr("فاضل {remaining} من {limit} سؤال النهارده", mapOf("remaining" to remaining, "limit" to limit))
-    val REPORT_REASONS = listOf("wrong" to ProductsSearchAssistantChrome.tr("غلط"), "harmful" to ProductsSearchAssistantChrome.tr("مؤذي"), "private" to ProductsSearchAssistantChrome.tr("بيانات خاصة"), "other" to ProductsSearchAssistantChrome.tr("غير ذلك"))
+    // A getter (main, 25 Dec): a stored val in an object is built once, so these four labels stayed in the
+    // language the object was first touched in.
+    val REPORT_REASONS: List<Pair<String, String>> get() = listOf("wrong" to ProductsSearchAssistantChrome.tr("غلط"), "harmful" to ProductsSearchAssistantChrome.tr("مؤذي"), "private" to ProductsSearchAssistantChrome.tr("بيانات خاصة"), "other" to ProductsSearchAssistantChrome.tr("غير ذلك"))
     val CHIPS = listOf("بطاقتي ضاعت أعمل إيه؟", "أقرب مترو لرمسيس", "أرقام الطوارئ")
 }

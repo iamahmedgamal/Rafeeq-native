@@ -98,7 +98,7 @@ class WesternDigitsTest {
         val offenders = ArrayList<String>()
         for (root in roots) {
             root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-                val rel = f.relativeTo(root).path
+                val rel = f.relativeTo(root).invariantSeparatorsPath
                 if (converters.any { rel.endsWith(it) }) return@forEach
                 // Comments are not output, and both kinds are skipped by the scanner itself; only a literal a
                 // screen could print is examined, whether it sits on one line or inside a `"""` block.
