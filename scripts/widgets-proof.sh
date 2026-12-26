@@ -7077,6 +7077,12 @@ pinwidgets_phase() {
   for sz in "2×2" "4×2" "4×1" "4×3"; do
     if tap_on_screen "$sz" >/dev/null 2>&1; then
       sleep 3; dump
+      # (main، ٢٦ ديسمبر ٤:٠٥) أول ضغطة على مقاس بتطلّع حوار «Create widget and allow access?»
+      # اللي بيغطي المعرض، فباقي المقاسات مش بتلاقيها في الشجرة وكلها بتتسحب (رن 51956386746:
+      # ١٢ سطر «مش في الشجرة»، وأرقام 4×2 و4×1 و4×3 ماتقاستش). النداء قبل اللوب مش كفاية
+      # لأن الحوار بيطلع جوه اللوب؛ بنستدعيها بعد كل ضغطة، وهي بتدوّس «Always allow» + CREATE.
+      allow_widget_host >/dev/null 2>&1 || true
+      sleep 2; dump
       { echo "--- مقاس $sz ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -E 'dp|#'; } >> "$OUT/pin-boxes.txt" 2>&1
       log "pin: $sz — $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -E 'dp|#' | head -2 | tr '\n' ' ')"
       raw_shot "pin-box-$sz"
