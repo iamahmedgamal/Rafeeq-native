@@ -68,7 +68,7 @@ object IntercityJourneyPlanner {
         val orderedPaths = JourneyGraph.rank(paths.map { it.first }, order)
         val best = paths.minWithOrNull(compareBy<Pair<LocalJourney, NearbyStop>>(
             { orderedPaths.indexOf(it.first) }, { it.second.straightLineMetres }, { it.second.stop.id },
-        )) ?: return Access(EndKind.NO_LOCAL_PATH, terminal, limitReached = limited)
+        )) ?: return Access(if (limited) EndKind.SEARCH_LIMIT else EndKind.NO_LOCAL_PATH, terminal, limitReached = limited)
         return Access(EndKind.LOCAL_PATH, terminal, best.first, best.second, limited)
     }
 

@@ -56,7 +56,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     onOpenProfile: (uid: String) -> Unit = {},
     onVote: (commentId: String, v: Int) -> Unit,
     onSubmit: (parentId: String?, replyToUsername: String?, body: String, onResult: (Boolean) -> Unit) -> Unit,
-    onDelete: (commentId: String) -> Unit, onReport: (commentId: String) -> Unit, onBest: (commentId: String) -> Unit
+    onDelete: (commentId: String) -> Unit, onReport: (commentId: String) -> Unit, onBest: (commentId: String) -> Unit,
+    onHide: ((JMap) -> Unit)? = null,
 ) {
     val visible = CommunityDoc.visibleComments(comments)
     val th = Comments.threadedRows(visible)
@@ -110,6 +111,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                 if (!locked) RfTextAction(CommunityChrome.tr("رد"), { startReply(id, c) }, enabled = !replySending)
                 if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(id) })
                 if (CommunityDoc.isMine(c, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(id) })
+                if (onHide != null && ModerationTarget.fromRow(c)?.otherThan(myUid) == true) RfTextAction(CommunityChrome.tr("إخفاء المحتوى"), { onHide(c) })
                 RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(id) })
             }
             th.replies[id].orEmpty().forEach { rc ->
@@ -131,6 +133,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                         if (!locked) RfTextAction(CommunityChrome.tr("رد"), { startReply(id, rc) }, enabled = !replySending)
                         if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (rcBest) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(rcId) })
                         if (CommunityDoc.isMine(rc, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(rcId) })
+                        if (onHide != null && ModerationTarget.fromRow(rc)?.otherThan(myUid) == true) RfTextAction(CommunityChrome.tr("إخفاء المحتوى"), { onHide(rc) })
                         RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(rcId) })
                     }
                 }
@@ -218,12 +221,12 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     }
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().clickable(enabled = profileEnabled, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AvatarView(c.s("authorAvatar"), c.s("authorFrame"), c["isOfficialRafeeq"] == true, c["authorIsPro"] == true, "sm")
+            AvatarView(c.s("authorAvatar"), c.s("authorFrame"), IdentityBadge.author(c) == IdentityBadge.OFFICIAL, c["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(c.s("authorName"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (c.s("authorUsername").isNotEmpty() && "@" !in c.s("authorUsername")) Text("@${c.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (c["authorVerified"] == true) Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText)
+                    IdentityBadgeView(IdentityBadge.author(c))
                     val customTag = (c["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
                     if (customTag.isNotEmpty()) Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                     if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)

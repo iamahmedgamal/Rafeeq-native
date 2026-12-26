@@ -49,6 +49,8 @@ interface CommunityRepository {
     suspend fun publishEdit(postId: String, title: String, body: String, expectedTitle: String?, expectedBody: String?): PublishResult =
         PublishResult(error = editPost(postId, title, body))
     suspend fun deletePost(postId: String): String? = OFFLINE
+    suspend fun canModerateCommunity(expectedUid: String): Boolean = false
+    suspend fun hideModeratedContent(expectedUid: String, target: ModerationTarget): String? = OFFLINE
     /** Bookmarked post ids of the signed-in user (legacy bookmarkedIds). */
     suspend fun loadBookmarkIds(): Set<String> = emptySet()
     /** Saved posts, paged like the feed (legacy readSavedPostPage / SAVED_PAGE_SIZE). */

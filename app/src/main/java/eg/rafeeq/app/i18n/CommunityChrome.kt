@@ -85,6 +85,12 @@ object CommunityChrome {
         "ادّينا رأيك" to "Give us your feedback",
         "اسأل أو شارك تجربتك..." to "Ask or share your experience...",
         "اسأل مجرب — مجتمع رفيق" to "Ask someone who's tried it — Rafeeq Community",
+        "أدوات الإشراف متاحة · الإخفاء فقط" to "Moderation tools available · hide only",
+        "إخفاء المحتوى" to "Hide content",
+        "جارٍ الإخفاء..." to "Hiding…",
+        "المحتوى هيختفي من المجتمع. المراجعة والاسترجاع من لوحة التحكم." to "This content will be hidden from the community. Review and restoration are handled in the dashboard.",
+        "تعذّر إخفاء المحتوى. حدّث المجتمع وحاول تاني." to "Could not hide content. Refresh the community and try again.",
+        "اتخفى المحتوى من المجتمع." to "Content hidden from the community.",
         "اسأل، ساعد الناس بتجربتك، واكسب نقاط ورتب" to "Ask, help people with your experience, and earn points and ranks",
         "استفسار" to "Question",
         "اعرض كل المشاركات" to "Show all posts",
@@ -318,6 +324,8 @@ object CommunityChrome {
         "مساعد نشط" to "Active Helper",
         "مساهم" to "Guide",
         "مستخدم رفيق" to "Rafeeq user",
+        "حساب رفيق الرسمي" to "Official Rafeeq account",
+        "حساب موثّق" to "Verified account",
         "مستكشف" to "Explorer",
         // «Member», not «Active» (main, 25 Dec): «نشط» is the active one, and the two read as the same word in
         // English - the web's own test pins the pair, and the native side has to say the same thing.

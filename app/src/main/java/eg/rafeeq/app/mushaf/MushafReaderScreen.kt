@@ -631,7 +631,8 @@ fun MushafReaderScreen(
         // inside the composition froze the reader for the length of a decode on every turn — and
         // again on every mode switch, because the old remember was keyed on the mode even though
         // the mode is only a colour filter applied at draw time.
-        val pageBitmap = rememberPageBitmap(
+        var decodeRetry by remember(state.page) { mutableStateOf(0) }
+        val decodedPage = rememberPageBitmap(
             file = state.pageFile.takeIf {
                 state.pageState == MushafReader.PageState.READY && state.format == MushafPageFormat.PNG
             },
@@ -639,14 +640,16 @@ fun MushafReaderScreen(
             // page, so the trim is measured per page and cached with it, never copied from another page.
             trim = true,
             page = state.page,
+            retry = decodeRetry,
         )
+        val pageBitmap = decodedPage.value
         // The last page actually painted. A turn keeps it on screen while the next page decodes,
         // so a turn never blinks through a spinner.
         var lastPage by remember { mutableStateOf<PageBitmap?>(null) }
         // Written after composition, never during it: assigning state while composing is the one
         // way to make a reader spin on its own frames.
         SideEffect { if (pageBitmap != null) lastPage = pageBitmap }
-        val painted = pageBitmap ?: lastPage
+        val painted = decodedPage.visibleWhilePending(lastPage)
         // The page's ayah boxes, read off the UI thread once per page (Claude's review, item 6). The query is a
         // SQLite GROUP BY over the glyphs; running it inside composition would hitch the page turn it belongs to.
         val highlightsWithPage by androidx.compose.runtime.produceState(
@@ -935,7 +938,7 @@ fun MushafReaderScreen(
                         if (shown != null) {
                             Image(
                                 bitmap = shown.shown.asImageBitmap(),
-                                contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page))),
+                                contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (shown.page))),
                                 // The whole page must stay ABOVE the control
                                 // strip (2026-12-16): fillMaxWidth + the page's
                                 // own ratio made the image 1893px tall inside a
@@ -1024,6 +1027,16 @@ fun MushafReaderScreen(
                                     }
                                 }
                             }
+                        } else if (decodedPage.failed) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                                    "تعذّر عرض الصفحة. حاول تاني." else "Could not display this page. Try again.",
+                                    modifier = Modifier.padding(horizontal = 24.dp), fontSize = RafeeqType.body)
+                                Button(onClick = { decodeRetry++ }) {
+                                    Text(WorshipChrome.tr("حاول تاني"))
+                                }
+                                TextButton(onClick = { ayahsVisible = true }) { Text(WorshipChrome.tr("نص الآيات")) }
+                            }
                         } else {
                             // The page state is READY; a null bitmap here means the decode for THIS page has
                             // not landed yet (21 Dec): the reader used to print "could not show the page"
@@ -1051,17 +1064,16 @@ fun MushafReaderScreen(
                         // Off the composition (review item, 25 Dec): the SVG was read with file.readText inside
                         // remember{}, so the first frame of every page read a file on the main thread. produceState
                         // reads it on the IO dispatcher and the page appears when the text is there.
-                        val svgText by androidx.compose.runtime.produceState<String?>(null, file) {
-                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                try {
-                                    file.readText(Charsets.UTF_8)
-                                } catch (_: Exception) {
-                                    null
-                                }
-                            }
+                        var svgResult by remember(file, decodeRetry) {
+                            mutableStateOf(PageDecodeResult<String>(null, false))
                         }
-                        // One local read: svgText is a delegated property (produceState), so it cannot be smart-cast.
-                        val svg = svgText
+                        LaunchedEffect(file, decodeRetry) {
+                            val read = withContext(Dispatchers.IO) {
+                                try { file.readText(Charsets.UTF_8) } catch (_: Exception) { null }
+                            }
+                            svgResult = PageDecodeResult(read, true)
+                        }
+                        val svg = svgResult.value
                         if (svg != null) {
                             SvgPageImage(
                                 svgText = svg,
@@ -1076,6 +1088,14 @@ fun MushafReaderScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page)))
                             )
+                        } else if (svgResult.failed) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                                    "تعذّر عرض الصفحة. حاول تاني." else "Could not display this page. Try again.",
+                                    modifier = Modifier.padding(horizontal = 24.dp), fontSize = RafeeqType.body)
+                                Button(onClick = { decodeRetry++ }) { Text(WorshipChrome.tr("حاول تاني")) }
+                                TextButton(onClick = { ayahsVisible = true }) { Text(WorshipChrome.tr("نص الآيات")) }
+                            }
                         } else {
                             // The page state is READY; a null bitmap here means the decode for THIS page has
                             // not landed yet (21 Dec): the reader used to print "could not show the page"
@@ -1750,24 +1770,28 @@ private fun decodePageBitmap(path: String, trimmed: Boolean, page: Int): PageBit
  * on screen instead of blanking to a spinner.
  */
 @Composable
-private fun rememberPageBitmap(file: java.io.File?, trim: Boolean, page: Int): PageBitmap? {
+private fun rememberPageBitmap(file: java.io.File?, trim: Boolean, page: Int, retry: Int): PageDecodeResult<PageBitmap> {
     val key = file?.let { pageBitmapKey(it.path, trim) }
-    var bitmap by remember(key) { mutableStateOf(key?.let { pageBitmapCache.get(it) }) }
-    LaunchedEffect(key) {
+    var result by remember(key, retry) { mutableStateOf(
+        key?.let { pageBitmapCache.get(it) }?.let { PageDecodeResult(it, true) } ?: PageDecodeResult<PageBitmap>(null, false)
+    ) }
+    LaunchedEffect(key, retry) {
         if (key == null || file == null) {
-            bitmap = null
+            result = PageDecodeResult(null, false)
             return@LaunchedEffect
         }
         val cached = pageBitmapCache.get(key)
         if (cached != null) {
-            bitmap = cached
+            result = PageDecodeResult(cached, true)
             return@LaunchedEffect
         }
-        val decoded = withContext(Dispatchers.IO) { decodePageBitmap(file.path, trim, page) }
+        val decoded = withContext(Dispatchers.IO) {
+            try { decodePageBitmap(file.path, trim, page) } catch (_: Exception) { null }
+        }
         if (decoded != null) pageBitmapCache.put(key, decoded)
-        bitmap = decoded
+        result = PageDecodeResult(decoded, true)
     }
-    return bitmap
+    return result
 }
 
 /**

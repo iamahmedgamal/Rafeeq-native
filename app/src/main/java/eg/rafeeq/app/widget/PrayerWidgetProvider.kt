@@ -471,7 +471,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
-            views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
+            views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault()), context.getColor(R.color.widget_text_secondary)))
             // Lane C (22 Dec): the 4x2 carried seven competing facts - clock,
             // place, Hijri, next prayer, countdown, six-time strip, progress
             // and a Gregorian date. The clock duplicates the status bar and
@@ -505,7 +505,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 val narrow = size == WidgetSize.TINY || size == WidgetSize.SMALL
                 val photo = if (isKnownDarkPreset && narrow) cropToBuilding(bgBitmap) else bgBitmap
                 views.setInt(R.id.widget_content, "setBackgroundResource",
-                    if (isKnownDarkPreset) R.drawable.rafeeq_widget_photo_scrim_night else R.drawable.rafeeq_widget_photo_scrim)
+                    if ((context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES) R.drawable.rafeeq_widget_scrim
+                    else if (isKnownDarkPreset) R.drawable.rafeeq_widget_photo_scrim_night else R.drawable.rafeeq_widget_photo_scrim)
                 applyBackground(context, views, R.id.widget_bg, photo)
             } else {
                 views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_scrim)
@@ -540,19 +541,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         R.id.widget_next_label,
                         WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
                     )
-                    views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
+                    views.setViewVisibility(R.id.widget_next_time, if (size == WidgetSize.DEFAULT && !largeText && !state.nextIsTomorrow && state.allRows.any { it.isNext && it.time.isNotBlank() }) View.GONE else View.VISIBLE)
+                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, context.getColor(R.color.widget_capsule_text)))
                     // No Gregorian line on any size (see the clock note above):
                     // the Hijri/Ramadan line is the widget's one date, so the
                     // 4x3 row that used to overflow in Ramadan season now holds
                     // countdown + that line only.
 
                     if (size == WidgetSize.TALL) {
-                        renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
+                        renderRows(context, views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                         if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                     } else {
                         if (size == WidgetSize.DEFAULT) {
-                            renderRows(views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
+                            renderRows(context, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
                             if (largeText) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                         }
                         // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
@@ -586,24 +587,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // app: the base is the prayer moment on the elapsedRealtime clock and countDown makes
                     // it run towards it. Below one minute the text label takes over — a Chronometer that
                     // has passed its base counts into negatives («- 00:05»), which is the bug Ahmed saw.
-                    if (remaining > 60_000L) {
-                        views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                        views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
-                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
-                        views.setChronometer(
-                            R.id.widget_countdown_tick,
-                            android.os.SystemClock.elapsedRealtime() + remaining,
-                            null,
-                            true
-                        )
-                    } else {
-                        views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
-                        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                        views.setTextViewText(
-                            R.id.widget_countdown,
-                            PrayerCountdown.label(remaining)
-                        )
-                    }
+                    // A delayed inexact alarm can leave Chronometer running below zero. The
+                    // static minute-granularity label is truthful until the next scheduled refresh.
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_countdown, PrayerCountdown.label(remaining))
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
@@ -667,6 +655,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * never the next prayer and never gold.
          */
         private fun renderRows(
+            context: Context,
             views: RemoteViews,
             state: WidgetState.Ready,
             rowIds: IntArray,
@@ -684,13 +673,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 // spans the widget instead of cramming «label · time» into the right third
                 // with the left side empty (Ahmed 2026-12-17).
                 views.setTextViewText(labelIds[index], row.label)
-                views.setTextViewText(timeIds[index], rowTimeText(row.time))
-                val color = when {
+                val color = if (rowIds === STRIP_IDS) context.getColor(when {
+                    row.isEvent || row.isPast -> R.color.widget_text_secondary
+                    row.isNext -> R.color.widget_accent
+                    else -> R.color.widget_strip_text
+                }) else when {
                     row.isEvent -> EVENT_ROW_COLOR
                     row.isNext -> NEXT_ROW_COLOR
                     row.isPast -> PAST_ROW_COLOR
                     else -> ROW_COLOR
                 }
+                views.setTextViewText(timeIds[index], rowTimeText(row.time, color))
                 views.setTextColor(labelIds[index], color)
                 views.setTextColor(timeIds[index], color)
             }

@@ -9,4 +9,5 @@
     <color name="widget_on_accent">#123F46</color>
     <color name="widget_capsule_text">#123F46</color>
     <color name="widget_surface">#0E2B2E</color>
+    <color name="widget_action_ink">#123F46</color>
 </resources>

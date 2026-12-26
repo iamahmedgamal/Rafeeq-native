@@ -136,10 +136,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val frame = RadioWidgetLogic.frame(state)
             val views = if (Build.VERSION.SDK_INT >= 31) {
                 RemoteViews(mapOf(
-                    SizeF(180f, 60f) to buildViews(context, frame, compact = true),
-                    SizeF(250f, 110f) to buildViews(context, frame, compact = false),
+                    SizeF(146f, 60f) to buildViews(context, frame, state.live && state.radio, compact = true),
+                    SizeF(146f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
+                    SizeF(250f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
                 ))
-            } else buildViews(context, frame, compactWidgetForLegacy(context, manager, widgetId))
+            } else buildViews(context, frame, state.live && state.radio, compactWidgetForLegacy(context, manager, widgetId) && !tallNarrowWidgetForLegacy(context, manager, widgetId))
             manager.updateAppWidget(widgetId, views)
             // There is no periodic launcher refresh; repaint a pending start until it resolves or expires.
             scheduleTick(context, state.loading || (state.live && !state.radio))
@@ -156,7 +157,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             eg.rafeeq.app.worship.WorshipData.RECITERS.firstOrNull { it.id == id }?.name.orEmpty()
         }.getOrDefault("")
 
-        private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
+        private fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, compact: Boolean): RemoteViews {
             val short = compact || context.resources.configuration.fontScale >= 1.5f
             val layout = if (short) R.layout.rafeeq_widget_radio else R.layout.rafeeq_widget_radio_tall
             val views = RemoteViews(context.packageName, layout)
@@ -170,12 +171,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_radio_main, main)
             // A playing surah names its reciter under the surah (the approved design's second line).
             // Read from the same store the Listen screen writes, so the card can never invent a name.
-            val reciterName = if (frame.action == RadioWidgetAction.STOP &&
-                frame.indicator == RadioWidgetIndicator.PROGRESS
-            ) listenReciterName(context) else ""
             views.setTextViewText(
                 R.id.widget_radio_sub,
-                reciterName.ifBlank { sub }
+                sub
             )
             views.setViewVisibility(R.id.widget_radio_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
@@ -188,8 +186,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
             // «مباشر» says what the stream is doing right now, so it shows exactly while the bar does.
             views.setViewVisibility(
                 R.id.widget_radio_live,
-                if (frame.indicator == RadioWidgetIndicator.PROGRESS) View.VISIBLE else View.GONE,
+                if (liveBroadcast && !short) View.VISIBLE else View.GONE,
             )
+            views.setTextViewText(R.id.widget_radio_live_label, if (eg.rafeeq.app.i18n.Strings.lang == "en") "LIVE" else "مباشر")
             when (frame.indicator) {
                 RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
                 RadioWidgetIndicator.PROGRESS -> {

@@ -2232,7 +2232,12 @@ object TransitServicesChrome {
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {
-        var out = if (Strings.lang == "en") en[ar] ?: ar else ar
+        // Keep source lookup keys stable, while applying the approved visible journey name.
+        var out = when (ar) {
+            "من مكان لمكان" -> if (Strings.lang == "en") "Door to door" else "من الباب للباب"
+            "من مكان لمكان — قطارات وأتوبيسات" -> if (Strings.lang == "en") "Door to door — trains and buses" else "من الباب للباب — قطارات وأتوبيسات"
+            else -> if (Strings.lang == "en") en[ar] ?: ar else ar
+        }
         for ((key, value) in values) out = out.replace("{$key}", value.toString())
         return out
     }

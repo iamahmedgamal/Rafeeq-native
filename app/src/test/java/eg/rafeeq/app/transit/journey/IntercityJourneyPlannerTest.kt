@@ -34,6 +34,25 @@ class IntercityJourneyPlannerTest {
         assertEquals(110.0,c.knownFareSubtotal!!,0.001)
     }
 
+    @Test fun prunedLocalSearchIsNotEvidenceThatNoPathExists() {
+        val extra = JourneyStop("detour", "detour", "detour", 30.02, 31.0)
+        val limitedGraph = JourneyGraph(stops + (extra.id to extra), (1..5).map { i ->
+            JourneyPattern("alternative$i", "route$i", "CTA", "line", "line", "line", 127,
+                listOf("origin", "detour"), 10.0, listOf(0.0, 15.0))
+        }, day, day)
+        val target = IntercityJourneyPlanner.Terminal("terminal", "terminal", 30.01, 31.0)
+        val end = IntercityJourneyPlanner.LocalEnd("origin", false)
+        val limited = limitedGraph.search("origin", setOf("near"), day, JourneyGraph.Order.FEWEST_CHANGES)
+        assertTrue(limited.journeys.isEmpty())
+        assertTrue(limited.limitReached)
+        val result = IntercityJourneyPlanner.access(limitedGraph, end, target, day, true, JourneyGraph.Order.FEWEST_CHANGES)
+        assertEquals(IntercityJourneyPlanner.EndKind.SEARCH_LIMIT, result.kind)
+        assertTrue(result.limitReached)
+        val disconnected = JourneyGraph(stops, emptyList(), day, day)
+        assertEquals(IntercityJourneyPlanner.EndKind.NO_LOCAL_PATH,
+            IntercityJourneyPlanner.access(disconnected, end, target, day, true, JourneyGraph.Order.FEWEST_CHANGES).kind)
+    }
+
     @Test fun readinessExcludesImpossibleEarlierDepartureAndWarnsAboutEstimate() {
         val answer = IntercityJourneyPlanner.combine(graph,listOf(departure(80), departure(95)),
             IntercityJourneyPlanner.LocalEnd("origin",false),IntercityJourneyPlanner.LocalEnd(null,true),

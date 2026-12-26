@@ -50,8 +50,9 @@ class FirestoreCommunityRepository(
      * Firestore, which the rules allow for a signed-in account with an email.
      * Returns null on {ok:true}, else the server's own Arabic refusal.
      */
-    private suspend fun apiWriteJson(body: JSONObject, fallback: String): Pair<JSONObject?, String?> {
+    private suspend fun apiWriteJson(body: JSONObject, fallback: String, expectedUid: String? = null): Pair<JSONObject?, String?> {
         val user = auth.currentUser ?: return null to SIGNED_OUT_AR
+        if (expectedUid != null && user.uid != expectedUid) return null to SIGNED_OUT_AR
         val token = try { user.getIdToken(false).await().token } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) { null }
@@ -247,7 +248,7 @@ class FirestoreCommunityRepository(
                 .limit(COMMENT_PAGE_SIZE.toLong())
             val query = if (afterCommentId == null) base else base.startAfter(afterCommentId)
             val snap = query.get().await()
-            val comments = readVotes(CommunityDoc.visibleComments(snap.documents.map { toCommentJMap(it, uid) }), "comment", uid)
+            val comments = readVotes(CommunityDoc.visibleComments(snap.documents.map { toCommentJMap(it, uid, postId) }), "comment", uid)
             if (auth.currentUser?.uid != uid) return CommunityRepository.CommentPage(emptyList(), false, SIGNED_OUT_AR)
             CommunityRepository.CommentPage(comments, snap.documents.size == COMMENT_PAGE_SIZE, nextAnchor = snap.documents.lastOrNull()?.id)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -298,6 +299,27 @@ class FirestoreCommunityRepository(
             writeBody("delete_item", "targetType" to "post", "postId" to postId),
             CommunityChrome.tr("تعذّر حذف المنشور، حاول مرة أخرى.")
         )
+    }
+
+    override suspend fun canModerateCommunity(expectedUid: String): Boolean {
+        val (response, error) = apiWriteJson(writeBody("moderation_capabilities"), CommunityRepository.OFFLINE, expectedUid)
+        return error == null && ModerationAccess.granted(expectedUid, auth.currentUser?.uid,
+            response?.opt("ok"), response?.opt("canModerateCommunity"))
+    }
+
+    override suspend fun hideModeratedContent(expectedUid: String, target: ModerationTarget): String? {
+        val fallback = CommunityChrome.tr("تعذّر إخفاء المحتوى. حدّث المجتمع وحاول تاني.")
+        if (auth.currentUser?.uid != expectedUid || !target.otherThan(expectedUid)) return fallback
+        val expectedContent = JSONObject().apply {
+            put("uid", target.uid); put("status", target.status)
+            put("title", target.title ?: JSONObject.NULL); put("body", target.body ?: JSONObject.NULL)
+        }
+        val (response, error) = apiWriteJson(
+            writeBody("admin_moderate", "targetType" to target.targetType,
+                "postId" to target.postId, "commentId" to target.commentId,
+                "status" to "hidden", "expectedContent" to expectedContent),
+            fallback, expectedUid)
+        return if (error == null && response?.opt("ok") == true) null else error ?: fallback
     }
 
     /**
@@ -465,12 +487,22 @@ class FirestoreCommunityRepository(
      * canonical and legacy keys side by side, createdAtMs derived from the
      * server timestamp, isMine/likedByMe resolved for the signed-in user.
      */
-    private fun toPostJMap(doc: DocumentSnapshot, viewerUid: String?): JMap =
-        CommunityDoc.normalizePost(doc.data.orEmpty(), doc.id, viewerUid)
+    private fun toPostJMap(doc: DocumentSnapshot, viewerUid: String?): JMap {
+        val raw = doc.data.orEmpty()
+        return CommunityDoc.normalizePost(raw, doc.id, viewerUid).toMutableMap().apply {
+            remove(ModerationTarget.LOCAL_KEY)
+            ModerationTarget.capture(raw, doc.id)?.let { put(ModerationTarget.LOCAL_KEY, it) }
+        }
+    }
 
     /** A comment document in the shape the thread reads (see [CommunityDoc]). */
-    private fun toCommentJMap(doc: DocumentSnapshot, viewerUid: String?): JMap =
-        CommunityDoc.normalizeComment(doc.data.orEmpty(), doc.id, viewerUid)
+    private fun toCommentJMap(doc: DocumentSnapshot, viewerUid: String?, postId: String): JMap {
+        val raw = doc.data.orEmpty()
+        return CommunityDoc.normalizeComment(raw, doc.id, viewerUid).toMutableMap().apply {
+            remove(ModerationTarget.LOCAL_KEY)
+            ModerationTarget.capture(raw, postId, doc.id)?.let { put(ModerationTarget.LOCAL_KEY, it) }
+        }
+    }
 
 
     companion object {

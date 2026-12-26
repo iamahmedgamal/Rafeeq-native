@@ -26,3 +26,12 @@ internal fun compactWidgetForLegacy(context: Context, manager: AppWidgetManager,
     val height = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
     return (width > 0 && width < 250) || (height > 0 && height < 110)
 }
+
+/** Two-column, two-row launcher footprint; old launchers report orientation-specific options. */
+internal fun tallNarrowWidgetForLegacy(context: Context, manager: AppWidgetManager, widgetId: Int): Boolean {
+    val options = manager.getAppWidgetOptions(widgetId) ?: return false
+    val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val width = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+    val height = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    return width in 110..249 && height >= 110
+}

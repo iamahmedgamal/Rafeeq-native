@@ -5,7 +5,7 @@
     android:id="@+id/widget_radio_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/rafeeq_widget_bg"
+    android:background="@drawable/rafeeq_widget_radio_surface"
     android:layoutDirection="locale"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -51,6 +51,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
+                android:id="@+id/widget_radio_live_label"
                 android:text="@string/widget_radio_live"
                 android:textColor="@color/widget_accent"
                 android:textSize="11sp" />
@@ -110,12 +111,12 @@
         android:id="@+id/widget_radio_btn"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/rafeeq_widget_add_bg"
+        android:background="@drawable/rafeeq_widget_action_circle"
         android:contentDescription="@string/widget_radio_play"
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="▶"
-        android:textColor="@color/widget_text_primary"
+        android:textColor="@color/widget_action_ink"
         android:textSize="20sp"
         android:textStyle="bold" />
 </LinearLayout>

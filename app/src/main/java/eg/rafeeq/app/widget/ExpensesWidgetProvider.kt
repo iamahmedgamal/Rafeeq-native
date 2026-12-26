@@ -70,7 +70,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 // panel writes, so the card shows the real limit and never a made-up one.
                 val limit = eg.rafeeq.app.expenses.BudgetTotals
                     .parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
-                    .takeIf { !it.isNaN() && it > 0 }
+                    .takeIf { it.isFinite() && it > 0 }
                 ExpensesLog.expensesWidgetData(kv, Instant.now()) + (
                     if (limit != null) mapOf(
                         "expBudget" to eg.rafeeq.app.i18n.ExpensesChrome.tr(
@@ -84,21 +84,22 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             }
             val views = if (Build.VERSION.SDK_INT >= 31) {
                 RemoteViews(mapOf(
-                    SizeF(180f, 60f) to buildViews(context, data, compact = true),
+                    SizeF(146f, 60f) to buildViews(context, data, compact = true),
+                    SizeF(146f, 110f) to buildViews(context, data, compact = false, narrow = true),
                     SizeF(250f, 110f) to buildViews(context, data, compact = false),
                 ))
-            } else buildViews(context, data, compactWidgetForLegacy(context, manager, widgetId))
+            } else buildViews(context, data, compactWidgetForLegacy(context, manager, widgetId) && !tallNarrowWidgetForLegacy(context, manager, widgetId), narrow = tallNarrowWidgetForLegacy(context, manager, widgetId))
             manager.updateAppWidget(widgetId, views)
         }
 
-        private fun buildViews(context: Context, data: Map<String, String>, compact: Boolean): RemoteViews {
+        private fun buildViews(context: Context, data: Map<String, String>, compact: Boolean, narrow: Boolean = false): RemoteViews {
             val short = compact || context.resources.configuration.fontScale >= 1.5f
-            val layout = if (short) R.layout.rafeeq_widget_expenses else R.layout.rafeeq_widget_expenses_tall
+            val layout = if (short) R.layout.rafeeq_widget_expenses else if (narrow) R.layout.rafeeq_widget_expenses_small else R.layout.rafeeq_widget_expenses_tall
             val views = RemoteViews(context.packageName, layout)
             views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
-            views.setTextViewText(R.id.widget_exp_title, NotificationsChrome.trIn(context, "مصروفاتك"))
+            val title = if (eg.rafeeq.app.i18n.Strings.lang == "en") "Today's expenses" else "مصروفات اليوم"
+            views.setTextViewText(R.id.widget_exp_title, title)
             val sub = data["expSub"].orEmpty()
-            val today = data["expToday"].orEmpty()
             // Use the expense model's explicit no-records message; a legitimate net-zero period
             // must still show the real total and today, not be mistaken for an empty account.
             val empty = data["expPeriodStart"]?.let { date ->
@@ -106,28 +107,35 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             } == true
             // The amount is the card's headline in every state, empty account included: the design
             // reads «0 ج.م» with the budget under it, and «لسه مفيش مصروفات» belongs on the day line.
-            val main = data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
+            val dailyAmount = data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() }
+            val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
+                ?: data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
             views.setTextViewText(R.id.widget_exp_main, main)
-            views.setViewVisibility(R.id.widget_exp_title, if (short && empty) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_exp_title, View.VISIBLE)
             val budgetLine = data["expBudget"].orEmpty()
             val detail = when {
+                dailyAmount == null -> ""
                 budgetLine.isNotEmpty() -> budgetLine
                 empty -> if (eg.rafeeq.app.i18n.Strings.lang == "en") "Tap + to add an expense"
                 else "اضغط + وسجّل أول مصروف"
                 else -> sub
             }
             views.setTextViewText(R.id.widget_exp_sub, detail)
-            views.setViewVisibility(R.id.widget_exp_sub, if (short || detail.isEmpty()) View.GONE else View.VISIBLE)
-            views.setContentDescription(
-                R.id.widget_exp_root,
-                listOfNotNull(NotificationsChrome.trIn(context, "مصروفاتك"), main, detail, today.takeUnless { empty })
-                    .filter { it.isNotBlank() }.joinToString("، ")
-            )
+            val showDetail = !short && !narrow && detail.isNotEmpty()
+            views.setViewVisibility(R.id.widget_exp_sub, if (showDetail) View.VISIBLE else View.GONE)
             // An empty account says so on the day line, the way the design draws it, instead of
             // dropping the line and leaving the card with a bare total.
-            val todayLine = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات") else today
+            val todayLine = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات") else if (dailyAmount == null) "" else if (eg.rafeeq.app.i18n.Strings.lang == "en") "Period: ${data["expMain"].orEmpty()}" else "إجمالي الفترة: ${data["expMain"].orEmpty()}"
             views.setTextViewText(R.id.widget_exp_today, todayLine)
-            views.setViewVisibility(R.id.widget_exp_today, if (short || todayLine.isEmpty()) View.GONE else View.VISIBLE)
+            val showTodayLine = !short && todayLine.isNotEmpty()
+            views.setViewVisibility(R.id.widget_exp_today, if (showTodayLine) View.VISIBLE else View.GONE)
+            // TalkBack speaks the same content as this size's card, in visual order.
+            // Never announce the hidden budget or the old second copy of today's amount.
+            views.setContentDescription(
+                R.id.widget_exp_root,
+                listOfNotNull(title, main, detail.takeIf { showDetail }, todayLine.takeIf { showTodayLine })
+                    .filter { it.isNotBlank() }.joinToString("، ")
+            )
             // Launcher resources follow the launcher language; the button follows the user's app language.
             views.setContentDescription(R.id.widget_exp_add, eg.rafeeq.app.i18n.ExpensesChrome.tr("سجّل مصروف"))
 

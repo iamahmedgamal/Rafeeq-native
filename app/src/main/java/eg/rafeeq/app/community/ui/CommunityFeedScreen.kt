@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -160,6 +162,26 @@ private data class CommentRead(
     // The account is read before the cursor state (review, 25 Dec): afterId and feedAnchor are both keyed on it, so
     // a different account starts at the top of its own feed instead of resuming the previous account's page.
     val accountUid = account?.uid
+    var modAccess by remember(accountUid) { mutableStateOf<ModerationAccess?>(null) }
+    var modRefresh by remember(accountUid) { mutableStateOf(0) }
+    var modTarget by remember(accountUid) { mutableStateOf<ModerationTarget?>(null) }
+    var modBusy by remember(accountUid) { mutableStateOf(false) }
+    LaunchedEffect(accountUid, canRead, modRefresh) {
+        modAccess = null
+        if (!modBusy) modTarget = null
+        val uid = accountUid ?: return@LaunchedEffect
+        if (!canRead) return@LaunchedEffect
+        val allowed = try { repo.canModerateCommunity(uid) }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { false }
+        if (allowed && services.auth.user?.uid == uid) {
+            val grant = ModerationAccess(uid, android.os.SystemClock.elapsedRealtime())
+            modAccess = grant
+            kotlinx.coroutines.delay(ModerationAccess.MAX_AGE_MS)
+            if (modAccess == grant) { modAccess = null; if (!modBusy) modTarget = null }
+        }
+    }
+    val canModerate = modAccess?.allows(accountUid, android.os.SystemClock.elapsedRealtime()) == true
     var reload by remember { mutableStateOf(0) }; var afterId by remember { mutableStateOf<String?>(null) }
     var feedLoaded by remember { mutableStateOf(false) }
     // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
@@ -436,6 +458,40 @@ private data class CommentRead(
             }
         }
     }
+    fun openModeration(row: JMap) {
+        if (modBusy || modAccess?.allows(accountUid, android.os.SystemClock.elapsedRealtime()) != true) return
+        modTarget = ModerationTarget.fromRow(row)?.takeIf { it.otherThan(accountUid) }
+    }
+    fun confirmModeration() {
+        if (modBusy) return
+        val uid = accountUid ?: return
+        val target = modTarget ?: return
+        if (modAccess?.allows(uid, android.os.SystemClock.elapsedRealtime()) != true || !target.otherThan(uid)) {
+            modAccess = null; modTarget = null; return
+        }
+        modBusy = true
+        scope.launch {
+            val err = try { repo.hideModeratedContent(uid, target) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { CommunityChrome.tr("تعذّر إخفاء المحتوى. حدّث المجتمع وحاول تاني.") }
+            finally { modBusy = false }
+            modTarget = null
+            if (err != null) { modAccess = null; msgError = true; msg = err }
+            else {
+                if (target.commentId == null) {
+                    posts = posts.filterNot { it.s("id") == target.postId }
+                    savedPosts = savedPosts.filterNot { it.s("id") == target.postId }
+                } else {
+                    commentsByPost = commentsByPost + (target.postId to commentsByPost[target.postId].orEmpty().filterNot { it.s("id") == target.commentId })
+                    loadComments(target.postId)
+                }
+                afterId = null; feedAnchor = null; reload++
+                if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
+                msgError = false; msg = CommunityChrome.tr("اتخفى المحتوى من المجتمع.")
+            }
+        }
+    }
+
     fun blockUser(uid: String?) {
         if (uid.isNullOrEmpty()) return
         val next = blockedUids + uid
@@ -530,12 +586,15 @@ private data class CommentRead(
                 )
                 IconButton(
                     modifier = Modifier.size(48.dp),
+                    enabled = !modBusy,
                     onClick = {
+                        modAccess = null; modTarget = null; modRefresh++
                         if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
                         else { afterId = null; feedAnchor = null; reload++ }
                     },
                 ) { Icon(androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_refresh_cw), CommunityChrome.tr("تحديث"), tint = LocalRafeeq.current.mutedText) }
             }
+            if (canModerate) Text(CommunityChrome.tr("أدوات الإشراف متاحة · الإخفاء فقط"), fontSize = RafeeqType.caption, color = LocalRafeeq.current.brandText)
             // The ask button is the screen's one action, so it takes the full width instead of half of it.
             RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew }, modifier = Modifier.fillMaxWidth())
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (msgError) LocalRafeeq.current.failure else LocalRafeeq.current.goldText)
@@ -600,7 +659,9 @@ private data class CommentRead(
                     onReportComment = { commentId ->
                         val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.let { CommunityDoc.publicProfileUid(it) }
                         openReport(ReportTarget(postId = id, commentId = commentId, targetUid = uid))
-                    }
+                    },
+                    onHidePost = if (canModerate && ModerationTarget.fromRow(p)?.otherThan(accountUid) == true) ({ openModeration(p) }) else null,
+                    onHideComment = if (canModerate) ({ row -> openModeration(row) }) else null,
                 ) }
             }
             if (savedMode) { if (savedMore && !savedLoading) RfButton(CommunityChrome.tr("تحميل المزيد"), { savedAnchor?.let { savedAfterId = it } }) }
@@ -615,6 +676,15 @@ private data class CommentRead(
                 }
             }
         }
+        if (modTarget != null) AlertDialog(
+            onDismissRequest = { if (!modBusy) modTarget = null },
+            title = { Text(CommunityChrome.tr("إخفاء المحتوى")) },
+            text = { Text(CommunityChrome.tr("المحتوى هيختفي من المجتمع. المراجعة والاسترجاع من لوحة التحكم.")) },
+            confirmButton = { TextButton(enabled = canModerate && !modBusy, onClick = { confirmModeration() }) {
+                Text(CommunityChrome.tr(if (modBusy) "جارٍ الإخفاء..." else "إخفاء المحتوى"))
+            } },
+            dismissButton = { TextButton(enabled = !modBusy, onClick = { modTarget = null }) { Text(CommunityChrome.tr("إلغاء")) } },
+        )
         if (reportTarget != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!reportSending) reportTarget = null }, contentAlignment = Alignment.Center) {
                 Box(Modifier.padding(RafeeqSpacing.xl)) {
@@ -654,7 +724,9 @@ private data class CommentRead(
     editing: Boolean, editTitle: String, editBody: String, editBusy: Boolean, editError: String,
     onStartEdit: () -> Unit, onEditTitle: (String) -> Unit, onEditBody: (String) -> Unit,
     onSaveEdit: () -> Unit, onCancelEdit: () -> Unit, onDeletePost: () -> Unit,
-    bookmarked: Boolean, onToggleBookmark: () -> Unit
+    bookmarked: Boolean, onToggleBookmark: () -> Unit,
+    onHidePost: (() -> Unit)? = null,
+    onHideComment: ((JMap) -> Unit)? = null,
 ) {
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val tier = CommunityProfile.tierForPoints(p["authorPoints"] ?: 0.0)
@@ -688,11 +760,10 @@ private data class CommentRead(
                 Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                     color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val customTag = (p["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
-                if (official || p["authorVerified"] == true || p["authorIsPro"] == true || customTag.isNotEmpty())
+                val identity = IdentityBadge.author(p)
+                if (identity != null || p["authorIsPro"] == true || customTag.isNotEmpty())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (official || p["authorVerified"] == true) {
-                        Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
-                    }
+                    IdentityBadgeView(identity)
                     if (p["authorIsPro"] == true && !official) {
                         Text("PRO", Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 5.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
                     }
@@ -737,6 +808,8 @@ private data class CommentRead(
                         onClick = { overflowOpen = false; onStartEdit() })
                     if (canDelete) DropdownMenuItem(text = { Text(CommunityChrome.tr("حذف"), color = pal.failure) },
                         onClick = { overflowOpen = false; onDeletePost() })
+                    if (onHidePost != null) DropdownMenuItem(text = { Text(CommunityChrome.tr("إخفاء المحتوى")) },
+                        onClick = { overflowOpen = false; onHidePost() })
                     DropdownMenuItem(text = { Text(CommunityChrome.tr("إبلاغ")) },
                         onClick = { overflowOpen = false; onReportPost() })
                 }
@@ -815,7 +888,7 @@ private data class CommentRead(
                 onVote = { commentId, v -> onVoteComment(commentId, v) },
                 onSubmit = { parentId, replyToUser, body, onResult -> onSubmitComment(parentId, replyToUser, body, onResult) },
                 onDelete = { commentId -> onDeleteComment(commentId) },
-                onReport = { commentId -> onReportComment(commentId) },
+                onReport = { commentId -> onReportComment(commentId) }, onHide = onHideComment,
                 onBest = { commentId -> onBestComment(commentId) }
             )
             if (hasMoreComments) {
