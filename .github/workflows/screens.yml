@@ -394,6 +394,8 @@ jobs:
             pinwidgets) LIST=scripts/expected-pinwidgets.txt ;;
             pinsys) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             qamatrix) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٦ ديسمبر ١١:١٥) نفس المعرض على خط ١٫٥ لقياس 4x2_compact_accessible.
+            qamatrix15) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
           esac
           # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
           # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
