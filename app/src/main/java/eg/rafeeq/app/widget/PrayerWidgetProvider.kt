@@ -483,8 +483,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // now every size: no wall clock, no second date. Each shape keeps
             // what its area earns (hero alone on 2x2/4x1, hero + strip on
             // 4x2, hero + six rows on 4x3) and nothing twice.
-            views.setViewVisibility(R.id.widget_clock, View.GONE)
-            views.setViewVisibility(R.id.widget_gregorian, View.GONE)
+            // Ahmed's approved design (26 Dec) puts the wall clock and the Gregorian day back on the
+            // 4x2 header, beside the place and under the Hijri line. Lane C's rule (no fact twice)
+            // still holds on every other size, where both stay gone.
+            val headerClock = size == WidgetSize.DEFAULT
+            views.setViewVisibility(R.id.widget_clock, if (headerClock) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_gregorian, if (headerClock) View.VISIBLE else View.GONE)
             // Default stays the approved brand gradient. An explicit dashboard picture is shared
             // with the home card; text remains behind the dark widget scrim/gradient.
             if (size == WidgetSize.TALL) {
@@ -536,6 +540,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // the Hijri/Ramadan line is the widget's one date, so the
                     // 4x3 row that used to overflow in Ramadan season now holds
                     // countdown + that line only.
+                    if (headerClock) {
+                        views.setTextViewText(R.id.widget_gregorian, state.gregorian.ifEmpty { state.hijri })
+                    }
                     if (size == WidgetSize.TALL) {
                         renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                         if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }

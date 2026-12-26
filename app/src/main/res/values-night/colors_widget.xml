@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark palette of the approved widget design: gold #F4B942 is the only highlight here. -->
+<resources>
+    <color name="widget_text_primary">#FFFFFF</color>
+    <color name="widget_text_secondary">#E7F1EC</color>
+    <color name="widget_text_muted">#A9C6BD</color>
+    <color name="widget_strip_text">#E5EFE9</color>
+    <color name="widget_accent">#F4B942</color>
+    <color name="widget_on_accent">#123F46</color>
+    <color name="widget_capsule_text">#123F46</color>
+    <color name="widget_surface">#0E2B2E</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget palette, one file per theme (main, 26 Dec, from Ahmed's approved design).
+     A widget is drawn by the launcher, so it cannot read the app's Compose theme; the system's
+     own dark mode is the signal a launcher understands, which is what values-night carries.
+     Light: burnt amber #B0700C for every highlight. Dark: gold #F4B942, and only there. -->
+<resources>
+    <color name="widget_text_primary">#123F46</color>
+    <color name="widget_text_secondary">#3F5F5C</color>
+    <color name="widget_text_muted">#5E7B78</color>
+    <color name="widget_strip_text">#123F46</color>
+    <color name="widget_accent">#B0700C</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_capsule_text">#FFFFFF</color>
+    <color name="widget_surface">#F7FBFA</color>
+</resources>

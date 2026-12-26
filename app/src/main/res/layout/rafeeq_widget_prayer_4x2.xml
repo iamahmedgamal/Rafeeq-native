@@ -39,9 +39,8 @@
             android:textDirection="ltr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:visibility="gone" />
+            android:textColor="@color/widget_text_primary"
+            android:textSize="15sp" />
 
         <TextView
             style="@style/RafeeqWidgetTextBold"
@@ -51,7 +50,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#E7F1EC"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="12sp" />
 
         <TextView
@@ -64,7 +63,7 @@
             android:layout_marginStart="12dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#A9C6BD"
+            android:textColor="@color/widget_text_muted"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -91,7 +90,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/widget_text_primary"
             android:textSize="20sp" />
 
         <TextView
@@ -128,8 +127,8 @@
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#BDE5D9"
-            android:textSize="13sp"
+            android:textColor="@color/widget_accent"
+            android:textSize="26sp"
             android:maxLines="1" />
 
         <Chronometer
@@ -137,7 +136,7 @@
             android:id="@+id/widget_countdown_tick"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>
@@ -168,7 +167,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -179,7 +178,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -198,7 +197,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -209,7 +208,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -228,7 +227,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -239,7 +238,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -258,7 +257,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -269,7 +268,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -288,7 +287,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -299,7 +298,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -318,7 +317,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -329,7 +328,7 @@
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="#E5EFE9"
+                android:textColor="@color/widget_strip_text"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -356,7 +355,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:maxLines="1"
-        android:textColor="#A9C6BD"
+        android:textColor="@color/widget_text_muted"
         android:textSize="10sp" />
 
     <TextView
@@ -366,7 +365,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:maxLines="1"
-        android:textColor="#F5C46B"
+        android:textColor="@color/widget_accent"
         android:textSize="10sp"
         android:visibility="gone" />
     </LinearLayout>
