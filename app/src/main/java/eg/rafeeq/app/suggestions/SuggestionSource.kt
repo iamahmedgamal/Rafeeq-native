@@ -180,8 +180,14 @@ class FirestoreMySuggestions(
         val snap = try {
             // Bounded (main, 20 Dec): a person's own rows, newest first, and the list a person reads is the
             // recent ones. An unbounded query bills every row it returns, every time the sheet opens.
+            // The newest first has to be the QUERY's order, not the client's (26 Dec 2026): a limit with no order
+            // returns an arbitrary 50 by document id, so a person with more than 50 rows saw 50 old ones sorted
+            // afterwards and never the row they had just sent. The composite index this needs (uid ASC, createdAt
+            // DESC) is Enabled on the project, and the rows are a single account's, so no guest row's string
+            // createdAt is in the order.
             firestore.collection(FirestoreSuggestionSender.COLLECTION)
                 .whereEqualTo("uid", uid)
+                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
                 .limit(MY_SUGGESTIONS_LIMIT.toLong())
                 .get().await()
         } catch (e: Exception) {
@@ -203,7 +209,7 @@ class FirestoreMySuggestions(
                 createdAtMs = (data["createdAt"] as? com.google.firebase.Timestamp)?.toDate()?.time ?: 0L,
                 points = ((data["points"] as? Map<*, *>)?.get("awarded") as? Number)?.toInt() ?: 0,
             )
-        }.sortedByDescending { it.createdAtMs }
+        }
     }
 
     private companion object {
