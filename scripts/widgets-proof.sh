@@ -7419,15 +7419,23 @@ pinsys_phase() {
   # «باس الغامق» بيصوّر شاشة التطبيق (رن 51988105123).
   set_lang dark ar
   adb shell cmd uimode night yes >/dev/null 2>&1 || true
-  sleep 8
+  # (main، ٢٦ ديسمبر ١٠:٣٥) الهوم مرتين + ١٠ ثواني قبل الحكم: ضغطة واحدة مابتفلّحش واللانشر بيعيد الرسم متأخر.
+  sleep 10
   # (main، ٢٦ ديسمبر ١٠:٠٤) الحكم من الشجرة: لازم LauncherAppWidgetHostView ظاهر. رن 51999005237 كتب
   # «launcher» من dumpsys وصوّر شاشة التطبيق — الشرط القديم ماكانش بيمسك الحالة دي.
   local tryd ok=0
   for tryd in 1 2 3; do
-    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 10
     if on_launcher_home; then ok=1; break; fi
-    log "pinsys: باس غامق — محاولة $tryd: الودجت مش على الشاشة"
+    log "pinsys: باس غامق — محاولة $tryd: الهوم مش على الشاشة"
   done
+  {
+    echo "== dark pass state"
+    echo "cmd uimode night: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+    echo "system font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+    echo "config uiMode: $(adb shell dumpsys activity top 2>/dev/null | grep -m1 -o 'uiMode=[^ ]*' | tr -d '\r')"
+  } >> "$OUT/pinsys.txt" 2>&1 || true
   if [ "$ok" != 1 ]; then
     log "pinsys: باس غامق وقف — الهوم مش على الشاشة"
     { echo "DARK PASS SKIPPED: launcher home with a widget host is not on screen after 3 HOME presses"; } >> "$OUT/pinsys.txt"
@@ -7442,6 +7450,7 @@ pinsys_phase() {
   } >> "$OUT/pinsys.txt" 2>&1
   raw_shot "sys-home-dark"
   cp /tmp/ui.xml "$OUT/sys-home-dark.xml" 2>/dev/null || true
+  { echo "DARK FRAME WRITTEN: judge it by comparing its mean brightness with sys-home-font-1.0/big at the same cell"; } >> "$OUT/pinsys.txt"
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
   adb shell cmd uimode night no >/dev/null 2>&1 || true
