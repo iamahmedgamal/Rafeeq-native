@@ -5997,6 +5997,59 @@ bus5_phase() {
   raw_shot "bus5-list-end"
   log "bus5: done"
 }
+# (main، ٢٦ ديسمبر ٢:٢٤) باص ٦: شاشة الكتالوج جوه الكارت، وسحب الشرائح والقايمة على صفهم الصح.
+bus6_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus6: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true
+  adb shell input swipe 585 1900 585 1100 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  tap_into "ابحث في كتالوج الشركات" || tap "كتالوج الشركات" || log "bus6: كارت الكتالوج مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  raw_shot "bus6-catalog"
+  { echo "--- شاشة الكتالوج ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -80; } > "$OUT/bus6-catalog.txt" 2>&1 || true
+  log "bus6: الكتالوج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 3
+  tap_into "اختار محطة" || log "bus6: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus6-picker"
+  local cy
+  cy=$(python3 - /tmp/ui.xml <<'PYC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    if 'كل المحافظات' in (n.get('text') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((y1 + y2) // 2); break
+PYC
+)
+  log "bus6: صف الشرائح عند y=${cy:-؟}"
+  if [ -n "${cy:-}" ]; then
+    adb shell input swipe 950 "$cy" 150 "$cy" 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+    raw_shot "bus6-chips-1"
+    { echo "--- شرائح بعد سحب ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -30; } > "$OUT/bus6-chips.txt" 2>&1 || true
+    log "bus6: شرائح بعد السحب — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  fi
+  local before after i ly
+  ly=$(( ${cy:-1400} + 500 ))
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  for i in 1 2 3; do
+    adb shell input swipe 585 "$ly" 585 $(( ly - 800 )) 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- قايمة بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -40; } >> "$OUT/bus6-list.txt" 2>&1 || true
+    log "bus6: قايمة سحب $i (من y=$ly) — $(texts 2>/dev/null | head -22 | tr '\n' ' ')"
+  done
+  after=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  if [ "$before" = "$after" ]; then log "bus6: قايمة المحطات مااتحركتش (سحب من جوه القايمة y=$ly)"; else log "bus6: قايمة المحطات اتحركت"; fi
+  raw_shot "bus6-list-end"
+  log "bus6: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7421,6 +7474,7 @@ case "${PHASE:-all}" in
   bus3) bus3_phase ;;
   bus4) bus4_phase ;;
   bus5) bus5_phase ;;
+  bus6) bus6_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
