@@ -7234,7 +7234,10 @@ PYA
 qamatrix_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
-  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  # (main، ٢٦ ديسمبر ١١:١٥) QA_FONT: مقاس الخط في المعرض نفسه. ٥١٧ ضاف لايوت 4x2_compact_accessible
+  # اللي بيطلع على خط ١٫٥ وخانة ١١٠–١٤٤dp، فبنقيسه بمقاسات ١١٠/١٢٨/١٤٤ على خط ١٫٥.
+  local QA_FONT_V="${QA_FONT:-1.0}"
+  adb shell settings put system font_scale "$QA_FONT_V" >/dev/null 2>&1
   set_lang light ar
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install /tmp/prebuilt.apk 2>&1 | tail -2 | tee -a "$OUT/qa-install.txt"
@@ -7262,7 +7265,13 @@ qamatrix_phase() {
   sleep 2
   log "qamatrix: ربط تجريبي اتاخد وقفلناه (warm-up) قبل قياس المقاسات"
   local s w h
-  for s in "110 110" "250 110" "250 40" "250 180"; do
+  local -a QSIZES
+  if [ "$QA_FONT_V" = "1.0" ]; then
+    QSIZES=("110 110" "250 110" "250 40" "250 180")
+  else
+    QSIZES=("250 110" "250 128" "250 144" "250 180")
+  fi
+  for s in "${QSIZES[@]}"; do
     set -- $s; w=$1; h=$2
     adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
     adb logcat -c >/dev/null 2>&1 || true
@@ -7470,6 +7479,31 @@ pinsys_phase() {
   raw_shot "sys-home-dark"
   cp /tmp/ui.xml "$OUT/sys-home-dark.xml" 2>/dev/null || true
   { echo "DARK FRAME WRITTEN: judge it by comparing its mean brightness with sys-home-font-1.0/big at the same cell"; } >> "$OUT/pinsys.txt"
+  # (main، ٢٦ ديسمبر ١١:١٥) AMOLED: ده ثيم التطبيق نفسه (theme=amoled)، مش وضع النظام.
+  set_lang amoled ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  sleep 10
+  ok=0
+  for tryd in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 10
+    if on_launcher_home; then ok=1; break; fi
+    log "pinsys: AMOLED — محاولة $tryd: الهوم مش على الشاشة"
+  done
+  {
+    echo "== amoled pass state"
+    echo "cmd uimode night: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+    echo "stored theme: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)"
+  } >> "$OUT/pinsys.txt" 2>&1 || true
+  if [ "$ok" = 1 ]; then
+    raw_shot "sys-home-amoled"
+    cp /tmp/ui.xml "$OUT/sys-home-amoled.xml" 2>/dev/null || true
+    { echo "AMOLED FRAME WRITTEN: compare its mean brightness with the light and dark frames at the same cell"; } >> "$OUT/pinsys.txt"
+    log "pinsys: AMOLED اتصوّر"
+  else
+    { echo "AMOLED PASS SKIPPED: launcher home with a widget host is not on screen after 3 HOME presses"; } >> "$OUT/pinsys.txt"
+    log "pinsys: AMOLED اتخطّى — الهوم مش على الشاشة"
+  fi
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
   adb shell cmd uimode night no >/dev/null 2>&1 || true
@@ -9099,6 +9133,7 @@ case "${PHASE:-all}" in
   uatest) uatest_phase ;;
   pinwidgets) pinwidgets_phase ;;
   pinsys) pinsys_phase ;;
+  qamatrix15) QA_FONT=1.5 qamatrix_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
