@@ -230,14 +230,16 @@ jobs:
             fi
             if [ -n "${APK_RUN_ID:-}" ]; then
               echo "release APK from run ${APK_RUN_ID}" | tee shots/apk-source.txt
-              # أي أرتفاكت فيه APK: «rafeeq-release-apk» من رن الإصدار، أو «debug-apk» من رن البناء.
-              AURL=$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${APK_RUN_ID}/artifacts" | jq -r '[.artifacts[] | select(.name|test("apk";"i"))] | sort_by(-.size_in_bytes) | .[0].archive_download_url // empty' | head -1)
-              if [ -z "$AURL" ] || [ "$AURL" = "null" ]; then echo "no apk artifact on run ${APK_RUN_ID}"; exit 1; fi
-              curl -sL -H "Authorization: Bearer ${GH_TOKEN}" "$AURL" -o /tmp/relapk.zip
-              rm -rf /tmp/relapk && mkdir -p /tmp/relapk && unzip -o -q /tmp/relapk.zip -d /tmp/relapk
-              REL=$(find /tmp/relapk -name '*.apk' | head -1)
-              echo "release apk file: $REL" | tee -a shots/apk-source.txt
-              cp "$REL" /tmp/prebuilt.apk
+              rm -rf /tmp/relapk && mkdir -p /tmp/relapk
+              if gh run download "${APK_RUN_ID}" --repo "${GITHUB_REPOSITORY}" --name rafeeq-release-apk --dir /tmp/relapk; then
+                REL=$(find /tmp/relapk -name '*.apk' | head -1)
+                echo "release apk file: ${REL}" | tee -a shots/apk-source.txt
+                if [ -z "$REL" ]; then echo "artifact has no apk inside"; exit 1; fi
+                cp "$REL" /tmp/prebuilt.apk
+              else
+                echo "gh run download failed for run ${APK_RUN_ID}" | tee -a shots/apk-source.txt
+                exit 1
+              fi
             elif [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
             sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
             # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
