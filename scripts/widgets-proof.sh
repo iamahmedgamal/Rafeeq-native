@@ -6883,6 +6883,59 @@ PYR
   { echo "== كراشات"; adb logcat -d 2>/dev/null | grep -iE 'FATAL|AndroidRuntime.*eg.rafeeq' | tail -20; } >> "$OUT/relexclude.txt" 2>&1 || true
   log "relexclude: done — $(tail -3 "$OUT/relexclude.txt" 2>/dev/null | tr '\n' ' ')"
 }
+# (main، ٢٦ ديسمبر ١:٤٣) pinwidgets: الودجتس على اللانشر من غير أي سحب —
+# شاشة الـdebug بتنادي requestPinAppWidget، واللانشر بيحط الودجت بعد موافقة حوار. الضغطات كلها تابات.
+pinwidgets_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  # نسخة واحدة بس: الـdebug والـrelease نفس applicationId، فبنمسح قبل التثبيت.
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+  adb install /tmp/prebuilt.apk 2>&1 | tail -2 | tee -a "$OUT/pin-install.txt"
+  for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
+    adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+  done
+  adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1 || true
+  set_lang light ar
+  sleep 2; clear_overlays || true
+  # شاشة الـdebug مباشرة بالـcomponent
+  adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" 2>&1 | tee -a "$OUT/pin-install.txt"
+  sleep 6; clear_overlays || true; dump
+  raw_shot "pin-gallery"
+  log "pin: شاشة المعرض — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  local b n=0
+  for b in "ودجت الصلاة ٤×٢" "ودجت التلاوة ٤×٢" "ودجت المصروفات ٤×٢" "الصلاة" "التلاوة" "المصروفات"; do
+    if tap "$b" >/dev/null 2>&1; then
+      n=$((n+1))
+      sleep 4; clear_overlays || true; dump
+      raw_shot "pin-dialog-$n"
+      log "pin: بعد «$b» — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+      # حوار اللانشر: «إضافة» / «إضافة تلقائية» / Add
+      if tap "إضافة" || tap "إضافة تلقائية" || tap "Add" || tap "إضافة إلى الشاشة الرئيسية"; then
+        log "pin: وافقنا على الحوار"
+      else
+        log "pin: مفيش حوار موافقة في الشجرة"
+      fi
+      sleep 4; clear_overlays || true
+      adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+      raw_shot "pin-home-$n"
+      log "pin: الهوم بعد $n — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+      { echo "--- الهوم بعد $n ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-$n.txt" 2>&1 || true
+      # رجوع لشاشة المعرض للزر اللي بعده
+      adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1; sleep 4; dump
+    fi
+  done
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 2
+  raw_shot "pin-home-all-1"
+  sleep 1
+  raw_shot "pin-home-all-2"
+  dump
+  { echo "--- الهوم النهائي ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-all.txt" 2>&1 || true
+  { echo "== ودجتس مربوطة"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'provider|bound|eg.rafeeq' | head -30; } > "$OUT/pin-appwidget.txt" 2>&1 || true
+  log "pin: الهوم النهائي — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+  log "pin: done"
+}
 uatest_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6896,7 +6949,7 @@ uatest_phase() {
     echo "== instrumentation قبل التيست"; adb shell pm list instrumentation 2>&1 | head -5
   } >> "$OUT/progress.txt" 2>&1
   # التيست بيتبني ويتشغّل على الجهاز الجاهز؛ gradle موجود في الـjob.
-  gradle :app:connectedWebsiteDebugAndroidTest --stacktrace -PrequireGoogleServices=true > /tmp/uatest.log 2>&1
+  gradle :app:connectedDebugAndroidTest --stacktrace -PrequireGoogleServices=true > /tmp/uatest.log 2>&1
   local rc=$?
   { echo "mark=uatest-gradle-exit=$rc"; tail -60 /tmp/uatest.log; } >> "$OUT/progress.txt" 2>&1
   cp /tmp/uatest.log "$OUT/uatest-gradle.log" 2>/dev/null || true
@@ -8502,6 +8555,7 @@ case "${PHASE:-all}" in
   home3) home3_phase ;;
   sweep495) sweep495_phase ;;
   uatest) uatest_phase ;;
+  pinwidgets) pinwidgets_phase ;;
   hostshot) hostshot_phase ;;
   relexclude) relexclude_phase ;;
   arr1) arr1_phase ;;
