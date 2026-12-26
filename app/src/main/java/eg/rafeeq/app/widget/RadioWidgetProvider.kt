@@ -69,6 +69,13 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 applySavedLang(context)
                 refreshAll(context)
             }
+            // An app update must repaint the cards already on the home screen: the launcher keeps
+            // the last RemoteViews it was given, so without this an updated app kept drawing the
+            // old layout until the widget was removed and added again.
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                applySavedLang(context)
+                refreshAll(context)
+            }
         }
     }
 
@@ -138,6 +145,17 @@ class RadioWidgetProvider : AppWidgetProvider() {
             scheduleTick(context, state.loading || (state.live && !state.radio))
         }
 
+        /** The reciter the Listen screen has selected, or "" when it cannot be read. */
+        private fun listenReciterName(context: Context): String = runCatching {
+            val kv = eg.rafeeq.app.lanes.KvWorship(
+                eg.rafeeq.app.storage.SyncingKeyValueStore(
+                    eg.rafeeq.app.storage.PrefsStore(context.applicationContext)
+                )
+            )
+            val id = kv.get("rafeeq_listen_reciter")
+            eg.rafeeq.app.worship.WorshipData.RECITERS.firstOrNull { it.id == id }?.name.orEmpty()
+        }.getOrDefault("")
+
         private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
             val short = compact || context.resources.configuration.fontScale >= 1.5f
             val layout = if (short) R.layout.rafeeq_widget_radio else R.layout.rafeeq_widget_radio_tall
@@ -150,7 +168,15 @@ class RadioWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
             views.setTextViewText(R.id.widget_radio_main, main)
-            views.setTextViewText(R.id.widget_radio_sub, sub)
+            // A playing surah names its reciter under the surah (the approved design's second line).
+            // Read from the same store the Listen screen writes, so the card can never invent a name.
+            val reciterName = if (frame.action == RadioWidgetAction.STOP &&
+                frame.indicator == RadioWidgetIndicator.PROGRESS
+            ) listenReciterName(context) else ""
+            views.setTextViewText(
+                R.id.widget_radio_sub,
+                reciterName.ifBlank { sub }
+            )
             views.setViewVisibility(R.id.widget_radio_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))

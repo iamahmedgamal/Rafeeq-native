@@ -78,12 +78,14 @@
     <receiver android:name=".widget.ExpensesWidgetProvider" android:exported="false" android:label="@string/widget_expenses_label">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_expenses_info"/>
     </receiver>
     <receiver android:name=".widget.RadioWidgetProvider" android:exported="false" android:label="@string/widget_radio_label">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_radio_info"/>
     </receiver>

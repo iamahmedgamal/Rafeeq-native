@@ -536,7 +536,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 is WidgetState.Ready -> {
                     val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
                     views.setTextViewText(R.id.widget_place, state.place)
-                    views.setTextViewText(R.id.widget_next_label, nextLabel)
+                    views.setTextViewText(
+                        R.id.widget_next_label,
+                        WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
+                    )
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
                     // No Gregorian line on any size (see the clock note above):
@@ -578,12 +581,29 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // there to avoid a wake-up a minute, but the alarm below already fires on
                     // PrayerCountdown.nextMinuteBoundary for this very label, so the ticking cost nothing
                     // to begin with.
-                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                    views.setTextViewText(
-                        R.id.widget_countdown,
-                        PrayerCountdown.label(remaining)
-                    )
+                    // The hero is the big HH:MM:SS counter the approved design asks for. A Chronometer
+                    // ticks inside the launcher on its own, so the seconds move with no wake-up from the
+                    // app: the base is the prayer moment on the elapsedRealtime clock and countDown makes
+                    // it run towards it. Below one minute the text label takes over — a Chronometer that
+                    // has passed its base counts into negatives («- 00:05»), which is the bug Ahmed saw.
+                    if (remaining > 60_000L) {
+                        views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
+                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
+                        views.setChronometer(
+                            R.id.widget_countdown_tick,
+                            android.os.SystemClock.elapsedRealtime() + remaining,
+                            null,
+                            true
+                        )
+                    } else {
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                        views.setTextViewText(
+                            R.id.widget_countdown,
+                            PrayerCountdown.label(remaining)
+                        )
+                    }
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)

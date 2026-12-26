@@ -31,6 +31,16 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         for (id in ids) render(context, manager, id)
     }
 
+    /**
+     * Repaint every placed card when the app itself is replaced. Without this the launcher keeps
+     * the RemoteViews it was last handed, so an updated app went on drawing the old layout on
+     * every home screen until the person removed and re-added the widget.
+     */
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) refreshAll(context)
+    }
+
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
@@ -56,7 +66,19 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             applySavedLang(context)
             val data = try {
                 val kv = KvExpenses(SyncingKeyValueStore(PrefsStore(context.applicationContext)))
-                ExpensesLog.expensesWidgetData(kv, Instant.now())
+                // The month's budget the person set in «مصروفاتك», read through the same key the budget
+                // panel writes, so the card shows the real limit and never a made-up one.
+                val limit = eg.rafeeq.app.expenses.BudgetTotals
+                    .parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
+                    .takeIf { !it.isNaN() && it > 0 }
+                ExpensesLog.expensesWidgetData(kv, Instant.now()) + (
+                    if (limit != null) mapOf(
+                        "expBudget" to eg.rafeeq.app.i18n.ExpensesChrome.tr(
+                            "من ميزانية الشهر {limit} ج.م",
+                            mapOf("limit" to ExpensesLog.fmtMoney(limit))
+                        )
+                    ) else emptyMap()
+                )
             } catch (error: Exception) {
                 mapOf("expMain" to NotificationsChrome.trIn(context, "تعذر قراءة المصروفات"))
             }
@@ -82,13 +104,18 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val empty = data["expPeriodStart"]?.let { date ->
                 sub == eg.rafeeq.app.i18n.ExpensesChrome.tr("من {start} · لسه مفيش مصروفات", mapOf("start" to ExpensesLog.fmtDay(date)))
             } == true
-            val main = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات")
-                else data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
+            // The amount is the card's headline in every state, empty account included: the design
+            // reads «0 ج.م» with the budget under it, and «لسه مفيش مصروفات» belongs on the day line.
+            val main = data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
             views.setTextViewText(R.id.widget_exp_main, main)
             views.setViewVisibility(R.id.widget_exp_title, if (short && empty) View.GONE else View.VISIBLE)
-            val detail = if (empty) {
-                if (eg.rafeeq.app.i18n.Strings.lang == "en") "Tap + to add an expense" else "اضغط + وسجّل أول مصروف"
-            } else sub
+            val budgetLine = data["expBudget"].orEmpty()
+            val detail = when {
+                budgetLine.isNotEmpty() -> budgetLine
+                empty -> if (eg.rafeeq.app.i18n.Strings.lang == "en") "Tap + to add an expense"
+                else "اضغط + وسجّل أول مصروف"
+                else -> sub
+            }
             views.setTextViewText(R.id.widget_exp_sub, detail)
             views.setViewVisibility(R.id.widget_exp_sub, if (short || detail.isEmpty()) View.GONE else View.VISIBLE)
             views.setContentDescription(
@@ -96,8 +123,11 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 listOfNotNull(NotificationsChrome.trIn(context, "مصروفاتك"), main, detail, today.takeUnless { empty })
                     .filter { it.isNotBlank() }.joinToString("، ")
             )
-            views.setTextViewText(R.id.widget_exp_today, today)
-            views.setViewVisibility(R.id.widget_exp_today, if (short || empty || today.isEmpty()) View.GONE else View.VISIBLE)
+            // An empty account says so on the day line, the way the design draws it, instead of
+            // dropping the line and leaving the card with a bare total.
+            val todayLine = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات") else today
+            views.setTextViewText(R.id.widget_exp_today, todayLine)
+            views.setViewVisibility(R.id.widget_exp_today, if (short || todayLine.isEmpty()) View.GONE else View.VISIBLE)
             // Launcher resources follow the launcher language; the button follows the user's app language.
             views.setContentDescription(R.id.widget_exp_add, eg.rafeeq.app.i18n.ExpensesChrome.tr("سجّل مصروف"))
 
