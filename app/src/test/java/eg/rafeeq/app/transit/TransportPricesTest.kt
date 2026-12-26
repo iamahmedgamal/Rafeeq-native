@@ -298,7 +298,7 @@ class TransportPricesTest {
         // the written date went red while the title still printed its own day correctly.
         assertEquals("أسعار قطارات — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("train").travelDate)}", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)}", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        assertEquals("دليل أسعار مسجّل من مواقع الشركات — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)}", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {

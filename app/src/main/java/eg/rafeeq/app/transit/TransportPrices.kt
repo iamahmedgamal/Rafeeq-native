@@ -464,7 +464,9 @@ object TransportPrices {
      */
     fun title(kind: String, travelDate: String): String =
         (if (kind == "train") TransitServicesChrome.tr("أسعار قطارات — أقل سعر ظاهر ليوم ")
-        else TransitServicesChrome.tr("أسعار أتوبيسات جو باص وسوبر جيت — أقل سعر ظاهر ليوم ")) +
+        // Ahmed read this card as a second copy of the board above it (his frame, 26 Dec): it is not a board, it
+        // is a directory of fares the companies publish, so the title says so before it says the number.
+        else TransitServicesChrome.tr("دليل أسعار مسجّل من مواقع الشركات — أقل سعر ظاهر ليوم ")) +
             DateFormat.dmy(travelDate)
 
     /**

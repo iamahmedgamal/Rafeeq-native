@@ -1713,6 +1713,7 @@ object TransitServicesChrome {
         "أسعار قطارات — أقل سعر ظاهر ليوم " to "Train prices - lowest price seen for ",
         "أسعار أتوبيسات جو باص وسوبر جيت ليوم " to "Go Bus and Superjet bus prices for ",
         "أسعار أتوبيسات جو باص وسوبر جيت — أقل سعر ظاهر ليوم " to "Go Bus and Superjet bus prices - lowest price seen for ",
+        "دليل أسعار مسجّل من مواقع الشركات — أقل سعر ظاهر ليوم " to "Recorded fare directory from the companies' sites - lowest price seen for ",
         "أقل سعر ظاهر لرحلات يوم " to "Lowest price shown for trips on ",
         " فقط" to " only",
         ". مش سعر ثابت، وأيام تانية ممكن تفرق. " to ". Not a fixed price, and other days can differ. ",
