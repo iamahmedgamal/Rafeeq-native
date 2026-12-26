@@ -6685,12 +6685,25 @@ arr1_phase() {
 }
 # (main، ٢٦ ديسمبر ٩:٤٥) home3: الودجتس التلاتة على الهوم سكرين نفسه، مش معاينات —
 # عدّاد بيتحرك، اسم قارئ، سطر الميزانية، وبعدها مقاس ٤×١ بالسحب من المقبض.
-touch_dev() { # touch_dev — جهاز اللمس الحقيقي (اللي فيه ABS_MT_POSITION_X) لكتابة evdev مباشرة
-  if [ -s /tmp/touchdev ]; then cat /tmp/touchdev; return 0; fi
-  local d
-  d=$(adb shell 'for f in /dev/input/event*; do n=$(getevent -p $f 2>/dev/null | grep -c ABS_MT_POSITION_X); [ "$n" -gt 0 ] && { echo $f; break; }; done' 2>/dev/null | tr -d '\r' | head -1)
-  [ -n "$d" ] && echo "$d" > /tmp/touchdev
-  echo "$d"
+touch_dev() { # touch_dev — جهاز اللمس: بنقرا getevent -pl لكل جهاز وندوّر على كود ABS_MT_POSITION_X (0035)
+  if [ -s /tmp/touchdev ] && [ -n "$(cat /tmp/touchdev)" ]; then cat /tmp/touchdev; return 0; fi
+  adb root >/dev/null 2>&1 || true
+  sleep 3
+  local d info
+  for d in $(adb shell 'ls /dev/input/event*' 2>/dev/null | tr -d '\r'); do
+    info=$(adb shell "getevent -pl $d" 2>/dev/null | tr -d '\r')
+    case "$info" in
+      *"ABS (0035)"*|*ABS_MT_POSITION_X*)
+        log "touch_dev: $d"
+        echo "$d" > /tmp/touchdev
+        echo "$d"
+        return 0 ;;
+    esac
+  done
+  log "touch_dev: مفيش جهاز فيه ABS_MT_POSITION_X"
+  : > /tmp/touchdev
+  echo ""
+  return 1
 }
 drag_ev() { # drag_ev <x1> <y1> <x2> <y2> — سحب بـsendevent: الأحداث بتيجي من نفس العملية بالتايمستامب بتاع الكيرنل،
   # فالإيماءة واحدة. input motionevent بيفتح عملية لكل حدث وبيقطع الإيماءة، وinput swipe مش بيعمل ضغط مطوّل.
