@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="13sp" />
     <LinearLayout
         android:layout_width="match_parent"
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#F4F7F6"
+            android:textColor="@color/widget_text_primary"
             android:textSize="24sp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="14sp"
@@ -54,7 +54,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="▶"
-        android:textColor="#F4F7F6"
+        android:textColor="@color/widget_text_primary"
         android:textSize="20sp"
         android:textStyle="bold" />
     </LinearLayout>
@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end" />
