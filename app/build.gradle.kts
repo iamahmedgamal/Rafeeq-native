@@ -27,7 +27,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // takes 483.
 // 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
 // the next number - two files with one number is a build nobody can tell apart.
-val playVersionCode = 506
+val playVersionCode = 508
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -162,7 +162,7 @@ android {
       // same number twice with a different sha is a build nobody can tell apart.
       // 495 (26 Dec): 493 was delivered as the site APK and 494 as the Play bundle, so the widget-design build
       // starts above both: site 495, Play flavour 496 (playVersionCode 496).
-      versionCode = rafeeqVersionCodeOverride ?: 505
+      versionCode = rafeeqVersionCodeOverride ?: 507
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
