@@ -7101,6 +7101,95 @@ pinwidgets_phase() {
   log "pin: الهوم النهائي — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
   log "pin: done"
 }
+# (main، ٢٦ ديسمبر ٦:١٥) pinsys: ودجت الصلاة من قايمة ودجات اللانشر على الـAPK **المنشور** نفسه.
+# شاشة المعرض اللي بنستخدمها في pinwidgets موجودة في الـdebug source set بس، فالفريم كان من بناء
+# debug لنفس الشجرة. المرحلة دي بتثبّت الـrelease وبتسحب الودجت من قايمة اللانشر بـdraganddrop —
+# نفس اللي المستخدم بيعمله — عشان الفريم يبقى من الملف اللي هيتنشر بالظبط.
+pinsys_phase() {
+  install_release_apk
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 6; clear_overlays || true; dump
+  tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; dump
+  raw_shot "sys-home-before"
+  {
+    echo "== الحزمة المثبتة"
+    adb shell dumpsys package "$PKG" 2>/dev/null | grep -E 'versionName|codePath|firstInstallTime|lastUpdateTime' | head -6
+    echo "== بصمة الـAPK المثبَّت"
+    sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null
+    echo "== المسار على الجهاز"
+    adb shell "pm path $PKG" 2>&1
+  } > "$OUT/pinsys.txt" 2>&1
+  local opened=0 pt
+  for pt in "585 1500" "585 400" "200 2200"; do
+    set -- $pt
+    adb shell input swipe "$1" "$2" "$1" "$2" 1400; sleep 3
+    dump; raw_shot "sys-longpress-$1-$2"
+    if tap "الودجات" "ودجات" "Widgets" "Widget"; then opened=1; log "pinsys: قايمة الودجات فتحت من $1,$2"; break; fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+  done
+  [ "$opened" = 0 ] && { log "pinsys: قايمة الودجات مافتحتش — الشجرة في sys-longpress-*"; { echo "picker: not opened"; } >> "$OUT/pinsys.txt"; }
+  if [ "$opened" = 1 ]; then
+    sleep 4; dump; raw_shot "sys-picker"
+    local i
+    for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
+    if tap "رفيق"; then
+      for i in 1 2 3 4 5 6; do sleep 2; dump; grep -q 'مواقيت الصلاة' /tmp/ui.xml && break; done
+      raw_shot "sys-picker-open"
+      { echo "== المعاينات"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+    else
+      log "pinsys: «رفيق» مش في شجرة القايمة"
+      { echo "picker: رفيق not in tree"; } >> "$OUT/pinsys.txt"
+    fi
+    local PT
+    PT=$(python3 - /tmp/ui.xml <<'PYA'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1]); best=None
+for n in t.iter('node'):
+    hay=((n.get('content-desc') or '')+' '+(n.get('text') or ''))
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 'مواقيت الصلاة' in hay and (y2 - y1) > 150 and (x2 - x1) > 300:
+        if best is None or (x2 - x1) * (y2 - y1) > (best[2] - best[0]) * (best[3] - best[1]):
+            best=(x1,y1,x2,y2)
+print(" ".join(map(str,best)) if best else "")
+PYA
+)
+    { echo "preview bounds: ${PT:-NOT-IN-TREE}"; } >> "$OUT/pinsys.txt"
+    log "pinsys: صندوق المعاينة ${PT:-مش في الشجرة}"
+    if [ -n "${PT:-}" ]; then
+      set -- $PT
+      local PCX=$(( ($1+$3)/2 )) PCY=$(( ($2+$4)/2 ))
+      log "pinsys: سحب من ($PCX,$PCY) للهوم"
+      adb shell input draganddrop "$PCX" "$PCY" 585 800 1800 >/dev/null 2>&1
+      sleep 6
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      dump; raw_shot "sys-home-placed"
+      { echo "== الهوم بعد السحب"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+      local BOX; BOX=$(widget_box)
+      { echo "widget box on home: ${BOX:-none}"; } >> "$OUT/pinsys.txt"
+      log "pinsys: صندوق الودجت على الهوم ${BOX:-none}"
+      if [ -z "${BOX:-}" ]; then
+        log "pinsys: draganddrop ماحطّش حاجة — بنجرّب motionevent"
+        adb shell "input motionevent DOWN $PCX $PCY; sleep 1; input motionevent MOVE $PCX $(( PCY - 12 )); sleep 1; input motionevent MOVE $(( (PCX + 585) / 2 )) 1200; sleep 1; input motionevent MOVE 585 800; sleep 1; input motionevent UP 585 800" >/dev/null 2>&1
+        sleep 6
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+        adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+        dump; raw_shot "sys-home-placed2"
+        BOX=$(widget_box)
+        { echo "widget box after motionevent: ${BOX:-none}"; } >> "$OUT/pinsys.txt"
+        log "pinsys: بعد motionevent ${BOX:-none}"
+      fi
+    fi
+  fi
+  dump
+  { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
+  log "pinsys: done"
+}
 uatest_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8721,6 +8810,7 @@ case "${PHASE:-all}" in
   sweep495) sweep495_phase ;;
   uatest) uatest_phase ;;
   pinwidgets) pinwidgets_phase ;;
+  pinsys) pinsys_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
   hostshot) hostshot_phase ;;
