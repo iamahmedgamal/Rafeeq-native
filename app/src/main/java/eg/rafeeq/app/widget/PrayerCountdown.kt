@@ -21,6 +21,13 @@ object PrayerCountdown {
         return WorshipChrome.tr("بعد {hours}{minutes} د", mapOf("hours" to (hoursPart), "minutes" to (minutes)))
     }
 
+    /** Compact numeric hero, same rounded-up minute truth as [label]. The next-prayer label supplies context. */
+    fun numericLabel(millisRemaining: Long): String {
+        if (millisRemaining <= 0L) return ""
+        val minutes = (millisRemaining + 59_999L) / 60_000L
+        return java.lang.String.format(java.util.Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
+    }
+
     /** Next wall-clock minute boundary strictly after [nowMillis], for widget refresh alarms. */
     fun nextMinuteBoundary(nowMillis: Long): Long =
         (nowMillis / 60_000L + 1L) * 60_000L + 500L

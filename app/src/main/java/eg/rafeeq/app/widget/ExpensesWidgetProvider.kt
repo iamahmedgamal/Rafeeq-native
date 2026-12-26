@@ -9,8 +9,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.view.View
-import android.os.Build
-import android.util.SizeF
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.expenses.ExpensesLog
@@ -81,19 +79,25 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             } catch (error: Exception) {
                 mapOf("expMain" to NotificationsChrome.trIn(context, "تعذر قراءة المصروفات"))
             }
-            val views = if (Build.VERSION.SDK_INT >= 31) {
-                RemoteViews(mapOf(
-                    SizeF(146f, 60f) to buildViews(context, data, compact = true),
-                    SizeF(146f, 110f) to buildViews(context, data, compact = false, narrow = true),
-                    SizeF(250f, 110f) to buildViews(context, data, compact = false),
-                ))
-            } else buildViews(context, data, compactWidgetForLegacy(context, manager, widgetId) && !tallNarrowWidgetForLegacy(context, manager, widgetId), narrow = tallNarrowWidgetForLegacy(context, manager, widgetId))
+            val placed = widgetPlacedBounds(context, manager.getAppWidgetOptions(widgetId))
+            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110),
+                WidgetBounds(250, 110), WidgetBounds(250, 160))
+            val views = responsiveWidgetViews(placed, fallback, WidgetBounds(146, 60)) { bounds ->
+                buildViews(context, data, bounds)
+            }
             manager.updateAppWidget(widgetId, views)
         }
 
-        private fun buildViews(context: Context, data: Map<String, String>, compact: Boolean, narrow: Boolean = false): RemoteViews {
-            val short = compact || context.resources.configuration.fontScale >= 1.5f
-            val layout = if (short) R.layout.rafeeq_widget_expenses else if (narrow) R.layout.rafeeq_widget_expenses_small else R.layout.rafeeq_widget_expenses_tall
+        private fun buildViews(context: Context, data: Map<String, String>, bounds: WidgetBounds): RemoteViews {
+            val short = bounds.short || context.resources.configuration.fontScale >= 1.5f
+            val shallow = bounds.heightDp < 52
+            val narrow = bounds.narrow
+            val layout = when {
+                shallow -> R.layout.rafeeq_widget_expenses_shallow
+                short || (!narrow && !bounds.tallCard) -> R.layout.rafeeq_widget_expenses
+                narrow -> R.layout.rafeeq_widget_expenses_small
+                else -> R.layout.rafeeq_widget_expenses_tall
+            }
             val views = RemoteViews(context.packageName, layout)
             views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
             val title = if (eg.rafeeq.app.i18n.Strings.lang == "en") "Today's expenses" else "مصروفات اليوم"
@@ -110,7 +114,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
                 ?: data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
             views.setTextViewText(R.id.widget_exp_main, main)
-            views.setViewVisibility(R.id.widget_exp_title, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_exp_title, if (shallow) View.GONE else View.VISIBLE)
             val budgetLine = data["expBudget"].orEmpty()
             val detail = when {
                 dailyAmount == null -> ""

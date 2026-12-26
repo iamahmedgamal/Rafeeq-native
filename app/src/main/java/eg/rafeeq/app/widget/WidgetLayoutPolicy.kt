@@ -1,0 +1,37 @@
+package eg.rafeeq.app.widget
+
+import kotlin.math.roundToInt
+
+/** Physical content footprint, not the launcher's cell count. Kept pure for exact-size regression tests. */
+internal data class WidgetBounds(val widthDp: Int, val heightDp: Int) {
+    val short: Boolean get() = heightDp < 80
+    val narrow: Boolean get() = widthDp < 250
+    val tallCard: Boolean get() = heightDp >= 160
+}
+
+internal object WidgetLayoutPolicy {
+    fun valid(width: Int, height: Int): WidgetBounds? =
+        WidgetBounds(width, height).takeIf { width in 60..600 && height in 40..600 }
+
+    /** Legacy integers are documented dp. Some hosts instead return pixels: convert the WHOLE pair only
+     * when it cannot fit the current screen or exceeds supported resize bounds. Never mix px and dp. */
+    fun legacy(rawWidth: Int, rawHeight: Int, density: Float, screenWidthDp: Int, screenHeightDp: Int): WidgetBounds? {
+        if (rawWidth <= 0 || rawHeight <= 0) return null
+        val overBounds = rawWidth > 480 || rawHeight > 380 ||
+            (screenWidthDp > 0 && rawWidth > screenWidthDp + 16) ||
+            (screenHeightDp > 0 && rawHeight > screenHeightDp + 16)
+        val scale = density.takeIf { it.isFinite() && it > 1f } ?: 1f
+        val w = if (overBounds) (rawWidth / scale).roundToInt() else rawWidth
+        val h = if (overBounds) (rawHeight / scale).roundToInt() else rawHeight
+        return valid(w, h)?.takeIf { w <= 480 && h <= 380 }
+    }
+
+    /** A host sometimes copies all four resize limits, not the placed orientation pair. */
+    fun resizeBoundsOnly(minW: Int, maxW: Int, minH: Int, maxH: Int, density: Float): Boolean {
+        fun matches(scale: Float): Boolean {
+            val reported = listOf(minW, maxW, minH, maxH).map { (it / scale).roundToInt() }
+            return reported == listOf(110, 480, 60, 380) || reported == listOf(146, 420, 60, 220)
+        }
+        return matches(1f) || (density.isFinite() && density > 1f && matches(density))
+    }
+}
