@@ -6778,7 +6778,9 @@ if best:
     print((best[1] + best[3]) // 2, (best[2] + best[4]) // 2)
 PYC
 }
-home3_phase() {
+# (main، ٢٦ ديسمبر ١١:٤٢) sweep495: لفّة انحدار على النسخة الموقّعة المثبَّتة — الرئيسية والمصروفات
+# والتلاوة/المصحف وحسابي والودجتس — بضغطات عادية بس (من غير أي سحب في اللانشر).
+install_release_apk() { # install_release_apk — يثبّت الـAPK الموقّع الموجود في RELAPK_PATH ويثبت البصمة في الأثر
   # (main، ٢٦ ديسمبر ١١:١٤) تثبيت الـAPK الموقّع من جوه المرحلة: سكربت الإيموليتور بيموت قبل التثبيت،
   # والمرحلة دي بتنفّذ ومخرجها بيتسجل، فالتثبيت هنا هو اللي بيتحقق منه فعلًا.
   if [ -n "${RELAPK_PATH:-}" ] && [ -f "${RELAPK_PATH}" ]; then
@@ -6795,6 +6797,67 @@ home3_phase() {
   else
     echo "mark=phase-install-skipped relapk=${RELAPK_PATH:-unset}" >> "$OUT/progress.txt"
   fi
+}
+
+sweep495_phase() {
+  install_release_apk
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 6; clear_overlays || true; dump
+  raw_shot "sw1-home"
+  log "sweep: الرئيسية — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  # المصروفات من كارت الرئيسية
+  if tap "مصروفاتك" || tap "مصروفات اليوم"; then
+    sleep 4; clear_overlays || true; dump
+    raw_shot "sw2-expenses"
+    log "sweep: المصروفات — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  else
+    log "sweep: كارت المصروفات مش في الشجرة"
+  fi
+  # صلاتك → المصحف/التلاوة
+  navtab prayer >/dev/null 2>&1 || log "sweep: تاب صلاتك مش اتفتح"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "sw3-prayer"
+  log "sweep: صلاتك — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  if tap "المصحف" || tap "مصحف"; then
+    sleep 6; clear_overlays || true; dump
+    raw_shot "sw4-mushaf"
+    log "sweep: المصحف — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  else
+    log "sweep: مدخل المصحف مش في الشجرة"
+  fi
+  # حسابي → أي إعدادات/ودجتس
+  navtab account >/dev/null 2>&1 || log "sweep: تاب حسابي مش اتفتح"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "sw5-account"
+  log "sweep: حسابي — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  if tap "الإعدادات" || tap "إعدادات" || tap "الودجتس" || tap "ودجتس"; then
+    sleep 4; clear_overlays || true; dump
+    raw_shot "sw6-settings"
+    log "sweep: الإعدادات — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  else
+    log "sweep: مفيش مدخل إعدادات/ودجتس في الشجرة"
+  fi
+  # مواصلات (فيه ودجت الرحلات بيقرا منها)
+  navtab transit >/dev/null 2>&1 || log "sweep: تاب مواصلات مش اتفتح"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "sw7-transit"
+  log "sweep: مواصلات — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  # الرئيسية تاني: الودجتس بتقرا منها
+  navtab home >/dev/null 2>&1 || log "sweep: تاب الرئيسية مش اتفتح"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "sw8-home-again"
+  log "sweep: الرئيسية تاني — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  { echo "--- كراشات أثناء اللفّة ---"; adb logcat -d 2>/dev/null | grep -iE 'FATAL|AndroidRuntime.*eg.rafeeq' | tail -20; } > "$OUT/sweep-crash.txt" 2>&1 || true
+  log "sweep: كراشات — $(wc -l < "$OUT/sweep-crash.txt" 2>/dev/null || echo 0) سطر"
+  log "sweep: done"
+}
+home3_phase() {
+  install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
@@ -8310,6 +8373,7 @@ case "${PHASE:-all}" in
   widget7) widget7_phase ;;
   widget8) widget8_phase ;;
   home3) home3_phase ;;
+  sweep495) sweep495_phase ;;
   arr1) arr1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
