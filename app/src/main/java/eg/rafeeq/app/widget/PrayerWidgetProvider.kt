@@ -438,7 +438,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val bgBitmap = if (configured) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
             val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
-                buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), snapshot, state, now, bgBitmap)
+                buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap)
             }
             manager.updateAppWidget(widgetId, views)
             scheduleNext(context, snapshot, state, now)
@@ -448,14 +448,18 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private fun buildViews(
             context: Context,
             size: WidgetSize,
+            bounds: WidgetBounds,
             snapshot: WidgetSnapshot,
             state: WidgetState,
             now: Long,
             bgBitmap: Bitmap?
         ): RemoteViews {
-            val views = RemoteViews(context.packageName, layoutOf(size))
+            val fontScale = context.resources.configuration.fontScale
+            val accessibleGrid = size == WidgetSize.DEFAULT && WidgetLayoutPolicy.prayerAccessibleGrid(bounds, fontScale)
+            val views = RemoteViews(context.packageName, if (accessibleGrid) R.layout.rafeeq_widget_prayer_4x2_accessible else layoutOf(size))
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
-            val largeText = context.resources.configuration.fontScale >= 1.5f
+            val largeText = fontScale >= 1.5f
+            val omitCompactStrip = size == WidgetSize.COMPACT && fontScale >= 1.3f
 
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
@@ -517,7 +521,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // The approved 4x2 carries the next prayer twice on purpose: the hero's label beside the
                     // countdown and the gold capsule. Hiding the capsule on DEFAULT because the strip repeats
                     // that time dropped an element the design draws, so it stays - the design is the spec.
-                    views.setViewVisibility(R.id.widget_next_time, if (largeText) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_next_time, if ((largeText && !accessibleGrid) || (accessibleGrid && fontScale >= 1.8f)) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, context.getColor(R.color.widget_capsule_text)))
                     // Reserve separate date boxes on both wider layouts, never a long concatenated label.
                     if (size.isTall()) {
@@ -526,7 +530,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     } else {
                         if (size.isStrip()) {
                             renderRows(context, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
-                            if (largeText) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
+                            if ((largeText && !accessibleGrid) || omitCompactStrip) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
+                            views.setViewVisibility(R.id.widget_strip_group, if ((largeText && !accessibleGrid) || omitCompactStrip) View.GONE else View.VISIBLE)
                         }
                         // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
                         // 9 رجب 1448» ellipsised there. It carries the Ramadan
@@ -562,7 +567,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // A Chronometer cannot autosize, so at a large font scale it would clip the hero: the text
                     // label takes over there and shrinks into the box instead (Ahmed's rule: no text is cut at
                     // any font size).
-                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText
+                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, if (heroTicks) View.GONE else View.VISIBLE)
                     if (heroTicks) {

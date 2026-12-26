@@ -154,12 +154,13 @@ class RadioWidgetProvider : AppWidgetProvider() {
             eg.rafeeq.app.worship.WorshipData.RECITERS.firstOrNull { it.id == id }?.name.orEmpty()
         }.getOrDefault("")
 
-        private fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, bounds: WidgetBounds): RemoteViews {
-            val short = bounds.short || context.resources.configuration.fontScale >= 1.5f
+        internal fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, bounds: WidgetBounds): RemoteViews {
+            val fontScale = context.resources.configuration.fontScale
+            val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
             val layout = when {
                 shallow -> R.layout.rafeeq_widget_radio_shallow
-                short || (!bounds.narrow && !bounds.tallCard) -> R.layout.rafeeq_widget_radio
+                bounds.short || (!bounds.narrow && bounds.heightDp < 220) -> R.layout.rafeeq_widget_radio
                 !bounds.narrow -> R.layout.rafeeq_widget_radio_wide_tall
                 else -> R.layout.rafeeq_widget_radio_tall
             }
@@ -169,7 +170,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val main = if (cairoRadio) frame.title else frame.name
             val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
                 .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
-            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio || fontScale >= 1.5f) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
             views.setTextViewText(R.id.widget_radio_main, main)
             // A playing surah names its reciter under the surah (the approved design's second line).
@@ -193,7 +194,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(
                 R.id.widget_radio_root,
-                listOf(frame.title, frame.name, frame.sub).filter { it.isNotBlank() }.joinToString("، ")
+                listOf(frame.title, frame.name, subText, frame.sub).filter { it.isNotBlank() }.distinct().joinToString("، ")
             )
 
             // «مباشر» says what the stream is doing right now, so it shows exactly while the bar does.

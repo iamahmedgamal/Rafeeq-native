@@ -88,13 +88,14 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(widgetId, views)
         }
 
-        private fun buildViews(context: Context, data: Map<String, String>, bounds: WidgetBounds): RemoteViews {
-            val short = bounds.short || context.resources.configuration.fontScale >= 1.5f
+        internal fun buildViews(context: Context, data: Map<String, String>, bounds: WidgetBounds): RemoteViews {
+            val fontScale = context.resources.configuration.fontScale
+            val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.3f) || (bounds.heightDp < 220 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
             val narrow = bounds.narrow
             val layout = when {
                 shallow -> R.layout.rafeeq_widget_expenses_shallow
-                short || (!narrow && !bounds.tallCard) -> R.layout.rafeeq_widget_expenses
+                bounds.short || (!narrow && bounds.heightDp < 220) -> R.layout.rafeeq_widget_expenses
                 narrow -> R.layout.rafeeq_widget_expenses_small
                 else -> R.layout.rafeeq_widget_expenses_tall
             }
@@ -124,7 +125,8 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 else -> sub
             }
             views.setTextViewText(R.id.widget_exp_sub, detail)
-            val showDetail = !short && !narrow && detail.isNotEmpty()
+            val showDetail = !short && !narrow && detail.isNotEmpty() && fontScale < 1.5f &&
+                (bounds.heightDp >= 160 || detail.length <= 32)
             views.setViewVisibility(R.id.widget_exp_sub, if (showDetail) View.VISIBLE else View.GONE)
             // An empty account says so on the day line, the way the design draws it, instead of
             // dropping the line and leaving the card with a bare total.
@@ -136,7 +138,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             // Never announce the hidden budget or the old second copy of today's amount.
             views.setContentDescription(
                 R.id.widget_exp_root,
-                listOfNotNull(title, main, detail.takeIf { showDetail }, todayLine.takeIf { showTodayLine })
+                listOf(title, main, detail, todayLine)
                     .filter { it.isNotBlank() }.joinToString("، ")
             )
             // Launcher resources follow the launcher language; the button follows the user's app language.

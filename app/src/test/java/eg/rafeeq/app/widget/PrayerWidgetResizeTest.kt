@@ -33,6 +33,43 @@ class PrayerWidgetResizeTest {
     }
 
     @Test
+    fun enlargedGridOnlyUsesTheRoomyMeasuredStrip() {
+        val wide = WidgetBounds(286, 249)
+        assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.0f))
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.3f))
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.5f))
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 180), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 110), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 40), 2.0f))
+    }
+
+    @Test
+    fun allWidgetLayoutAutosizeRangesAreStrictAtDefaultFont() {
+        val root = listOf(File("src/main/res/layout"), File("app/src/main/res/layout")).first { it.isDirectory }
+        val layouts = root.listFiles().orEmpty().filter { it.name.startsWith("rafeeq_widget_") && it.extension == "xml" }
+        assertTrue("the entire layout set is checked", layouts.size >= 17)
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val ns = "http://schemas.android.com/apk/res/android"
+        for (file in layouts) {
+            val elements = factory.newDocumentBuilder().parse(file).getElementsByTagName("*")
+            for (index in 0 until elements.length) {
+                val element = elements.item(index) as org.w3c.dom.Element
+                val min = element.getAttributeNS(ns, "autoSizeMinTextSize")
+                val max = element.getAttributeNS(ns, "autoSizeMaxTextSize")
+                if (min.isBlank() || max.isBlank()) continue
+                val minDefault = min.removeSuffix("sp").removeSuffix("dp").toFloat()
+                val maxDefault = max.removeSuffix("sp").removeSuffix("dp").toFloat()
+                for (scale in listOf(0.85f, 1.0f)) {
+                    val minAtScale = minDefault * if (min.endsWith("sp")) scale else 1f
+                    val maxAtScale = maxDefault * if (max.endsWith("sp")) scale else 1f
+                    assertTrue("${file.name}: invalid autosize $min..$max at $scale", maxAtScale > minAtScale)
+                }
+            }
+        }
+    }
+
+    @Test
     fun legacyPixelsAreNormalizedTogetherAndDpIsNotRescaled() {
         assertEquals(WidgetBounds(250, 110), WidgetLayoutPolicy.legacy(750, 330, 3f, 411, 914))
         assertEquals(WidgetBounds(250, 40), WidgetLayoutPolicy.legacy(750, 120, 3f, 411, 914))

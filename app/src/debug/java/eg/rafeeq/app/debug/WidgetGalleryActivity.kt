@@ -24,6 +24,10 @@ import android.widget.TextView
 import eg.rafeeq.app.widget.ExpensesWidgetProvider
 import eg.rafeeq.app.widget.PrayerWidgetProvider
 import eg.rafeeq.app.widget.RadioWidgetProvider
+import eg.rafeeq.app.widget.RadioWidgetFrame
+import eg.rafeeq.app.widget.RadioWidgetAction
+import eg.rafeeq.app.widget.RadioWidgetIndicator
+import eg.rafeeq.app.widget.WidgetBounds
 import kotlin.math.roundToInt
 
 /**
@@ -136,9 +140,9 @@ class WidgetGalleryActivity : Activity() {
             setBackgroundColor(Color.rgb(238, 241, 240))
         }
         status = TextView(this).apply {
-            textSize = 11f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
             setTextColor(Color.BLACK)
-            text = "QA AppWidgetHost • ${widthDp}×${heightDp}dp • font ${resources.configuration.fontScale} • uiMode ${resources.configuration.uiMode}"
+            text = (if (intent.getStringExtra("qa_fixture") == "long") "QA long fixture / same provider builders • " else "QA AppWidgetHost • ") + " ${widthDp}×${heightDp}dp • font ${resources.configuration.fontScale} • uiMode ${resources.configuration.uiMode}"
             gravity = Gravity.CENTER
         }
         column.addView(status)
@@ -151,7 +155,7 @@ class WidgetGalleryActivity : Activity() {
             if (selected != "all" && selected != key) continue
             column.addView(TextView(this).apply {
                 text = "$title · ${widthDp}×${heightDp}dp"
-                textSize = 11f; setTextColor(Color.BLACK)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f); setTextColor(Color.BLACK)
                 gravity = Gravity.CENTER
             })
             val container = FrameLayout(this)
@@ -172,7 +176,12 @@ class WidgetGalleryActivity : Activity() {
                 val drawn = child.getGlobalVisibleRect(visible)
                 val ellipsis = child.layout?.let { l -> (0 until l.lineCount).sumOf { l.getEllipsisCount(it) } } ?: -1
                 val name = runCatching { resources.getResourceEntryName(child.id) }.getOrDefault("unknown")
-                Log.i("RafeeqWidgetQA", "${slot.key} $name text=${child.text} sizeDp=${child.textSize / density} lines=${child.lineCount} ellipsis=$ellipsis measured=${child.width / density}x${child.height / density} visible=${if (drawn) "${visible.width() / density}x${visible.height() / density}" else "none"}")
+                val layout = child.layout
+                val lastEnd = layout?.takeIf { it.lineCount > 0 }?.let { it.getLineEnd(it.lineCount - 1) } ?: -1
+                val textHeight = layout?.height ?: -1
+                val internalClip = textHeight > child.height - child.totalPaddingTop - child.totalPaddingBottom || lastEnd in 0 until child.text.length
+                val loc = IntArray(2).also { child.getLocationOnScreen(it) }
+                Log.i("RafeeqWidgetQA", "${slot.key} $name text=${child.text} sizeDp=${child.textSize / density} lines=${child.lineCount} ellipsis=$ellipsis textEnd=$lastEnd/${child.text.length} internalClip=$internalClip at=${loc[0]/density},${loc[1]/density} baseline=${child.baseline/density} measured=${child.width / density}x${child.height / density} visible=${if (drawn) "${visible.width() / density}x${visible.height() / density}" else "none"}")
             }
             if (child is ViewGroup) for (i in 0 until child.childCount) walk(child.getChildAt(i))
         }
@@ -211,6 +220,33 @@ class WidgetGalleryActivity : Activity() {
     /** Bind once per widget, then every size change is instant: the same id is re-rendered at a new footprint. */
     @Suppress("DEPRECATION")
     private fun show(slot: Slot, size: WidgetSize) {
+        if (qaMatrix && intent.getStringExtra("qa_fixture") == "long" && slot.key != "prayer") {
+            // Debug-only, in-memory originals; no app-store writes, network, or fabricated launcher result.
+            // Exercise the exact same RemoteViews builders with a long stress case.
+            val bounds = WidgetBounds(size.widthDp, size.heightDp)
+            val remote = if (slot.key == "radio") RadioWidgetProvider.buildViews(
+                this,
+                RadioWidgetFrame(
+                    title = "التلاوة",
+                    name = "سورة البقرة — تلاوة مرتلة كاملة",
+                    sub = "الشيخ محمد صديق المنشاوي — تلاوة مرتلة",
+                    glyph = "▶", action = RadioWidgetAction.RESUME,
+                    indicator = RadioWidgetIndicator.PROGRESS, progress = 450
+                ), false, bounds
+            ) else ExpensesWidgetProvider.buildViews(
+                this,
+                mapOf(
+                    "expTodayNum" to "9999999999.99", "expMain" to "12,345,678,901.00",
+                    "expBudget" to "من ميزانية الشهر 20,000,000,000.00 ج.م",
+                    "expSub" to "إجمالي المصروفات من بداية الشهر"
+                ), bounds
+            )
+            val view = remote.apply(this, slot.container)
+            slot.container.removeAllViews()
+            slot.container.addView(view, FrameLayout.LayoutParams(size.widthDp.dp(), size.heightDp.dp()))
+            view.postDelayed({ logQaGeometry(slot, view, size) }, 1800)
+            return
+        }
         if (slot.widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             val id = host.allocateAppWidgetId()
             val component = ComponentName(this, slot.provider)

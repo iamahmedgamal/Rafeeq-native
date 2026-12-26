@@ -10,6 +10,10 @@ internal data class WidgetBounds(val widthDp: Int, val heightDp: Int) {
 }
 
 internal object WidgetLayoutPolicy {
+    /** Full six-time grid at enlarged fonts only when the measured card has room for two rows. */
+    fun prayerAccessibleGrid(bounds: WidgetBounds, fontScale: Float): Boolean =
+        fontScale >= 1.3f && bounds.widthDp >= 280 && bounds.heightDp >= 220 && bounds.heightDp < 250
+
     fun valid(width: Int, height: Int): WidgetBounds? =
         WidgetBounds(width, height).takeIf { width in 60..600 && height in 40..600 }
 

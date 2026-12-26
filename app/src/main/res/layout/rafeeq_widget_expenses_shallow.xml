@@ -36,16 +36,15 @@
             android:id="@+id/widget_exp_main"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:includeFontPadding="false"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_primary"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMinTextSize="12dp"
             android:autoSizeMaxTextSize="20sp"
             android:autoSizeStepGranularity="1sp"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:maxLines="2"
             android:textStyle="bold"
             android:layout_weight="1" />
 
@@ -54,24 +53,22 @@
             android:id="@+id/widget_exp_sub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_exp_today"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_accent"
             android:textSize="12sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
     </LinearLayout>
 
@@ -87,6 +84,6 @@
         android:text="+"
         android:textColor="@color/widget_action_ink"
         android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
 
 </LinearLayout>
