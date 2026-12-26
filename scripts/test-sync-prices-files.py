@@ -82,13 +82,18 @@ class PricesFileGate(unittest.TestCase):
         not got, the flag the publisher would set, and a publish time `hours_ago` hours back."""
         path = root / 'index.json'
         index = json.loads(path.read_text(encoding='utf-8'))
-        last = '2026-12-25'
+        # The day this row is copied from has to be one the tree actually carries: the published
+        # snapshot rolls older days off (26 Dec 2026 dropped 24 and 25), and a hard-coded date made
+        # these three tests fail with KeyError on a tree that was correct.
+        by_date = index['meta']['sets']['busesByDate']
+        common = [day for day in index['buses']['sets'] if day in by_date]
+        last = max(common) if common else max(index['buses']['sets'])
         when = (datetime.datetime.now(datetime.timezone.utc)
                 - datetime.timedelta(hours=hours_ago)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         top = dict(index['buses']['sets'][last])
         top.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
                     'origins': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
-        meta = dict(index['meta']['sets']['busesByDate'][last])
+        meta = dict(by_date.get(last, {}))
         meta.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
                      'files': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
         index['buses']['sets'][day] = top
