@@ -6835,6 +6835,18 @@ install_release_apk() { # install_release_apk — يثبّت الـAPK المو�
 # ويسحب كل صورة كتبها التيست على الجهاز، وكمان نتيجة التيست نفسها.
 # (main، ٢٦ ديسمبر ١:٣٦) hostshot: شاشة الـAppWidgetHost في الـdebug — كل مقاس في كل ثيم.
 # أسماء المقاسات/الثيمات مش معروفة قبل ما الشاشة تتعمل، فالمرحلة بتطبع الشجرة كاملة وبتصوّر كل ضغطة.
+allow_widget_host() { # allow_widget_host — أول ربط لودجت في الـAppWidgetHost بيطلع حوار نظام
+  # «Create widget and allow access?» بـCANCEL/CREATE. من غير ما ندوس CREATE، الشاشة بتفضل على الحوار
+  # وكل المقاسات بتتصوّر كحوار واحد (رن 51950112735).
+  dump
+  if grep -q 'CREATE' /tmp/ui.xml 2>/dev/null; then
+    tap "Always allow" >/dev/null 2>&1 || true
+    if tap "CREATE"; then log "allow_widget_host: دوّسنا CREATE"; sleep 3; clear_overlays || true; dump; return 0; fi
+    log "allow_widget_host: حوار موجود بس CREATE ماتدعسش"
+    return 1
+  fi
+  return 0
+}
 hostshot_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6850,6 +6862,7 @@ hostshot_phase() {
     sleep 5; clear_overlays || true; dump
     raw_shot "host-$th-0"
     log "hostshot($th): المعرض — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+    allow_widget_host || log "hostshot($th): حوار الـhost ماتحلش"
     local opened=0
     for t in "الودجتس" "ودجتس" "معاينة الودجت" "AppWidgetHost" "Widgets"; do
       if tap "$t" >/dev/null 2>&1; then opened=1; log "hostshot($th): دوسنا «$t»"; break; fi
@@ -6863,6 +6876,7 @@ hostshot_phase() {
     for sz in "٤ × ٢" "٤×٢" "4 × 2" "4x2" "٢ × ٢" "٢×٢" "2 × 2" "2x2" "٤ × ١" "٤×١" "4 × 1" "4x1"; do
       if tap "$sz" >/dev/null 2>&1; then
         sleep 2; dump
+        allow_widget_host >/dev/null 2>&1 || true
         raw_shot "host-$th-$(echo "$sz" | tr -d ' ×')"
         log "hostshot($th): مقاس «$sz» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
       fi
