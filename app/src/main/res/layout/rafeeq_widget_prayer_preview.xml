@@ -13,24 +13,13 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="locale">
-
-    <!-- The picture: the same image as the prayer card, cropped by this size's own shape (centerCrop).
-         The src is the bundled Azhar preset so the launcher's preview is a real card; the provider
-         replaces it with the person's own dashboard choice on every update. -->
-    <ImageView
-        android:id="@+id/widget_bg"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        android:src="@drawable/al_azhar_night" />
+    android:layoutDirection="locale"
+    android:background="@drawable/rf_card_prayer_light">
 
     <LinearLayout
         android:id="@+id/widget_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/rafeeq_widget_scrim"
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"

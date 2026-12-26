@@ -22,6 +22,8 @@ mkdir -p "$OUT"
 PROVIDERS=${WMAT_PROVIDERS:-prayer radio expenses}
 THEMES=${WMAT_THEMES:-light dark amoled}
 SIZES=${WMAT_SIZES:-286x249 250x110 250x144 250x40}
+# The prayer card has two more shapes of its own (4x3 and 2x2); the other two widgets never take them.
+PRAYER_SIZES=${WMAT_PRAYER_SIZES:-250x250 110x110}
 FONTS=${WMAT_FONTS:-1.0 2.0}
 
 log() { echo "[wmat] $*"; printf '%s\n' "[wmat] $*" >> "$OUT/run.log" 2>/dev/null; true; }
@@ -75,6 +77,11 @@ for t in $THEMES; do
       for s in $SIZES; do
         shoot "$p" "$t" "${s%x*}" "${s#*x}" "$f"
       done
+      if [ "$p" = "prayer" ]; then
+        for s in $PRAYER_SIZES; do
+          shoot "$p" "$t" "${s%x*}" "${s#*x}" "$f"
+        done
+      fi
     done
   done
 done

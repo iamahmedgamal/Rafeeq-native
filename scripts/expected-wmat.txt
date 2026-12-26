@@ -6,6 +6,10 @@ wmat-prayer-light-250x144-f1.0.png
 wmat-prayer-light-250x144-f2.0.png
 wmat-prayer-light-250x40-f1.0.png
 wmat-prayer-light-250x40-f2.0.png
+wmat-prayer-light-250x250-f1.0.png
+wmat-prayer-light-250x250-f2.0.png
+wmat-prayer-light-110x110-f1.0.png
+wmat-prayer-light-110x110-f2.0.png
 wmat-prayer-dark-286x249-f1.0.png
 wmat-prayer-dark-286x249-f2.0.png
 wmat-prayer-dark-250x110-f1.0.png
@@ -14,6 +18,10 @@ wmat-prayer-dark-250x144-f1.0.png
 wmat-prayer-dark-250x144-f2.0.png
 wmat-prayer-dark-250x40-f1.0.png
 wmat-prayer-dark-250x40-f2.0.png
+wmat-prayer-dark-250x250-f1.0.png
+wmat-prayer-dark-250x250-f2.0.png
+wmat-prayer-dark-110x110-f1.0.png
+wmat-prayer-dark-110x110-f2.0.png
 wmat-prayer-amoled-286x249-f1.0.png
 wmat-prayer-amoled-286x249-f2.0.png
 wmat-prayer-amoled-250x110-f1.0.png
@@ -22,6 +30,10 @@ wmat-prayer-amoled-250x144-f1.0.png
 wmat-prayer-amoled-250x144-f2.0.png
 wmat-prayer-amoled-250x40-f1.0.png
 wmat-prayer-amoled-250x40-f2.0.png
+wmat-prayer-amoled-250x250-f1.0.png
+wmat-prayer-amoled-250x250-f2.0.png
+wmat-prayer-amoled-110x110-f1.0.png
+wmat-prayer-amoled-110x110-f2.0.png
 wmat-radio-light-286x249-f1.0.png
 wmat-radio-light-286x249-f2.0.png
 wmat-radio-light-250x110-f1.0.png
