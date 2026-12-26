@@ -160,6 +160,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val layout = when {
                 shallow -> R.layout.rafeeq_widget_radio_shallow
                 short || (!bounds.narrow && !bounds.tallCard) -> R.layout.rafeeq_widget_radio
+                !bounds.narrow -> R.layout.rafeeq_widget_radio_wide_tall
                 else -> R.layout.rafeeq_widget_radio_tall
             }
             val views = RemoteViews(context.packageName, layout)
