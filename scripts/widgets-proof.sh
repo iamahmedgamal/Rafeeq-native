@@ -6542,6 +6542,59 @@ widget6_phase() {
   place3 "مواقيت الصلاة" "widget6-prayer" "العشاء"
   log "widget6: done"
 }
+# (main، ٢٦ ديسمبر ٤:٢٩) ودجت ٧: فريمات معاينات الودجات التلاتة + حدود كل كارت عشان تتقص.
+widget7_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "widget7: Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "widget7: رفيق مش في القايمة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget7-previews"
+  cp /tmp/ui.xml "$OUT/widget7-previews.xml" 2>/dev/null || true
+  python3 - /tmp/ui.xml > "$OUT/widget7-preview-bounds.txt" 2>&1 <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    d = (n.get('content-desc') or '').strip()
+    if not (t or d):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print("%d %d %d %d | %s | %s" % (x1, y1, x2, y2, t[:50], d[:50]))
+PYW
+  log "widget7: حدود المعاينات — $(head -20 "$OUT/widget7-preview-bounds.txt" | tr '\n' ' ; ')"
+  adb shell input swipe 585 2000 585 1200 500 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "widget7-previews2"
+  cp /tmp/ui.xml "$OUT/widget7-previews2.xml" 2>/dev/null || true
+  python3 - /tmp/ui.xml >> "$OUT/widget7-preview-bounds.txt" 2>&1 <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+print('--- بعد التمرير ---')
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t:
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print("%d %d %d %d | %s" % (x1, y1, x2, y2, t[:50]))
+PYW
+  log "widget7: بعد التمرير — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  log "widget7: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7975,6 +8028,7 @@ case "${PHASE:-all}" in
   widget4) widget4_phase ;;
   widget5) widget5_phase ;;
   widget6) widget6_phase ;;
+  widget7) widget7_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
