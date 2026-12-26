@@ -21,8 +21,8 @@ object UserDoc {
     const val PROVIDER_GOOGLE = "google.com"
 
     /**
-     * The document, as written. `firstSeen` is only present when this is the first time (the caller passes the
-     * existing value, or null when there is none), and `lastSeen` is the server's clock, never the phone's.
+     * The document, as written. `firstSeen` is set only by the transaction creating a new record; omission on
+     * existing rows preserves their history. `lastSeen` is the server's clock, never the phone's.
      */
     fun fields(
         user: AuthUser,
@@ -46,6 +46,9 @@ object UserDoc {
         put("lastSeen", lastSeen)
     }
 
+    internal fun firstSeenForWrite(recordExists: Boolean, isoTimestamp: String): String? =
+        if (recordExists) null else isoTimestamp
+
     /**
      * Writes the record with merge, so the fields the web app keeps (push, standalone, lastIp) survive, and the
      * existing `firstSeen` is never overwritten. A failure is silent on purpose: signing in succeeded, and a
@@ -62,9 +65,21 @@ object UserDoc {
     ) {
         try {
             val ref = firestore.collection(COLLECTION).document(user.uid)
-            val existing = try { ref.get().await() } catch (e: Exception) { null }
-            val firstSeen = existing?.takeIf { it.exists() }?.get("firstSeen")
-            ref.set(fields(user, provider, device, platform, appVersion, appBuild, firstSeen), SetOptions.merge()).await()
+            // Transaction distinguishes a genuinely new row from a read failure and retries concurrent creation.
+            // An older row with unknown firstSeen cannot safely be backfilled with today's date.
+            try {
+                firestore.runTransaction { tx ->
+                    val existing = tx.get(ref)
+                    // The deployed rule requires an immutable ISO string, not a Firestore Timestamp.
+                    val firstSeen = firstSeenForWrite(existing.exists(), java.time.Instant.now().toString())
+                    tx.set(ref, fields(user, provider, device, platform, appVersion, appBuild, firstSeen), SetOptions.merge())
+                    Unit
+                }.await()
+            } catch (e: Exception) {
+                // A forward-skewed device clock (or failed transaction read) can reject creation with firstSeen.
+                // Record identity/lastSeen without inventing a date; merge cannot replace a previously written one.
+                ref.set(fields(user, provider, device, platform, appVersion, appBuild), SetOptions.merge()).await()
+            }
         } catch (e: Exception) {
             // Bookkeeping only: never turns a good sign-in into a failed one.
         }

@@ -35,13 +35,13 @@ object DhikrCardImage {
     const val INK = 0xFFFFF9E9.toInt()
     const val ACCENT = 0xFFD9BC7F.toInt()
 
-    val BRAND get() = WorshipChrome.tr("رفيق | Rafeeq")
+    val BRAND get() = WorshipChrome.tr("رفيق | Rafeeq") + " • Google Play"
 
     private const val MARGIN = WIDTH * 0.12f
     private const val TEXT_WIDTH = WIDTH - 2 * MARGIN
     private const val BODY_AREA = HEIGHT - 265f
     private const val BODY_MAX = 86f
-    private const val BODY_MIN = 18f
+    private const val BODY_MIN = 30f
     private const val LINE_SPACING = 1.58f
 
     /** One dhikr as it should read on the card. The category is not printed on the card, as in legacy. */
@@ -81,22 +81,6 @@ object DhikrCardImage {
     }
 
     fun render(spec: Spec, typeface: Typeface = Typeface.SANS_SERIF): ByteArray {
-        val bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-
-        // The gradient runs corner to corner, as legacy's does.
-        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), START, END, Shader.TileMode.CLAMP)
-        }
-        canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), bg)
-
-        // Double border only, accent at 32% — no corner ornaments.
-        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = 2f; color = ACCENT; alpha = (0.32f * 255).toInt()
-        }
-        canvas.drawRect(RectF(36f, 36f, WIDTH - 36f, HEIGHT - 36f), frame)
-        canvas.drawRect(RectF(47f, 47f, WIDTH - 47f, HEIGHT - 47f), frame)
-
         // The reference + repeat count under the dhikr (the file doc and
         // attribution() both promise it; render used to drop it entirely).
         val attributionText = attribution(spec.ref, spec.count)
@@ -118,7 +102,22 @@ object DhikrCardImage {
         // attribution and footer leave.
         val body = bodyLayout(spec.text, typeface, INK, area = BODY_AREA - attributionSpace)
         val bodyHeight = body.height.toFloat()
-        val top = 88f + maxOf(0f, (BODY_AREA - attributionSpace - bodyHeight) / 2f)
+        // Ordinary adhkar stay square. An unusually long sourced text/reference gets an
+        // expanded image instead of clipping Arabic or overlapping the attribution.
+        val contentArea = maxOf(BODY_AREA, bodyHeight + attributionSpace)
+        val imageHeight = if (contentArea <= BODY_AREA) HEIGHT else kotlin.math.ceil(contentArea + 265f).toInt()
+        val bmp = Bitmap.createBitmap(WIDTH, imageHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, WIDTH.toFloat(), imageHeight.toFloat(), START, END, Shader.TileMode.CLAMP)
+        }
+        canvas.drawRect(0f, 0f, WIDTH.toFloat(), imageHeight.toFloat(), bg)
+        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = 2f; color = ACCENT; alpha = (0.32f * 255).toInt()
+        }
+        canvas.drawRect(RectF(36f, 36f, WIDTH - 36f, imageHeight - 36f), frame)
+        canvas.drawRect(RectF(47f, 47f, WIDTH - 47f, imageHeight - 47f), frame)
+        val top = 88f + maxOf(0f, (contentArea - attributionSpace - bodyHeight) / 2f)
         canvas.save()
         canvas.translate(MARGIN, top)
         body.draw(canvas)
@@ -135,13 +134,13 @@ object DhikrCardImage {
         val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ACCENT; alpha = (0.48f * 255).toInt(); strokeWidth = 2f
         }
-        canvas.drawLine(MARGIN, HEIGHT - 105f, WIDTH - MARGIN, HEIGHT - 105f, rule)
+        canvas.drawLine(MARGIN, imageHeight - 105f, WIDTH - MARGIN, imageHeight - 105f, rule)
 
         val brand = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = INK; textSize = 24f; textAlign = Paint.Align.RIGHT
             this.typeface = Typeface.create(typeface, Typeface.BOLD)
         }
-        canvas.drawText(BRAND, WIDTH - MARGIN, HEIGHT - 66f, brand)
+        canvas.drawText(BRAND, WIDTH - MARGIN, imageHeight - 66f, brand)
 
         val out = ByteArrayOutputStream()
         try {

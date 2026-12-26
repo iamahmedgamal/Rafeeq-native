@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
 import eg.rafeeq.app.R
+import eg.rafeeq.app.storage.PrefsStore
 import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
@@ -154,6 +155,8 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         put("durationMin", t.durationMin)
         put("classes", JSONArray(t.classes.map { classJson(it) }))
         put("totalSeats", t.totalSeats)
+        put("aggregateSeats", t.aggregateSeats ?: JSONObject.NULL)
+        put("aggregateSoldOut", t.aggregateSoldOut)
         put("onSale", t.onSale)
         put("stops", JSONArray(t.stops.map { stopJson(it) }))
         put("source", sourceJson(t.source))
@@ -172,6 +175,8 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
             (0 until a.length()).map { trainClass(a.getJSONObject(it)) }
         },
         totalSeats = o.optInt("totalSeats"),
+        aggregateSeats = if (o.isNull("aggregateSeats")) null else o.optInt("aggregateSeats", -1).takeIf { it >= 0 },
+        aggregateSoldOut = o.optBoolean("aggregateSoldOut"),
         onSale = o.optBoolean("onSale"),
         stops = o.optJSONArray("stops")?.let { a ->
             (0 until a.length()).map { trainStop(a.getJSONObject(it)) }
@@ -187,6 +192,11 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         put("seatsRemaining", c.seatsRemaining)
         put("fareEgp", c.fareEgp ?: JSONObject.NULL)
         put("soldOutFlag", c.soldOutFlag)
+        // Both fields were dropped on the way to the cache (review item, 25 Dec): the Arabic label ENR published and
+        // the per-coach seat counts came back null after a cache read, so a board read from the cache carried less
+        // than the same board read live.
+        put("sourceClassAr", c.sourceClassAr ?: JSONObject.NULL)
+        put("coachAvailableSeats", c.coachAvailableSeats?.let { org.json.JSONArray(it) } ?: JSONObject.NULL)
     }
 
     private fun trainClass(o: JSONObject): TrainClassAvailability = TrainClassAvailability(
@@ -194,6 +204,12 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         seatsRemaining = o.optInt("seatsRemaining"),
         fareEgp = o.optDouble("fareEgp", Double.NaN).takeIf { !it.isNaN() },
         soldOutFlag = o.optBoolean("soldOutFlag", false),
+        // An old cache has neither key, and both read back as absent rather than as an empty label or an empty list.
+        // isNull, not optString's fallback (review, 25 Dec): org.json's optString answers the STRING "null" for a
+        // JSONObject.NULL, so takeIf { isNotEmpty() } let it through and the class name printed as «null» on screen.
+        sourceClassAr = if (o.isNull("sourceClassAr")) null else o.optString("sourceClassAr").takeIf { it.isNotEmpty() },
+        coachAvailableSeats = o.optJSONArray("coachAvailableSeats")
+            ?.let { a -> (0 until a.length()).map { a.optInt(it) } },
     )
 
     private fun stopJson(s: TrainStop): JSONObject = JSONObject().apply {
@@ -421,6 +437,7 @@ object TrainsGraph {
         repository ?: synchronized(this) {
             repository ?: EnrTrainsRepository(
                 EnrApi(), database(context), serialiser, fareBands(context), tripLogStore(context),
+                SavedTrainRoutesStore(PrefsStore(context.applicationContext)),
             ).also { repository = it }
         }
 

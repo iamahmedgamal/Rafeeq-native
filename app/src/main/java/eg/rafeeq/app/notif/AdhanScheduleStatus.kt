@@ -41,13 +41,32 @@ object AdhanScheduleStatus {
     }
 
     /** «آخر جدولة: ٢٣:٤٠ — ٢١ منبه، ٧ أيام» or «الجدولة فشلت: …» — empty when nothing was ever written. */
+    /**
+     * Any stored failure in words a person can read (review, 25 Dec). The settings line printed the raw string
+     * the scheduling pass produced, so it could read «الجدولة فشلت: IllegalStateException: 1 prayer alarms
+     * failed to schedule» or «الجدولة فشلت: NO_FUTURE» - a class name, an English sentence or an internal code
+     * inside an Arabic line. This is the one place that turns all of them into Arabic; a failure that is
+     * already Arabic (a sentence this app wrote) passes through untouched.
+     */
+    fun failureText(raw: String): String {
+        val code = raw.trim()
+        if (code.isEmpty()) return ""
+        return when {
+            code.startsWith("post") -> WorshipChrome.tr("الإشعار مش راضي يظهر — راجع إذن الإشعارات.")
+            code == "NO_FUTURE" -> WorshipChrome.tr("مفيش أيام جاية متاحة للجدولة.")
+            code == "NO_DAYS" -> WorshipChrome.tr("مفيش أيام محسوبة للجدولة.")
+            code.any { it in '\u0600'..'\u06FF' } -> code
+            else -> WorshipChrome.tr("حصل خطأ غير متوقع في جدولة التنبيهات.")
+        }
+    }
+
     fun line(ctx: Context): String = runCatching {
         val p = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val at = p.getLong(K_AT, 0L)
         if (at <= 0L) return ""
         val error = p.getString(K_ERROR, "").orEmpty()
         if (error.isNotBlank()) {
-            return WorshipChrome.tr("الجدولة فشلت: {reason}", mapOf("reason" to error))
+            return WorshipChrome.tr("الجدولة فشلت: {reason}", mapOf("reason" to failureText(error)))
         }
         val t = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
         val clock = "%d:%02d".format(t.hour, t.minute)

@@ -28,6 +28,23 @@ object PrayerScheduler {
     /** Key and untranslated name come from [eg.rafeeq.app.worship.Prayers]; the alarm ids stay here. */
     val PRAYERS = eg.rafeeq.app.worship.Prayers.KEYS.map { it to eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it) }
 
+    /** The Arabic name of a prayer from its key, or null for a key this app does not know. */
+    internal fun prayerLabel(key: String?): String? =
+        PRAYERS.firstOrNull { it.first.equals(key, ignoreCase = true) }?.second
+
+    /**
+     * The one place the adhan notification's title is written, so no path can carry a different sentence.
+     *
+     * With a prayer it is «حان الآن موعد أذان الظهر» — his own phrasing from his voice note of 7 Dec, and the
+     * template the web repo pins with tests/adhanWordingIsHisPhrase.test.mjs. Without one there is nothing honest to
+     * put after «أذان», so it says «حان الآن موعد الصلاة» and names no prayer. The sentence the web test rejects,
+     * «حان الآن وقت صلاة», is not produced anywhere: it used to be the plain-notification fallback in
+     * RafeeqAdhanService, and a fallback that ships a rejected sentence is still a rejected sentence reaching a phone.
+     */
+    internal fun adhanTitle(prayerLabel: String?): String =
+        if (prayerLabel.isNullOrBlank()) WorshipChrome.tr("حان الآن موعد الصلاة")
+        else WorshipChrome.tr("حان الآن موعد أذان {label}", mapOf("label" to WorshipChrome.tr(prayerLabel)))
+
     /**
      * [adhanRawName] is the bundled raw-resource name (without the extension) of the recording to play for this
      * prayer, or null when this prayer keeps the plain notification (the default voice announcement, a silent
@@ -123,6 +140,9 @@ object PrayerScheduler {
                 .atZone(java.time.ZoneId.of("Africa/Cairo")).dayOfWeek == java.time.DayOfWeek.FRIDAY
         }.getOrDefault(false)
         // Prayers.KEYS spells it «Dhuhr»; a lowercase compare meant the Friday line never appeared at all.
+        // Both lines are the web app's, not ours: the everyday one is the body its adhan notification carried
+        // (web commit 037ec746, src/utils/adhanPlan.js:64), and the Friday one is from its DEFAULT_SMART_TEMPLATES
+        // (src/utils/notificationPrefs.js:199-211). The sources are named here so nobody has to guess later.
         return if (friday && prayer.equals("dhuhr", ignoreCase = true)) WorshipChrome.tr("جمعة مباركة · متنساش سورة الكهف")
         else WorshipChrome.tr("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.")
     }
@@ -134,31 +154,58 @@ object PrayerScheduler {
         var exact = 0
         var inexact = 0
         var adhanAlarms = 0
+        var failed = 0
         for (p in planned) {
-            val label = PRAYERS.first { it.first == p.prayer }.second
+            // Skip, never throw (Gemini review, 24 Dec): `first {}` on an unknown key killed the whole schedule()
+            // call after cancelAll() had already run - every alarm gone and nothing put back. A plan carrying a
+            // prayer this build does not know now costs that one alarm, not all of them.
+            val label = PRAYERS.firstOrNull { it.first == p.prayer }?.second ?: continue
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
             // Ahmed, 22 Dec: the alert carried only the prayer's name and nothing under it. The title is the full
-            // sentence again («حان الآن موعد صلاة الظهر»), and one line of advice sits under it. Both are strings the
-            // app already had — the advice line is the one the old build used, and on Friday's dhuhr it is the
-            // Friday line — so nothing here is invented.
-            val title = WorshipChrome.tr("حان الآن موعد صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            // sentence again, and one line of advice sits under it. Neither is written here — both are the words the
+            // web app already ships, and the places they come from are named so the next reader can check them
+            // instead of taking this comment's word:
+            //
+            // - The title is «حان الآن موعد أذان {label}» (WorshipChrome has the English of the same key), which is his own phrasing, quoted from his voice note of
+            //   7 Dec («حان الآن موعد أذان الفجر، حان الآن موعد أذان الظهر»). The web repo pins it with
+            //   `tests/adhanWordingIsHisPhrase.test.mjs`, which rejects «حان الآن وقت صلاة». It said «موعد صلاة» here
+            //   until 24 Dec; that was our paraphrase of his sentence, not his sentence.
+            // - The advice line «حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.» is the notification body the web
+            //   app used (web commit 037ec746: src/utils/adhanPlan.js:64, src/utils/liveNotices.js:78,
+            //   src/utils/notificationPrefs.js:567), still in the dictionary at src/utils/worshipI18n.js:557.
+            // - The Friday line «جمعة مباركة · متنساش سورة الكهف» comes from the web's DEFAULT_SMART_TEMPLATES
+            //   (src/utils/notificationPrefs.js:199-211), which is the only advice list that repo has.
+            val title = adhanTitle(label)
             val body = adviceLine(p.prayer, p.atMillis)
-            if (p.adhanRawName != null) {
-                // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
-                // this prayer. The receiver posts that same notification itself when the recording cannot play
-                // (late, missing, or the service refused), so the user never loses the alert.
-                adhanAlarms++
-                if (AdhanScheduler.scheduleOne(ctx, p, channel, title, body)) exact++ else inexact++
+            // One alarm per prayer: the recorded adhan replaces the plain one where available.
+            val outcome = if (p.adhanRawName != null) {
+                AdhanScheduler.scheduleOneResult(ctx, p, channel, title, body)
             } else {
                 val pi = pending(ctx, p.id, title, channel, body = body)
-                // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
-                if (eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)) exact++ else inexact++
+                eg.rafeeq.app.core.AlarmPlan.setResult(ctx, p.atMillis, pi)
             }
+            when (outcome) {
+                eg.rafeeq.app.core.AlarmPlan.Outcome.EXACT -> exact++
+                eg.rafeeq.app.core.AlarmPlan.Outcome.INEXACT -> inexact++
+                eg.rafeeq.app.core.AlarmPlan.Outcome.FAILED -> failed++
+            }
+            if (p.adhanRawName != null && outcome != eg.rafeeq.app.core.AlarmPlan.Outcome.FAILED) adhanAlarms++
         }
         // One line the person can read in «تنبيهات الصلاة»: when the plan was last written, how many days it
         // covers and how many alarms it holds. Without it, a phone that scheduled nothing looks exactly like a
         // phone that is working, and the only way to find out was a prayer arriving in silence.
-        AdhanScheduleStatus.record(ctx, planned.size, adhanAlarms, exact, inexact)
+        AdhanScheduleStatus.record(ctx, exact + inexact, adhanAlarms, exact, inexact)
+        // NotifReplan records this failure and leaves its guard open for a retry.
+        if (failed > 0) throw PrayerAlarmsNotScheduled(failed)
     }
 }
 
+/**
+ * A pass that could not set every prayer alarm, in words a person can read (review, 25 Dec). The old failure was
+ * `check(failed == 0) { "$failed prayer alarms failed to schedule" }`, whose message went to «تنبيهات الصلاة»
+ * as-is: an English sentence inside an Arabic line. The message here is the sentence the screen shows.
+ */
+class PrayerAlarmsNotScheduled(val failed: Int) :
+    // The message is a fixed sentence so the English-coverage gate can find it in the dictionary; the exact
+    // count is added where the sentence is shown, by ReplanSteps.displayReason.
+    IllegalStateException("مقدرناش نضبط منبهات الصلاة.")

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PREVIEW ONLY: the expenses card with its labels and no amounts, so the picker shows the card's
+     structure. Never used at runtime.
+
+     The sample total and the sample monthly budget were removed on 26 Dec: a number in a preview
+     reads as the person's own money. A preview shows the shape; only the widget shows a fact.
+
+     Expenses widget, wide/rectangular. Identity colours only: Nile ground, porcelain text, brass add. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_exp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/rafeeq_widget_bg"
+    android:layoutDirection="locale"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginEnd="8dp"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_title"
+            android:text="مصروفات اليوم"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            style="@style/RafeeqWidgetTextBold"
+            android:id="@+id/widget_exp_main"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="20sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_sub"
+            android:text="من ميزانية الشهر"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            style="@style/RafeeqWidgetText"
+            android:id="@+id/widget_exp_today"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
+            android:textColor="@color/widget_accent"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/RafeeqWidgetTextBold"
+        android:id="@+id/widget_exp_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/rafeeq_widget_add_bg"
+        android:contentDescription="@string/widget_expenses_add"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="+"
+        android:textColor="@color/widget_text_primary"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+</LinearLayout>

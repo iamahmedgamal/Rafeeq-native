@@ -13,3 +13,7 @@ keystore.properties
 .env.*
 .idea/
 *.log
+
+# python byte code: never in the tree (a .pyc conflicts on every change and bloats diffs)
+__pycache__/
+*.pyc

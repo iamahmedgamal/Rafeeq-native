@@ -119,6 +119,32 @@ object Usernames {
     }
 }
 
+/** Current API vote contract: send the pressed +/-1; same direction clears it on the server. */
+object CommunityVotes {
+    fun documentId(targetType: String, targetId: String, uid: String): String =
+        "${targetType}_${targetId}_${uid}"
+
+    fun nextAfterPress(previous: Int, pressed: Int): Int {
+        require(pressed == 1 || pressed == -1)
+        return if (previous == pressed) 0 else pressed
+    }
+
+    fun withViewerVote(row: JMap, vote: Int?): JMap = row + mapOf(
+        "myVote" to (vote?.takeIf { it in -1..1 } ?: 0),
+        "myVoteKnown" to (vote != null),
+        "likedByMe" to (vote == 1),
+    )
+
+    fun applyResult(row: JMap, pressed: Int, result: CommunityRepository.VoteResult): JMap {
+        val previous = (row["myVote"] as? Number)?.toInt() ?: if (row["likedByMe"] == true) 1 else 0
+        val next = result.myVote?.takeIf { it in -1..1 } ?: nextAfterPress(previous, pressed)
+        fun count(key: String) = (row[key] as? Number)?.toInt() ?: 0
+        val likes = (result.likesCount ?: (count("likesCount") + (if (next == 1) 1 else 0) - (if (previous == 1) 1 else 0))).coerceAtLeast(0)
+        val dislikes = (result.dislikesCount ?: (count("dislikesCount") + (if (next == -1) 1 else 0) - (if (previous == -1) 1 else 0))).coerceAtLeast(0)
+        return withViewerVote(row, next) + mapOf("likesCount" to likes, "likeCount" to likes, "dislikesCount" to dislikes, "voteCount" to likes - dislikes)
+    }
+}
+
 object Comments {
     const val PAGE_SIZE = 25
     data class Doc(val id: String, val data: JMap)
@@ -139,6 +165,33 @@ object Comments {
         }
         return Threads(roots, replies)
     }
+
+    /** Real parent IDs are retained in data; display deeper replies under their root without accumulating indentation. */
+    fun threadedRows(rows: List<JMap>): Threads {
+        val sorted = rows.sortedWith(compareBy<JMap> { CommunityDoc.epochMs(it["createdAtMs"] ?: it["createdAt"]) ?: Double.MAX_VALUE }
+            .thenBy { it["id"]?.toString().orEmpty() })
+        val byId = sorted.mapNotNull { r -> (r["id"] as? String)?.let { it to r } }.toMap()
+        val roots = ArrayList<JMap>()
+        val replies = LinkedHashMap<String, MutableList<JMap>>()
+        for (row in sorted) {
+            val id = row["id"] as? String ?: continue
+            var at = id
+            val visited = HashSet<String>()
+            while (visited.add(at)) {
+                val parent = byId[at]?.get("parentCommentId") as? String
+                if (parent.isNullOrBlank() || parent !in byId) break
+                at = parent
+            }
+            val cycle = (byId[at]?.get("parentCommentId") as? String)?.let { it in visited } == true
+            if (at == id || cycle) roots.add(row)
+            else replies.getOrPut(at) { ArrayList() }.add(row)
+        }
+        return Threads(roots, replies)
+    }
+
+    /** Cursor comes from the raw query even when it returned no visible rows; stop on repeated/missing cursors. */
+    fun nextAnchor(hasMore: Boolean, previous: String?, rawAnchor: String?): String? =
+        rawAnchor?.takeIf { hasMore && it.isNotBlank() && it != previous }
 }
 
 object SavedPosts {
@@ -160,8 +213,10 @@ object PostEdit {
     private fun toMs(v: Any?): Double {
         if (!Js.truthy(v)) return Double.NaN
         return when (v) {
-            is Map<*, *> -> (v["toDateMs"] as? Double) ?: (v["seconds"] as? Double)?.let { it * 1000 } ?: Double.NaN
-            is Double -> v
+            // Firestore hands back Long, and `as? Double` turned every real timestamp into NaN - the post then
+            // looked undated and the fifteen-minute window was unknowable. Any Number is a number here.
+            is Map<*, *> -> (v["toDateMs"] as? Number)?.toDouble() ?: (v["seconds"] as? Number)?.let { it.toDouble() * 1000 } ?: Double.NaN
+            is Number -> v.toDouble()
             is String -> Js.parseDate(v)
             else -> Double.NaN
         }

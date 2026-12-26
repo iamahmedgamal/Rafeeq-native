@@ -214,12 +214,16 @@ class TrainsRefreshWorker @JvmOverloads constructor(
         val today = LocalDate.now(CAIRO_ZONE)
         var anyFailure = false
         for (route in savedRoutes) {
+            // A sign-out or removal may happen while the worker runs. Recheck the actual persisted route list.
+            if (route !in repository.savedRoutes().firstOrNull().orEmpty()) continue
             val fresh = repository.refreshDayBoard(route.from, route.to, today)
             when (fresh) {
                 is TrainsUiState.Live -> {
                     // Diff against the board we had before the refresh (repository returns it).
                     val changes = repository.diffAgainstPrevious(route, fresh.board)
-                    if (changes.isNotEmpty()) notifier.notifyRouteChanged(route, changes)
+                    if (changes.isNotEmpty() && route in repository.savedRoutes().firstOrNull().orEmpty()) {
+                        notifier.notifyRouteChanged(route, changes)
+                    }
                 }
                 is TrainsUiState.Failed -> anyFailure = true // keep the cache; retry tomorrow, do not spam
                 else -> Unit
@@ -268,13 +272,17 @@ internal suspend fun fireTripReminder(
     trainNumber: String,
     minutesBefore: Long,
 ): Boolean {
-    if (!TripReminderGuard.claim(context, trainNumber, date)) return false
+    // The claim moved below the board read (build review, 25 Dec): it used to be the first thing this function did,
+    // so a network failure consumed the claim and the reminder for that trip could never fire again - the guard
+    // remembered a notification that was never sent. It still runs before the notify and still commits
+    // synchronously, so two triggers racing in the same second resolve to exactly one notification.
     val (fromId, toId) = routeKey.split("|").takeIf { it.size == 2 } ?: return false
     val board = runCatching { repository.dayBoardByIds(fromId, toId, date) }.getOrNull()
         ?: return false
     val train = (board as? TrainsUiState.Live)?.board?.onSale?.firstOrNull { it.number == trainNumber }
         ?: (board as? TrainsUiState.Live)?.board?.timetableOnly?.firstOrNull { it.number == trainNumber }
         ?: return false // train no longer listed today: stay silent, do not guess
+    if (!TripReminderGuard.claim(context, trainNumber, date)) return false
     notifier.notifyTripReminder(train, minutesBefore)
     return true
 }

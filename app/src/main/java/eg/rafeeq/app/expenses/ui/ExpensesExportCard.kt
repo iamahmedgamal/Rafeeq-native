@@ -123,13 +123,13 @@ fun ExpensesExportCard(services: AppServices, rows: List<ExpensesLog.Expense>, p
         SectionTitle(ExpensesChrome.tr("تصدير المصروفات"))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             RfButton(
-                text = if (busy == "csv") ExpensesChrome.tr("جاري تجهيز الملف...") else ExpensesChrome.tr("تصدير المصروفات كملف CSV"),
+                text = if (busy == "csv") ExpensesChrome.tr("جارٍ تجهيز الملف...") else ExpensesChrome.tr("تصدير المصروفات كملف CSV"),
                 onClick = { shareCsv() },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = busy.isEmpty()
             )
             RfButtonSecondary(
-                text = if (busy == "pdf") ExpensesChrome.tr("جاري تجهيز الملف...") else ExpensesChrome.tr("تقرير المصروفات الشهري PDF"),
+                text = if (busy == "pdf") ExpensesChrome.tr("جارٍ تجهيز الملف...") else ExpensesChrome.tr("تقرير المصروفات الشهري PDF"),
                 onClick = { sharePdf() },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = busy.isEmpty()

@@ -115,7 +115,17 @@ object HomePrayerText {
      * card whose whole point is that it is alive. Weekday+Hijri is short, changes
      * every day, and is the date this card's own world runs on.
      */
-    fun fallbackLine(weekday: String, hijri: String): String = "$weekday · $hijri"
+    /** U+00A0: a space that is part of the word, not a place to break the line. */
+    const val NBSP = "\u00A0"
+
+    /**
+     * Weekday and Hijri date as one line that breaks in one place (main, 25 Dec, from the 2.0x frame): at a large text
+     * size the hijri date split inside itself - «الجمعة · 16 رجب» and then «1448» alone under it, the year hanging off
+     * the end of a sentence it belongs to. The weekday keeps the separator (so «·» never ends a line on its own), the
+     * hijri's own spaces are non-breaking (so the date is one run), and the only place left to break is between them.
+     */
+    fun fallbackLine(weekday: String, hijri: String): String =
+        weekday + NBSP + "· " + hijri.replace(" ", NBSP)
 
     /** Cache date wins when it is today's; the device Umm al-Qura date otherwise. */
     fun hijri(cacheDateKey: String?, cacheHijri: String?, todayKey: String, device: String): String =

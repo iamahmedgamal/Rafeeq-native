@@ -87,6 +87,17 @@ private fun seedMap(json: String?): Map<String, String> {
 private fun audioSig(a: AudioResume?): String =
     if (a == null) "none" else "${a.page},${a.ayah},${a.surah},${a.surahName},${a.mode},${a.reciter}"
 
+/**
+ * Families the Kotlin port no longer computes, because the functions behind them were deleted from the app
+ * (main, 25 Dec): getNextPrayer and getPrayerIntervalProgress had no caller in app/src/main, and the live path they
+ * shadowed - getDatedPrayerState - has its own `datedState` family here.
+ *
+ * The legacy fixture still carries their cases, so the gate has to be told they are retired on purpose. It is told
+ * here, by name, and WorshipParityTest asserts the missing set equals this set exactly: a family that stops emitting
+ * without appearing below still fails the run, and a family listed here that starts emitting again fails too.
+ */
+val RETIRED_FAMILIES: Set<String> = setOf("nextPrayer", "intervalProgress")
+
 /** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
 fun buildResults(): Map<String, String> {
     results.clear()
@@ -118,18 +129,9 @@ fun buildResults(): Map<String, String> {
         val f = WorshipHelpers.getFastingReminder(c[0], Instant.ofEpochMilli(c[1].toLong()), ZoneId.of(c[2]))
         emit("fasting", f?.let { "${it.kind}|${it.title}|${it.detail}" })
     }
-    WorshipCases.nextPrayer.forEach { c ->
-        val now = OffsetDateTime.parse(c[0]).toInstant()
-        val np = if (c[1] == "no-timings") null else WorshipHelpers.getNextPrayer(TIMINGS, now, TIMINGS)
-        emit("nextPrayer", np?.let { "${it.key}|${it.label}|${it.time}|${it.minsLeft}" })
-    }
     WorshipCases.monthCalendar.forEach { c ->
         val cal = WorshipHelpers.getMonthPrayerCalendar(monthLog(c[0]), c[1].toInt(), c[2].toInt())
         emit("monthCalendar", "${cal.startWeekday};" + cal.cells.joinToString(",") { "${it.day}:${it.done}/${it.total}" })
-    }
-    WorshipCases.intervalProgress.forEach { c ->
-        val p = WorshipHelpers.getPrayerIntervalProgress(TIMINGS, OffsetDateTime.parse(c[0]).toInstant(), TIMINGS)
-        emit("intervalProgress", p?.let { "${it.prevLabel}|${it.nextLabel}|${it.nextKey}|${it.nextTime}|${it.minsLeft}|${it.pct}|${it.urgencyColor}" })
     }
     WorshipCases.datedState.forEach { c ->
         val snapshot = if (c[1].isBlank()) null else dayFromFullSpec(c[1])

@@ -36,6 +36,8 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     if (stations.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("محطات الأتوبيس الترددي مش متاحة دلوقتي.")) }; return }
     var q by remember { mutableStateOf("") }
     var from by remember { mutableStateOf(stations.first()) }; var to by remember { mutableStateOf(stations.getOrElse(11) { stations.last() }) }
+    // The trip already written to the expense log on this screen (see the button below).
+    var loggedTrip by remember { mutableStateOf("") }
     val solved = if (from == to) null else repo.data.solveBrtRoute(from, to)
     val shown = TransitModel.filterBrt(stations, q)
     val brt = repo.brt
@@ -56,7 +58,20 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 else if (solved != null) {
                     if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare} ج.م", mapOf("fare" to ltr("${solved.fare}")))) else SoftPill(TransitServicesChrome.tr("التذكرة: راجع المحطة"))
                     Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12)
-                    if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble()) })
+                    if (solved.fare != null) {
+                        // One trip, one line (Claude's review, item 33): the button used to log on every press with
+                        // nothing to say it had, so a double tap was two expenses and a wrong one was invisible.
+                        // It records once, then says so and stops taking presses until the pair changes.
+                        val tripKey = "$from|$to|${solved.fare}"
+                        SmallButton(
+                            if (loggedTrip == tripKey) TransitServicesChrome.tr("اتسجلت ✓") else TransitServicesChrome.tr("+ سجل التكلفة"),
+                            {
+                                logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble())
+                                loggedTrip = tripKey
+                            },
+                            enabled = loggedTrip != tripKey,
+                        )
+                    }
                 }
             }
             T.jmaps(brt["fares"]).forEach { f -> SoftPill("${f.s("label")}: ${f.s("price")}") }
@@ -76,10 +91,18 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
 /** Legacy sub='lrt' and 'monorail'. */
 @Composable fun LrtTab(repo: TransitRepo, store: KeyValueStore, initialNet: String) {
     val nets = repo.lrtNetworks
-    var net by remember { mutableStateOf(initialNet) }
+    // Keyed on initialNet (build review, 25 Dec): the tab kept the network it was first opened with, so a tariff or
+    // net that changed underneath it never showed.
+    var net by remember(initialNet) { mutableStateOf(initialNet) }
     fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
-    var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
-    var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
+    // Keyed on net, not remembered bare (review item 4, 25 Dec): the two stations were read once for the network
+    // the tab opened with, so a network that changed underneath left stations from the old line and the calculator
+    // priced a trip between two stations that are not on the line it was solving. A change of net now starts the
+    // new line's own default pair.
+    var from by remember(net) { mutableStateOf(if (net == "lrt") "عدلي منصور" else names(net).firstOrNull() ?: "") }
+    var to by remember(net) { mutableStateOf(if (net == "lrt") "مدينة الفنون والثقافة" else names(net).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
+    // The trip already written to the expense log on this tab (see the button below).
+    var loggedTrip by remember(net) { mutableStateOf("") }
     val solved = if (from == to) null else repo.data.solveLrtOrMonorailRoute(net, from, to)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -137,7 +160,19 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                     Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12, modifier = Modifier.weight(1f))
                 }
                 if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
-                if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
+                if (solved.fare != null) {
+                    // Same guard as the BRT tab (Claude's review, item 33): one trip, one line, and the button says
+                    // it took it instead of quietly taking it again.
+                    val tripKey = "${solved.from}|${solved.to}|${solved.fare}|$net"
+                    SmallButton(
+                        if (loggedTrip == tripKey) TransitServicesChrome.tr("اتسجلت ✓") else TransitServicesChrome.tr("+ سجل التكلفة"),
+                        {
+                            logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble())
+                            loggedTrip = tripKey
+                        },
+                        enabled = loggedTrip != tripKey,
+                    )
+                }
             }
         }
         nets.forEach { n -> RfCard {

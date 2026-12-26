@@ -48,6 +48,7 @@ sealed interface BusBoardState {
         val operator: String,
         val readAt: Instant,
         val bookUrl: String,
+        val partial: Boolean = false,
     ) : BusBoardState
     /** Live failed, but the bundled snapshot has rows for this route. Availability is uncertain by construction. */
     data class Snapshot(
@@ -145,8 +146,8 @@ class DefaultBusRepository(
                     if (snapshot != null) {
                         record(
                             BusSourceRecord(
-                                titleAr = "أتوبيسات بين المدن — ${provider.descriptor.nameAr} (عينة محفوظة)",
-                                detailAr = "عينة ليوم ${snapshot.travelDate} — مش رحلات حية ولا مقاعد",
+                                titleAr = "أتوبيسات بين المدن — ${provider.descriptor.nameAr} (أسعار محفوظة)",
+                                detailAr = "أسعار محفوظة ليوم ${snapshot.travelDate} — مش رحلات حية ولا مقاعد",
                                 url = null,
                                 readAt = null,
                                 datasetCheckedAt = snapshot.fetchedAt,

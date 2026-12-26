@@ -106,14 +106,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
         val stationsAvailable = repo.metroStations.isNotEmpty()
 
         if (stationsAvailable) {
-            // Card and swap on one line (main, 22 Dec, list item 6): the button used to sit in its own centred Row
-            // under the card and take a whole line for a 48dp circle. Beside the card it sits where the hand already
-            // is, and the card still spans the grid's width because it no longer carries an inset of its own.
-            // Top, not centre (main, 23 Dec, measured): the card carries the stations row AND the date row, so a
-            // centred button sat 68px below the fields it swaps. Aligned to the top it sits on the stations row's
-            // own axis, which is the row it belongs to.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Box(Modifier.weight(1f)) {
+            // The card spans the grid's full width with the swap control inside it (muse, 24 Dec). It began in its
+            // own centred row under the card (22 Dec), then beside the card (main, 22 Dec), and beside it the row
+            // was 28dp off centre for no gain — the fields were symmetric inside the card the whole time.
             TrainRouteCard(
                 fromName = from.ifEmpty {
                     TransitServicesChrome.tr("محطة الركوب")
@@ -132,25 +127,25 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     )
                 },
                 calendarIcon = false,
+                // A clock beside the instruction line read as a timetable it does not have; the duration line
+                // keeps its clock (main, 25 Dec, ten-shot item 9).
+                leadingGlyph = route != null,
                 onPickFrom = { picker = "from" },
                 onPickTo = { picker = "to" },
                 // The section already sits in the scaffold's 16dp, so the card adds none of its own and its edges
                 // line up with the section grid above it (main, 22 Dec, list item 6).
                 horizontalInset = 0.dp,
+                // The swap control sits between the two fields (muse, 24 Dec), inside the card. Beside the card it
+                // took 48dp plus its gap off the row, so the card was 344 wide instead of 358 and both fields sat
+                // 28dp off the page's centre — while inside the card they were symmetric to the dp all along.
+                swapSlot = {
+                    TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) {
+                        val previousFrom = from
+                        from = to
+                        to = previousFrom
+                    }
+                },
             )
-            }
-            Spacer(Modifier.width(8.dp))
-            TransitSwapButton(
-                TransitServicesChrome.tr("بدّل المحطتين"),
-                // 4dp: the card carries that inset above its own top edge, and without it the button's axis sat
-                // 12px above the fields' axis (measured, p1fix run 51371455397).
-                modifier = Modifier.padding(top = 4.dp),
-            ) {
-                val previousFrom = from
-                from = to
-                to = previousFrom
-            }
-            }
         } else {
             TrainListNote(
                 TransitServicesChrome.tr(
@@ -211,7 +206,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
         // the box and line 4 stays out of the route solver until it runs.
 
         val defs = listOf(
-            "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),
+            // Short enough to fit its half of a 320dp row without an ellipsis (main, 25 Dec, from the 320 frames:
+            // «احسب تكلفة مشوارك» was cut to «احسب تكلفة م…», and Ahmed does not accept a clipped label). The
+            // card that opens still says what it does, so the shorter chip loses no meaning.
+            "calc" to TransitServicesChrome.tr("تكلفة المشوار"),
             "subs" to TransitServicesChrome.tr("باقات المترو"),
             "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
             "map" to TransitServicesChrome.tr("خريطة المترو"),
@@ -318,9 +316,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     SmallButton(TransitServicesChrome.tr("حذف"), { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }
-        // 96dp bottom clearance: last result rows scroll clear of the
-        // floating R and the tab bar instead of ending under them.
-        Spacer(Modifier.height(96.dp))
+        // TransitScreen uses ScreenScaffold: let that single scroll owner reserve FAB clearance.
+        // A second unconditional spacer here added 96dp before the footer.
         // Polish (2026-12-10): the «التحقق والتفاصيل» disclosure lived here — sources live
         // only in «مصادر المعلومات» in «حسابي», where the metro fares and subscription guide
         // are listed. The freshness warning stays on the transit screen's own footer.

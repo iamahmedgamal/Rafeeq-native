@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,23 +43,24 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * load-failure state and its retry. The cosmetic preview beside a store row (AvatarSvg / utils/cosmetics) is not
  * ported; only the row's own title, duration and cost are drawn.
  */
-data class Reward(val id: String, val kind: String, val target: String, val title: String, val titleEn: String, val days: Int, val cost: Int, val minXp: Int)
+data class Reward(val id: String, val kind: String, val target: String, val title: String, val titleEn: String, val days: Int, val cost: Int, val minXp: Int, val revision: String = "")
 
 data class RewardsStore(val balance: Int, val xp: Int, val visible: Boolean, val rewards: List<Reward>)
 
 data class BoardRow(val name: String, val xp: Int)
+data class BoardPage(val rows: List<BoardRow>, val next: String?)
 
 sealed interface RewardsResult<out T> {
     data class Ok<T>(val value: T) : RewardsResult<T>
-    data class Err(val message: String) : RewardsResult<Nothing>
+    data class Err(val message: String, val code: String = "") : RewardsResult<Nothing>
 }
 
 /** The backend seam. Actions mirror RewardsCenter.jsx exactly. */
 interface RewardsApi {
     suspend fun store(): RewardsResult<RewardsStore>
-    suspend fun board(period: String): RewardsResult<List<BoardRow>>
+    suspend fun board(period: String, cursor: String? = null): RewardsResult<BoardPage>
     suspend fun setVisible(visible: Boolean): RewardsResult<Unit>
-    suspend fun redeem(rewardId: String, requestId: String): RewardsResult<Unit>
+    suspend fun redeem(rewardId: String, requestId: String, expectedCost: Int, expectedRevision: String): RewardsResult<Unit>
 }
 
 /** runCatching would swallow CancellationException and let a stale period's
@@ -75,9 +77,9 @@ private fun rewardTitle(row: Reward): String =
 object NoRewardsApi : RewardsApi {
     private val FAIL: String get() = ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال.")
     override suspend fun store(): RewardsResult<RewardsStore> = RewardsResult.Err(FAIL)
-    override suspend fun board(period: String): RewardsResult<List<BoardRow>> = RewardsResult.Err(FAIL)
+    override suspend fun board(period: String, cursor: String?): RewardsResult<BoardPage> = RewardsResult.Err(FAIL)
     override suspend fun setVisible(visible: Boolean): RewardsResult<Unit> = RewardsResult.Err(FAIL)
-    override suspend fun redeem(rewardId: String, requestId: String): RewardsResult<Unit> = RewardsResult.Err(FAIL)
+    override suspend fun redeem(rewardId: String, requestId: String, expectedCost: Int, expectedRevision: String): RewardsResult<Unit> = RewardsResult.Err(FAIL)
 }
 
 @Composable
@@ -106,7 +108,10 @@ fun RewardsCenter(
     var period by remember { mutableStateOf("month") }
     var data by remember { mutableStateOf(initialStore) }
     var storeError by remember { mutableStateOf(initialError) }
-    var board by remember { mutableStateOf(initialBoard) }
+    var board by remember { mutableStateOf(initialBoard?.let { BoardPage(it, null) }) }
+    var boardBusy by remember { mutableStateOf(false) }
+    var boardAttempt by remember { mutableStateOf(0) }
+    var pageCursor by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf(initialMessage) }
     var busy by remember { mutableStateOf(false) }
     var storeAttempt by remember { mutableStateOf(0) }
@@ -121,27 +126,38 @@ fun RewardsCenter(
             is RewardsResult.Err -> storeError = true
         }
     }
-    LaunchedEffect(opened, authorized, view, period) {
+    LaunchedEffect(opened, authorized, view, period, boardAttempt) {
         if (!opened || !authorized || view != "board") return@LaunchedEffect
-        when (val r = rewardsCall(ProTravelChrome.tr("تعذر تحميل الترتيب.")) { api.board(period) }) {
-            is RewardsResult.Ok -> board = r.value
-            is RewardsResult.Err -> message = r.message
-        }
+        val cursor = pageCursor
+        boardBusy = true
+        try {
+            when (val r = rewardsCall(ProTravelChrome.tr("تعذر تحميل الترتيب.")) { api.board(period, cursor) }) {
+                is RewardsResult.Ok -> board = BoardPage(if (cursor == null) r.value.rows else board?.rows.orEmpty() + r.value.rows, r.value.next)
+                is RewardsResult.Err -> message = r.message
+            }
+        } finally { boardBusy = false }
+        pageCursor = null
     }
 
     val submitGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
-    fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true) {
+    var redeemRequest by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    // onOk runs only on a definitive answer from the server, which is what lets the redeem id below be reused
+    // across retries and then released (main, 24 Dec).
+    fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true, onOk: () -> Unit = {}) {
         if (busy || !submitGuard.compareAndSet(false, true)) return
         busy = true; message = ""
         scope.launch {
           try {
             val out = rewardsCall(ProTravelChrome.tr("تعذر إتمام العملية. جرّب تاني.")) { f() }
-            if (out is RewardsResult.Ok && refresh) {
+            val refreshQuote = out is RewardsResult.Err && out.code in setOf("reward_quote_changed", "reward_quote_required")
+            if (refreshQuote) redeemRequest = null
+            if ((out is RewardsResult.Ok && refresh) || refreshQuote) {
                 when (val latest = rewardsCall(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) { api.store() }) {
                     is RewardsResult.Ok -> { data = latest.value; storeError = false; if (latest.value.rewards.isEmpty()) view = "board" }
                     is RewardsResult.Err -> { data = null; storeError = true }
                 }
             }
+            if (out is RewardsResult.Ok) onOk()
             message = if (out is RewardsResult.Ok) ProTravelChrome.tr("تم الحفظ.") else (out as RewardsResult.Err).message
           } finally {
             busy = false
@@ -178,7 +194,7 @@ fun RewardsCenter(
                             }
                         }
                     } else if (data == null) {
-                        Text(ProTravelChrome.tr("جاري تحميل رصيدك والمكافآت…"), fontSize = RafeeqType.body, color = muted)
+                        Text(ProTravelChrome.tr("جارٍ تحميل رصيدك والمكافآت…"), fontSize = RafeeqType.body, color = muted)
                     }
                     data?.let { d ->
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,11 +221,11 @@ fun RewardsCenter(
                                         Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = RafeeqType.caption, color = muted)
                                     }
-                                    val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
+                                    val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy && row.revision.isNotBlank()
                                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Btn(ProTravelChrome.tr("استبدال"), brand, ink, false, enabled = can) { confirmRedeem = row }
                                         if (!can && !busy) Text(
-                                            if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج سمعة {xp}", mapOf("xp" to row.minXp)),
+                                            if (row.revision.isBlank()) ProTravelChrome.tr("حدّث التطبيق أو المتجر قبل الاستبدال.") else if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج سمعة {xp}", mapOf("xp" to row.minXp)),
                                             fontSize = RafeeqType.caption, color = muted,
                                         )
                                     }
@@ -217,17 +233,17 @@ fun RewardsCenter(
                             }
                         }
                     } else if (view == "store" && message.isEmpty()) {
-                        Text(ProTravelChrome.tr("جاري تحميل المتجر…"), fontSize = RafeeqType.body, color = muted)
+                        Text(ProTravelChrome.tr("جارٍ تحميل المتجر…"), fontSize = RafeeqType.body, color = muted)
                     }
                     if (view == "board") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Btn(ProTravelChrome.tr("الشهر الحالي"), brand, ink, period == "month") { if (period != "month") { board = null; message = ""; period = "month" } }
-                            Btn(ProTravelChrome.tr("من البداية"), brand, ink, period == "all") { if (period != "all") { board = null; message = ""; period = "all" } }
+                            Btn(ProTravelChrome.tr("الشهر الحالي"), brand, ink, period == "month") { if (period != "month") { board = null; pageCursor = null; message = ""; period = "month" } }
+                            Btn(ProTravelChrome.tr("من البداية"), brand, ink, period == "all") { if (period != "all") { board = null; pageCursor = null; message = ""; period = "all" } }
                         }
-                        val rows = board
+                        val rows = board?.rows
                         when {
-                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
-                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = RafeeqType.body, color = muted) else Unit
+                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جارٍ تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
+                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr(if (board?.next != null) "لسه مفيش مساهمين ظاهرين في الجزء ده." else "مفيش مساهمين ظاهرين في الفترة دي."), fontSize = RafeeqType.body, color = muted) else Unit
                             else -> rows.forEachIndexed { i, r ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.small)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("${i + 1}.", fontSize = RafeeqType.body, color = ink)
@@ -236,6 +252,15 @@ fun RewardsCenter(
                                 }
                             }
                         }
+                        board?.next?.let { next ->
+                            Text(ProTravelChrome.tr("الترتيب المعروض جزئي. كمّل لو عايز تشوف مساهمين أكتر."), fontSize = RafeeqType.caption, color = muted)
+                            Btn(ProTravelChrome.tr("عرض المزيد من الترتيب"), brand, ink, false, enabled = !boardBusy) {
+                                pageCursor = next; message = ""; boardAttempt += 1
+                            }
+                        }
+                        if (board == null && message.isNotEmpty()) Btn(ProTravelChrome.tr("إعادة التحميل"), brand, ink, false, enabled = !boardBusy) {
+                            pageCursor = null; message = ""; boardAttempt += 1
+                        }
                     }
                 }
                 confirmRedeem?.let { row ->
@@ -243,9 +268,15 @@ fun RewardsCenter(
                         Text(ProTravelChrome.tr("متأكد إنك عايز تبدّل {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
-                                val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
+                                // The id has to survive a lost reply (main, 24 Dec): when the call succeeds and the
+                                // answer never arrives the screen says «تعذر الاتصال», the person taps again, and a
+                                // fresh id made that a SECOND redemption off their balance. One id per reward for as
+                                // long as the screen is open, released only on a definitive answer.
+                                val requestId = redeemRequest?.takeIf { it.first == row.id }?.second
+                                    ?: ("redeem-" + row.id + "-" + java.util.UUID.randomUUID().toString())
+                                        .also { redeemRequest = row.id to it }
                                 confirmRedeem = null
-                                submit({ api.redeem(row.id, requestId) })
+                                submit({ api.redeem(row.id, requestId, row.cost, row.revision) }, onOk = { redeemRequest = null })
                             }
                             Btn(ProTravelChrome.tr("إلغاء"), brand, ink, false) { confirmRedeem = null }
                         }

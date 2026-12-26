@@ -1,0 +1,86 @@
+[
+ {
+  "id": "superjet-own-126-3-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسوان",
+  "destination": "رمسيس",
+  "originAr": "اسوان",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "اسوان",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=126&station_to_id=3&date=2026-12-25",
+  "startFrom": 695,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-126-6-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسوان",
+  "destination": "الجيزة",
+  "originAr": "اسوان",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسوان",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=126&station_to_id=6&date=2026-12-25",
+  "startFrom": 695,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-126-188-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسوان",
+  "destination": "عدلي منصور",
+  "originAr": "اسوان",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "اسوان",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=126&station_to_id=188&date=2026-12-25",
+  "startFrom": 695,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-126-29-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسوان",
+  "destination": "الاقــصر",
+  "originAr": "اسوان",
+  "destinationAr": "الاقــصر",
+  "stopsAr": [
+   "اسوان",
+   "الاقــصر"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=126&station_to_id=29&date=2026-12-25",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ }
+]

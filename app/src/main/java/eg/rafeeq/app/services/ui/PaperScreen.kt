@@ -54,6 +54,13 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, catalog: List<GovernmentService>, nav: Nav) {
     val p = LocalRafeeq.current
+    if (eg.rafeeq.app.services.ServiceEligibility.isRetiredCase(service.id, caseId)) {
+        // A saved link to the old impossible option must not fall back to the ordinary ID papers.
+        ScreenScaffold(TransitServicesChrome.tr("إزاي أطلع الورقة؟"), nav) {
+            RfCard { Text(TransitServicesChrome.tr(eg.rafeeq.app.services.ServiceEligibility.ID_NOTICE)) }
+        }
+        return
+    }
     val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     val variant = caseId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents

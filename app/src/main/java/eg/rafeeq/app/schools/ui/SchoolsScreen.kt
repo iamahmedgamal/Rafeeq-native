@@ -12,6 +12,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -247,28 +252,49 @@ private fun DirectoryBlock(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
 
-        ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
-            onFilters(ui.filters.copy(region = it))
+        // The old fixed school-type list omitted actual types (e.g. Egyptian Japanese) and
+        // its full set of wrapped chips hid results below the first screen. Keep all source keys,
+        // show only a compact summary, and let the user choose any reported type in a scrollable picker.
+        var filtersOpen by rememberSaveable { mutableStateOf(false) }
+        val filterCount = listOf(ui.filters.region, ui.filters.area, ui.filters.stage, ui.filters.type).count { it != SchoolsLogic.ALL }
+        RfChip(TransitServicesChrome.tr("الفلاتر ({count})", mapOf("count" to filterCount)), filtersOpen) {
+            filtersOpen = !filtersOpen
         }
-        // Area filter: one horizontally scrolling chip row under the region chips, «الكل» first,
-        // rebuilt from the loaded rows of the current region (SchoolsUi.areaOptions). Single
-        // selection, ANDed with region/stage/type and the search text in SchoolsLogic.filter.
-        // Hidden when the region offers no areas, so it never shows a lone «الكل».
-        if (ui.areaOptions.size > 1) {
-            AreaChipRow(ui.filters.area, ui.areaOptions) {
-                onFilters(ui.filters.copy(area = it))
+        if (filterCount > 0) {
+            MutedText(listOfNotNull(
+                ui.filters.region.takeIf { it != SchoolsLogic.ALL }?.let { SchoolsCopy.regionLabel(it) },
+                ui.filters.area.takeIf { it != SchoolsLogic.ALL }?.let { TransitServicesChrome.tr(it) },
+                ui.filters.stage.takeIf { it != SchoolsLogic.ALL }?.let { TransitServicesChrome.tr(it) },
+                ui.filters.type.takeIf { it != SchoolsLogic.ALL }?.let { SchoolsCopy.typeLabel(it) }
+            ).joinToString(" · "))
+            RfChip(TransitServicesChrome.tr("امسح الفلاتر"), false) {
+                onFilters(Filters(query = ui.filters.query))
             }
         }
-        ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
-            onFilters(ui.filters.copy(stage = it))
+        if (filtersOpen) {
+            val regions = (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()
+                .map { it to if (it == SchoolsLogic.ALL) SchoolsCopy.RESET else SchoolsCopy.regionLabel(it) }
+            SchoolFilterPicker(TransitServicesChrome.tr("المحافظة أو المنطقة"), ui.filters.region, regions) {
+                onFilters(ui.filters.copy(region = it))
+            }
+            if (ui.areaOptions.size > 1) {
+                SchoolFilterPicker(TransitServicesChrome.tr("المنطقة أو الحي"), ui.filters.area,
+                    ui.areaOptions.map { it to if (it == SchoolsLogic.ALL) SchoolsCopy.RESET else TransitServicesChrome.tr(it) }) {
+                    onFilters(ui.filters.copy(area = it))
+                }
+            }
+            val stages = (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()
+                .map { it to if (it == SchoolsLogic.ALL) SchoolsCopy.STAGE_ALL else TransitServicesChrome.tr(it) }
+            SchoolFilterPicker(TransitServicesChrome.tr("المرحلة الدراسية"), ui.filters.stage, stages) {
+                onFilters(ui.filters.copy(stage = it))
+            }
+            val types = SchoolsLogic.typeOptions(ui.rows, ui.filters.region, ui.filters.area, ui.filters.stage, ui.filters.type)
+                .map { it to if (it == SchoolsLogic.ALL) SchoolsCopy.TYPE_ALL else SchoolsCopy.typeLabel(it) }
+            SchoolFilterPicker(TransitServicesChrome.tr("نوع المدرسة"), ui.filters.type, types) {
+                onFilters(ui.filters.copy(type = it))
+            }
+            RfButton(TransitServicesChrome.tr("اعرض النتائج"), { filtersOpen = false })
         }
-        // The chip shows the label and the filter compares the canonical key: SchoolsLogic.filter matches
-        // typeKey(s.type) against the stored value, so passing the label made every type chip match nothing.
-        ChipRow(
-            ui.filters.type,
-            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES)).distinct()
-        ) { onFilters(ui.filters.copy(type = it)) }
-
         // State 4. With an area picked, name it so the empty list explains itself.
         if (ui.phase == DirectoryPhase.NO_RESULTS) {
             EmptyState(
@@ -306,6 +332,40 @@ private fun DirectoryBlock(
             ui.rows.isNotEmpty() -> MutedText(SchoolsCopy.PAGING_END)
         }
     }
+}
+
+/** Searchable scrollable dialog, never an off-screen chip. Keys stay separate from display copy. */
+@Composable
+private fun SchoolFilterPicker(title: String, selected: String, options: List<Pair<String, String>>, onPick: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var needle by rememberSaveable { mutableStateOf("") }
+    val current = options.firstOrNull { it.first == selected }?.second ?: TransitServicesChrome.tr(selected)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, fontSize = RafeeqType.caption, color = LocalRafeeq.current.brandText)
+        RfChip(current, selected != SchoolsLogic.ALL, modifier = Modifier.heightIn(min = 48.dp)) { needle = ""; open = true }
+    }
+    if (open) AlertDialog(onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (options.size > 8) OutlinedTextField(value = needle, onValueChange = { needle = it },
+                    label = { Text(TransitServicesChrome.tr("ابحث في الخيارات")) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                val visible = options.filter { needle.isBlank() || it.second.contains(needle, ignoreCase = true) }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                    items(visible, key = { it.first }) { (key, label) ->
+                        TextButton(onClick = { onPick(key); open = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = key == selected }) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(label, modifier = Modifier.weight(1f), fontWeight = if (key == selected) FontWeight.Bold else FontWeight.Normal)
+                                if (key == selected) Text("✓")
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(SchoolsCopy.CLOSE) } })
 }
 
 @Composable
@@ -353,7 +413,8 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
             val label = if (option == SchoolsLogic.ALL) SchoolsCopy.RESET else TransitServicesChrome.tr(option)
             Box(
                 Modifier
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
+                    .widthIn(max = 240.dp)
                     .semantics { this.selected = isSelected }
                     .clickable(role = Role.RadioButton) { onPick(option) },
                 contentAlignment = Alignment.Center
@@ -377,9 +438,8 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = true,
+                        overflow = TextOverflow.Clip,
                         color = if (isSelected) p.selectedText else if (dark) p.paper else p.nile
                     )
                 }

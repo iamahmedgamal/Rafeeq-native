@@ -12,4 +12,11 @@
        permission is a claim Google reads, so it is removed here. The Play
        flavour has no manifest of its own and keeps the permission. -->
   <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
+  <!-- Website-only pilot; disabled by default. No background location permission. Play never declares this service. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <application>
+    <service android:name="eg.rafeeq.trains.TrainCrowdService"
+       android:enabled="${trainCrowdPilotEnabled}"
+       android:exported="false" android:foregroundServiceType="location" />
+  </application>
 </manifest>

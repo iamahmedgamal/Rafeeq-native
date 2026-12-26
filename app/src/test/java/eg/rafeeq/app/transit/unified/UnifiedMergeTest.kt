@@ -137,6 +137,16 @@ class UnifiedMergeTest {
     }
 
     @Test
+    fun aggregateBookingCountSurvivesWithoutClassRows() {
+        val aggregate = rail(classes = emptyList()).copy(totalSeats = 135, aggregateSeats = 135)
+        assertEquals(UnifiedSeats.Count(135), UnifiedMerge.railSeats(aggregate))
+        assertEquals(UnifiedSeats.Unknown, UnifiedMerge.railSeats(aggregate.copy(onSale = false)))
+        assertEquals(UnifiedSeats.CounterZero, UnifiedMerge.railSeats(aggregate.copy(totalSeats = 0, aggregateSeats = 0)))
+        assertEquals(UnifiedSeats.SoldOut, UnifiedMerge.railSeats(aggregate.copy(totalSeats = 0, aggregateSeats = 0, aggregateSoldOut = true)))
+        assertEquals(UnifiedSeats.Unknown, UnifiedMerge.railSeats(aggregate.copy(aggregateSoldOut = true)))
+    }
+
+    @Test
     fun globallySortsTrainsAndBusesByDeparture() {
 
         val laterBus = busRow(

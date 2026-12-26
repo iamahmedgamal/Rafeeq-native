@@ -48,12 +48,31 @@ class AlarmPlanTest {
     }
 
     @Test
+    fun inexactSuccessIsNotFailure() {
+        assertEquals(AlarmPlan.Outcome.INEXACT,
+            AlarmPlan.setResult(RecordingSink(), granted = false, atMillis = 1_000L))
+    }
+
+    @Test
+    fun aRejectedFallbackIsNotReportedAsScheduled() {
+        var exactAttempts = 0
+        var inexactAttempts = 0
+        val sink = object : AlarmSink {
+            override fun exact(atMillis: Long) { exactAttempts++; throw SecurityException("grant withdrawn") }
+            override fun inexact(atMillis: Long) { inexactAttempts++; throw IllegalStateException("unavailable") }
+        }
+        assertEquals(AlarmPlan.Outcome.FAILED, AlarmPlan.setResult(sink, granted = true, atMillis = 1_000L))
+        assertEquals(1, exactAttempts)
+        assertEquals(1, inexactAttempts)
+    }
+
+    @Test
     fun onlyOnePlaceSetsAlarms() {
         val root = sourceRoot()
         val offenders = root.walkTopDown()
             .filter { it.isFile && it.name.endsWith(".kt") }
             .filter { f -> f.readLines().any { it.isCall() } }
-            .map { it.relativeTo(root).path }
+            .map { it.relativeTo(root).invariantSeparatorsPath }
             .sorted()
             .toList()
         assertEquals(

@@ -145,14 +145,41 @@ class TransportPricesTest {
         // they disagreed with the app by one day and went red on their own - the picker was right, the test's
         // clock was in another zone. Every date here is the day the user lives in.
         val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
-        val defaultDay = index.busSets.firstOrNull { it.date == today }
-            ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
-        assertEquals(defaultDay.travelDate, index.travelDate)
-        assertEquals(defaultDay.fetchedAt, index.fetchedAt)
-        assertEquals(39, index.trains.size)
-        // The default day's own origins, one file per operator per origin: an origin served by two operators needs a
-        // file each, so the chunk count is never the origin count.
-        assertEquals(defaultDay.origins.size, index.buses.size)
+        // Today's own set only when the publisher has not said it is incomplete (main, 25 Dec): a day published
+        // with complete = false is a partial day, and the index opens on the last complete one instead. This mirrors
+        // openDayFor rather than restating it with the old rule, which is what went red on 51689913049.
+        val defaultDay = index.busSets.firstOrNull { it.date == today && it.complete != false }
+            ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
+        // No complete bus day and no today of our own is a REAL state, not a broken test (main, 25 Dec): the
+        // publisher reads the newest day before it marks it complete, and in between every set in the file is
+        // either partial or unknown. The `!!` that used to sit on the line above crashed on that state and said
+        // nothing about the data. Neither branch is a skip: both assert the same invariant - the day the screen
+        // opens is a day the file really carries, with that day's own stamp, its 39 train chunks and its own
+        // origins - and the partial branch additionally requires the file to SAY the newest day is incomplete.
+        if (defaultDay != null) {
+            assertEquals(defaultDay.travelDate, index.travelDate)
+            assertEquals(defaultDay.fetchedAt, index.fetchedAt)
+            assertEquals(39, index.trains.size)
+            // The default day's own origins, one file per operator per origin: an origin served by two operators
+            // needs a file each, so the chunk count is never the origin count.
+            assertEquals(defaultDay.origins.size, index.buses.size)
+        } else {
+            assertTrue("the bundle carries no bus day at all", index.busSets.isNotEmpty())
+            val newest = index.busSets.maxByOrNull { it.date }
+            assertNotNull("the bundle carries no bus day to open", newest)
+            // assertNotNull does not narrow the type, so the day is named once here instead of being re-nulled
+            // on every line below (and `newest?.origins.size` does not compile: `?.origins` is a nullable list).
+            val opened = newest!!
+            assertEquals(
+                "no bus day is complete, so the newest one has to say it is incomplete",
+                false,
+                opened.complete,
+            )
+            assertEquals("the newest bus day is the one the screen opens", opened.travelDate, index.travelDate)
+            assertEquals(opened.fetchedAt, index.fetchedAt)
+            assertEquals(39, index.trains.size)
+            assertEquals(opened.origins.size, index.buses.size)
+        }
         // The trains' own dates are whatever the file's trains set names: the app never borrows the bus pair, and a
         // date written here would pin the calendar instead of the rule.
         // The app's train day against the published set FOR THAT DAY, not against the published scalar (23 Dec 2026).
@@ -269,9 +296,9 @@ class TransportPricesTest {
     @Test fun theTitleStatesTheSnapshotDay() {
         // The day comes from the index, not from a literal: the train header moved to 22 December on 21 Dec 2026 and
         // the written date went red while the title still printed its own day correctly.
-        assertEquals("أسعار قطارات ليوم ${ddmmyyyy(index.datesFor("train").travelDate)} (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        assertEquals("أسعار قطارات — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("train").travelDate)}", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)} (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        assertEquals("دليل أسعار مسجّل من مواقع الشركات — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)}", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
@@ -292,7 +319,7 @@ class TransportPricesTest {
     }
 
     @Test fun aNewSnapshotDateReachesTheTitleWithoutTouchingTheString() {
-        assertEquals("أسعار قطارات ليوم 05/01/2027 (عينة)", TransportPrices.title("train", "2027-01-05"))
+        assertEquals("أسعار قطارات — أقل سعر ظاهر ليوم 05/01/2027", TransportPrices.title("train", "2027-01-05"))
     }
 
     @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {

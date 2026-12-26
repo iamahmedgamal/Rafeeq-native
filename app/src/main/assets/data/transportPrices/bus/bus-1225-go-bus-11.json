@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-76-378-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "القللى",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "القللى",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "القللى",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "08:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=378&tripDate=25/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-76-7-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "القللى",
+  "destination": "قرية الجونة",
+  "originAr": "القللى",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "القللى",
+   "قرية الجونة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=7&tripDate=25/12/2026",
+  "startFrom": 600,
+  "departureCount": 2,
+  "seatsAvailable": 39
+ }
+]

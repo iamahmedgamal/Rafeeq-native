@@ -72,9 +72,17 @@ class MushafTafsirRepository(
     )
 
     sealed interface State {
-        data object Loading : State
-        data class Ready(val entries: List<TafsirAyah>) : State
-        data object Error : State
+        val page: Int
+        val editionId: String
+        val generation: Int
+        data class Loading(override val page: Int, override val editionId: String, override val generation: Int) : State
+        data class Ready(override val page: Int, override val editionId: String, override val generation: Int, val entries: List<TafsirAyah>) : State
+        data class Error(override val page: Int, override val editionId: String, override val generation: Int) : State
+
+        /** A listener is posted to the UI thread: until this exact request arrives, show loading,
+         * never another page or edition's Ready (or its Error) under the new title. */
+        fun forRequest(page: Int, editionId: String, generation: Int): State =
+            if (this.page == page && this.editionId == editionId && this.generation == generation) this else Loading(page, editionId, generation)
     }
 
     interface Listener {
@@ -98,20 +106,24 @@ class MushafTafsirRepository(
             )
         )
 
-        /** Same key shape as React: `rafeeq_tafsir_{edition}_p_{page}`. */
+        /** Versioned key; old by-position merges are not trusted. */
         fun cacheKey(editionId: String, page: Int): String =
-            "rafeeq_tafsir_${editionId}_p_$page"
+            eg.rafeeq.app.worship.TafsirFetch.cacheKey(editionId, page)
     }
 
     /** The selected edition (persisted; default ar.muyassar, as in React). */
+    @Volatile private var editionOverride: TafsirEdition? = null
     var edition: TafsirEdition
-        get() = EDITIONS.firstOrNull { it.id == store.get(KEY_EDITION) } ?: EDITIONS[0]
+        get() = editionOverride ?: runCatching { EDITIONS.firstOrNull { it.id == store.get(KEY_EDITION) } }
+            .getOrNull() ?: EDITIONS[0]
         set(value) {
-            store.set(KEY_EDITION, value.id)
+            editionOverride = value
+            // A storage failure must not crash a click or freeze the selected edition.
+            runCatching { store.set(KEY_EDITION, value.id) }
         }
 
-    private var state: State = State.Loading
-    private val listeners = mutableSetOf<Listener>()
+    @Volatile private var state: State = State.Loading(0, "", 0)
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<Listener>()
 
     // Same stale-load guard as MushafReader: switching page or edition
     // while a fetch is in flight must not let the older fetch overwrite
@@ -142,79 +154,66 @@ class MushafTafsirRepository(
     fun load(page: Int) {
         val p = page.coerceIn(1, MushafConfig.TOTAL_PAGES)
         val ed = edition
-        val generation = ++loadGeneration
-        state = State.Loading
+        val generation = synchronized(this) {
+            (++loadGeneration).also { state = State.Loading(p, ed.id, it) }
+        }
         emit()
         Thread {
-            val cached = readCached(ed.id, p)
-            if (generation != loadGeneration) return@Thread
-            if (cached != null) {
-                state = State.Ready(cached)
-                emit()
-                return@Thread
+            // A failed store read, metadata lookup, or JSON parse must lead to an Error
+            // (or a successful fetch), not strand the sheet in Loading forever.
+            val entries = try {
+                val meta = fetchPageMeta(p)?.let(MushafAyahinfo::toTextPage)
+                if (meta == null || meta.page != p) null
+                else {
+                    val cached = runCatching { readCached(ed.id, p) }.getOrNull()
+                    val validCache = cached?.let { validateCached(it, meta, p) }
+                    validCache ?: fetch(ed, p, meta)?.also { if (generation == loadGeneration) writeCached(ed.id, p, it) }
+                }
+            } catch (_: Exception) {
+                null
             }
-            val entries = fetch(ed, p)
-            if (generation != loadGeneration) return@Thread
-            if (entries != null) {
-                writeCached(ed.id, p, entries)
-                state = State.Ready(entries)
-            } else {
-                state = State.Error
+            val published = synchronized(this) {
+                if (generation != loadGeneration) false else {
+                    state = if (entries != null) State.Ready(p, ed.id, generation, entries) else State.Error(p, ed.id, generation)
+                    true
+                }
             }
-            emit()
+            if (published) emit()
         }.start()
     }
+
+    private fun validateCached(entries: List<TafsirAyah>, meta: eg.rafeeq.app.worship.MushafPage, page: Int): List<TafsirAyah>? =
+        eg.rafeeq.app.worship.TafsirFetch.validate(entries.map {
+            eg.rafeeq.app.worship.TafsirItem(it.numberInSurah, it.sura, it.surahNameAr, it.uthmaniText, it.tafsirText)
+        }, meta, page).map { TafsirAyah(it.sura, it.n, it.surahName, it.uthmani, it.tafsir) }.ifEmpty { null }
 
     /** Tafsir endpoint for [page] in [edition] (AlQuran Cloud). */
     fun tafsirPageUrl(edition: TafsirEdition, page: Int): String =
         "${MushafConfig.QURAN_API_BASE}/page/$page/${edition.id}"
 
-    private fun fetch(edition: TafsirEdition, page: Int): List<TafsirAyah>? {
+    private fun fetch(edition: TafsirEdition, page: Int, meta: eg.rafeeq.app.worship.MushafPage): List<TafsirAyah>? {
         return try {
             val res = http.get(tafsirPageUrl(edition, page), timeoutMs = 15_000)
             if (res.status !in 200..299) return null
             val body = res.stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                 ?: return null
-            parseTafsirResponse(page, body)
+            parseTafsirResponse(page, body, meta, edition.id)
         } catch (_: Exception) {
             null
         }
     }
 
-    /**
-     * Parses the AlQuran Cloud tafsir page response and merges each
-     * entry with the page meta's Uthmani text by index (React's merge).
-     * The meta may be null (offline) — then the Uthmani text is empty
-     * and the tafsir still shows.
-     */
+    /** Identity-based merge shared with the text-only reader. */
     fun parseTafsirResponse(page: Int, json: String): List<TafsirAyah>? {
-        if (!json.contains("\"code\":200") && !json.contains("\"code\": 200")) return null
-        val meta = try {
-            fetchPageMeta(page)
-        } catch (_: Exception) {
-            null
-        }
-        val ayahObjs = splitArrayObjects(json, "\"ayahs\"")
-        val entries = ayahObjs.mapNotNull { obj ->
-            val n = intField(obj, "numberInSurah") ?: return@mapNotNull null
-            val sura = intField(obj, "\"number\"", after = obj.indexOf("\"surah\""))
-                ?: MushafConfig.surahForPage(page)
-            val name = stringField(obj, "\"name\"", after = obj.indexOf("\"surah\"")) ?: ""
-            val tafsir = stringField(obj, "\"text\"") ?: ""
-            if (tafsir.isEmpty()) return@mapNotNull null
-            TafsirAyah(
-                sura = sura,
-                numberInSurah = n,
-                surahNameAr = name,
-                uthmaniText = "",
-                tafsirText = tafsir
-            )
-        }
-        if (entries.isEmpty()) return null
-        // Merge Uthmani text by index, exactly as React does.
-        return entries.mapIndexed { idx, entry ->
-            entry.copy(uthmaniText = meta?.ayahs?.getOrNull(idx)?.text ?: "")
-        }
+        val meta = try { fetchPageMeta(page)?.let(MushafAyahinfo::toTextPage) } catch (_: Exception) { null }
+        return meta?.let { parseTafsirResponse(page, json, it, edition.id) }
+    }
+
+    private fun parseTafsirResponse(page: Int, json: String, meta: eg.rafeeq.app.worship.MushafPage, editionId: String): List<TafsirAyah>? {
+        val body = try { org.json.JSONObject(json) } catch (_: Exception) { return null }
+        return eg.rafeeq.app.worship.TafsirFetch.merge(body, meta, page, editionId).map {
+            TafsirAyah(it.sura, it.n, it.surahName, it.uthmani, it.tafsir)
+        }.ifEmpty { null }
     }
 
     // ---- Cache (merged JSON, same key + shape as React) ----------------------
@@ -233,25 +232,18 @@ class MushafTafsirRepository(
     }
 
     /** Parses the cached merged array: [{n, sura, surahName, uthmani, tafsir}]. */
-    fun parseCached(json: String): List<TafsirAyah>? {
-        val objs = splitArrayObjects(json, null)
-        val entries = objs.mapNotNull { obj ->
-            val n = intField(obj, "\"n\"") ?: return@mapNotNull null
-            val sura = intField(obj, "\"sura\"") ?: return@mapNotNull null
-            val name = stringField(obj, "\"surahName\"") ?: ""
-            val uthmani = stringField(obj, "\"uthmani\"") ?: ""
-            val tafsir = stringField(obj, "\"tafsir\"") ?: ""
-            if (tafsir.isEmpty()) return@mapNotNull null
-            TafsirAyah(
-                sura = sura,
-                numberInSurah = n,
-                surahNameAr = name,
-                uthmaniText = uthmani,
-                tafsirText = tafsir
-            )
+    fun parseCached(json: String): List<TafsirAyah>? = try {
+        val rows = org.json.JSONArray(json)
+        val entries = (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            val n = row.optInt("n", 0)
+            val sura = row.optInt("sura", 0)
+            val tafsir = row.optString("tafsir")
+            require(n > 0 && sura in 1..114 && tafsir.isNotBlank())
+            TafsirAyah(sura, n, row.optString("surahName"), row.optString("uthmani"), tafsir)
         }
-        return entries.ifEmpty { null }
-    }
+        entries.takeIf { it.isNotEmpty() && it.distinctBy { row -> row.sura to row.numberInSurah }.size == it.size }
+    } catch (_: Exception) { null }
 
     private fun serialize(entries: List<TafsirAyah>): String {
         val sb = StringBuilder()

@@ -25,11 +25,12 @@ data class RadioWidgetState(
     /** The last attempt failed, with the line the player reported. */
     val failed: String = "",
     val positionMs: Long = 0L,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val paused: Boolean = false
 )
 
 /** What a tap on the round button does in this frame. */
-enum class RadioWidgetAction { PLAY, STOP, CANCEL }
+enum class RadioWidgetAction { PLAY, STOP, CANCEL, RESUME }
 
 /** The bar under the text: a recitation's position, and nothing else. */
 enum class RadioWidgetIndicator { NONE, PROGRESS }
@@ -42,7 +43,12 @@ data class RadioWidgetFrame(
     val action: RadioWidgetAction,
     val indicator: RadioWidgetIndicator,
     /** 0..[RadioWidgetLogic.BAR_MAX]; 0 whenever [indicator] is not PROGRESS. */
-    val progress: Int
+    val progress: Int,
+    /**
+     * Nothing is playing and nothing failed: the card is waiting for a tap. A field, not a comparison against the
+     * idle sentence, so a wording change can never silently turn this state into another one.
+     */
+    val idle: Boolean = false,
 )
 
 object RadioWidgetLogic {
@@ -51,6 +57,16 @@ object RadioWidgetLogic {
     const val GLYPH_STOP = "■"
     const val GLYPH_CANCEL = "✕"
     const val RADIO_NAME = "إذاعة القرآن الكريم من القاهرة"
+
+    /** One user tap is one budget, including fallback servers; no repeated 20-second waits. */
+    const val START_BUDGET_MS = 25_000L
+    fun remainingStartBudget(startedElapsedMs: Long, nowElapsedMs: Long): Long =
+        if (nowElapsedMs < startedElapsedMs) 0L
+        else (START_BUDGET_MS - (nowElapsedMs - startedElapsedMs)).coerceAtLeast(0L)
+
+    /** Pending start ages are checked alike by the display and by its button. */
+    fun pendingAt(nowMillis: Long, startedAtMillis: Long, windowMillis: Long): Boolean =
+        startedAtMillis > 0L && nowMillis >= startedAtMillis && nowMillis - startedAtMillis < windowMillis
 
     fun frame(state: RadioWidgetState): RadioWidgetFrame {
         val title = WorshipChrome.tr("إذاعة القرآن")
@@ -74,10 +90,19 @@ object RadioWidgetLogic {
                 indicator = if (state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.NONE,
                 progress = progressOf(state)
             )
+            state.paused -> RadioWidgetFrame(
+                title = title,
+                name = state.liveTitle.ifBlank { if (state.radio) radioName else WorshipChrome.tr("تلاوة") },
+                sub = WorshipChrome.tr("متوقف مؤقتًا · اضغط للاستكمال"),
+                glyph = GLYPH_PLAY,
+                action = RadioWidgetAction.RESUME,
+                indicator = if (!state.radio && state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.NONE,
+                progress = if (state.radio) 0 else progressOf(state)
+            )
             state.loading -> RadioWidgetFrame(
                 title = title,
-                name = radioName,
-                sub = WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء"),
+                name = state.liveTitle.ifBlank { radioName },
+                sub = WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء"),
                 glyph = GLYPH_CANCEL,
                 action = RadioWidgetAction.CANCEL,
                 indicator = RadioWidgetIndicator.NONE,
@@ -99,7 +124,8 @@ object RadioWidgetLogic {
                 glyph = GLYPH_PLAY,
                 action = RadioWidgetAction.PLAY,
                 indicator = RadioWidgetIndicator.NONE,
-                progress = 0
+                progress = 0,
+                idle = true
             )
         }
     }

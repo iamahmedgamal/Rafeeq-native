@@ -44,10 +44,12 @@ object EditProfileLogic {
 }
 
 data class ProNameColor(val id: String, val label: String, val hex: String)
-val PRO_NAME_COLORS = listOf(
+// lazy, not a stored val (main, 24 Dec): twelve tr() calls ran at class load, so every colour name froze in the
+// language the process started in.
+val PRO_NAME_COLORS: List<ProNameColor> by lazy { listOf(
     ProNameColor("default", HomeProfileChrome.tr("افتراضي"), ""), ProNameColor("gold", HomeProfileChrome.tr("ذهبي ملكي"), "#D97706"), ProNameColor("emerald", HomeProfileChrome.tr("زمردي النيل"), "#0D9488"),
     ProNameColor("sky", HomeProfileChrome.tr("ياقوتي سماوي"), "#0284C7"), ProNameColor("rose", HomeProfileChrome.tr("عنابي دافئ"), "#BE123C"), ProNameColor("violet", HomeProfileChrome.tr("بنفسجي ملكي"), "#7C3AED"),
-)
+) }
 
 /** The fields the save call posts (action update_profile). */
 data class ProfileDraft(val displayName: String, val username: String, val avatarId: String, val frameId: String, val gender: String, val nameColor: String, val backgroundId: String = "")
@@ -254,7 +256,7 @@ fun EditProfileBody(
         if (localMsg.isNotEmpty()) Text(localMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.danger)
         if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(if (busy) HomeProfileChrome.tr("جارٍ الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
     }

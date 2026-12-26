@@ -528,12 +528,12 @@
   },
   {
    "code": "MX",
-   "name": "المسكيك",
+   "name": "المكسيك",
    "lat": 19.42847,
    "lng": -99.12766,
    "method": 2,
    "city": "مدينة مكسيكو",
-   "nameUnsourced": false
+   "nameUnsourced": true
   },
   {
    "code": "MA",
@@ -1527,12 +1527,12 @@
   },
   {
    "code": "RS",
-   "name": "صيربيا",
+   "name": "صربيا",
    "lat": 44.80401,
    "lng": 20.46513,
    "method": 13,
    "city": "بلغراد",
-   "nameUnsourced": false
+   "nameUnsourced": true
   },
   {
    "code": "TJ",

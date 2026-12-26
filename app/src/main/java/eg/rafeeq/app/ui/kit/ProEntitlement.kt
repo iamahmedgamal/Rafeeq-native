@@ -1,12 +1,15 @@
 package eg.rafeeq.app.ui.kit
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.core.FirestoreEntitlements
+import kotlinx.coroutines.delay
 
 /**
  * The account's Pro answer, and whether it has landed yet.
@@ -23,6 +26,21 @@ data class ProState(val pro: Boolean, val resolved: Boolean)
 @Composable
 fun rememberProState(services: AppServices): ProState {
     val entitlements = services.entitlements
+    if (entitlements is FirestoreEntitlements) {
+        val generation by entitlements.changes.collectAsState()
+        var expiryPulse by remember(entitlements, generation) { mutableStateOf(0) }
+        // The foreground account listener publishes purchases, revocations and account switches.
+        // Re-evaluate once at the known expiry even when no network message arrives.
+        val state = remember(entitlements, generation, expiryPulse) { ProState(entitlements.pro, entitlements.resolved) }
+        val expiry = entitlements.status?.expiresAt?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+        LaunchedEffect(entitlements, generation, expiry) {
+            if (state.pro && expiry != null) {
+                delay((expiry - System.currentTimeMillis()).coerceAtLeast(0L) + 1L)
+                expiryPulse += 1
+            }
+        }
+        return state
+    }
     var pro by remember { mutableStateOf(entitlements.pro) }
     var resolved by remember { mutableStateOf(entitlements.resolved) }
     LaunchedEffect(entitlements) {

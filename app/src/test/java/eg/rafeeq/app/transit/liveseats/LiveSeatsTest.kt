@@ -98,7 +98,7 @@ class LiveSeatsTest {
             mapOf("RemainChairs" to 0.0, "TotalChairs" to 49.0, "DepartureTime" to "2026-12-13T09:00:00"),
             mapOf("DepartureTime" to "2026-12-13T10:00:00"),
         )
-        val trips = GoBusLiveNormalizers.parseTrips(payload, "القاهرة", "الغردقة")
+        val trips = GoBusLiveNormalizers.parseTrips(payload, "القاهرة", "الغردقة", LocalDate.of(2026, 12, 13))
         assertEquals(3, trips.size)
         assertEquals(12, trips[0].seatsLeft)
         assertEquals(SeatsState.SOLD_OUT, trips[1].seatsState)

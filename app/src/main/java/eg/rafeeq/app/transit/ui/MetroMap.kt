@@ -312,7 +312,7 @@ private fun MetroBitmapContent(state: MetroBitmapState, modifier: Modifier, deco
             contentScale = ContentScale.Fit,
         )
         state.failed -> Muted(TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."))
-        else -> Muted(TransitServicesChrome.tr("جاري التحميل…"))
+        else -> Muted(TransitServicesChrome.tr("جارٍ التحميل…"))
     }
 }
 

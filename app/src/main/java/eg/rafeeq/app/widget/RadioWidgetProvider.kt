@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
+import android.os.Build
+import android.util.SizeF
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
@@ -67,12 +69,19 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 applySavedLang(context)
                 refreshAll(context)
             }
+            // An app update must repaint the cards already on the home screen: the launcher keeps
+            // the last RemoteViews it was given, so without this an updated app kept drawing the
+            // old layout until the widget was removed and added again.
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                applySavedLang(context)
+                refreshAll(context)
+            }
         }
     }
 
     companion object {
         const val PREFS = "rafeeq_widget_radio"
-        private const val KEY_PENDING_AT = "pendingAt"
+        private const val KEY_PENDING_AT = "pendingWallAt"
         private const val KEY_FAILED = "failed"
         /** The stream that last worked, so the next tap starts there instead of at server one. */
         private const val KEY_SERVER = "server"
@@ -82,9 +91,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
         private const val REQUEST_TOGGLE = 9914
         private const val REQUEST_OPEN = 9915
         private const val REQUEST_TICK = 9916
-
-        /** A start that has not produced audio in this long is not "loading" any more. */
-        private const val PENDING_WINDOW_MS = 25_000L
 
         /** How often the position bar is redrawn while a surah plays; a live sweep needs no wake-ups. */
         private const val TICK_MS = 15_000L
@@ -106,30 +112,80 @@ class RadioWidgetProvider : AppWidgetProvider() {
             for (id in ids) render(context, manager, id)
         }
 
-        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            applySavedLang(context)
-            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_radio)
+        private fun widgetState(context: Context): RadioWidgetState {
             val prefs = prefs(context)
             val player = ListenPlayback.player
             val live = ListenPlayback.playing
-            val radio = live && ListenPlayback.isRadio
-            val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            val loading = !live && pendingAt > 0L && SystemClock.elapsedRealtime() - pendingAt < PENDING_WINDOW_MS
-            val state = RadioWidgetState(
-                live = live,
-                radio = radio,
-                liveTitle = ListenPlayback.title,
-                loading = loading,
-                failed = prefs.getString(KEY_FAILED, "").orEmpty(),
-                positionMs = if (live && !radio) player?.positionMs ?: 0L else 0L,
-                durationMs = if (live && !radio) player?.durationMs ?: 0L else 0L
+            val paused = player?.paused == true && ListenPlayback.title.isNotBlank()
+            val loading = !live && !paused && player?.preparing == true
+            val radio = if (live || paused) ListenPlayback.isRadio else loading && player?.requestedRadio == true
+            // A wall-clock marker alone does not mean a player exists (process may have died).
+            if (!loading && prefs.getLong(KEY_PENDING_AT, 0L) != 0L) prefs.putLong(KEY_PENDING_AT, 0L)
+            return RadioWidgetState(
+                live = live, radio = radio, paused = paused,
+                liveTitle = if (loading) player?.requestedTitle.orEmpty() else ListenPlayback.title,
+                loading = loading, failed = prefs.getString(KEY_FAILED, "").orEmpty(),
+                positionMs = if ((live || paused) && !radio) player?.positionMs ?: 0L else 0L,
+                durationMs = if ((live || paused) && !radio) player?.durationMs ?: 0L else 0L,
             )
-            val frame = RadioWidgetLogic.frame(state)
+        }
 
+        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            applySavedLang(context)
+            val state = widgetState(context)
+            val frame = RadioWidgetLogic.frame(state)
+            val views = if (Build.VERSION.SDK_INT >= 31) {
+                RemoteViews(mapOf(
+                    SizeF(146f, 60f) to buildViews(context, frame, state.live && state.radio, compact = true),
+                    SizeF(146f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
+                    SizeF(250f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
+                ))
+            } else buildViews(context, frame, state.live && state.radio, compactWidgetForLegacy(context, manager, widgetId) && !tallNarrowWidgetForLegacy(context, manager, widgetId))
+            manager.updateAppWidget(widgetId, views)
+            // There is no periodic launcher refresh; repaint a pending start until it resolves or expires.
+            scheduleTick(context, state.loading || (state.live && !state.radio))
+        }
+
+        /** The reciter the Listen screen has selected, or "" when it cannot be read. */
+        private fun listenReciterName(context: Context): String = runCatching {
+            val kv = eg.rafeeq.app.lanes.KvWorship(
+                eg.rafeeq.app.sync.SyncingKeyValueStore(
+                    eg.rafeeq.app.storage.PrefsStore(context.applicationContext)
+                )
+            )
+            val id = kv.get("rafeeq_listen_reciter")
+            eg.rafeeq.app.worship.WorshipData.RECITERS.firstOrNull { it.id == id }?.name.orEmpty()
+        }.getOrDefault("")
+
+        private fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, compact: Boolean): RemoteViews {
+            val short = compact || context.resources.configuration.fontScale >= 1.5f
+            val layout = if (short) R.layout.rafeeq_widget_radio else R.layout.rafeeq_widget_radio_tall
+            val views = RemoteViews(context.packageName, layout)
+            views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
+            val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
+            val main = if (cairoRadio) frame.title else frame.name
+            val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
+                .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
+            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
-            views.setTextViewText(R.id.widget_radio_main, frame.name)
-            views.setTextViewText(R.id.widget_radio_sub, frame.sub)
-            views.setViewVisibility(R.id.widget_radio_sub, if (frame.sub.isEmpty()) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.widget_radio_main, main)
+            // A playing surah names its reciter under the surah (the approved design's second line).
+            // Read from the same store the Listen screen writes, so the card can never invent a name.
+            // The card names the reciter that will actually play: under the surah name while it plays, and on the
+            // waiting card too (the preview promises it, and the name is real data from the Listen screen's store).
+            // With nothing chosen it asks for a reciter instead of inventing one.
+            val reciterName = when {
+                frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
+                frame.idle -> listenReciterName(context)
+                else -> ""
+            }
+            val subText = when {
+                reciterName.isNotBlank() -> reciterName
+                frame.idle -> WorshipChrome.tr("اختار قارئ")
+                else -> sub
+            }
+            views.setTextViewText(R.id.widget_radio_sub, subText)
+            views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(
@@ -137,6 +193,12 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 listOf(frame.title, frame.name, frame.sub).filter { it.isNotBlank() }.joinToString("، ")
             )
 
+            // «مباشر» says what the stream is doing right now, so it shows exactly while the bar does.
+            views.setViewVisibility(
+                R.id.widget_radio_live,
+                if (liveBroadcast && !short) View.VISIBLE else View.GONE,
+            )
+            views.setTextViewText(R.id.widget_radio_live_label, if (eg.rafeeq.app.i18n.Strings.lang == "en") "LIVE" else "مباشر")
             when (frame.indicator) {
                 RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
                 RadioWidgetIndicator.PROGRESS -> {
@@ -165,34 +227,33 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 )
             }
 
-            manager.updateAppWidget(widgetId, views)
-            scheduleTick(context, live && !radio)
+            return views
         }
 
         private fun actionLabel(action: RadioWidgetAction): String = when (action) {
             RadioWidgetAction.STOP -> WorshipChrome.tr("إيقاف")
             RadioWidgetAction.CANCEL -> WorshipChrome.tr("إلغاء")
             RadioWidgetAction.PLAY -> WorshipChrome.tr("تشغيل")
+            RadioWidgetAction.RESUME -> WorshipChrome.tr("استكمال")
         }
 
         private fun toggle(context: Context) {
-            val prefs = prefs(context)
-            if (ListenPlayback.playing) {
-                stop(context)
-                return
+            when (RadioWidgetLogic.frame(widgetState(context)).action) {
+                RadioWidgetAction.STOP, RadioWidgetAction.CANCEL -> stop(context)
+                RadioWidgetAction.PLAY -> play(context)
+                RadioWidgetAction.RESUME -> {
+                    val player = ListenPlayback.player
+                    val title = ListenPlayback.title
+                    if (player?.paused == true && title.isNotBlank() && player.resume()) {
+                        prefs(context).putString(KEY_FAILED, "")
+                        ListenPlaybackService.start(context, title)
+                        refreshAll(context)
+                    } else {
+                        // Never replace an interrupted recitation with radio without a new tap.
+                        stop(context)
+                    }
+                }
             }
-            val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            val connecting = pendingAt > 0L && SystemClock.elapsedRealtime() - pendingAt < PENDING_WINDOW_MS
-            if (connecting) {
-                // The tap that cancels a start still in flight, exactly as the screen's own button does.
-                prefs.putLong(KEY_PENDING_AT, 0L)
-                ListenPlayback.player?.stop()
-                ListenPlayback.clear()
-                ListenPlaybackService.stop(context)
-                refreshAll(context)
-                return
-            }
-            play(context)
         }
 
         /**
@@ -203,24 +264,26 @@ class RadioWidgetProvider : AppWidgetProvider() {
          */
         private fun play(context: Context) {
             val server = prefs(context).getInt(KEY_SERVER, 0).coerceIn(0, WorshipData.RADIO_FALLBACKS.size - 1)
-            playRadio(context, server, WorshipData.RADIO_FALLBACKS.size)
+            playRadio(context, server, WorshipData.RADIO_FALLBACKS.size, SystemClock.elapsedRealtime())
         }
 
-        private fun playRadio(context: Context, server: Int, attemptsLeft: Int) {
+        private fun playRadio(context: Context, server: Int, attemptsLeft: Int, startedElapsedMs: Long) {
             val prefs = prefs(context)
             val name = WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
-            prefs.putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime())
+            prefs.putLong(KEY_PENDING_AT, System.currentTimeMillis())
             prefs.putString(KEY_FAILED, "")
             prefs.putInt(KEY_SERVER, server)
             val player = ListenPlayback.obtain(context)
-            player.play(
-                WorshipData.RADIO_FALLBACKS[server], name,
+            val remaining = RadioWidgetLogic.remainingStartBudget(startedElapsedMs, SystemClock.elapsedRealtime())
+            player.playWithin(
+                WorshipData.RADIO_FALLBACKS[server], name, remaining,
                 onError = { message ->
-                    if (message.isNotEmpty() && attemptsLeft > 1) {
-                        playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
+                    val left = RadioWidgetLogic.remainingStartBudget(startedElapsedMs, SystemClock.elapsedRealtime())
+                    if (message.isNotEmpty() && attemptsLeft > 1 && left > 0L) {
+                        playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1, startedElapsedMs)
                     } else {
                         prefs.putLong(KEY_PENDING_AT, 0L)
-                        prefs.putString(KEY_FAILED, message)
+                        prefs.putString(KEY_FAILED, if (message.isNotEmpty() && left == 0L) WorshipChrome.tr("تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.") else message)
                         // The last server failed: no sound, so no row claiming one either.
                         ListenPlayback.clear()
                         ListenPlaybackService.stop(context)

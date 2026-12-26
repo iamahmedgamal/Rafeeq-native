@@ -20,7 +20,7 @@ fun Product.toScanFacts(): ScanFacts = ScanFacts(
         "no" -> false
         else -> null
     },
-    source = source?.takeIf { it.isNotBlank() },
+    source = ProductSheetLogic.httpsUrl(source),
     verifiedAt = verifiedAt?.takeIf { it.isNotBlank() },
     verdictBasis = verdictBasis,
     sourceStatus = sourceStatus,
@@ -32,7 +32,7 @@ fun Product.toScanFacts(): ScanFacts = ScanFacts(
 
 /** A scan result → the same facts, so the screen never has to know which branch produced it. */
 fun BarcodeLogic.Lookup.toScanFacts(raw: String): ScanFacts = when (this) {
-    is BarcodeLogic.Lookup.Found -> product.toScanFacts()
+    is BarcodeLogic.Lookup.Found -> product.toScanFacts().copy(code = BarcodeLogic.clean(raw))
     is BarcodeLogic.Lookup.Unknown -> ScanFacts(code = code)
     is BarcodeLogic.Lookup.Invalid -> ScanFacts(code = raw, invalidReason = reason)
 }

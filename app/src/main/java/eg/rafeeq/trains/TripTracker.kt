@@ -1,6 +1,7 @@
 package eg.rafeeq.trains
 
 import java.time.Instant
+import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -19,13 +20,13 @@ import kotlin.math.sqrt
  * §3). What is tracked is the RIDER's phone on a trip whose timetable we know.
  *
  * Thresholds (tunable, kept as constants HERE — they are behaviour, not data):
- * - APPROACHING_RADIUS_M = 2,000 m from the next station, or ETA ≤ 3 min by schedule.
- * - ARRIVED_RADIUS_M = 300 m from a station.
+ * - APPROACHING_RADIUS_M = 2,000 m; ARRIVED_RADIUS_M = 300 m. The entire accuracy radius
+ *   must be within the threshold; stale, imprecise and invalid fixes give schedule estimates only.
  * - Delay is reported only when the GPS says the rider is ≥ 10 min behind the
  *   timetable at a stop the timetable says they already passed.
  *
  * Stations without verified coordinates ([EnrStation.hasVerifiedCoordinates] =
- * false, 21 of 39) cannot raise GPS alerts: the tracker falls back to
+ * false) cannot raise GPS alerts: the tracker falls back to
  * schedule progress for them and says so in [LivePosition.kind] =
  * SCHEDULE_ESTIMATE. It never invents a distance.
  */
@@ -37,6 +38,27 @@ object TripTracker {
     const val APPROACHING_RADIUS_M = 2_000
     const val ARRIVED_RADIUS_M = 300
     const val DELAY_REPORT_MIN = 10
+    const val MAX_FIX_AGE_MS = 90_000L
+    const val MAX_ACCURACY_METRES = 100f
+    const val NO_VALID_FIX_TIMEOUT_MS = 5 * 60_000L
+    const val MAX_SESSION_MS = 24 * 60 * 60_000L
+
+    /** Monotonic clock, independent of device wall-clock changes and arrival of another GPS callback. */
+    fun sessionExpired(startedElapsedMs: Long, lastValidFixElapsedMs: Long?, nowElapsedMs: Long): Boolean =
+        nowElapsedMs < startedElapsedMs ||
+            nowElapsedMs - startedElapsedMs >= MAX_SESSION_MS ||
+            nowElapsedMs - (lastValidFixElapsedMs ?: startedElapsedMs) >= NO_VALID_FIX_TIMEOUT_MS
+
+    private fun validCoordinates(lat: Double, lon: Double): Boolean =
+        lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0 &&
+            !(lat == 0.0 && lon == 0.0)
+
+    fun usableFix(fix: GpsFix, now: Instant): Boolean {
+        val accuracy = fix.accuracyMetres ?: return false
+        val age = Duration.between(fix.at, now).toMillis()
+        return validCoordinates(fix.latitude, fix.longitude) && accuracy.isFinite() &&
+            accuracy in 0f..MAX_ACCURACY_METRES && age in 0L..MAX_FIX_AGE_MS
+    }
 
     fun haversineMetres(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Int {
         val r = PI / 180.0
@@ -44,7 +66,7 @@ object TripTracker {
         val dLng = (lng2 - lng1) * r
         val a = sin(dLat / 2) * sin(dLat / 2) +
             cos(lat1 * r) * cos(lat2 * r) * sin(dLng / 2) * sin(dLng / 2)
-        return (6_371_000 * 2 * atan2(sqrt(a), sqrt(1 - a))).toInt()
+        return (6_371_000 * 2 * atan2(sqrt(a.coerceIn(0.0, 1.0)), sqrt((1 - a).coerceIn(0.0, 1.0)))).toInt()
     }
 
     /**
@@ -59,57 +81,90 @@ object TripTracker {
         state: TrackerState,
         now: Instant = fix.at,
     ): TrackerEvaluation {
-        if (stops.isEmpty()) {
+        // Only the exact passenger segment is eligible. Missing endpoints, duplicate endpoint
+        // identities or reversed/ambiguous ordering cannot honestly identify a GPS stop.
+        val ordered = stops.sortedBy { it.orderIndex }
+        val from = ordered.singleOrNull { it.stationId == train.from.id }
+        val to = ordered.singleOrNull { it.stationId == train.to.id }
+        val relevant = if (from != null && to != null && from.orderIndex < to.orderIndex &&
+            ordered.map { it.orderIndex }.distinct().size == ordered.size
+        ) ordered.filter { it.orderIndex in from.orderIndex..to.orderIndex } else emptyList()
+        val scheduleNext = relevant.firstOrNull { stop ->
+            val departure = parseInstantOrNull(stop.departIso) ?: parseInstantOrNull(stop.arriveIso)
+            stop.orderIndex >= (state.lastArrivedOrder ?: Int.MIN_VALUE) &&
+                departure != null && !departure.isBefore(now.minusSeconds(60))
+        }
+        fun estimate() = TrackerEvaluation(
+            position = LivePosition(
+                kind = LivePosition.Kind.SCHEDULE_ESTIMATE, trainNumber = train.number,
+                date = train.date, nextStop = scheduleNext, distanceToNextStopMetres = null,
+                etaToNextStopMin = scheduleNext?.let { etaToStop(it, now) },
+                scheduleProgress = scheduleProgress(train, now), updatedAt = now,
+            ),
+            events = emptyList(),
+        )
+        if (relevant.isEmpty() || !usableFix(fix, now)) return estimate()
+        val accuracy = fix.accuracyMetres ?: return estimate()
+        val candidates = relevant.mapNotNull { stop ->
+            val station = stop.station ?: return@mapNotNull null
+            val lat = station.latitude ?: return@mapNotNull null
+            val lon = station.longitude ?: return@mapNotNull null
+            if (!station.hasVerifiedCoordinates || !validCoordinates(lat, lon)) return@mapNotNull null
+            stop to haversineMetres(fix.latitude, fix.longitude, lat, lon)
+        }
+        // A timetable alone must never skip a late destination. Arrival uses the actual phone fix,
+        // only when it matches one station in the selected segment. A second possible match is
+        // ambiguous; do not issue alerts or mutate state in that case.
+        val possibleArrivals = candidates.filter { (_, distance) -> distance - accuracy <= ARRIVED_RADIUS_M }
+        if (possibleArrivals.size > 1) return estimate()
+        val arrival = possibleArrivals.singleOrNull()?.takeIf { (_, distance) ->
+            distance + accuracy <= ARRIVED_RADIUS_M
+        }
+        val events = mutableListOf<TripUpdate>()
+        if (arrival != null) {
+            val (stop, distance) = arrival
+            if (stop.orderIndex < (state.lastArrivedOrder ?: Int.MIN_VALUE)) return estimate()
+            if (state.lastArrivedOrder != stop.orderIndex) {
+                events += TripUpdate.Arrived(stop)
+                state.lastArrivedOrder = stop.orderIndex
+                state.lastArrivedStopId = stop.stationId
+            }
+            val departed = parseInstantOrNull(stop.departIso)
+            val delay = departed?.let { Duration.between(it, fix.at).toMinutes() }
+                ?.takeIf { it >= DELAY_REPORT_MIN }?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt()
+            if (delay != null && (state.lastDelayStopId != stop.stationId || state.lastDelayReportedMin != delay)) {
+                events += TripUpdate.Delayed(delay, stop)
+                state.lastDelayReportedMin = delay
+                state.lastDelayStopId = stop.stationId
+            }
             return TrackerEvaluation(
                 position = LivePosition(
-                    kind = LivePosition.Kind.SCHEDULE_ESTIMATE, trainNumber = train.number,
-                    date = train.date, nextStop = null, distanceToNextStopMetres = null,
-                    etaToNextStopMin = null,
-                    scheduleProgress = scheduleProgress(train, now),
-                    updatedAt = now,
-                ),
-                events = emptyList(),
+                    kind = LivePosition.Kind.GPS, trainNumber = train.number, date = train.date,
+                    nextStop = stop, distanceToNextStopMetres = distance,
+                    etaToNextStopMin = null, scheduleProgress = scheduleProgress(train, now),
+                    updatedAt = fix.at,
+                ), events = events,
             )
         }
-        // The rider's alighting station bounds the trip: stops after it are not "next".
-        val relevant = stops.filter { it.orderIndex <= (train.stops.lastOrNull()?.orderIndex ?: Int.MAX_VALUE) }
-        val upcoming = relevant.filter { stop ->
-            val departMs = stop.departIso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
-            departMs == null || departMs >= now.toEpochMilli() - 60_000L
+        // After GPS-confirmed arrival, look only at the following route stop, never a station
+        // farther back. Before that use the timetable for the approaching candidate, explicitly
+        // not as live evidence. A far-away phone produces schedule estimate only.
+        val next = state.lastArrivedOrder?.let { index -> relevant.firstOrNull { it.orderIndex > index } }
+            ?: if (state.lastArrivedOrder == null) scheduleNext else null
+        val distance = candidates.firstOrNull { it.first.orderIndex == next?.orderIndex }?.second
+        if (next == null || distance == null || distance + accuracy > APPROACHING_RADIUS_M) return estimate()
+        if (distance - accuracy > ARRIVED_RADIUS_M && state.lastApproachingStopId != next.stationId) {
+            events += TripUpdate.Approaching(next, distance, etaToStop(next, now))
+            state.lastApproachingStopId = next.stationId
         }
-        val next = upcoming.firstOrNull()
-        val station = next?.station
-        val distance = if (station?.hasVerifiedCoordinates == true && station.latitude != null && station.longitude != null) {
-            haversineMetres(fix.latitude, fix.longitude, station.latitude, station.longitude)
-        } else null
-
-        val events = mutableListOf<TripUpdate>()
-        if (next != null && distance != null) {
-            if (distance <= ARRIVED_RADIUS_M && state.lastArrivedStopId != next.stationId) {
-                events += TripUpdate.Arrived(next)
-                state.lastArrivedStopId = next.stationId
-            } else if (distance <= APPROACHING_RADIUS_M && state.lastApproachingStopId != next.stationId) {
-                val eta = etaToStop(next, now)
-                events += TripUpdate.Approaching(next, distance, eta)
-                state.lastApproachingStopId = next.stationId
-            }
-        }
-        // Delay: GPS is near a stop the timetable says the train left ≥10 min ago,
-        // and the rider is still there (within the arrived radius of that stop).
-        val delay = delayAt(train, stops, fix, now)
-        if (delay != null && delay >= DELAY_REPORT_MIN && state.lastDelayReportedMin != delay) {
-            events += TripUpdate.Delayed(delay, stops.firstOrNull { it.stationId == state.lastArrivedStopId })
-            state.lastDelayReportedMin = delay
-        }
-        val position = LivePosition(
-            kind = if (distance != null) LivePosition.Kind.GPS else LivePosition.Kind.SCHEDULE_ESTIMATE,
-            trainNumber = train.number, date = train.date, nextStop = next,
-            distanceToNextStopMetres = distance,
-            etaToNextStopMin = next?.let { etaToStop(it, now) },
-            scheduleProgress = scheduleProgress(train, now),
-            updatedAt = now,
+        return TrackerEvaluation(
+            position = LivePosition(
+                kind = LivePosition.Kind.GPS, trainNumber = train.number, date = train.date,
+                nextStop = next, distanceToNextStopMetres = distance,
+                etaToNextStopMin = null, // GPS alone cannot predict arrival time from a straight-line distance.
+                scheduleProgress = scheduleProgress(train, now), updatedAt = fix.at,
+            ), events = events,
         )
-        return TrackerEvaluation(position, events)
     }
 
     /** Schedule-derived progress 0.0–1.0 between departure and arrival, or null. */
@@ -122,27 +177,10 @@ object TripTracker {
 
     private fun etaToStop(stop: TrainStop, now: Instant): Int? {
         val arrive = stop.arriveIso?.let { parseInstantOrNull(it)?.toEpochMilli() } ?: return null
-        val min = ((arrive - now.toEpochMilli()) / 60_000).toInt()
-        return min.coerceAtLeast(0)
+        if (arrive < now.toEpochMilli()) return null
+        return ((arrive - now.toEpochMilli()) / 60_000).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    /**
-     * Minutes behind timetable, from GPS: the rider is within the arrived radius
-     * of a stop whose scheduled departure is ≥10 min in the past, while the NEXT
-     * stop is still ahead. Null when nothing can be said honestly.
-     */
-    private fun delayAt(train: Train, stops: List<TrainStop>, fix: GpsFix, now: Instant): Int? {
-        for (stop in stops) {
-            val station = stop.station ?: continue
-            if (!station.hasVerifiedCoordinates || station.latitude == null || station.longitude == null) continue
-            val dist = haversineMetres(fix.latitude, fix.longitude, station.latitude, station.longitude)
-            if (dist > ARRIVED_RADIUS_M) continue
-            val depart = stop.departIso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: continue
-            val behindMin = ((now.toEpochMilli() - depart) / 60_000).toInt()
-            if (behindMin >= DELAY_REPORT_MIN) return behindMin
-        }
-        return null
-    }
     /**
      * An ENR time as an Instant, whatever shape it arrived in (review, 22 Dec). The board's times come with an
      * offset ("+02:00"), and `Instant.parse` only reads the UTC shape; the fallbacks read the offset form and then a
@@ -166,6 +204,8 @@ object TripTracker {
 class TrackerState {
     var lastApproachingStopId: String? = null
     var lastArrivedStopId: String? = null
+    var lastArrivedOrder: Int? = null
+    var lastDelayStopId: String? = null
     var lastDelayReportedMin: Int? = null
 }
 

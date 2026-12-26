@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,6 +60,8 @@ interface ProfileActions {
     fun copy(text: String) {}
     fun share(text: String, url: String) {}
     fun openUrl(url: String) {}
+    fun refreshReferral() {}
+    suspend fun claimReferral(code: String): String? = HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
 }
 object NoProfileActions : ProfileActions
 
@@ -74,7 +77,7 @@ fun ProfileScreen(
     user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
     themeName: String, prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {}, onOpenFamily: () -> Unit = {},
-    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
+    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.SubscriptionLogic.PLAY_STORE_URL else SITE_ORIGIN, socials: List<Pair<String, String>> = emptyList(),
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
     gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {}, onOpenPackages: () -> Unit = {},
     modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
@@ -82,29 +85,17 @@ fun ProfileScreen(
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
      * «حسابي», home logo, back when it can go back — like every other screen. */
     nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
+    /** The Pro entitlement, so the header avatar draws the frame its owner actually has (build review, 25 Dec). */
+    isPro: Boolean = false,
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
         // pf-account
         Box(Modifier.padding(bottom = 20.dp)) {
-            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, isPro = isPro, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
         }
-        // The build number sits under the account card, not at the foot of the page (main, 22 Dec): the first support
-        // question is «أي نسخة؟», and the line at the bottom was never on screen without a scroll - the 82-account
-        // frame of 475 did not contain it at all.
-        Text(
-            "Rafeeq v$versionName · build $buildNo",
-            // A permanent address, not a one-off probe (main, 22 Dec): the harness can find this line by name on any
-            // run, and a testTag says nothing to TalkBack, so the screen is unchanged for the person reading it.
-            Modifier.fillMaxWidth().testTag("profile-version").padding(bottom = RafeeqSpacing.sm),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            textAlign = TextAlign.Center,
-            color = pfMuted(),
-            style = TextStyle(textDirection = TextDirection.Ltr),
-        )
         // Packages entry near the top of the account, reachable without
         // scrolling to the account tools at the page end.
         PfGroup(null) {
@@ -146,7 +137,10 @@ fun ProfileScreen(
             PfPermRow(
                 icon = R.drawable.rf_transport_map_pin,
                 label = HomeProfileChrome.tr("الموقع (GPS)"),
-                reason = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس يتظبطوا على مكانك بالظبط."),
+                // One short line (main, 24 Dec, D4-11 (ب)): the reserve that keeps this row out from under the
+                // floating R button costs the text column about 72dp, and the long sentence wrapped to two lines
+                // and then a word per line at 320. The detail lives on the permissions screen this row opens.
+                reason = HomeProfileChrome.tr("لمواقيت الصلاة والطقس."),
                 granted = perms.first,
                 onOpen = onOpenPermissions,
             )
@@ -159,9 +153,9 @@ fun ProfileScreen(
             )
             PfPermRow(
                 icon = R.drawable.rf_battery_charging,
-                label = HomeProfileChrome.tr("توفير البطارية"),
-                reason = if (perms.third) HomeProfileChrome.tr("بطارية رفيق من غير قيود — تنبيه الصلاة والتنبيهات هتوصل في معادها.")
-                else HomeProfileChrome.tr("هيفتحلك إعدادات التطبيق: ادخل على «البطارية» وخلّيها «بدون قيود» عشان تنبيه الصلاة والتنبيهات ما تتأخرش."),
+                label = HomeProfileChrome.tr("بطارية بدون قيود"),
+                reason = if (perms.third) HomeProfileChrome.tr("قيود البطارية مرفوعة؛ ده بيقلّل تأخير التنبيهات.")
+                else HomeProfileChrome.tr("من إعدادات التطبيق، اختار البطارية ثم بدون قيود."),
                 granted = perms.third,
                 onOpen = onOpenPermissions,
                 last = true,
@@ -256,6 +250,17 @@ fun ProfileScreen(
                 color = p.danger,
             )
         }
+        // The build number lives in the footer again (main, 24 Dec): in the middle of the page it read as part of
+        // the account card. The testTag stays, so the harness can still find the line by name on any run.
+        Text(
+            "Rafeeq v$versionName · build $buildNo",
+            Modifier.fillMaxWidth().testTag("profile-version").padding(bottom = RafeeqSpacing.sm),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            textAlign = TextAlign.Center,
+            color = pfMuted(),
+            style = TextStyle(textDirection = TextDirection.Ltr),
+        )
 
         // No end spacer in the scaffold frame (P3 item 18): AppHost reserves the FAB band once
         // for every screen (Ahmed, 22 Dec), and a 0dp spacer here still cost the scaffold
@@ -270,7 +275,10 @@ fun ProfileScreen(
     // scroll (96dp in total, counted at the spacer). The scaffold's own
     // bottom clearance is off and the standalone column adds no bottom
     // padding, so nothing stacks on it.
-    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = false) { body() }
+    // bottomClearance on (main, 25 Dec, from the 48-shot review): this screen turned the scaffold's reserve OFF and
+    // relied on its own scroll, so the floating R sat on top of the notifications row's bell icon - and on the GPS
+    // row at 320. The scaffold owns the reserve; the screen stops opting out of it.
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = true) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md)) { body() }
 }
 
@@ -310,11 +318,29 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(RafeeqSpacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.rf_account_user), null, Modifier.size(20.dp), tint = p.brandText) }
             Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+            // «سجّل دخولك» asked for an account without saying what it buys (main, 24 Dec).
+            Text(
+                HomeProfileChrome.tr("عشان تحفظ مصروفاتك ومستنداتك وتشارك في «اسأل مجرب» من أي جهاز."),
+                Modifier.padding(top = RafeeqSpacing.xs),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                textAlign = TextAlign.Center,
+                color = pfMuted(),
+            )
             Spacer(Modifier.height(RafeeqSpacing.md))
-            Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
+            // Solid, not outlined (Gemini's 48-shot review, item 17): a hairline around a card-coloured button
+            // inside a card is the weakest thing on the screen, and this is the one action the card exists for.
+            // Busy keeps it filled but muted, so it reads as working rather than as a second, tappable control.
+            Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = if (busy) pfLine().copy(alpha = 0.45f) else p.brand, border = if (busy) BorderStroke(1.dp, pfLine()) else null) {
                 Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
-                    Text(if (busy) HomeProfileChrome.tr("جاري الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+                    // The mark sits on white, not on the green fill (main, 25 Dec, from the independent review,
+                    // item 5): Google's four colours on a saturated brand green is the one pairing the branding
+                    // rules call out - the blue and the green of the G disappear into the fill and the mark reads
+                    // as a smudge. A white disc behind it is the standard treatment and leaves the button's own
+                    // colour alone.
+                    Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { GoogleG() }
+                    Spacer(Modifier.width(RafeeqSpacing.md))
+                    Text(if (busy) HomeProfileChrome.tr("جارٍ الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (busy) pfMuted() else androidx.compose.ui.graphics.Color.White)
                 }
             }
             if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
@@ -332,10 +358,10 @@ private fun GoogleG() {
 }
 
 @Composable
-private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, onEdit: () -> Unit) {
+private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, isPro: Boolean, onEdit: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val tier = ProfileLogic.tier(points)
-    val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
+    val code = ProfileLogic.registeredReferralCode(u.referralCode)
     val line = pfLine()
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(FusionTokens.panelRadius), color = pfCard(), border = BorderStroke(1.dp, line)) {
         Column {
@@ -349,7 +375,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
+                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = isPro) }
                     Column(Modifier.weight(1f)) {
                         Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
@@ -378,7 +404,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             Text(HomeProfileChrome.tr("كود الدعوة بتاعك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
                             // The hint states what each side gets in points; without rewards there is nothing to state.
                             Text(
-                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else HomeProfileChrome.tr("الكود شغال من غير نت"),
+                                HomeProfileChrome.tr("شارك الكود مع صاحبك عشان يدخّله بعد التسجيل."),
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted()
                             )
                         }
@@ -388,13 +414,53 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                         }
                     }
                 }
-                Row(Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable(role = Role.Button) { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable(role = Role.Button) { actions.share(ProfileLogic.shareBase(null, code, false), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.rf_share_2), null, Modifier.size(16.dp), tint = p.paper); Spacer(Modifier.width(RafeeqSpacing.sm))
                     Text(HomeProfileChrome.tr("شارك رفيق مع صحابك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
                 }
+            } else Column(Modifier.padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(HomeProfileChrome.tr("كود الدعوة لسه مش متأكد. كمّل بروفايلك أو حدّثه لما النت يرجع."), fontSize = RafeeqType.caption, color = pfMuted())
+                TextButton(onClick = actions::refreshReferral) { Text(HomeProfileChrome.tr("تحديث كود الدعوة")) }
+            }
+            key(u.uid) {
+                ReferralClaimCard(u.referredBy.isNotBlank(), actions)
             }
             if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }
         }
+    }
+}
+
+/** Explicit native referral claim; the server is the only authority and the account key discards another user's draft. */
+@Composable private fun ReferralClaimCard(alreadyClaimed: Boolean, actions: ProfileActions) {
+    var draft by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(alreadyClaimed) }
+    var message by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    if (done || alreadyClaimed) {
+        Text(HomeProfileChrome.tr("كود دعوة اتفعّل على حسابك."), Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp), fontSize = RafeeqType.caption, color = pfMuted())
+        return
+    }
+    Column(Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = draft, onValueChange = { draft = it.take(32) },
+            label = { Text(HomeProfileChrome.tr("معاك كود دعوة؟")) }, singleLine = true,
+            modifier = Modifier.fillMaxWidth(), enabled = !busy,
+        )
+        val code = ProfileLogic.claimReferralCode(draft)
+        Button(enabled = code.isNotEmpty() && !busy, onClick = {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    try {
+                        val error = actions.claimReferral(code)
+                        if (error == null) { done = true; actions.refreshReferral() }
+                        else message = error
+                    } finally { busy = false }
+                }
+            }
+        }) { Text(HomeProfileChrome.tr("تفعيل كود الدعوة")) }
+        if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, color = pfMuted())
     }
 }
 

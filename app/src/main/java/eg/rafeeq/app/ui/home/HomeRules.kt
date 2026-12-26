@@ -10,5 +10,12 @@ object HomeRules {
     fun showDailyCard(hasCard: Boolean, isNewUser: Boolean, todayAny: Boolean, edit: Boolean): Boolean =
         hasCard && !edit && (isNewUser || !todayAny)
 
+    fun prayerUnavailable(loadFinished: Boolean, hasNext: Boolean): Boolean = loadFinished && !hasNext
+
+    fun cachedPrayerPlaceUnconfirmed(hasNext: Boolean, cachedKey: String?, selectedKey: String?): Boolean =
+        hasNext && (cachedKey.isNullOrBlank() || selectedKey.isNullOrBlank() || cachedKey != selectedKey)
+
+    fun showWeatherFx(abroadActive: Boolean, hasWeather: Boolean): Boolean = abroadActive || hasWeather
+
     fun showTour(isNewUser: Boolean, edit: Boolean): Boolean = isNewUser && !edit
 }

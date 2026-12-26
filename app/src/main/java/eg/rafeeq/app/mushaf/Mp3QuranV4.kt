@@ -222,7 +222,7 @@ class Mp3QuranV4(
         val data = Mp3QuranJson.parse(json).field("data").asObj() ?: return null
         val surah = data.fields["surah"]?.asInt() ?: return null
         val url = data.fields["files"].path("original", "url").asString()
-            ?.takeIf { it.startsWith("http") } ?: return null
+            ?.takeIf { it.startsWith("https://") } ?: return null
         val levels = data.fields["timings"].asArr()
             .mapNotNull { raw -> levelOf(raw.asString()) }
             .toSet()

@@ -41,7 +41,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
-fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
+fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}, worshipActive: Boolean = true) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -53,14 +53,28 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
     val rate = dollarLine(fxLabel, usdUpdatedAt, usdLoading)
     val weatherCell: @Composable (Modifier) -> Unit = { cell ->
         if (entry != null && city != null) {
-            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onPlace),
+            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(enabled = worshipActive, onClick = onPlace),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(painterResource(R.drawable.rf_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
                 val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
                 val condition = WeatherLatin.display(entry.label, english) { HomeProfileChrome.tr(it) }
-                Text("$place ${entry.tempC}° $condition" + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "",
+                // One line, always (Ahmed, 24 Dec, D5-08): at 320 the strip stacked into two rows and the taller
+                // card pushed «مصروفات» and «الخزنة» off the first screen. What changed (main, 25 Dec, from the
+                // 320dp 1.5x frame) is HOW the row stays one line: it drops the least important part instead of
+                // cutting a word. The condition goes first, then the place and its temperature; the dollar rate -
+                // the figure that changes and that people open the strip for - is what always survives.
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val weatherText = (when {
+                    fontScale >= 1.5f && abroadActive -> ""                    // the rate alone
+                    fontScale >= 1.3f -> "$place ${entry.tempC}°"                // city + temperature
+                    else -> "$place ${entry.tempC}° $condition"
+                } + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "")
+                if (weatherText.isNotEmpty()) Text(weatherText,
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    fontWeight = FontWeight.Medium, color = ink)
+                    fontWeight = FontWeight.Medium, color = ink,
+                    // Clip, not Ellipsis: the content is chosen to fit at each scale, so the glyph that says «there
+                    // is more» would mark a cut that is not there.
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
             }
         }
     }
@@ -71,20 +85,13 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
                 fontWeight = FontWeight.SemiBold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = .80f))
         }
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs)) {
-        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-        if (maxWidth.value < 275f * scale.coerceAtLeast(1f)) {
-            Column(Modifier.fillMaxWidth()) {
-                weatherCell(Modifier.fillMaxWidth())
-                Box(Modifier.align(Alignment.End)) { fxCell() }
-            }
-        } else {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (entry != null && city != null) weatherCell(Modifier.weight(1f))
-                else Spacer(Modifier.weight(1f))
-                fxCell()
-            }
-        }
+    // One row at every width (Ahmed, 24 Dec, D5-08): the narrow branch stacked the two cells into two rows, which
+    // made the strip twice as tall on a 320 screen and pushed the cards under it out of the first view. The weather
+    // line takes the space it is given and truncates; the rate keeps its own width.
+    Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        if (entry != null && city != null && (!abroadActive || androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.5f)) weatherCell(Modifier.weight(1f))
+        else Spacer(Modifier.weight(1f))
+        if (abroadActive) fxCell()
     }
 }
 
@@ -104,7 +111,7 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
     // unpublished one is, never printed bare as if it were today's.
     if (fxLabel.isEmpty() || updatedAt == null) {
         return if (loading) HomeProfileChrome.tr("بنجيب سعر الدولار…")
-        else HomeProfileChrome.tr("سعر الدولار مش منشور")
+        else HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
     }
     val hours = (System.currentTimeMillis() - updatedAt) / 3_600_000.0
     // Ahmed, 19 Dec: «أنا مش عايز أعرف آخر سعر، عايز أعرف الجنيه بكام دولار… حاجة مختصرة جدا ما لهاش أي تفسيرات، لو
@@ -112,7 +119,7 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
     // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
     // is the one exception — that is not a short chip, it is an answer we do not have.
     return if (hours < 96) HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to fxLabel))
-    else HomeProfileChrome.tr("سعر الدولار مش منشور")
+    else HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
 }
 
 /**
@@ -139,7 +146,7 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
             // No publication date, no number: the same rule the strip keeps.
             val showRate = rate.isNotEmpty() && updatedAt != null
             Text(
-                if (!showRate) HomeProfileChrome.tr("سعر الدولار مش منشور")
+                if (!showRate) HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
                 else HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                 fontWeight = FontWeight.Bold, color = if (!showRate) p.mutedText else p.brand,

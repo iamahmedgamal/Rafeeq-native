@@ -1,5 +1,6 @@
 package eg.rafeeq.app
 
+import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.EdgeClearance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,20 +24,37 @@ import java.io.File
 class FabBandReservationTest {
 
     /**
-     * The band follows the pill, and it is the pill's own pair (muse, 23 Dec, final ruling): 48dp touch target +
-     * 24dp gap = 72dp while the pill is on screen, and 24dp of breathing room once scrolling has hidden it — the
-     * pill hides as you scroll down, so a permanent 72dp was a strip of nothing under the content.
+     * The band follows the pill, and it is built from three terms (muse, 24 Dec, final ruling): 8dp of clearance
+     * above the last control + the pill's 48dp touch target + the 24dp gap = 80dp while the pill is on screen. Once
+     * scrolling has hidden the pill only the gap is left, because a permanent 80dp was a strip of nothing under the
+     * content.
      *
-     * There is no fourth number: the band and the pill's bottom are built from FAB_TOUCH_DP and FAB_GAP_DP, and the
-     * home pill uses the same FAB_GAP_DP as every other screen.
+     * The 8 is not a fudge on top of the old 72: it is the term that was missing, and «zero overlap at rest» is the
+     * rule it serves. So this asserts the RELATIONSHIP, not the total alone — anyone who changes a term sees which
+     * screens move with it, and anyone who edits the total alone breaks this test instead of a screen.
      */
     @Test fun theBandFollowsThePill() {
+        // The three terms, pinned by value so a silent change to any one of them is caught here.
+        assertEquals(8f, EdgeClearance.FAB_CLEARANCE_DP, 0f)
+        assertEquals(48f, EdgeClearance.FAB_TOUCH_DP, 0f)
         assertEquals(24f, EdgeClearance.FAB_GAP_DP, 0f)
-        assertEquals(EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP, EdgeClearance.FAB_BAND_DP, 0f)
-        assertEquals(72f, EdgeClearance.FAB_BAND_DP, 0f)
-        assertEquals(72f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
-        assertEquals(24f, EdgeClearance.FAB_BAND_NO_PILL_DP, 0f)
-        assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
+        // The rule: the band IS clearance + touch + gap.
+        assertEquals(
+            EdgeClearance.FAB_CLEARANCE_DP + EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP,
+            EdgeClearance.FAB_BAND_DP,
+            0f,
+        )
+        assertEquals(
+            EdgeClearance.FAB_CLEARANCE_DP + EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP,
+            EdgeClearance.fabBandFor(pillVisible = true),
+            0f,
+        )
+        // ...and what it comes to, so a change of any term is a deliberate change of this number too.
+        assertEquals(80f, EdgeClearance.FAB_BAND_DP, 0f)
+        assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
+        // With the pill hidden the clearance and the target go with it: the gap alone is the breathing room.
+        assertEquals(EdgeClearance.FAB_GAP_DP, EdgeClearance.FAB_BAND_NO_PILL_DP, 0f)
+        assertEquals(EdgeClearance.FAB_GAP_DP, EdgeClearance.fabBandFor(pillVisible = false), 0f)
     }
 
     @Test fun aPlainTabWithThePillReservesTheBand() {
@@ -88,7 +106,6 @@ class FabBandReservationTest {
      */
     @Test fun theShellDrawsNoBandAndTheScrollersCarryTheClearance() {
         val appHost = source("eg/rafeeq/app/nav/AppHost.kt")
-        val kit = source("eg/rafeeq/app/ui/kit/Kit.kt")
         val home = source("eg/rafeeq/app/ui/home/HomeScreen.kt")
         val tabBar = source("eg/rafeeq/app/ui/home/TabBar.kt")
         assertFalse(
@@ -103,13 +120,24 @@ class FabBandReservationTest {
             "RafeeqTabBar still paints itself with its own surface",
             tabBar.contains("color = tabBarSurface()"),
         )
-        assertTrue(
+        // The value, not the shape of the line (main, 24 Dec): the previous assertion looked for the expression
+        // in the source, so rewriting it into a `when` - same behaviour - turned this test red. It calls the
+        // function now, so any spelling that keeps the rule passes and any change to the rule fails.
+        assertEquals(
             "ScreenScaffold pads its own scroll by the pill's band when the screen carries the pill",
-            kit.contains("if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp"),
+            eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp,
+            eg.rafeeq.app.ui.kit.contentBottomReserve(imeOpen = false, bottomClearance = true),
         )
+        // Home now reserves the tested 80dp only when eligible to draw the pill (24dp when the
+        // assistant is disabled or the grid is in edit mode). Assert both the reserve and the
+        // shared eligibility used by the shell: reverting to any unconditional band breaks this.
         assertTrue(
-            "home pads its own scroll by the same band",
-            home.contains("bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp)"),
+            "home uses a single eligibility decision for the pill and its scroll clearance",
+            home.contains("""val askPillHere = "ask" !in disabledTabs && !edit""") &&
+                home.contains("AskPill.shown = askPillHere") &&
+                home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere).dp"),
         )
+        assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
+        assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
     }
 }

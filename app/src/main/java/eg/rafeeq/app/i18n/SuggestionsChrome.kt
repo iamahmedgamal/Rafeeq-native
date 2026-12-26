@@ -9,6 +9,13 @@ package eg.rafeeq.app.i18n
  */
 object SuggestionsChrome {
     val en: Map<String, String> = mapOf(
+        "نوع طلب المراجعة" to "Review request type",
+        "مراجعة المقاطعة" to "Review for boycott",
+        "اقتراح بديل" to "Suggest an alternative",
+        "مش متأكد" to "Not sure",
+        "بديل عن أي منتج؟" to "Alternative for which product?",
+        "اختار نوع مراجعة المنتج" to "Choose the product review type",
+        "اكتب اسم المنتج اللي البديل مقترح ليه" to "Enter the product this is an alternative for",
         // ---- The four kinds ----
         "منتج ناقص" to "Missing product",
         "تعديل على بيانات موجودة" to "Correction to existing data",
@@ -40,7 +47,7 @@ object SuggestionsChrome {
         "إيه المنتج اللي ناقص؟ ولو تعرف البديل اكتبه." to "Which product is missing? Add the alternative if you know one.",
         "اكتب الاقتراح بالتفصيل" to "Write the suggestion",
         "إرسال الاقتراح" to "Send suggestion",
-        "جاري الإرسال…" to "Sending…",
+        "جارٍ الإرسال…" to "Sending…",
         "وصلنا اقتراحك واتحفظ على السيرفر. فريق رفيق بيراجعه، ولو اتقبل بتاخد نقاط على حسابك." to "Your suggestion reached us and is saved. Our team reviews it, and an accepted one earns you points.",
         "تمام" to "Done",
         "سجّل دخولك بحساب Google الأول عشان الاقتراح يتحسب لصاحب حساب." to "Sign in with Google first so the suggestion belongs to an account.",
@@ -66,6 +73,12 @@ object SuggestionsChrome {
         "الاسم أطول من الحد" to "The name is longer than the limit",
         "فيه قيمة في الاقتراح طويلة عن الحد" to "One value in the suggestion is longer than the limit",
         "اسم المنتج" to "Product name",
+        "اكتب اسم المنتج أو الباركود" to "Enter the product name or barcode",
+        "اسم الخدمة أو الخط أو الحاجة اللي بتتكلم عنها" to "Name of the service, route, or item you mean",
+        "إيه المعلومة الغلط؟ والصحيح إيه؟" to "What is incorrect, and what is the correct information?",
+        "مصدر أو تاريخ ومكان التجربة (اختياري)" to "Source or date and place of your experience (optional)",
+        "ماتكتبش رقم قومي أو تليفون أو أي بيانات شخصية." to "Do not include a national ID, phone number, or personal data.",
+        "لسه ماجاش تأكيد من السيرفر. ممكن الاقتراح يوصل لما النت يرجع؛ اللي كتبته لسه هنا." to "The server has not confirmed delivery yet. It may arrive when you reconnect; your text is still here.",
         "الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة." to "This barcode was reported before and is already in the review queue.",
         // The sheet spells it «قايمة» and the dictionary only had «قائمة», so the English lookup missed and the
         // Arabic showed through in the English build (main, 22 Dec).

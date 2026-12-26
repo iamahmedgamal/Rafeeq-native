@@ -1,0 +1,107 @@
+[
+ {
+  "id": "gobus-47-43-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "راس سدر",
+  "destination": "مدينتي",
+  "originAr": "راس سدر",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "راس سدر",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:50",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=43&tripDate=25/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-47-3-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "راس سدر",
+  "destination": "الرويسات",
+  "originAr": "راس سدر",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "راس سدر",
+   "الرويسات"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=3&tripDate=25/12/2026",
+  "startFrom": 350,
+  "departureCount": 4,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-47-51-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "راس سدر",
+  "destination": "محطة جوباص شرم",
+  "originAr": "راس سدر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "راس سدر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=51&tripDate=25/12/2026",
+  "startFrom": 350,
+  "departureCount": 5,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-47-18-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "راس سدر",
+  "destination": "محرم بك",
+  "originAr": "راس سدر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "راس سدر",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:01",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=18&tripDate=25/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ },
+ {
+  "id": "gobus-47-635-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "راس سدر",
+  "destination": "الكيلو 21",
+  "originAr": "راس سدر",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "راس سدر",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:01",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=635&tripDate=25/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ }
+]

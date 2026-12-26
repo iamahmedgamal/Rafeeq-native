@@ -161,7 +161,12 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     // The studio assets and custom avatars ride two document packs; they are read once here so every avatar
     // on every screen can draw them, and a device that never received a publish gets the empty catalog.
     val profileCatalog = remember(uriContext) { eg.rafeeq.app.profile.ProfileCatalog.load(uriContext) }
-    CompositionLocalProvider(LocalLayoutDirection provides if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl, LocalUriHandler provides safeUriHandler) {
+    val reducedMotion = eg.rafeeq.app.ui.kit.rememberSystemReducedMotion()
+    CompositionLocalProvider(
+        LocalLayoutDirection provides if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl,
+        LocalUriHandler provides safeUriHandler,
+        eg.rafeeq.app.ui.kit.LocalRafeeqReducedMotion provides reducedMotion,
+    ) {
         CompositionLocalProvider(
             LocalRafeeq provides p, LocalIsDark provides dark,
             eg.rafeeq.app.profile.LocalProfileCatalog provides profileCatalog,

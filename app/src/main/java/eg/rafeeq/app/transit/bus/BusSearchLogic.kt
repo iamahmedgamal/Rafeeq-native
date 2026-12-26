@@ -60,7 +60,7 @@ data class UnifiedBusPlace(
      * station, a High Jet stop — is a station and is listed under its city, never above it.
      */
     val isCity: Boolean
-        get() = regionKey == null && byOperator.values.any { places -> places.any { it.cityCode != null } }
+        get() = regionKey == null && byOperator.values.any { places -> places.any { it.cityCode != null || it.id.startsWith("sj-city:") || it.region?.let(::normaliseBusPlaceName) == key } }
     /** True when at least one serving operator sells departures from here. */
     val sellsFrom: Boolean get() = byOperator.values.any { places -> places.any { it.sellsFrom } }
     /** True when at least one serving operator sells arrivals to here. */
@@ -103,6 +103,17 @@ fun mergeBusPlaces(placesByOperator: Map<String, List<BusPlace>>): List<UnifiedB
                 regionNames[key] = region!!
             }
         }
+    }
+    // Each published region is selectable as a city, backed by real station ids.
+    for ((operatorId, places) in placesByOperator) for (place in places) {
+        val region = place.region?.takeIf { it.isNotBlank() } ?: continue
+        val key = normaliseBusPlaceName(region)
+        if (key.isBlank()) continue
+        val list = grouped.getOrPut(key) { LinkedHashMap() }.getOrPut(operatorId) { ArrayList() }
+        if (list.none { it.id == place.id }) list += place
+        displayNames.putIfAbsent(key, region)
+        regionKeys.remove(key)
+        regionNames.remove(key)
     }
     return grouped.entries
         .map { (key, byOperator) ->
@@ -193,6 +204,12 @@ fun busTripsInHour(trips: List<BusTrip>, hour: Int): List<BusTrip> {
 /** Rows the board cannot place on a clock at all — never hidden, never given a made-up hour. */
 fun busTimelessCount(trips: List<BusTrip>): Int = BusDepartureIndex.timeless(trips.map { it.departAt })
 
+/** A fresh operator-confirmed bookable trip only; missing count needs an explicit sold-out=false verdict. */
+fun busTripConfirmedAvailable(trip: BusTrip, readAt: java.time.Instant, now: java.time.Instant): Boolean =
+    trip.originKind == BusTripOrigin.LIVE && trip.bookable && !readAt.isAfter(now) &&
+        now.isBefore(readAt.plusSeconds(120)) && (trip.seatsLeft?.let { it > 0 && trip.bookedOut != true }
+            ?: (trip.bookedOut == false))
+
 /** Departure order, timeless rows last, then cheapest first. Never reorders equal keys unstably. */
 fun sortBusTrips(trips: List<BusTrip>): List<BusTrip> =
     trips.sortedWith(
@@ -214,7 +231,8 @@ fun mergeOperatorBoards(operatorId: String, boards: List<BusBoardState>): BusBoa
     if (live.isNotEmpty()) {
         val trips = sortBusTrips(live.flatMap { it.trips }.distinctBy { it.id })
         val first = live.first()
-        return BusBoardState.Live(trips, operatorId, first.readAt, first.bookUrl)
+        return BusBoardState.Live(trips, operatorId, live.minOf { it.readAt }, first.bookUrl,
+            partial = boards.any { it !is BusBoardState.Live } || boards.size >= 6)
     }
     boards.filterIsInstance<BusBoardState.Snapshot>().firstOrNull()?.let { return it }
     boards.filterIsInstance<BusBoardState.Handoff>().firstOrNull()?.let { return it }

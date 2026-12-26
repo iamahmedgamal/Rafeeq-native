@@ -10,7 +10,7 @@ package eg.rafeeq.app.i18n
  */
 object LanesChrome {
     val en: Map<String, String> = mapOf(
-        "اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني." to "Rafeeq data was cleared from this device, but your session stayed open. Close the app, reopen it, and try again.",
+        "الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني." to "Your session stayed open. Close the app, reopen it, and try again.",
         // The sign-out warning from ProfileLane (guard, 20 Dec): the Arabic shipped without its entry.
         "فيه تعديلات على الموبايل لسه ما اترفعتش لحسابك. لو خرجت دلوقتي هتتمسح." to "There are changes on your phone that have not been uploaded to your account. If you sign out now, they will be deleted.",
         // The upload-failure line from ProfileLane (guard, 20 Dec): the Arabic string shipped without its entry,
@@ -64,7 +64,7 @@ object LanesChrome {
         "البريد الإلكتروني" to "Email",
         "بنبعت…" to "Sending…",
         "تذاكرك" to "Your tickets",
-        "جاري تحميل سجل المحادثات…" to "Loading the conversation history…",
+        "جارٍ تحميل سجل المحادثات…" to "Loading the conversation history…",
         "حاول تاني" to "Try again",
         "لسه مفيش محادثات." to "No conversations yet.",
         "اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك." to "Tap «New message» and send us anything on your mind.",
@@ -96,7 +96,7 @@ object LanesChrome {
         "أدلة المصالح الحكومية والرسوم" to "Government services and fees guides",
         "دليل المنتجات" to "The products directory",
         "دليل المدارس" to "The schools directory",
-        "اسأل مجرب" to "Ask Rafeeq",
+        "اسأل مجرب" to "Ask someone who's tried it",
         "اسأل رفيق" to "Ask Rafeeq",
         "أسعار العملات والدهب الحية" to "Live currency and gold prices",
         "تحديث المواقيت والطقس والبيانات الجديدة" to "Refreshing times, weather and new data",
@@ -119,6 +119,7 @@ object LanesChrome {
         "القسم مش جاهز" to "Under construction",
         "القسم ده مش جاهز في النسخة دي. جرّب تحديث التطبيق." to "This screen has not been built yet",
         "التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة." to "Notifications arrive close to the time, not exactly on it. Tap here and allow exact alarms.",
+        "التنبيهات متوقفة لأنك قافل الصلوات الخمس بنفسك. شغّل أي صلاة من فوق وهيترجعوا." to "Notifications are off because you turned all five prayers off yourself. Turn any prayer back on and they return.",
         "مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "No upcoming prayer times are saved on this device, so reminders aren't set. Open Home and refresh the times.",
         "المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "The prayer times aren't saved on this device, so reminders aren't set. Open Home and refresh the times.",
         "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني." to "Couldn't download the adhan audio. Check your connection and try again.",
@@ -126,9 +127,9 @@ object LanesChrome {
         "اتحفظ ملفك واتحدّثت منشوراتك." to "Your profile was saved and your posts were updated.",
         "تعذر الحفظ" to "Couldn't save",
         "تعذر تأكيد البروفايل الحالي. مفيش تغيير اتحفظ." to "Couldn't confirm your current profile. Nothing was saved.",
-        "اكتب اسم عرض من 1 إلى 40 حرف." to "Write a display name of 1 to 40 characters.",
+        "اكتب الاسم اللي هيظهر للناس، من حرف لـ40 حرف. اسم واحد يكفي، ومش لازم الاسم الرسمي." to "Write a display name of 1 to 40 characters.",
         "اسم المستخدم لازم يكون بالطول المسموح، حروف أو أرقام." to "The username has to be the allowed length, in letters or numbers.",
-        "اسم المستخدم مستخدم بالفعل." to "That username is already taken.",
+        "الاسم ده متاخد بالفعل." to "That username is already taken.",
         "اسم المستخدم محجوز أو من الأسماء المحمية." to "That username is reserved or protected.",
         "تعذر تأكيد اسم المستخدم دلوقتي. مفيش تغيير اتحفظ، جرّب تاني." to "Couldn't confirm the username now. Nothing was saved; try again.",
         "الاسم أو اسم المستخدم فيه كلمات غير مسموحة." to "The name or username contains words that aren't allowed.",

@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
@@ -223,7 +225,7 @@ class RetryingBusHttp(
     override suspend fun get(url: String): BusHttpResponse? {
         var answer = inner.get(url)
         var attempt = 0
-        while (attempt < delaysMs.size && (answer == null || (answer.status !in 200..299 && answer.status != 401 && answer.status != 403))) {
+        while (attempt < delaysMs.size && (answer == null || (answer.status !in 200..299 && answer.status != 401 && answer.status != 403 && answer.status != 429))) {
             delay(delaysMs[attempt])
             attempt++
             answer = inner.get(url)
@@ -242,9 +244,65 @@ class BusApi(
     private val http: BusHttp = UrlConnectionBusHttp(),
     /** Station lists retry once the network drops: the whole picker depends on them. */
     private val placesHttp: BusHttp = RetryingBusHttp(http),
+    /**
+     * The clock the SuperJet rate limit reads. A seam only: the default is the Android uptime clock, and a JVM
+     * unit test passes a fixed one, because `android.os.SystemClock` is a throwing stub outside a device.
+     */
+    private val clock: () -> Long = { android.os.SystemClock.elapsedRealtime() },
 ) {
 
-    /** SuperJet + Blue Bus, through the same HTTP seam (see DistribusionApi.kt). */
+    private val superJetLock = Mutex()
+    private var lastSuperJetRequest: Long? = null
+    private var superJetBlocked = false
+
+    suspend fun readSuperJetPlaces(): BusPlacesResult {
+        val op = BusOperatorIds.SUPERJET
+        val url = SuperJetOwnEndpoints.CITIES
+        val at = Instant.now()
+        val response = placesHttp.get(url) ?: return BusPlacesResult.Failed(op, BusError.UpstreamUnreachable, at, url)
+        if (response.status in listOf(401, 403, 429)) return BusPlacesResult.Failed(op, BusError.Gated, at, url)
+        if (response.status !in 200..299) return BusPlacesResult.Failed(op, BusError.UpstreamUnreachable, at, url)
+        val cities = runCatching { SuperJetOwnNormalizers.parseCities(MiniJson.parse(response.body)) }.getOrNull().orEmpty()
+        val places = SuperJetOwnNormalizers.cityPlaces(cities) + SuperJetOwnNormalizers.stationPlaces(cities)
+        if (places.none { it.id.startsWith("sj-station:") }) return BusPlacesResult.Failed(op, BusError.UpstreamUnreadable, at, url)
+        return BusPlacesResult.Ok(op, places, emptyList(), at, url)
+    }
+
+    suspend fun readSuperJetTrips(from: BusPlace, to: BusPlace, date: java.time.LocalDate): BusTripsResult {
+        val op = BusOperatorIds.SUPERJET
+        val book = DistribusionEndpoints.SUPERJET_BOOKING_SITE
+        val f = from.id.takeIf { it.startsWith("sj-station:") }?.removePrefix("sj-station:")?.let { stationCodeOf(it) }.orEmpty()
+        val t = to.id.takeIf { it.startsWith("sj-station:") }?.removePrefix("sj-station:")?.let { stationCodeOf(it) }.orEmpty()
+        if (f.isEmpty() || t.isEmpty() || f == t) {
+            return BusTripsResult.Failed(op, BusError.BadRequest, Instant.now(), "", book)
+        }
+        val url = SuperJetOwnEndpoints.searchUrl(f, t, date)
+        return superJetLock.withLock {
+            if (superJetBlocked) return@withLock BusTripsResult.Failed(op, BusError.Gated, Instant.now(), url, book)
+            lastSuperJetRequest?.let { val wait = 5_000L - (clock() - it); if (wait > 0) delay(wait) }
+            lastSuperJetRequest = clock()
+            val at = Instant.now()
+            val response = http.get(url) ?: return@withLock BusTripsResult.Failed(op, BusError.UpstreamUnreachable, at, url, book)
+            if (response.status in listOf(401, 403, 429)) {
+                superJetBlocked = true // do not automatically retry after an explicit block
+                return@withLock BusTripsResult.Failed(op, BusError.Gated, at, url, book)
+            }
+            if (response.status !in 200..299) return@withLock BusTripsResult.Failed(op, BusError.UpstreamUnreachable, at, url, book)
+            val root = runCatching { asMap(MiniJson.parse(response.body)) }.getOrNull()
+            if (root == null || root["status"] != true || asList(root["data"]) == null) {
+                return@withLock BusTripsResult.Failed(op, BusError.UpstreamUnreadable, at, url, book)
+            }
+            // Counts belong to a station pair, not merely the coach id.
+            val trips = SuperJetOwnNormalizers.parseSearchTrips(root, date.toString(), from.name, to.name)
+                .map { it.copy(id = "${it.id}:$f:$t") }
+            if (asList(root["data"]).orEmpty().isNotEmpty() && trips.isEmpty()) {
+                return@withLock BusTripsResult.Failed(op, BusError.UpstreamUnreadable, at, url, book)
+            }
+            BusTripsResult.Ok(op, trips, at, url, book)
+        }
+    }
+
+    /** Blue Bus, through the same HTTP seam (see DistribusionApi.kt). */
     val distribusion: DistribusionApi = DistribusionApi(RetryingBusHttp(http))
 
     suspend fun readBusTrips(operator: String, from: String, to: String, dateIso: String): BusTripsResult {

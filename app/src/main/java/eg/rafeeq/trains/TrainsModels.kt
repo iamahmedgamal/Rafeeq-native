@@ -112,7 +112,15 @@ data class Train(
     val onSale: Boolean,
     val stops: List<TrainStop> = emptyList(),
     val source: SourceAttribution,
+    // Exact route/date total directly printed by ENR, when class breakdown is unavailable.
+    // Null is absence, not zero. A contradictory count/flag is never stored here.
+    val aggregateSeats: Int? = null,
+    val aggregateSoldOut: Boolean = false,
 )
+
+/** Per-journey UI and async state key, not just the schedule's train/departure pair. */
+internal fun trainRequestKey(train: Train): String =
+    trainJourneyKey(train.from.id, train.to.id, train.date.toString(), train.number, train.departIso)
 
 /** One stop of one train, with scheduled times. Times come from the ENR day timetable. */
 data class TrainStop(
@@ -141,11 +149,37 @@ data class DayBoard(
 
 // ── Seats ─────────────────────────────────────────────────────────────────────
 
+/** Cached booking rows may still tell us a timetable, never current prices or seats. */
+internal fun TrainsUiState.withCachedSchedule(): TrainsUiState {
+    if (this !is TrainsUiState.Failed) return this
+    val cached = cachedBoard ?: return this
+    val rows = (cached.onSale + cached.timetableOnly)
+        .distinctBy { it.number to it.departIso }
+        .map { it.copy(classes = emptyList(), totalSeats = 0, onSale = false, aggregateSeats = null, aggregateSoldOut = false) }
+    if (rows.isEmpty()) return this
+    return TrainsUiState.Live(
+        board = cached.copy(onSale = emptyList(), timetableOnly = rows, skippedUnreconciled = 0),
+        cachedNote = messageAr,
+    )
+}
+
+/** Compares the full departure instant, including day rollover; source times that cannot parse remain unknown. */
+internal fun trainHasDeparted(train: Train, now: Instant): Boolean =
+    runCatching { !java.time.OffsetDateTime.parse(train.departIso).toInstant().isAfter(now) }.getOrDefault(false)
+
 /** Result of one live seat check for one train / segment / date. */
 sealed interface SeatAvailability {
     data class Known(
         val classes: List<TrainClassAvailability>,
         val totalSeats: Int,
+        val readAt: Instant,
+        val source: SourceAttribution,
+    ) : SeatAvailability
+
+    /** An independent official route/date total, without a verified per-class breakdown. */
+    data class Aggregate(
+        val totalSeats: Int?,
+        val soldOut: Boolean,
         val readAt: Instant,
         val source: SourceAttribution,
     ) : SeatAvailability
@@ -231,8 +265,10 @@ fun Train.availabilityState(): AvailabilityState {
  */
 fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
     is SeatAvailability.Known ->
-        if (classes.all { it.availability() == ClassAvailability.SOLD_OUT }) AvailabilityState.SoldOut
-        else AvailabilityState.Available(classes)
+        if (classes.isNotEmpty() && classes.all { it.availability() == ClassAvailability.SOLD_OUT }) AvailabilityState.SoldOut
+        else if (classes.isNotEmpty()) AvailabilityState.Available(classes)
+        else AvailabilityState.Uncertain
+    is SeatAvailability.Aggregate -> if (soldOut) AvailabilityState.SoldOut else AvailabilityState.Uncertain
     else -> AvailabilityState.Uncertain
 }
 

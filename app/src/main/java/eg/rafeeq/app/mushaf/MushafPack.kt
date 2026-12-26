@@ -99,4 +99,48 @@ object MushafPackLogic {
     ): Boolean =
         !complete &&
             (downloading || effectiveCachedPages(snapshotCached, statePages, totalPages) < totalPages)
+    /** Local validation is the source of truth. Unknown and verified zero differ;
+     * no historical terminal or progress value may hide recovery or promise
+     * all 604 pages. During a run the progress block still renders separately. */
+    data class VerifiedCard(
+        val cachedPages: Int?,
+        val missingPages: Int?,
+        val showDownloadCard: Boolean,
+    )
+
+    fun verifiedCard(
+        diskCount: Int?,
+        downloading: Boolean,
+        totalPages: Int = MushafConfig.TOTAL_PAGES,
+    ): VerifiedCard {
+        val verified = diskCount?.coerceIn(0, totalPages)
+        return VerifiedCard(verified, verified?.let { totalPages - it },
+            downloading || verified == null || verified < totalPages)
+    }
+
+    /** The run that is in flight, as the card may speak about it: the pages it has delivered, out of its own total. */
+    data class RunProgress(val done: Int, val total: Int)
+
+    /**
+     * What the card's title may claim.
+     *
+     * While a run is in flight the disk count is the count from before it started, so naming a gap from it tells the
+     * person the whole Mushaf is missing while the bar says 138 of 604 arrived (main, 26 Dec, from a 495 frame:
+     * «المصحف ناقص 604 صفحة من 604» over «بيتحمّل 138 من 604»). A run in flight has no gap to name - it has a
+     * progress line, and it is the only thing the title is allowed to say nothing about.
+     */
+    sealed class CardHeading {
+        object Complete : CardHeading()
+        object Unknown : CardHeading()
+        object InFlight : CardHeading()
+        data class Gap(val missing: Int, val total: Int) : CardHeading()
+    }
+
+    fun cardHeading(card: VerifiedCard, run: RunProgress?): CardHeading = when {
+        run != null -> CardHeading.InFlight
+        card.missingPages == null -> CardHeading.Unknown
+        card.missingPages == 0 -> CardHeading.Complete
+        else -> CardHeading.Gap(card.missingPages, card.cachedPages?.plus(card.missingPages) ?: MushafConfig.TOTAL_PAGES)
+    }
+
 }

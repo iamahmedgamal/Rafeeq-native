@@ -55,7 +55,18 @@ class MushafReader(
         val activeAyahIndex: Int,
         val highlightsAvailable: Boolean,
         val cachedCount: Int,
-        val isPlaying: Boolean
+        val isPlaying: Boolean,
+        /**
+         * Bumped when the recitation could not continue into the next page by itself (Claude's review, item 11). The
+         * screen watches it and says so once; the manual presses report their own failure at the press instead.
+         */
+        val playFailureToken: Int = 0,
+        /**
+         * True when this page's ayah text could not be obtained (main, 25 Dec): the coordinate DB is on the device
+         * and a press can find the verse's place, but the hit cannot be turned into a verse. The press says so
+         * instead of swallowing it.
+         */
+        val metaFailed: Boolean = false
     )
 
     interface Listener {
@@ -70,8 +81,21 @@ class MushafReader(
     private var pageFile: File? = null
     private var format: MushafPageFormat? = null
     private var meta: MushafAyahinfo.PageMeta? = null
+    /** Set by the load thread once the page's text was tried and did not arrive; cleared on every page turn. */
+    private var metaFetchFailed: Boolean = false
     private var activeAyahIndex: Int = 0
-    private val listeners = mutableSetOf<Listener>()
+    private var playFailureToken: Int = 0
+    // An observer (including the very first Compose subscriber) must never open
+    // SQLite or walk 604 files. The actual reader/pack workers refresh these.
+    @Volatile private var diskHighlightsAvailable: Boolean = false
+    @Volatile private var diskCachedCount: Int = 0
+    // Serialize disk-count scans on IO workers, never on the UI thread.
+    private val diskCountLock = Any()
+    // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
+    // while the page-loading thread emits through the same set, and a mutableSetOf read during a write throws
+    // ConcurrentModificationException - a crash on the reader's busiest path. Copy-on-write makes the emit side read
+    // a stable snapshot, and adds/removes are rare enough that the copy costs nothing worth measuring.
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<Listener>()
 
     // Monotonic load generation: openPage runs on a worker thread, and a
     // slow load for page N must never land after the user already turned
@@ -126,7 +150,7 @@ class MushafReader(
 
     fun addListener(l: Listener) {
         listeners += l
-        l.onReaderChanged(snapshot())
+        l.onReaderChanged(safeSnapshot())
     }
 
     fun removeListener(l: Listener) {
@@ -140,14 +164,114 @@ class MushafReader(
         format = format,
         meta = meta,
         activeAyahIndex = activeAyahIndex,
-        highlightsAvailable = ayahinfo.isAvailable(),
-        cachedCount = cache.countCachedPages(),
-        isPlaying = playback.isPlaying
+        // A snapshot is a memory-only read, including on registration,
+        // playback callbacks and touch handlers. Catching IOException alone
+        // cannot prevent synchronous disk I/O from blocking the first frame.
+        highlightsAvailable = diskHighlightsAvailable,
+        cachedCount = diskCachedCount,
+        isPlaying = playback.isPlaying,
+        playFailureToken = playFailureToken,
+        metaFailed = metaFetchFailed
     )
 
+    // The initial subscriber and subsequent emissions use the same fallback.
+    private fun safeSnapshot(): ReaderState = runCatching {
+        snapshot()
+    }.getOrElse {
+        logW("snapshot failed on page $page: ${it.javaClass.simpleName}", it)
+        ReaderState(
+            page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
+            activeAyahIndex = activeAyahIndex, highlightsAvailable = diskHighlightsAvailable, cachedCount = diskCachedCount,
+            isPlaying = false, playFailureToken = playFailureToken, metaFailed = metaFetchFailed,
+        )
+    }
+
     private fun emit() {
-        val s = snapshot()
+        val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
+    }
+
+    /** Called only by the page/host IO workers, after READY has been emitted. */
+    private fun refreshHighlightsAvailability(generation: Int) {
+        if (generation != loadGeneration) return
+        val available = runCatching { ayahinfo.isAvailable() }.getOrDefault(false)
+        if (generation == loadGeneration && diskHighlightsAvailable != available) {
+            diskHighlightsAvailable = available
+            emit()
+        }
+    }
+
+    /**
+     * How many page files are on disk. This is a fact about the store, not about the page being opened (main,
+     * 25 Dec, from the review): it is not gated on [loadGeneration] - turning a page does not make a stored count
+     * wrong - and the worker calls it before the optional DB check and before the page's metadata fetch, so a slow
+     * or failing DB, or a metadata fetch that throws, can never leave the count at zero. Published only when it
+     * changes, never per emission.
+     */
+    private fun refreshCachedCount(): Int? {
+        var changed = false
+        val count = synchronized(diskCountLock) {
+            val value = try {
+                cache.countCachedPages()
+            } catch (e: Exception) {
+                logW("cached page count failed: " + e.javaClass.simpleName, e)
+                // Unknown is not zero. Keep the last known count intact.
+                return null
+            }
+            if (diskCachedCount != value) {
+                diskCachedCount = value
+                changed = true
+            }
+            value
+        }
+        // Publish after releasing the scan lock. No page generation check:
+        // this is the total cache property, not the loaded page's metadata.
+        if (changed) emit()
+        return count
+    }
+
+    /**
+     * A log line must never end a page load. android.util.Log is a stub in unit tests and throws there
+     * ("not mocked"), which killed this worker before the stored-page count could publish.
+     */
+    private fun logW(message: String, throwable: Throwable? = null) {
+        runCatching { android.util.Log.w("MushafReader", message, throwable) }
+    }
+
+    /** Warm the next page so a swipe paints from disk instead of waiting for a decode (Phase 1 L454). */
+    private fun warmNextPage(p: Int, probe: MushafPageSource.PngProbeResult) {
+        if (p >= MushafConfig.TOTAL_PAGES) return
+        Thread({
+            try {
+                // An already cached next page needs NO network probe either.
+                if (cache.cachedPage(p + 1) == null) {
+                    val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
+                        source.probePng()
+                    } else {
+                        probe
+                    }
+                    downloader.fetchPage(p + 1, warmProbe)
+                }
+            } catch (_: Exception) {
+            }
+        }, "MushafWarm-$p").start()
+    }
+
+    /** IO-only: refresh optional data without changing the page or saved reading position. */
+    fun refreshOptionalState(retryMeta: Boolean = false) {
+        val generation = loadGeneration
+        val currentPage = page
+        refreshCachedCount() // independent of optional DB/meta; IO worker only
+        refreshHighlightsAvailability(generation)
+        if (retryMeta && metaFetchFailed) {
+            val fetched = runCatching { fetchPageMeta(currentPage) }.getOrNull()
+            if (generation != loadGeneration) return
+            if (fetched != null) {
+                meta = fetched
+                metaFetchFailed = false
+            }
+        }
+        if (generation == loadGeneration) emit()
     }
 
     /**
@@ -162,6 +286,9 @@ class MushafReader(
      */
     fun openPage(newPage: Int, autoplay: Boolean = false, autoplaySession: Long = -1) {
         val p = newPage.coerceIn(1, MushafConfig.TOTAL_PAGES)
+        // Leaving a page the user was reading records it (main, 25 Dec). Not the page being opened: that one is
+        // only where they stopped once it is shown and they leave it or close the reader.
+        if (p != page) recordResume(page)
         // Leaving a page stops nothing by itself; the service keeps playing
         // only when the queue says so. But a plain page turn while the
         // reader is NOT playing must never start sound — autoplay is false
@@ -174,6 +301,7 @@ class MushafReader(
         // The previous page's ayahs must not sit under the new page number
         // while it loads (the early emit below would paint them there).
         meta = null
+        metaFetchFailed = false
         activeAyahIndex = 0
         emit()
         // The load below does blocking network I/O (PNG probe, page
@@ -186,46 +314,91 @@ class MushafReader(
             // A cached page needs no network probe: probing first put up to
             // seconds of «جارٍ تحميل الصفحة…» in front of a page already on
             // disk. The probe only matters for a page that must be fetched.
-            val probe = if (cache.cachedPage(p) != null) {
-                MushafPageSource.PngProbeResult.NotProbed
-            } else {
-                source.probePng()
+            val (probe, result) = try {
+                val pageProbe = if (cache.cachedPage(p) != null) {
+                    MushafPageSource.PngProbeResult.NotProbed
+                } else {
+                    source.probePng()
+                }
+                pageProbe to downloader.fetchPage(p, pageProbe)
+            } catch (e: Exception) {
+                logW("page $p load failed", e)
+                if (generation == loadGeneration) {
+                    pageFile = null
+                    format = null
+                    pageState = PageState.ERROR
+                    emit()
+                }
+                return@Thread
             }
-            val result = downloader.fetchPage(p, probe)
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 pageFile = result.file
                 format = result.format
                 pageState = PageState.READY
-                // Save the last-read page NOW, from local knowledge only
-                // (surah from the bundled start-page table). Before
-                // 2026-12-15 this waited for the network page-meta below,
-                // so turning pages offline never saved the position and
-                // reopening went back to the last online page. A page
-                // that failed to load is not saved — it was never read.
-                val previous = settings.readResume()
-                val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
-                    previous.surahNum
-                } else {
-                    MushafConfig.surahForPage(p)
-                }
-                settings.markRead(p, surah, "")
             } else {
-                pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
-                else PageState.ERROR
+                // This branch runs on the page worker. A failed scan must still
+                // emit a recoverable state and never block the UI thread.
+                val count = refreshCachedCount()
+                if (generation != loadGeneration) return@Thread
+                // Only a successful scan proving zero means there are no pages.
+                pageState = if (count == 0) PageState.OFFLINE_EMPTY else PageState.ERROR
             }
-            // Paint the page NOW. The ayah meta below is a separate network
-            // fetch; waiting for it kept the loading line on screen long
-            // after the page file itself was ready (Ahmed's video).
+            // Paint the page NOW, before any optional store work (main, 25 Dec). The ayah meta below is a separate
+            // network fetch; waiting for it kept the loading line on screen long after the page file itself was
+            // ready (Ahmed's video). The same rule now covers the position write: a page that decoded is drawn
+            // first, and a store that throws can no longer stop the state from arriving.
             emit()
-            val fetchedMeta = try {
-                fetchPageMeta(p)
-            } catch (_: Exception) {
-                null
+            // Count and warm BEFORE anything optional (main, 25 Dec, from the review): the stored-page count is a
+            // fact about the store and the next page is a disk read, so neither may sit behind a DB check that can
+            // block or a metadata fetch that can throw. With them last, a partial pack showed 0 pages and the
+            // reader said «تعذّر تحميل الصفحة» instead of «المصحف ناقص».
+            if (result.file != null) refreshCachedCount() // failure branch already scanned once
+            if (generation != loadGeneration) return@Thread
+            warmNextPage(p, probe)
+            // A real cached page is READY before optional DB verification.
+            // No network probe or directory scan is needed to paint it.
+            refreshHighlightsAvailability(generation)
+            if (generation != loadGeneration) return@Thread
+            if (result.file != null) {
+                // A page that loaded is not by itself where the user stopped (main, 25 Dec): writing the resume on
+                // every load made any open - a browse from page 1, a jump through the index - the new resume point.
+                // The resume belongs to the page the reader LEAVES, so a load only seeds it when there is none yet
+                // (first ever open, fresh install). Turning and closing write it; see recordResume().
+                runCatching {
+                    if (settings.readResume() == null) {
+                        settings.markRead(p, MushafConfig.surahForPage(p), "")
+                    }
+                }.onFailure {
+                    logW(
+                        "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
+                        it,
+                    )
+                }
+            }
+            // Two attempts, each failure logged with its reason (main, 25 Dec): one failed read used to leave the
+            // page with no ayah text for as long as it stayed open, and every long press on it answered with
+            // nothing and no line anywhere saying why.
+            var fetchedMeta: MushafAyahinfo.PageMeta? = null
+            for (attempt in 1..2) {
+                fetchedMeta = try {
+                    fetchPageMeta(p)
+                } catch (e: Exception) {
+                    logW("page $p meta attempt $attempt threw ${e.javaClass.simpleName}", e)
+                    null
+                }
+                if (fetchedMeta != null) break
             }
             if (generation != loadGeneration) return@Thread
             meta = fetchedMeta
-            meta?.let {
+            metaFetchFailed = fetchedMeta == null
+            if (fetchedMeta == null) {
+                logW("page $p: no ayah text after 2 attempts - a press can find the verse but cannot name it")
+            }
+            // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
+            // after the failure branch too, so a page whose file never arrived still saved itself as the last
+            // read whenever its ayah meta came back - the opposite of what the comment above promises.
+            runCatching { meta?.takeIf { pageState == PageState.READY }?.let {
                 // Restore the saved ayah on this page (offline reopen
                 // included: the position came from the local store, only
                 // the ayah list needed the network). Then re-save with
@@ -240,30 +413,20 @@ class MushafReader(
                 }
                 val savedAyahEntry = it.ayahs.getOrNull(activeAyahIndex)
                     ?.takeIf { a -> savedAyah > 0 && a.numberInSurah == savedAyah }
-                settings.markRead(
-                    p,
-                    savedAyahEntry?.sura ?: it.firstSurah,
-                    savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
-                    savedAyah
-                )
+                // Same rule as above: the ayah list arriving is not the user stopping here. It seeds a resume only
+                // when the store has none; otherwise the position is written when the page is left.
+                if (settings.readResume() == null) {
+                    settings.markRead(
+                        p,
+                        savedAyahEntry?.sura ?: it.firstSurah,
+                        savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
+                        savedAyah
+                    )
+                }
+            } }.onFailure {
+                logW("page $p: could not update read metadata", it)
             }
             emit()
-            // Warm the next page so swiping feels instant (Phase 1 L454).
-            if (p < MushafConfig.TOTAL_PAGES) {
-                Thread {
-                    try {
-                        // The probe was skipped for a cached page; the
-                        // background warm-up is where it can afford to run.
-                        val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
-                            source.probePng()
-                        } else {
-                            probe
-                        }
-                        downloader.fetchPage(p + 1, warmProbe)
-                    } catch (_: Exception) {
-                    }
-                }.start()
-            }
             if (autoplay) {
                 // Only reachable from the playing-queue path: start the new
                 // page's first ayah because the queue ran out, not because the
@@ -271,7 +434,14 @@ class MushafReader(
                 // turn "open page" into "start audio" by accident — and only
                 // while the session that asked for the advance is still
                 // current: a stop pressed while this page was loading wins.
-                if (autoplaySession < 0 || playback.session == autoplaySession) playAyahAt(0)
+                if (autoplaySession < 0 || playback.session == autoplaySession) {
+                    // A page with no audio for the chosen reciter used to end the recitation in silence with the
+                    // button still reading «إيقاف» (Claude's review, item 11). The screen says it once.
+                    if (!playAyahAt(0)) {
+                        playFailureToken++
+                        emit()
+                    }
+                }
             }
         }.start()
     }
@@ -297,14 +467,18 @@ class MushafReader(
      * row («استمع من هنا»), the tafsir sheet («استمع للآية»), the control
      * strip, and the tap-to-seek path while playing. This is the ONLY entry
      * point that starts sound from the reader.
+     *
+     * Returns whether sound actually started (Claude's review, item 3): it used to return nothing, so a page
+     * whose meta never loaded, an index outside the page, or a reciter with no ayah files were all a silent
+     * press on a live button. The caller turns a false into a sentence; nothing else about the path changes.
      */
-    fun playAyahAt(index: Int) {
-        val ayahs = meta?.ayahs ?: return
-        if (index !in ayahs.indices) return
+    fun playAyahAt(index: Int): Boolean {
+        val ayahs = meta?.ayahs ?: return false
+        if (index !in ayahs.indices) return false
         activeAyahIndex = index
         val ayah = ayahs[index]
         settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
-        playback.playFromAyah(
+        val started = playback.playFromAyah(
             // Read fresh from the store on every play: the reciter select
             // lives in the Mushaf section and may have changed after this
             // reader was built (2026-12-15 — it previously never reached
@@ -315,6 +489,7 @@ class MushafReader(
             startIndex = index
         )
         emit()
+        return started
     }
 
     /**
@@ -325,9 +500,22 @@ class MushafReader(
      * ayah — the screen decides what a hit means (move the selection,
      * seek while playing, nothing).
      */
-    fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
-        if (!ayahinfo.isAvailable()) return null
-        val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null
+    /**
+     * Make that ayah the active one, without starting sound (Claude's review, item 9). Long-pressing a row in the ayah
+     * list selected it but left the active ayah where it was, so the play and tafsir buttons - and the wash on the row -
+     * still pointed at the previous verse. The tap hit-test has always moved it; the list did not.
+     */
+    fun selectAyah(index: Int) {
+        val ayahs = meta?.ayahs ?: return
+        if (index !in ayahs.indices) return
+        activeAyahIndex = index
+        emit()
+    }
+
+    fun tapImageAt(xPx: Float, yPx: Float, expectedPage: Int = page): MushafAyahinfo.AyahHit? {
+        if (page != expectedPage || !ayahinfo.isAvailable()) return null
+        val hit = ayahinfo.hitTest(expectedPage, xPx, yPx) ?: return null
+        if (page != expectedPage) return null
         val idx = meta?.ayahs?.indexOfFirst {
             it.sura == hit.sura && it.numberInSurah == hit.ayah
         } ?: -1
@@ -335,7 +523,9 @@ class MushafReader(
             activeAyahIndex = idx
             val ayah = meta?.ayahs?.getOrNull(idx)
             if (ayah != null) {
-                settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
+                // A storage failure must not swallow a successful verse selection.
+                runCatching { settings.markRead(expectedPage, ayah.sura, ayah.surahNameAr, ayah.numberInSurah) }
+                    .onFailure { logW("could not save selected ayah", it) }
             }
         }
         emit()
@@ -343,9 +533,7 @@ class MushafReader(
     }
 
     /** "Play from the start of this page" — the explicit image-view button. */
-    fun playFromPageStart() {
-        playAyahAt(0)
-    }
+    fun playFromPageStart(): Boolean = playAyahAt(0)
 
     /**
      * The reader's single play/stop toggle (same button, same call).
@@ -357,19 +545,49 @@ class MushafReader(
      * message. The toggle now starts the page when there is nothing to toggle, which is what the button says it
      * does. Stopping, pausing and resuming are unchanged.
      */
-    fun togglePlayback() {
+    /** True when the action was handled; a successful stop is not a start failure. */
+    fun togglePlayback(): Boolean {
         if (playback.state == MushafPlaybackController.State.IDLE) {
-            // playAyahAt is the one entry point that starts sound; it reads the reciter fresh from the store.
-            playAyahAt(activeAyahIndex.coerceAtLeast(0))
-        } else {
-            playback.toggle()
+            // playAyahAt reports immediate failure (missing ayah data/audio, etc.).
+            return playAyahAt(activeAyahIndex.coerceAtLeast(0))
         }
+        playback.toggle()
         emit()
+        return true
     }
 
     fun stopPlayback() {
         playback.stop()
         emit()
+    }
+
+    /**
+     * The reader is closing: the page on screen is where the user stopped (main, 25 Dec). Called from the host's
+     * dispose; a page that never loaded is not recorded.
+     */
+    fun recordResumeOnClose() = recordResume(page)
+
+    /**
+     * Writes the resume for a page the user actually leaves, keeping the surah it already carried. The ayah the
+     * user was on is written by playback and by playAyahAt, so a page turn keeps a page-level position and does
+     * not carry another page's ayah.
+     */
+    private fun recordResume(p: Int) {
+        if (p <= 0 || p != page || pageState != PageState.READY) return
+        runCatching {
+            val previous = settings.readResume()
+            val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
+                previous.surahNum
+            } else {
+                MushafConfig.surahForPage(p)
+            }
+            settings.markRead(p, surah, "")
+        }.onFailure {
+            logW(
+                "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
+                it,
+            )
+        }
     }
 
     /**
@@ -383,7 +601,7 @@ class MushafReader(
             settings.reciterId = value
         }
 
-    /** Highlights for the current page, for the highlight overlay. */
-    fun highlightsForPage(): List<MushafAyahinfo.AyahHighlight> =
-        if (ayahinfo.isAvailable()) ayahinfo.highlightsForPage(page) else emptyList()
+    /** Highlights of the requested page; callers bind the result to that same page. */
+    fun highlightsForPage(expectedPage: Int = page): List<MushafAyahinfo.AyahHighlight> =
+        if (ayahinfo.isAvailable()) ayahinfo.highlightsForPage(expectedPage) else emptyList()
 }

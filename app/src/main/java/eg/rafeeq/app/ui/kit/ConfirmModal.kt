@@ -49,11 +49,11 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
             val confirmFill = when { busy -> (if (danger) p.dangerFill else p.brand).copy(alpha = .6f); !confirmEnabled -> (if (danger) p.dangerFill else p.brand).copy(alpha = .38f); danger -> p.dangerFill; else -> p.brand }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).background(confirmFill).heightIn(min = 48.dp)
-                    .semantics { role = Role.Button; if (busy) stateDescription = UiKitChrome.tr("جاري التنفيذ…") }
+                    .semantics { role = Role.Button; if (busy) stateDescription = UiKitChrome.tr("جارٍ التنفيذ…") }
                     .clickable(enabled = !busy && confirmEnabled, onClick = onConfirm).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (busy) RfSpinner(size = 14, color = Color.White, stroke = 2)
-                        Text(if (busy) UiKitChrome.tr("جاري التنفيذ…") else confirmText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(if (busy) UiKitChrome.tr("جارٍ التنفيذ…") else confirmText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.surfaceMuted).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable(enabled = !busy, onClick = onCancel).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(cancelText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.hairlineSoft else p.inkMuted) }

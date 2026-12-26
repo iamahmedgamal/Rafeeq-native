@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,6 +68,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.transit.DateFormat
+import eg.rafeeq.app.transit.bus.BusDepartureIndex
 import eg.rafeeq.app.transit.bus.BusBoardState
 import eg.rafeeq.app.transit.bus.BusOperatorDescriptor
 import eg.rafeeq.app.transit.bus.BusOperatorIds
@@ -86,6 +85,8 @@ import eg.rafeeq.app.transit.bus.availability
 import eg.rafeeq.app.transit.bus.busPlaceLabel
 import eg.rafeeq.app.transit.bus.buildGovernorateIndex
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
+import eg.rafeeq.app.transit.bus.busTripConfirmedAvailable
+import eg.rafeeq.app.transit.bus.searchBusPickerPlaces
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.RfButton
@@ -188,11 +189,13 @@ internal fun openPlaceDirections(
 /** Drawn swap glyph (two vertical arrows) — same glyph as trains, no text-as-icon. */
 
 @Composable
-private fun BusMuted(text: String) {
+private fun BusMuted(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     Text(
         text,
+        modifier = modifier,
         fontSize = RafeeqType.caption,
+        fontWeight = FontWeight.Bold,
         color = p.mutedText,
         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
     )
@@ -237,8 +240,16 @@ fun BusBoardScreen(vm: BusViewModel) {
     // Departure-time filter (minutes-of-day, wall clock); -1 = any time.
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
+    var availableOnly by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
+
+    // The band names the company the board is showing, not a phrase. «سوبر جيت والشركات» meant nothing to
+    // Ahmed (his video, 25 Dec: «يعني ايه سوبر جيت والشركات؟»); with no filter the honest name is «كل الشركات»,
+    // which is exactly what the list below is.
+    val selectedCompanyAr = operatorFilter
+        ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
+        ?: TransitServicesChrome.tr("كل الشركات")
 
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
@@ -257,7 +268,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     // repeated what the card below it already says.
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
-                            TransitServicesChrome.tr("سوبر جيت والشركات"),
+                            selectedCompanyAr,
                             color = p.paper,
                             fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title,
@@ -269,19 +280,15 @@ fun BusBoardScreen(vm: BusViewModel) {
                 // «إلى» and «اعرض الرحلات» below the fold, so the screen had to be scrolled before it could
                 // be used. The current choice stays visible on one line; the full row opens on tap and folds
                 // again after a pick. «الكل» is still the default and still first in the opened row.
-                // Opened, the companies are the work line's ONE-ROW strip (Mewiz, 2026-12-15): a horizontal
-                // LazyRow keeps every company one swipe away instead of wrapping the card to three rows.
+                // Opened, the companies wrap so every option is visible without a hidden horizontal gesture.
                 var companiesOpen by rememberSaveable { mutableStateOf(false) }
-                val selectedCompanyAr = operatorFilter
-                    ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
-                    ?: TransitServicesChrome.tr("كل الشركات")
                 // ONE selector element (screenshot review 2026-12-17): a
                 // selected chip plus a «تغيير الشركة» text button were two
                 // controls for one filter, and neither said which opens the
                 // list. Now one 48dp field naming the filter and its value,
                 // with a chevron; the company row opens under it.
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(p.actionSoft)
                         .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .clickable { companiesOpen = !companiesOpen }
@@ -309,15 +316,17 @@ fun BusBoardScreen(vm: BusViewModel) {
                     )
                 }
                 if (companiesOpen) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                        item {
-                            RfChip(
-                                text = TransitServicesChrome.tr("الكل"),
-                                selected = operatorFilter == null,
-                                onClick = { vm.selectOperatorFilter(null); companiesOpen = false },
-                            )
-                        }
-                        items(vm.operators, key = { it.id }) { op ->
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                    ) {
+                        RfChip(
+                            text = TransitServicesChrome.tr("الكل"),
+                            selected = operatorFilter == null,
+                            onClick = { vm.selectOperatorFilter(null); companiesOpen = false },
+                        )
+                        vm.operators.forEach { op ->
                             RfChip(
                                 text = TransitServicesChrome.tr(op.nameAr),
                                 selected = operatorFilter == op.id,
@@ -366,7 +375,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("من"),
                                 place = from,
-                                options = vm.placeOptions(ps.places, departure = true),
+                                options = vm.pickerOptions(ps.places),
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
                                 onDirections = from?.let { f -> { val coords = f.coordinates(); openPlaceDirections(context, f.displayName, coords?.first, coords?.second) } },
@@ -380,7 +389,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("إلى"),
                                 place = to,
-                                options = vm.placeOptions(ps.places, departure = false),
+                                options = vm.pickerOptions(ps.places),
                                 vm = vm,
                                 onPick = { vm.selectTo(it) },
                                 onDirections = to?.let { t -> { val coords = t.coordinates(); openPlaceDirections(context, t.displayName, coords?.first, coords?.second) } },
@@ -401,7 +410,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // fields and the trains row follow.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showDatePicker = true }
@@ -419,7 +428,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showTimePicker = true }
@@ -450,13 +459,17 @@ fun BusBoardScreen(vm: BusViewModel) {
                             Box(
                                 Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                                     .background(if (canSearch) p.brand else if (LocalIsDark.current) p.night2 else p.paper)
-                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
+                                    // Dimmer while disabled (Gemini's 48-shot review, item 12): the paper fill and a
+                                    // full-strength hairline read as a live button in the light theme, so the edge and
+                                    // the label both step back. Nothing moves and nothing changes size - the button is
+                                    // still where it will be when it turns on.
+                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine.copy(alpha = .55f), RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
                                     .clickable(enabled = canSearch) { vm.loadBoard() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     TransitServicesChrome.tr("اعرض الرحلات"),
-                                    color = if (canSearch) Color.White else p.mutedText,
+                                    color = if (canSearch) Color.White else p.mutedText.copy(alpha = .65f),
                                     fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -482,8 +495,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                         )
                     }
                 }
+                RfChip(TransitServicesChrome.tr("المتاح بس"), selected = availableOnly) { availableOnly = !availableOnly }
                 b.groups.forEach { group ->
-                    BusOperatorGroupSection(group, afterMinutes, vm)
+                    BusOperatorGroupSection(group, afterMinutes, vm, availableOnly)
                 }
                 // Live-seats boards per operator, under the trip results.
                 // Each engine fails alone; section hides itself without
@@ -494,21 +508,16 @@ fun BusBoardScreen(vm: BusViewModel) {
                     val goBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.goBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — جو باص"), goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com", loadingAr = TransitServicesChrome.tr("بندوّر على رحلات في محطات الشركة جوه المدينة…"))
+                    if ((operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) && b.groups.none { it.operatorId == BusOperatorIds.GOBUS && it.state is BusBoardState.Live }) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — جو باص"), goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com", loadingAr = TransitServicesChrome.tr("بندوّر على رحلات في محطات الشركة جوه المدينة…"), availableOnly = availableOnly)
                     val highJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.HIGHJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — هاي جيت"), highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://new.highjet-eg.com")
-                    // سوبر جيت: المشغّل الحيّ التالت. نداءاته لكل زوج محطات، فالبطاقة بتجمّع الرحلة الواحدة
-                    // اللي بتظهر من أكتر من محطة صعود تحت معاد واحد ومحطات الصعود كقائمة.
-                    val superJet = remember(fromPlace.displayName, toPlace.displayName) {
-                        BusLiveWiring.superJetEngine({ fromPlace.displayName }, { toPlace.displayName })
-                    }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.SUPERJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سوبر جيت"), superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://superjet.com.eg")
+                    if ((operatorFilter == null || operatorFilter == BusOperatorIds.HIGHJET) && b.groups.none { it.operatorId == BusOperatorIds.HIGHJET && it.state is BusBoardState.Live }) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — هاي جيت"), highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://new.highjet-eg.com", availableOnly = availableOnly)
+                    // SuperJet's primary board now uses the verified station API, so do not query it twice.
                     val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.WHITEBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — وايت باص"), whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://whitebusegypt.com")
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.WHITEBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — وايت باص"), whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://whitebusegypt.com", availableOnly = availableOnly)
                 }
                 // Handoff companies are part of «الكل»: their honest
                 // cards sit under the live results, never hidden.
@@ -606,26 +615,26 @@ private fun BusPlacePickerRow(
         buildGovernorateIndex(options, governorateTables.cityTable, governorateTables.highJetStops)
     }
     var governorate by rememberSaveable { mutableStateOf<String?>(null) }
-    val inGovernorate = remember(governorateIndex, governorate) {
-        governorate?.let { chosen ->
-            governorateIndex.citiesOf(chosen).flatMap { it.placeKeys }.toSet()
-        }
+    val matches = remember(query, options, governorateIndex, governorate) {
+        searchBusPickerPlaces(options, governorateIndex, query, governorate)
     }
-    val unlinkedKeys = remember(governorateIndex) { governorateIndex.unlinked.flatMap { it.placeKeys }.toSet() }
-    val matches = remember(query, options, inGovernorate) {
-        val searched = if (query.isBlank()) options
-        else {
-            val normalized = normaliseBusPlaceName(query)
-            val exact = options.filter { it.key == normalized }
-            val contains = options.filter { option ->
-                option.key.contains(normalized) ||
-                    (option.nameEn?.lowercase()?.contains(query.trim().lowercase()) == true)
+    val shown = matches
+    // «اعرض الكل أو قايمة كاملة بمجموعات محافظة» (Ahmed, 25 Dec, on build 488): the list was capped to a 224dp
+    // window with its own scroll inside the screen's scroll, so a Super Jet city showed the first few rows and the
+    // rest sat behind a scroll nobody could see. The whole list is drawn now, grouped by governorate, and the page
+    // itself scrolls.
+    val keyToGovernorate = remember(governorateIndex) {
+        buildMap<String, String> {
+            governorateIndex.governorates.forEach { group ->
+                group.cities.forEach { city -> city.placeKeys.forEach { key -> put(key, group.governorate) } }
             }
-            (exact + contains).distinctBy { it.key }
         }
-        if (inGovernorate == null) searched else searched.filter { it.key in inGovernorate }
     }
-    val shown = matches.take(8)
+    val groupedShown = remember(shown, governorate, keyToGovernorate) {
+        if (governorate != null) listOf(governorate to shown)
+        else shown.groupBy { keyToGovernorate[it.key] }.toList()
+            .sortedWith(compareBy({ it.first == null }, { it.first ?: "" }))
+    }
     // The field is inside the screen's scrolling column, so an opened list is laid out BELOW the field and, for
     // «إلى» (which sits ~216px lower than «من»), entirely under the fold: the log showed options=66, shown=8 and
     // the screen showed nothing at all. Asking the scroll container to bring the picker into view when it opens
@@ -640,7 +649,7 @@ private fun BusPlacePickerRow(
         // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+            Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -675,7 +684,7 @@ private fun BusPlacePickerRow(
             // Same line as the field (the 16 Dec review kept it off its own row), but its own 48dp target with
             // its own edge, so it reads and behaves as a button beside the field, never as part of it.
             Box(
-                Modifier.padding(start = RafeeqSpacing.xs).height(48.dp).widthIn(min = 48.dp)
+                Modifier.padding(start = RafeeqSpacing.xs).heightIn(min = 48.dp).widthIn(min = 48.dp)
                     .clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
                     .padding(horizontal = RafeeqSpacing.sm),
@@ -692,6 +701,12 @@ private fun BusPlacePickerRow(
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة أو المدينة..."), fontSize = RafeeqType.body) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 // Every governorate the operator lists reach, then «كل المحافظات» to clear the filter. It wraps
                 // instead of scrolling sideways: a strip that runs off the frame cuts a governorate in half at
                 // 320dp (main, 19 Dec — the allowance it carried for one build is gone with it).
@@ -705,31 +720,25 @@ private fun BusPlacePickerRow(
                         RfChip(group.governorate, selected = governorate == group.governorate) { governorate = group.governorate }
                     }
                 }
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة أو المدينة..."), fontSize = RafeeqType.body) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
-                // The rows live in a capped, self-scrolling list. They used to grow the page instead, so on a
-                // 390dp screen the «إلى» field — which sits ~216px lower than «من» — opened with its first row
-                // exactly at the fold: a search box, no stations, and nothing to tap (runner, 2026-12-16). The
-                // cap keeps the field, its rows and the date row on one screen at any font size.
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 224.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                var unlinkedHeaderDrawn = false
-                shown.forEach { candidate ->
+                // Every matching place is drawn, grouped by governorate, and the page scrolls (Ahmed, 25 Dec, on
+                // build 488): the list used to sit in a 224dp window with its own scroll, so a company with 66
+                // places showed the first few and the rest sat behind a scroll nobody could see.
+                // The card ends under the field when the list has nothing to draw yet, leaving the scaffold's
+                // background as a bare strip between the field and the keyboard (Ahmed's frame at 3.8s, 25 Dec:
+                // ~110px of nothing). The results area keeps a floor of its own height, so the card reaches
+                // toward the keyboard whether or not there are rows in it.
+                Column(Modifier.fillMaxWidth().heightIn(min = 220.dp)) {
+                groupedShown.forEach { (governorateName, groupPlaces) ->
+                    // One header per governorate, so a long list reads as places grouped the way the picker asks
+                    // for them; places no source links to a governorate keep their own honest header.
+                    BusMuted(
+                        governorateName ?: TransitServicesChrome.tr("أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية."),
+                        modifier = Modifier.padding(top = RafeeqSpacing.sm, bottom = RafeeqSpacing.xs),
+                    )
+                    groupPlaces.forEach { candidate ->
                     // A company's own station is a detail of its city, not a rival row: indented, with the
                     // city named on its caption line. Cities keep the full-width, unindented row.
                     val station = !candidate.isCity
-                    if (!unlinkedHeaderDrawn && governorate == null && candidate.key in unlinkedKeys) {
-                        unlinkedHeaderDrawn = true
-                        BusMuted(TransitServicesChrome.tr("أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية."))
-                    }
                     Column(
                         Modifier.fillMaxWidth()
                             .then(if (station) Modifier.padding(start = RafeeqSpacing.lg) else Modifier)
@@ -751,6 +760,7 @@ private fun BusPlacePickerRow(
                                     .joinToString(" · ") { vm.operatorNameAr(it) },
                         )
                     }
+                    }
                 }
                 }
                 if (matches.isEmpty()) {
@@ -758,8 +768,8 @@ private fun BusPlacePickerRow(
                         TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."),
                         TransitServicesChrome.tr("جرّب اسم مدينة أو جزء من الاسم."),
                     )
-                } else if (matches.size > shown.size) {
-                    BusMuted(TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))))
+                } else {
+                    Unit
                 }
             }
         }
@@ -773,6 +783,7 @@ private fun BusOperatorGroupSection(
     group: BusViewModel.OperatorGroup,
     afterMinutes: Int?,
     vm: BusViewModel,
+    availableOnly: Boolean,
 ) {
     val uri = LocalUriHandler.current
     // Fusion gap between the company title and its trip tickets.
@@ -797,9 +808,21 @@ private fun BusOperatorGroupSection(
                     // two-trip route: the board says how many there are, the departure order is the list's order
                     // (sortBusTrips upstream), and one row of hour chips reaches any of them without scrolling
                     // past every card. A short route draws no chips at all.
-                    val byTime = filterBusTripsByDepartAfter(state.trips, afterMinutes)
+                    var filterNow by remember(state.readAt) { mutableStateOf(Instant.now()) }
+                    LaunchedEffect(state.readAt) {
+                        val wait = java.time.Duration.between(Instant.now(), state.readAt.plusSeconds(120)).toMillis()
+                        if (wait > 0) kotlinx.coroutines.delay(wait)
+                        filterNow = Instant.now()
+                    }
+                    val available = if (availableOnly) state.trips.filter { busTripConfirmedAvailable(it, state.readAt, filterNow) } else state.trips
+                    val byTime = filterBusTripsByDepartAfter(available, afterMinutes)
+                    if (state.partial) BusAmber(TransitServicesChrome.tr("مش كل المحطات اتسألت — يمكن فيه رحلات ناقصة."))
                     val hours = busDepartureHours(byTime)
-                    var hour by rememberSaveable { mutableStateOf<Int?>(null) }
+                    var requestedHour by rememberSaveable(group.operatorId) { mutableStateOf<Int?>(null) }
+                    val hour = BusDepartureIndex.visibleHour(requestedHour, hours)
+                    LaunchedEffect(requestedHour, hour) {
+                        if (requestedHour != hour) requestedHour = hour
+                    }
                     val shown = hour?.let { h -> byTime.filter { busDepartMinutesOfDay(it.departAt)?.div(60) == h } } ?: byTime
                     when {
                         state.trips.isEmpty() -> RfCard {
@@ -807,11 +830,11 @@ private fun BusOperatorGroupSection(
                                 // The kit's empty state carries the sentence; the company link stays the action
                                 // under it, because that is the only way forward from an empty board.
                                 eg.rafeeq.app.ui.kit.EmptyState(
-                                    TransitServicesChrome.tr("مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف."),
+                                    TransitServicesChrome.tr("الشركة مش ناشرة رحلة على الخط ده."),
                                 )
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -821,7 +844,9 @@ private fun BusOperatorGroupSection(
                             // departure after 00:00 — try an earlier time or clear the filter", which named
                             // a filter that was not set.
                             BusMuted(
-                                if (afterMinutes != null) {
+                                if (availableOnly) {
+                                    TransitServicesChrome.tr("مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة.")
+                                } else if (afterMinutes != null) {
                                     TransitServicesChrome.tr("مفيش قيام بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
                                         TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر.")
                                 } else {
@@ -838,10 +863,10 @@ private fun BusOperatorGroupSection(
                                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                                     verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                                 ) {
-                                    TChip(TransitServicesChrome.tr("كل الساعات"), hour == null) { hour = null }
+                                    TChip(TransitServicesChrome.tr("كل الساعات"), hour == null) { requestedHour = null }
                                     hours.forEach { h ->
-                                        TChip(TransitServicesChrome.tr("{hour} · {n}", mapOf("hour" to ltr("${h.hour}"), "n" to ltr("${h.count}"))), hour == h.hour) {
-                                            hour = if (hour == h.hour) null else h.hour
+                                        TChip(BusDepartureIndex.hourLabel(h.hour), hour == h.hour) {
+                                            requestedHour = if (hour == h.hour) null else h.hour
                                         }
                                     }
                                 }
@@ -855,19 +880,19 @@ private fun BusOperatorGroupSection(
                             // The trips are part of the screen's own scroll (design decision, Muse 2026-12-16):
                             // the screen scrolls as one page, so no inner scroller here. With 11 GoBus trips the
                             // 23:00 card is simply further down the same scroll.
-                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
+                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm, state.readAt) }
                         }
                     }
                 }
                 is BusBoardState.Snapshot -> {
                     RfCard {
                         BusAmber(
-                            TransitServicesChrome.tr("الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم ") +
+                            TransitServicesChrome.tr("الموقع ما ردّش، فدي أسعار محفوظة مش رحلات حية: أسعار يوم ") +
                                 DateFormat.dmy(state.travelDate) +
                                 TransitServicesChrome.tr(". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة."),
                         )
                     }
-                    filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
+                    if (!availableOnly) filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
                         LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm)
                     }
                 }
@@ -880,7 +905,7 @@ private fun BusOperatorGroupSection(
                             if (state.bookUrl.isNotEmpty()) {
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                 )
                             }
                         }
@@ -908,7 +933,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val booking = descriptor.bookingUrl ?: descriptor.siteUrl
                 if (!booking.isNullOrEmpty()) {
-                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { uri.openUri(booking) })
+                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { runCatching { uri.openUri(booking) } })
                 }
                 descriptor.dialNumber?.let { number ->
                     RfButtonSecondary(
@@ -939,7 +964,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel) {
+private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel, readAt: Instant? = null) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -949,6 +974,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     /** A seat that changed between opening the map and confirming it; null when nothing is wrong. */
     var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
+    var now by remember(readAt) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(readAt) {
+        val expiry = readAt?.plusSeconds(120) ?: return@LaunchedEffect
+        val wait = java.time.Duration.between(Instant.now(), expiry).toMillis()
+        if (wait > 0) kotlinx.coroutines.delay(wait)
+        now = Instant.now()
+    }
+    val fresh = readAt != null && !readAt.isAfter(now) && now.isBefore(readAt.plusSeconds(120))
     eg.rafeeq.app.ui.kit.RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // FlowRow: two 28sp times + «اليوم التالي» + the company pill
@@ -969,10 +1002,18 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                             fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
                         )
                         Text(routeArrow(), fontSize = RafeeqType.heading, color = p.mutedText)
-                        Text(
-                            trip.arriveHhMm() ?: TransitServicesChrome.tr("؟"),
-                            fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
-                        )
+                        // A bare «؟» where a clock should be is not a missing value, it is a puzzle (Ahmed's
+                        // video, 25 Dec: «10:15 ؟»). An unpublished arrival says so in words.
+                        val arrival = trip.arriveHhMm()
+                        if (arrival != null) {
+                            Text(arrival, fontSize = RafeeqType.display, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text(
+                                TransitServicesChrome.tr("وقت الوصول مش منشور"),
+                                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                fontWeight = FontWeight.Bold, color = p.mutedText,
+                            )
+                        }
                         if (trip.arrivesNextDay()) BusMuted(TransitServicesChrome.tr("(اليوم التالي)"))
                     }
                 } else {
@@ -1006,7 +1047,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
-                BusClassNames.display(trip.operator, trip.className)?.let { BusPill(it) }
+                BusClassNames.display(trip.operator, trip.className)?.let { BusPill(BusDepartureIndex.isolateLatinLabel(it)) }
                 trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} {mins}", mapOf("minutes" to (it), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(it))))) }
             }
             // Price with the seat chip beside it (Muse, 2026-12-18):
@@ -1019,7 +1060,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
             ) {
                 when {
                     isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
-                    trip.fareEgp != null -> Text(
+                    trip.fareEgp != null && (fresh || isSnapshot) -> Text(
                         TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                     )
@@ -1033,16 +1074,23 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     BusAvailability.SoldOut -> 0
                     is BusAvailability.Uncertain -> null
                 }
-                SeatsChip(if (gridMap != null && honestSeatCount(trip.seatsLeft, gridMap) == null) null else operatorCount)
+                val count = if (!fresh || gridMap != null &&
+                    (!gridMap.isForTrip(trip) || !gridMap.isCurrent(System.currentTimeMillis()) ||
+                        honestSeatCount(trip.seatsLeft, gridMap) == null)) null else operatorCount
+                if (count != null) SeatsChip(count)
+                else if (fresh && gridMap == null && trip.availability() is BusAvailability.Available && trip.bookable) {
+                    BusPill(TransitServicesChrome.tr("متاح"))
+                } else BusMuted(TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز"))
             }
+            if (!fresh && !isSnapshot) BusMuted(TransitServicesChrome.tr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
-                if (trip.bookable && !isSnapshot) {
-                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
-                } else if (isSnapshot) {
-                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
+                if (trip.bookable && !isSnapshot && fresh && trip.availability() is BusAvailability.Available) {
+                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
+                } else if (isSnapshot || trip.bookable || trip.availability() is BusAvailability.Uncertain) {
+                    RfButtonSecondary(text = TransitServicesChrome.tr("راجع الحجز الرسمي ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
                     RfButtonSecondary(
@@ -1078,7 +1126,8 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 GoBusSeatSheet(
                     trip = trip,
                     companyNameAr = companyNameAr,
-                    map = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    receivedMap = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    fareFresh = fresh,
                     busy = seatBusy.contains(trip.id),
                     failed = seatMaps[trip.id] is BusSeatMapResult.Failed,
                     notice = seatNotice,
@@ -1089,9 +1138,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     onConfirm = { seats ->
                         seatNotice = null
                         vm.reloadSeatMapThen(trip) { answer ->
-                            val fresh = (answer as? BusSeatMapResult.Ok)?.map
+                            val fresh = (answer as? BusSeatMapResult.Ok)?.map?.takeIf {
+                                it.drawable && it.isForTrip(trip) && it.isCurrent(System.currentTimeMillis())
+                            }
                             val gone = seats.firstOrNull { picked ->
-                                fresh?.seats?.firstOrNull { it.no == picked.no }?.selectable != true
+                                fresh?.seats?.firstOrNull { it.no == picked.no }?.let { updated ->
+                                    updated.selectable && updated.posX == picked.posX && updated.posY == picked.posY &&
+                                        updated.priceEgp == picked.priceEgp
+                                } != true
                             }
                             when {
                                 fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني.")
@@ -1100,7 +1154,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                                     runCatching { uri.openUri(bookUrl) }
                                 }
                                 else -> seatNotice = TransitServicesChrome.tr(
-                                    "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
+                                    "حالة أو مكان أو سعر الكرسي {n} اتغير — راجع الخريطة واختار من جديد.",
                                     mapOf("n" to gone.no),
                                 )
                             }

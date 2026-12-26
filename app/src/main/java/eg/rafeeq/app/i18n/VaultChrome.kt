@@ -13,18 +13,26 @@ package eg.rafeeq.app.i18n
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
+        "الملف لسه مش قابل للقراءة." to "The file still cannot be read.",
+        "مقدرناش نسجّل الدخول — جرّب تاني." to "Could not sign in — try again.",
         // Native mirror of the web dictionary (main, 23 Dec).
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
+        "سؤال الأمان" to "Security question",
+        "اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك." to "Pick a question and write its answer. This answer is the only way back into the vault if you forget the PIN. There is no recovery without it, and nobody can restore it for you.",
+        "إجابتك" to "Your answer",
+        "الإجابة قصيرة — 4 حروف على الأقل" to "The answer is too short — at least 4 characters",
         "استرجاع الخزنة بحساب جوجل" to "Vault recovery with your Google account",
         "لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you turn on recovery and forget your PIN, signing in with the same Google account will open the vault. That means the vault is no longer protected by your PIN alone: anyone who can sign in to your Google account and reach the vault file can open your documents. If you leave recovery off, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "فعّل الاسترجاع" to "Turn on recovery",
         "خليها بالرقم السري بس" to "Keep PIN-only protection",
         "الاسترجاع مفعّل بحساب جوجل." to "Recovery is on, through your Google account.",
+        "لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، المفتاح مابيسيبش الجهاز." to "When you turn on recovery, an encrypted copy of your vault key is saved in your account settings on the server so you can open it from another phone. Until you turn it on, the key never leaves this device.",
         "أوقف الاسترجاع" to "Turn off recovery",
         "لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you forget your PIN, recovery through your Google account is a choice you turn on yourself after opening the vault. Without it, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "تحقق بحسابك" to "Verify with your account",
         "استنى {seconds} ثانية قبل ما تحاول تاني." to "Wait {seconds} seconds before trying again.",
+        "حاول تاني" to "Try again",
         "مفيش حساب مسجّل دخول، فالاسترجاع مش متاح. سجّل دخول بجوجل." to "No account is signed in, so recovery is not available. Sign in with Google.",
         "مقدرتش أتأكد إنك صاحب الحساب. الخزنة زي ما هي — جرّب تاني." to "Could not confirm you own the account. The vault is untouched - try again.",
         "نسخة الاسترجاع دي مش مربوطة بحساب. الخزنة زي ما هي." to "That recovery copy is not tied to an account. The vault is untouched.",
@@ -57,7 +65,7 @@ object VaultChrome {
         "الحساب ده فيه خزنة بالفعل. استعيد قفلها وافتحها بالرقم السري اللي استخدمته قبل كده — القفل الجديد هنا هيسيب المستندات دي مقفولة للأبد." to "This account already has a vault. Restore its lock and open it with the PIN you used before — a new lock here would leave those documents locked for good.",
         "ما قدرتش أتأكد إذا كان فيه خزنة على حسابك. جرّب تاني بعد لحظة، أو ابدأ قفل جديد لو دي أول مرة بجد." to "Could not check this account for an existing vault. Try again in a moment, or start a new lock only if this really is the first one.",
         "ابدأ قفل جديد" to "Start a new lock",
-        "المستندات المحفوظة في حسابك هتفضل مشفّرة بالقفل اللي اتخزنت بيه. مفيش رقم سري هيفتحها تاني، والدعم ما يقدرش يسترجعها. تعمل قفل جديد رغم كده؟" to "The documents already saved in this account stay encrypted under the lock they were saved with. No PIN will open them again, and support cannot recover them. Start a new lock anyway?",
+        "المستندات المحفوظة في حسابك هتفضل مشفّرة بالقفل اللي اتخزنت بيه. القفل الجديد مش هيفتحها، والدعم مش بيقدر يفتحها بنفسه — الاسترجاع بالحساب هو الطريق الوحيد لو كان مفعّل. تعمل قفل جديد رغم كده؟" to "The documents already saved in this account stay encrypted under the lock they were saved with. The new lock will not open them, and support cannot open them itself - account recovery is the only way back, if it is turned on. Start a new lock anyway?",
         "افتح الخزنة الأول" to "Unlock Vault first",
         "إلغاء القفل هيفك تشفير مستنداتك على الجهاز. متأكد؟" to "Remove lock? This will decrypt your documents on this device. Are you sure?",
         "إلغاء القفل" to "Remove lock",
@@ -92,7 +100,7 @@ object VaultChrome {
         "الخزنة على التليفون ده. لو مسحت التطبيق، اللي على التليفون بتضيع. لو فعّلت النسخة السحابية، بترجّعها على أي تليفون بالقفل والرقم السري." to "The vault is on this phone. Uninstalling the app loses what is on this phone. With the cloud copy on, you get it back on any phone with the lock and your PIN.",
         "الرقم السري للخزنة" to "Vault PIN",
         "أدخل الرقم السري" to "Enter PIN",
-        "جاري التحقق…" to "Checking…",
+        "جارٍ التحقق…" to "Checking…",
         "فتح الخزنة" to "Unlock Vault",
         "فتح ببصمة الجهاز" to "Unlock with Biometrics",
         // The button no longer opens the vault: it confirms and puts the caret in the PIN field, so the English
@@ -130,7 +138,7 @@ object VaultChrome {
         "الكاميرا" to "Camera",
         "المعرض" to "Gallery",
         "تقدر تحفظ ضمن حدود المجاني لحد ما الباقة تتأكد." to "You can save within Free limits while we confirm your plan.",
-        "جاري الحفظ..." to "Saving...",
+        "جارٍ الحفظ..." to "Saving...",
         "حفظ في الخزنة" to "Save to Vault",
         "اختار المستندات اللي تفضل نشطة. الباقي مش بيتمسح: تقدر تحمّله أو تحذفه وقت ما تحب." to "Choose the documents to keep active. The rest are not deleted: download or delete them whenever you want.",
         "فلتر حسب النوع" to "Filter by category",
@@ -215,7 +223,7 @@ object VaultChrome {
         "حفظ القفل" to "Save lock",
         "ملف نسخة الخزنة" to "Vault backup file",
         "الرقم السري الأصلي للنسخة" to "Original PIN of the backup",
-        "جاري التحقق والاستيراد…" to "Checking and importing…",
+        "جارٍ التحقق والاستيراد…" to "Checking and importing…",
         "تحقق واستورد النسخة" to "Check and import the backup",
         "إلغاء الاستيراد" to "Cancel import",
         "اسم المستند (إجباري)" to "Document name (required)",
@@ -354,6 +362,8 @@ object VaultChrome {
         "«{title}» بيخلص بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
         "«{title}» بيخلص خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
         "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع." to "The vault cannot open right now. Nothing was deleted; try restoring.",
+        "• احفظ صور بطاقتك وجوازك وأوراقك المهمة مشفّرة على جهازك." to "• Keep photos of your ID, passport and important papers encrypted on your device.",
+        "• الاسترجاع بحساب جوجل اختياري بعد الفتح؛ من غيره نسيان الرقم يعني عدم فتح المستندات." to "• Google recovery is optional after unlocking; without it a forgotten PIN means the documents cannot be opened.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
