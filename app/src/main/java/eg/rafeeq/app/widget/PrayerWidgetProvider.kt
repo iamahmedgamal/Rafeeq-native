@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
-import android.os.Bundle
 import android.os.SystemClock
 import android.util.SizeF
 import android.view.View
@@ -236,7 +235,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * size. Pixels are divided by the density; the bounds pair (which spans the whole 60..380dp range) is
          * rejected so the size map decides instead.
          */
-        private fun placedSizeDp(context: Context, options: Bundle?): Pair<Int, Int>? {
+        private fun placedSizeDp(context: Context, options: android.os.Bundle?): Pair<Int, Int>? {
             if (options == null) return null
             val landscape = context.resources.configuration.orientation ==
                 Configuration.ORIENTATION_LANDSCAPE
@@ -614,7 +613,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         R.id.widget_next_label,
                         WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
                     )
-                    views.setViewVisibility(R.id.widget_next_time, if (size == WidgetSize.DEFAULT && !largeText && !state.nextIsTomorrow && state.allRows.any { it.isNext && it.time.isNotBlank() }) View.GONE else View.VISIBLE)
+                    // The approved 4x2 carries the next prayer twice on purpose: the hero's label beside the
+                    // countdown and the gold capsule. Hiding the capsule on DEFAULT because the strip repeats
+                    // that time dropped an element the design draws, so it stays - the design is the spec.
+                    views.setViewVisibility(R.id.widget_next_time, if (largeText) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, context.getColor(R.color.widget_capsule_text)))
                     // No Gregorian line on any size (see the clock note above):
                     // the Hijri/Ramadan line is the widget's one date, so the
