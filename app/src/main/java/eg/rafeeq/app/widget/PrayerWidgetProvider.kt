@@ -33,6 +33,7 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.notif.ReplanWork
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.worship.RamadanCountdown
 
@@ -65,9 +66,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
+            // An app update clears every alarm the app armed and leaves the last snapshot on disk, so a repaint
+            // alone would redraw the previous day's times and Hijri date next to today's clock. ReplanWork.now
+            // refills the data through the one writer (fresh times for today, then the card) and re-arms the
+            // alarms; the repaint runs first so the card is never blank while that happens.
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                refreshAll(context)
+                ReplanWork.now(context)
+            }
             ACTION_REFRESH,
             Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED -> refreshAll(context)
         }

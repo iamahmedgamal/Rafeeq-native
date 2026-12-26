@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PREVIEW ONLY: the Quran-listening card with static sample values, so the picker shows a real
-     card (surah, reciter, position) instead of an empty frame. Never used at runtime.
+<!-- PREVIEW ONLY: the Quran-listening card with its label and no values, so the picker shows the
+     card's structure instead of an empty frame. Never used at runtime.
 
-     The runtime layout fills these fields from the player, so the picker had nothing to show; the
-     widget itself was correct. Values here mirror what the card looks like mid-surah. -->
+     The surah name, the reciter, the duration and the position were removed on 26 Dec: they were
+     sample values a person could read as their own listening state. A preview shows the shape. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_radio_root"
     android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:text="سورة الكهف"
+            android:text="إذاعة القرآن"
             android:textColor="@color/widget_text_primary"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
@@ -50,7 +50,6 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:text="مشاري العفاسي · ١٢:٤٠"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
             android:maxLines="1"
@@ -63,7 +62,6 @@
             android:layout_height="4dp"
             android:layout_marginTop="6dp"
             android:max="1000"
-            android:progress="380"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
     </LinearLayout>
 
