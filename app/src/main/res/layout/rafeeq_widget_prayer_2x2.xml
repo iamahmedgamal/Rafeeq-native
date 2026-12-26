@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/widget_text_primary"
             android:textSize="11sp"
             android:visibility="gone" />
 
@@ -57,7 +57,7 @@
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
-            android:textColor="#E7F1EC"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="11sp" />
 
         <!-- Spacer above the hero as well as below it: the content used to
@@ -77,7 +77,7 @@
             android:gravity="center"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/widget_text_primary"
             android:textSize="15sp" />
 
         <TextView
@@ -100,7 +100,7 @@
             android:paddingEnd="6dp"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
-            android:textColor="#123F46"
+            android:textColor="@color/widget_capsule_text"
             android:textSize="26sp" />
 
         <TextView
@@ -111,7 +111,7 @@
             android:includeFontPadding="false"
             android:gravity="center"
             android:maxLines="2"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="12sp" />
 
         <Chronometer
@@ -120,7 +120,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="10sp"
             android:visibility="gone" />
 
@@ -149,7 +149,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:gravity="center"
-            android:textColor="#A9C6BD"
+            android:textColor="@color/widget_text_muted"
             android:textSize="11sp" />
 
         <TextView
@@ -160,7 +160,7 @@
             android:layout_marginTop="2dp"
             android:maxLines="1"
             android:ellipsize="end"
-            android:textColor="#F5C46B"
+            android:textColor="@color/widget_accent"
             android:textSize="9sp"
             android:visibility="gone" />
     </LinearLayout>

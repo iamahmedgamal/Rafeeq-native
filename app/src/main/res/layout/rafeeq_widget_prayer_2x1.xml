@@ -35,7 +35,7 @@
             android:autoSizeMinTextSize="11sp"
             android:autoSizeMaxTextSize="13sp"
             android:autoSizeStepGranularity="1sp"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/widget_text_primary"
             android:textSize="13sp" />
         <TextView
             style="@style/RafeeqWidgetTextBold"
@@ -55,7 +55,7 @@
             android:autoSizeMaxTextSize="18sp"
             android:autoSizeStepGranularity="1sp"
             android:background="@drawable/rafeeq_widget_time_capsule"
-            android:textColor="#123F46"
+            android:textColor="@color/widget_capsule_text"
             android:textSize="18sp" />
         <TextView android:id="@+id/widget_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
         <TextView android:id="@+id/widget_hijri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />

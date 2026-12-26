@@ -105,7 +105,7 @@
             android:paddingEnd="10dp"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
-            android:textColor="#123F46"
+            android:textColor="@color/widget_capsule_text"
             android:maxLines="1"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="16sp"
