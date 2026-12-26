@@ -1,0 +1,1 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape><gradient android:angle="270" android:startColor="#FFFFFF" android:endColor="#EEF6F3"/><corners android:radius="28dp"/></shape></item><item android:width="115dp" android:height="100dp" android:gravity="bottom|left" android:drawable="@drawable/rf_art_radio_light"/></layer-list>
