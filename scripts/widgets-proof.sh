@@ -4683,6 +4683,23 @@ log "v475 done"
 # The band above the tab bar is the one thing a unit test cannot settle: whether the last card really ends
 # above it, and whether anything empty is left under it. These five frames are the evidence for that, plus
 # the guide's scrim over a real section and one Arabic action whose label wraps to a second line.
+clean_shot() { # clean_shot <name> — لقطة من غير ختم الهارنس (لصور المتجر). بتكتب .hash.txt عشان
+  # stamp_missing مايجيش في الآخر ويختمها.
+  local f="$OUT/$1.png" i
+  phase_allows "$1" || { log "clean_shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
+  adb shell rm -f /sdcard/s.png >/dev/null 2>&1
+  for i in 1 2 3; do
+    adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
+    adb pull /sdcard/s.png "$f" >/dev/null 2>&1
+    [ -s "$f" ] && break
+    sleep 1
+  done
+  [ -s "$f" ] || { log "clean_shot $1: FAILED — no frame"; return 1; }
+  dump; keep "$1"
+  printf '%s' "clean" > "${f%.png}.hash.txt"
+  printf '%s' "clean" > "${f%.png}.apphash.txt"
+  log "clean_shot $1: $(sha256sum "$f" | cut -c1-12) $(identify -format '%wx%h' "$f" 2>/dev/null)"
+}
 raw_shot() { # raw_shot <name> — no overlay guard: the guide IS the subject in one of these
   local f="$OUT/$1.png" i
   phase_allows "$1" || { log "raw_shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
@@ -6918,6 +6935,38 @@ tap_on_screen() { # tap_on_screen <label> — يضغط الليبل بس لو م
   done
   return 1
 }
+# (main، ٢٦ ديسمبر ٢:٥٨) playshots: صور صفحة المتجر — ١٠٨٠×٢٤٠٠، عربي، من غير ختم الهارنس،
+# ومن غير إشعارات أو ساعة مزدحمة (demo mode بيثبت الساعة ١٢:٠٠ والبطارية ١٠٠).
+playshots_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
+  local th
+  for th in dark light; do
+    set_lang_theme ar "$th"
+    restart_home; sleep 6; clear_overlays || true; dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; clear_overlays || true; dump
+    clean_shot "play-$th-1-home"
+    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    clean_shot "play-$th-2-transit"
+    navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    clean_shot "play-$th-3-prayer"
+    if tap "المصحف" >/dev/null 2>&1; then sleep 6; clear_overlays || true; dump; clean_shot "play-$th-4-mushaf"; fi
+    navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    if tap "مصروفاتك" >/dev/null 2>&1 || tap "المصروفات" >/dev/null 2>&1; then sleep 4; clear_overlays || true; dump; clean_shot "play-$th-5-expenses"; adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; fi
+    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    clean_shot "play-$th-6-paper"
+    log "play($th): $(ls "$OUT" | grep -c "^play-$th-") لقطات"
+  done
+  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
+  log "playshots: done"
+}
 pinwidgets_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8594,6 +8643,7 @@ case "${PHASE:-all}" in
   sweep495) sweep495_phase ;;
   uatest) uatest_phase ;;
   pinwidgets) pinwidgets_phase ;;
+  playshots) playshots_phase ;;
   hostshot) hostshot_phase ;;
   relexclude) relexclude_phase ;;
   arr1) arr1_phase ;;
