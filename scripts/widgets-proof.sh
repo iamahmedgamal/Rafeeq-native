@@ -7118,9 +7118,6 @@ pinwidgets_phase() {
 # debug لنفس الشجرة. المرحلة دي بتثبّت الـrelease وبتسحب الودجت من قايمة اللانشر بـdraganddrop —
 # نفس اللي المستخدم بيعمله — عشان الفريم يبقى من الملف اللي هيتنشر بالظبط.
 pinsys_place() { # pinsys_place <match1|match2|...> <expected-widget-desc> — يسحب معاينة ويتأكد إن اللي اتحط هو المطلوب
-  # (main، ٢٦ ديسمبر ٩:١٢) تتبّع مؤقت: رن 51992912434 مات جوه الدالة من غير أي رسالة، فبنطبع كل أمر
-  # ورقمه عشان السطر اللي بيوقع يتقال بالظبط. بيتشال بعد ما السبب يتعرف.
-  set -x
   local cands=$1 marker=$2 opened=0 pt PT i nb na want
   for pt in "585 1500" "585 1750" "585 400" "200 2200"; do
     set -- $pt
@@ -7165,13 +7162,12 @@ PYA
     # (main، ٢٦ ديسمبر ٩:٠٨) «[ ... ] && break» كآخر أمر في جسم الحلقة بيرجّع ١ مع set -e فيقتل
     # السكربت كله (رن 51992912434 مات بعد ما القايمة فتحت). لازم if صريحة.
     if [ -n "${PT:-}" ]; then break; fi
-  done < <(printf '%s' "$cands" | tr '|' '\n')
+  done < <(printf '%s\n' "$cands" | tr '|' '\n')
   { echo "preview for «$cands»: ${PT:-NOT-IN-TREE} (matched: ${want:-none})"; } >> "$OUT/pinsys.txt"
   if [ -z "${PT:-}" ]; then
-    log "pinsys: معاينة «$want» مش في الشجرة — بنكتب شجرة المنتقي كلها"
+    log "pinsys: معاينة «${want:-}» مش في الشجرة — بنكتب شجرة المنتقي كلها"
     { echo "== picker tree, looking for «$want»"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g';
       grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sed 's/content-desc=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
-    set +x
     return 1
   fi
   set -- $PT
@@ -7189,7 +7185,6 @@ PYA
   local got=0
   if [ "${na:-0}" -gt "${nb:-0}" ] && grep -q "$marker" /tmp/ui.xml 2>/dev/null; then got=1; fi
   { echo "placed $want -> hosts $nb -> $na, marker «$marker» found: $got"; } >> "$OUT/pinsys.txt"
-  set +x
   if [ "$got" = 0 ]; then
     log "pinsys: «$want» ماحطّش ودجت جديد بعلامة «$marker» (الودجتس $nb → $na)"
     return 1
