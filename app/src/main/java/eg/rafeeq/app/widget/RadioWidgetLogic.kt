@@ -58,6 +58,12 @@ object RadioWidgetLogic {
     const val GLYPH_CANCEL = "✕"
     const val RADIO_NAME = "إذاعة القرآن الكريم من القاهرة"
 
+    /** One user tap is one budget, including fallback servers; no repeated 20-second waits. */
+    const val START_BUDGET_MS = 25_000L
+    fun remainingStartBudget(startedElapsedMs: Long, nowElapsedMs: Long): Long =
+        if (nowElapsedMs < startedElapsedMs) 0L
+        else (START_BUDGET_MS - (nowElapsedMs - startedElapsedMs)).coerceAtLeast(0L)
+
     /** Pending start ages are checked alike by the display and by its button. */
     fun pendingAt(nowMillis: Long, startedAtMillis: Long, windowMillis: Long): Boolean =
         startedAtMillis > 0L && nowMillis >= startedAtMillis && nowMillis - startedAtMillis < windowMillis

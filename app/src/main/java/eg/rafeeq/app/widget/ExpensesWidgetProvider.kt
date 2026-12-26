@@ -69,18 +69,14 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 // The month's budget the person set in «مصروفاتك», read through the same key the budget
                 // panel writes, so the card shows the real limit and never a made-up one.
                 val limit = eg.rafeeq.app.expenses.BudgetTotals
-                    .parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
-                    .takeIf { it.isFinite() && it > 0 }
-                // The line is always there: with a limit it names it, without one it asks for it. A hidden line
-                // made the card look short and left the preview promising a line the card never drew (main, 26 Dec).
+                    .positiveEditableAmount(kv.get("rfq_monthly_budget_limit"))
+                // Show a budget only when there is a real positive limit; do not add a no-budget row.
                 val budgetLine = if (limit != null) {
                     eg.rafeeq.app.i18n.ExpensesChrome.tr(
                         "من ميزانية الشهر {limit} ج.م",
                         mapOf("limit" to ExpensesLog.fmtMoney(limit))
                     )
-                } else {
-                    eg.rafeeq.app.i18n.ExpensesChrome.tr("مفيش ميزانية محددة")
-                }
+                } else ""
                 ExpensesLog.expensesWidgetData(kv, Instant.now()) + mapOf("expBudget" to budgetLine)
             } catch (error: Exception) {
                 mapOf("expMain" to NotificationsChrome.trIn(context, "تعذر قراءة المصروفات"))

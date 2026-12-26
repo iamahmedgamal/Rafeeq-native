@@ -205,12 +205,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                 }
             }
         }
-        // Full width: the scaffold's 16dp on both sides, no side lane and no
-        // sideways shift for the floating R. Its bottom clearance is off for
-        // this screen; the one clearance is the spacer at the end of this
-        // scroll column below (84dp + this column's 12dp gap = the unified
-        // 96dp total), so the last line (LRT included) can always scroll
-        // clear of the button.
+        // The scaffold is the sole scroll and FAB-clearance owner for these sections.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             UnifiedTransportBanner(onClick = { openUnifiedTransport(nav) })
             sectionGrid()

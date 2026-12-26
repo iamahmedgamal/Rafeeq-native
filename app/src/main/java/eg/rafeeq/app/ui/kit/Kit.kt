@@ -10,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -779,7 +778,7 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
         // The header's leading control sits on the page edge, the same 16 as every card below it (Muse, 24 Dec:
         // one axis, one gap, no element resting on another). It was 8, so the back arrow and the logo floated 8dp
         // outside the axis the rest of the screen is drawn on.
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().headerBrandInsets(), verticalAlignment = Alignment.CenterVertically) {
             // No back control on a tab root (P3 item 19): the stack there is [home, tab], so
             // canGoBack alone put a chevron on services/transit/worship/profile whose only job
             // was returning home — the tab bar already does that, in the open. A pushed screen
@@ -795,33 +794,8 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
                 iconOnly = true,
                 iconRes = if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_arrow_right else R.drawable.rf_arrow_left,
             )
-            // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
-            // right on the home screen to the left on every other one. It is at the start here too now: the right
-            // edge in Arabic, in the same place on every screen, and it still returns home.
-            val dark = LocalIsDark.current; val p = LocalRafeeq.current
-            // Fusion header: 48dp touch target, 36dp logo badge inside it.
-            // With no Nav there is nowhere for the logo to go: it is a
-            // plain badge then, not a dead button TalkBack can land on.
-            Box(
-                Modifier.size(FusionTokens.logoSize)
-                    .then(
-                        if (nav != null) Modifier.clickable(
-                            onClickLabel = HomeProfileChrome.tr("الرئيسية"),
-                        ) { nav.open("home") }
-                            .semantics(mergeDescendants = true) {
-                                role = androidx.compose.ui.semantics.Role.Button
-                                contentDescription = HomeProfileChrome.tr("الرئيسية")
-                            }
-                        else Modifier
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painterResource(R.drawable.ic_rafeeq_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28))
-                )
-            }
+            // The Home and every section use the same theme-aware tile. The section title stays separate.
+            HeaderBrandMark(onHome = nav?.let { controller -> { controller.open("home") } })
             // The title takes the space that is left and ellipsizes in it: a
             // long title must never wrap the header taller or push the logo
             // and back arrow off the row.

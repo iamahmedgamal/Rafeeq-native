@@ -9,6 +9,10 @@ data class CrowdRide(val number: String, val date: String, val fromId: String, v
         fromId != toId && arriveMs > departMs && arriveMs - departMs <= 24 * 60 * 60_000L &&
         now.toEpochMilli() in (departMs - 15 * 60_000L)..(departMs + 24 * 60 * 60_000L)
 
+    /** A departed trip remains reachable for private phone tracking even when the public-crowd pilot is off. */
+    fun eligibleForDepartedEntry(now: Instant): Boolean =
+        activeAt(now) && now.toEpochMilli() >= departMs
+
     companion object {
         fun from(train: Train): CrowdRide? {
             val depart = TripTracker.parseInstantOrNull(train.departIso)?.toEpochMilli() ?: return null

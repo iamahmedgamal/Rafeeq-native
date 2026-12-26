@@ -9,6 +9,19 @@ package eg.rafeeq.app.i18n
  */
 object SchoolsChrome {
     val en: Map<String, String> = mapOf(
+        "منطقة غير مؤكدة" to "Unconfirmed area",
+        "تعليم أزهري خاص" to "Private Azhar education",
+        "تعليم أزهري" to "Azhar education",
+        "نوع غير محدد" to "Type not specified",
+        "نوع غير مؤكد" to "Type unconfirmed",
+        "الفلاتر ({count})" to "Filters ({count})",
+        "امسح الفلاتر" to "Clear filters",
+        "المحافظة أو المنطقة" to "Governorate or region",
+        "المنطقة أو الحي" to "Area or district",
+        "المرحلة الدراسية" to "School stage",
+        "نوع المدرسة" to "School type",
+        "اعرض النتائج" to "Show results",
+        "ابحث في الخيارات" to "Search options",
         "دليل المدارس · رفيق" to "Schools directory · Rafeeq",
         "دليل المدارس" to "Schools directory",
         "الكل" to "All",

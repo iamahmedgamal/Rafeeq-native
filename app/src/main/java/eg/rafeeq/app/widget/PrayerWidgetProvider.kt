@@ -203,26 +203,25 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
         /**
          * Thresholds on the placed size in the current orientation (see render),
-         * for launchers older than Android 12 only - newer ones pick the layout
-         * from the size map in render and never reach this.
+         * on every launcher with trustworthy placed dimensions; the size map is the fallback.
          *
          * The old TALL threshold (180dp) sat inside a real 4x2's height range
          * (two launcher rows measure roughly 160-200dp), so a placed 4x2 drew
          * the 4x3 hero-plus-rows layout and a placed 4x3 drew the same layout
          * stretched: the two sizes were visually identical, with none of the
          * 4x2 six-time strip (Ahmed, 2026-12-18 screenshots). Three rows
-         * measure roughly 240-290dp, so TALL starts at 230dp. A narrow widget
+         * must be distinguished from the measured 287x249dp 4x2; TALL starts at 250dp. A narrow widget
          * is SMALL however tall it is stretched: the old height>=240 rule put
          * the wide 4x3 layout into a 2-column bound, where the next-time
          * capsule was squeezed into a tall empty yellow bar, the Ramadan line
          * clipped at the edge and no prayer time stayed readable.
          */
-        private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
+        internal fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
             widthDp <= 0 || heightDp <= 0 -> WidgetSize.DEFAULT
             heightDp < 110 && widthDp < 250 -> WidgetSize.TINY
             heightDp < 110 -> WidgetSize.ROW
             widthDp < 250 -> WidgetSize.SMALL
-            heightDp >= 230 -> WidgetSize.TALL
+            heightDp >= 250 -> WidgetSize.TALL
             else -> WidgetSize.DEFAULT
         }
 
@@ -401,7 +400,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private fun applyIdentityGradient(context: Context, views: RemoteViews, imageId: Int) {
             val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
             val paint = Paint().apply {
-                shader = LinearGradient(0f, 0f, 0f, 256f, 0xFF0B2B30.toInt(), 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+                val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                shader = LinearGradient(0f, 0f, 0f, 256f, if (night) 0xFF0B2B30.toInt() else 0xFFF7FBFA.toInt(), if (night) 0xFF123F46.toInt() else 0xFFF2F7F6.toInt(), Shader.TileMode.CLAMP)
             }
             Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
             views.setImageViewBitmap(imageId, gradient)
@@ -419,7 +419,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * is never a fixed panel and never plain green.
          */
         private fun applyTallGradient(context: Context, views: RemoteViews, source: Bitmap? = backgroundBitmap(context)) {
-            var start = 0xFF101820.toInt()
+            val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            var start = if (night) 0xFF101820.toInt() else 0xFFF7FBFA.toInt()
             if (source != null && source.width > 8 && source.height > 8) {
                 var r = 0L; var g = 0L; var b = 0L; var count = 0L
                 val x0 = (source.width * 0.70f).toInt(); val x1 = (source.width * 0.97f).toInt()
@@ -438,12 +439,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // Blend 80% toward the deep ground; even a white photo stays behind the caption contrast floor.
                     fun mix(channel: Long, deep: Int): Int =
                         (((channel / count) * 0.20) + deep * 0.80).toInt().coerceIn(0, 255)
-                    start = Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20))
+                    start = if (night) Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20)) else {
+                        // A light photo-derived tint retains at least 96% of the light ground.
+                        fun pale(channel: Long, ground: Int) = (((channel / count) * 0.04) + ground * 0.96).toInt()
+                        Color.rgb(pale(r, 0xF7), pale(g, 0xFB), pale(b, 0xFA))
+                    }
                 }
             }
             val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
             val paint = Paint().apply {
-                shader = LinearGradient(0f, 0f, 0f, 256f, start, 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+                shader = LinearGradient(0f, 0f, 0f, 256f, start, if (night) 0xFF123F46.toInt() else 0xFFF2F7F6.toInt(), Shader.TileMode.CLAMP)
             }
             Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
             views.setImageViewBitmap(R.id.widget_gradient_bg, gradient)
@@ -766,16 +771,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 // spans the widget instead of cramming «label · time» into the right third
                 // with the left side empty (Ahmed 2026-12-17).
                 views.setTextViewText(labelIds[index], row.label)
-                val color = if (rowIds === STRIP_IDS) context.getColor(when {
+                val color = context.getColor(when {
                     row.isEvent || row.isPast -> R.color.widget_text_secondary
                     row.isNext -> R.color.widget_accent
                     else -> R.color.widget_strip_text
-                }) else when {
-                    row.isEvent -> EVENT_ROW_COLOR
-                    row.isNext -> NEXT_ROW_COLOR
-                    row.isPast -> PAST_ROW_COLOR
-                    else -> ROW_COLOR
-                }
+                })
                 views.setTextViewText(timeIds[index], rowTimeText(row.time, color))
                 views.setTextColor(labelIds[index], color)
                 views.setTextColor(timeIds[index], color)

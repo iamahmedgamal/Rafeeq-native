@@ -4,9 +4,9 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:startColor="#8CFFFFFF"
-        android:centerColor="#BFF7FBFA"
-        android:endColor="#D9F7FBFA"
+        android:startColor="#F7FFFFFF"
+        android:centerColor="#F9F7FBFA"
+        android:endColor="#FBF7FBFA"
         android:type="linear" />
     <corners android:radius="24dp" />
 </shape>

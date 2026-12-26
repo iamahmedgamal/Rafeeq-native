@@ -1,5 +1,6 @@
 package eg.rafeeq.app.widget
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -17,6 +18,15 @@ class PrayerWidgetResizeTest {
         val root = roots.map { File(it) }.firstOrNull { it.isDirectory }
             ?: error("no main source root found from ${File("").absolutePath}")
         return File(root, "eg/rafeeq/app/widget/PrayerWidgetProvider.kt").readText()
+    }
+
+    @Test
+    fun measuredFourByTwoDoesNotPickTallRows() {
+        assertEquals("DEFAULT", PrayerWidgetProvider.sizeOf(287, 249).name)
+        assertEquals("TALL", PrayerWidgetProvider.sizeOf(287, 250).name)
+        assertEquals("TALL", PrayerWidgetProvider.sizeOf(250, 320).name)
+        assertEquals("SMALL", PrayerWidgetProvider.sizeOf(249, 320).name)
+        assertEquals("ROW", PrayerWidgetProvider.sizeOf(287, 109).name)
     }
 
     @Test

@@ -143,7 +143,7 @@ internal fun TrainCrowdPanel(train: Train) {
 private fun UnavailableTrainCrowdCard(message: String) {
     RfCard(modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(TransitServicesChrome.tr("تتبع القطار"))
+            Text(TransitServicesChrome.tr("آخر محطة من تقارير الركاب"))
             MutedText(TransitServicesChrome.tr(message))
         }
     }

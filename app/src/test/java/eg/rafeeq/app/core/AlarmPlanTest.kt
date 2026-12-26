@@ -72,7 +72,7 @@ class AlarmPlanTest {
         val offenders = root.walkTopDown()
             .filter { it.isFile && it.name.endsWith(".kt") }
             .filter { f -> f.readLines().any { it.isCall() } }
-            .map { it.relativeTo(root).path }
+            .map { it.relativeTo(root).invariantSeparatorsPath }
             .sorted()
             .toList()
         assertEquals(

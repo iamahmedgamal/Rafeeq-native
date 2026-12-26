@@ -664,14 +664,14 @@ fun DesignTrainCard(
                             .clip(RoundedCornerShape(RafeeqRadius.small))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
-                            .heightIn(min = 40.dp),
+                            .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = if (train.onSale) Arrangement.spacedBy(6.dp) else Arrangement.Center,
                     ) {
                         Text(
-                            TransitServicesChrome.tr("عرض المحطات"),
+                            TransitServicesChrome.tr("المحطات والمتابعة"),
                             fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText,
-                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                         Text("›", fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), color = p.subtleText)
                     }

@@ -2,7 +2,7 @@
 <!-- Only for the known dark packaged Azhar photograph. Arbitrary photos retain the
      stronger original scrim; the bottom remains dark for the six prayer times. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#80101820"
-        android:centerColor="#AD101820" android:endColor="#E5101820" android:type="linear" />
+    <gradient android:angle="270" android:startColor="#CC101820"
+        android:centerColor="#D9101820" android:endColor="#E5101820" android:type="linear" />
     <corners android:radius="24dp" />
 </shape>

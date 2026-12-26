@@ -40,6 +40,9 @@ object TransitServicesChrome {
         "مشاركة رحلة قطار شغالة — تقدر توقفها." to "Train ride sharing is active — you can stop it.",
         "قطارات بدأت رحلتها — لتقارير الركاب فقط" to "Trains already departed — rider reports only",
         "تقارير ركاب قطار {number}" to "Rider reports for train {number}",
+        "قطارات فات موعد قيامها حسب الجدول — متابعة رحلتي" to "Trains past scheduled departure — follow my trip",
+        "متابعة رحلتي في قطار {number}" to "Follow my trip on train {number}",
+        "المحطات والمتابعة" to "Stops and tracking",
         "اتسجلت ✓" to "Logged ✓",
         "الموقع الدقيق مطلوب للمتابعة على جهازك." to "Precise location is needed to follow your own trip.",
         "الموقع مش متاح دلوقتي." to "Location is unavailable right now.",
@@ -1884,6 +1887,8 @@ object TransitServicesChrome {
         // thirteen case labels had no English, so an English app offered its cases in Arabic.
         "بطاقة لأول مرة — أقل من 15 سنة" to "First ID card — under 15",
         "بطاقة لأول مرة — 15 سنة وأكتر" to "First ID card — 15 and over",
+        "بطاقة لأول مرة — 15 سنة فأكثر" to "First ID card — age 15 and over",
+        "أول بطاقة رقم قومي من سن 15 سنة فأكثر." to "First national ID cards are issued from age 15.",
         "تجديد بطاقة منتهية" to "Renew an expired card",
         "تغيير بيانات (مهنة، حالة اجتماعية، عنوان)" to "Change data (job, marital status, address)",
         "بطاقة تالفة" to "Damaged card",

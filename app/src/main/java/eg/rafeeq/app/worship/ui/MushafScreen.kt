@@ -180,14 +180,23 @@ fun MushafScreen(
             // The title states what is actually on disk (main, 25 Dec, from a real frame on 09c70b60): it said
             // «المصحف كامل» over a line that said «المحفوظ عندك 529», so the card promised a complete Mushaf with
             // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.
-            val missing = cardState.missingPages
+            // The title may only name a gap when the download is not running: mid-run the disk count is the
+            // count from before the run, and naming a gap from it said «ناقص 604» over a bar reading 138 of 604.
+            // The progress line below carries the run's own numbers.
+            val heading = eg.rafeeq.app.mushaf.MushafPackLogic.cardHeading(
+                cardState,
+                packDownloading?.let { eg.rafeeq.app.mushaf.MushafPackLogic.RunProgress(it.done, it.total) },
+            )
             Text(
-                if (missing == null) WorshipChrome.tr("المصحف")
-                else if (missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
-                else WorshipChrome.tr(
-                    "المصحف ناقص {n} صفحة من {total}",
-                    mapOf("n" to ltr("$missing"), "total" to ltr("${Khatma.TOTAL_PAGES}")),
-                ),
+                when (heading) {
+                    is eg.rafeeq.app.mushaf.MushafPackLogic.CardHeading.Complete ->
+                        WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
+                    is eg.rafeeq.app.mushaf.MushafPackLogic.CardHeading.Gap -> WorshipChrome.tr(
+                        "المصحف ناقص {n} صفحة من {total}",
+                        mapOf("n" to ltr("${heading.missing}"), "total" to ltr("${heading.total}")),
+                    )
+                    else -> WorshipChrome.tr("المصحف")
+                },
                 fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText
             )
             Spacer(Modifier.height(RafeeqSpacing.xs))

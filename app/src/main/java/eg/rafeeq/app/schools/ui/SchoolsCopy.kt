@@ -20,6 +20,16 @@ object SchoolsCopy {
     val REGIONS = SchoolsLogic.REGIONS
     val STAGES = SchoolsLogic.STAGE_ORDER
 
+    // Keep the directory’s canonical keys intact. These are only explanatory display labels.
+    fun regionLabel(key: String): String = TransitServicesChrome.tr(if (key == "أخرى") "منطقة غير مؤكدة" else key)
+    fun typeLabel(key: String): String = TransitServicesChrome.tr(when (key) {
+        "أزهر", "أزهري", "أزهرية", "ازهر", "ازهري", "ازهرية" -> "تعليم أزهري"
+        "ازهري خاص", "أزهري خاص" -> "تعليم أزهري خاص"
+        "أخرى" -> "نوع غير محدد"
+        "غير مؤكد" -> "نوع غير مؤكد"
+        else -> TYPES.firstOrNull { SchoolsLogic.typeKey(it) == key } ?: key
+    })
+
     val CARD_SECTION: String get() = TransitServicesChrome.tr("بيانات المدرسة المتاحة")
     val CARD_FAILED: String get() = TransitServicesChrome.tr("بطاقة المدرسة ما اتجهزتش. جرّب تاني.")
     val PAGING_MORE: String get() = TransitServicesChrome.tr("فيه سجلات تانية، حمّل الدفعة التالية عشان تدخل في البحث.")
@@ -38,7 +48,7 @@ object SchoolsCopy {
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(type: String, area: String): String =
-        listOf(TransitServicesChrome.tr(type), TransitServicesChrome.tr(HamzaFix.fixHamza(area) ?: area)).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(if (type in setOf("ازهري خاص", "أزهري خاص", "ازهر", "ازهري", "ازهرية", "أزهر", "أزهري", "أزهرية")) typeLabel(type) else TransitServicesChrome.tr(type), TransitServicesChrome.tr(HamzaFix.fixHamza(area) ?: area)).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The spec's counting forms: 1 = مدرسة, 2 = مدرستين, 3-10 = مدارس, 11+ = مدرسة. */
     fun count(n: Int): String = "$n ${TransitServicesChrome.tr(SchoolsLogic.schoolUnit(n))}"

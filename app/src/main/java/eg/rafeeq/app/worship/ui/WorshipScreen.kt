@@ -1139,29 +1139,12 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             RfChip(WorshipChrome.tr("أقل"), selected = false, onClick = { allCats = false })
         }
     } else {
-        // The overflow control is never alone on a line: chips are measured at the real width and only as
-        // many categories are shown as fit beside it, so a long name cannot push it onto its own line.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-            val gap = 6.dp
-            val gapPx = with(LocalDensity.current) { gap.toPx() }
-            val chipChromePx = with(LocalDensity.current) { 26.dp.toPx() } // 12dp padding each side + border
-            fun widthOf(label: String): Float = measurer.measure(
-                androidx.compose.ui.text.AnnotatedString(label),
-                style = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
-            ).size.width + chipChromePx
-            val avail = constraints.maxWidth.toFloat()
-            val ordered = listOf(cat) + WorshipData.ADHKAR_CATS.filter { it != cat }
-            val shown = ArrayList<String>()
-            var used = widthOf(WorshipChrome.tr("المزيد"))
-            for (c in ordered) {
-                val w = widthOf(WorshipChrome.tr(c)) + if (shown.isEmpty()) 0f else gapPx
-                if (shown.isEmpty() || used + w <= avail) { shown += c; used += w } else break
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                for (c in shown) RfChip(WorshipChrome.tr(c), selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
-                RfChip(WorshipChrome.tr("المزيد"), selected = false, onClick = { allCats = true })
-            }
+        // Use real chip measurement instead of predicting width with a different text style.
+        // At narrow widths or large font scales, wrap rather than clipping the overflow action.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val shown = (listOf(cat) + WorshipData.ADHKAR_CATS.filter { it != cat }).take(2)
+            for (c in shown) RfChip(WorshipChrome.tr(c), selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+            RfChip(WorshipChrome.tr("المزيد"), selected = false, onClick = { allCats = true })
         }
     }
 

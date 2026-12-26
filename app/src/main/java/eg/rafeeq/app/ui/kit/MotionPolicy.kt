@@ -4,6 +4,12 @@ package eg.rafeeq.app.ui.kit
 internal object MotionPolicy {
     fun reduced(scale: Float): Boolean = !scale.isFinite() || scale <= 0f
 
+    fun attentionAllowed(shown: Boolean, alreadyPlayed: Boolean, interacted: Boolean, suppressed: Boolean): Boolean =
+        shown && !alreadyPlayed && !interacted && !suppressed
+
+    fun timeIndicatorChanged(previous: String, current: String, suppressed: Boolean): Boolean =
+        !suppressed && previous != current
+
     fun pressTarget(pressed: Boolean, reduced: Boolean, pressedAt: Float): Float =
         if (pressed && !reduced) pressedAt else 1f
 

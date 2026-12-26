@@ -21,6 +21,14 @@ import java.util.TimeZone
  * fixture — and the fixture follows, so the gate compares behaviour rather than a typo.
  * The vendored legacy source still has the old spelling; whoever regenerates these fixtures
  * has to carry this change over, or this note is what the mismatch will point at.
+ *
+ * Third deliberate divergence (main, 2026-12-26): `ayahAudioUrls#4` is an unknown reciter id and
+ * the port returns nothing for it. A regenerated fixture (native/parity/worship/out/js.json,
+ * 25 Dec) instead falls back to Husary's files, which would start playing a reciter the person
+ * never chose. The fallback is NOT adopted: an unknown id keeps returning nothing until someone
+ * can point at the legacy change that introduced the fallback and say why. The tree that produced
+ * that regenerated fixture is not the web repo we have (the code behind these values is not in
+ * `iamahmedgamal/Rafeeq` at all), so the fallback cannot be attributed to a reviewed commit yet.
  */
 class WorshipParityTest {
 

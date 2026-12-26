@@ -59,6 +59,7 @@ import org.json.JSONArray
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.kit.LoadingState
+import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfAction
 import eg.rafeeq.app.ui.kit.RfActionFamily
 import eg.rafeeq.app.ui.kit.RfButton
@@ -458,6 +459,7 @@ private fun ServiceDoorBox(iconRes: Int, title: String, description: String, onC
 private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
     val context2 = androidx.compose.ui.platform.LocalContext.current
+    val suggestionWiring = remember(services, context2) { eg.rafeeq.app.suggestions.SuggestionWiring.of(services, context2) }
     val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     LaunchedEffect(service.id) { saveRecent(services, service.id) }
     // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
@@ -497,6 +499,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     if (flow != null) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
                         SectionTitle(TransitServicesChrome.tr("اختار حالتك"))
+                        if (service.id == "id-card") MutedText(TransitServicesChrome.tr(eg.rafeeq.app.services.ServiceEligibility.ID_NOTICE))
                     ArabicSourceLabel("تفاصيل الحالة")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
@@ -710,8 +713,8 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                 }
             }
-            // A case with no papers of its own shows its notice and nothing else (under-15 national ID:
-            // no card is issued before 15 — the birth certificate is the document).
+            // A case with no papers of its own shows its notice and nothing else. The retired under-15 ID
+            // option is no longer selectable; eligibility is an informational line above the chooser.
             // Instinct 2026-12-09, answer 3: hide «ضيف لمشاويري» while this notice-only state shows.
             // Native has no trips button on this screen at all (no trip basket is ported), so there is
             // nothing to hide here — if one is ever added, gate it on this same state.
@@ -931,6 +934,20 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         NoteBullets(service.note)
                     }
                 }
+            }
+            // Contextual report, same moderation queue; do not read 50 account
+            // suggestions on every detail opened. History lives in Support.
+            item(key = "service-suggestion:${service.id}:${caseId.orEmpty()}") {
+                eg.rafeeq.app.suggestions.ui.SuggestionQueueCard(
+                    sender = suggestionWiring.sender,
+                    source = null,
+                    unavailableLine = eg.rafeeq.app.i18n.ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE),
+                    initialType = "error",
+                    target = eg.rafeeq.app.suggestions.SuggestionQueue.Target(
+                        kind = "service", id = service.id,
+                        label = (service.name + (pickedCase?.label?.let { " · $it" } ?: "")).take(120),
+                    ),
+                )
             }
         }
     }
@@ -1188,6 +1205,7 @@ private fun ChecklistCard(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                 if (flow != null) {
                     Text(TransitServicesChrome.tr("اختار حالتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                    if (service.id == "id-card") MutedText(TransitServicesChrome.tr(eg.rafeeq.app.services.ServiceEligibility.ID_NOTICE))
                     ArabicSourceLabel("تفاصيل الحالة")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
@@ -1412,7 +1430,9 @@ private fun saveDocHave(services: AppServices, have: Map<String, Boolean>) {
 private const val CHECKLIST_CASE_KEY = "rfq_svc_checklist_case"
 private fun loadChecklistCases(services: AppServices): Map<String, String> = runCatching {
     val o = JSONObject(services.store.get(CHECKLIST_CASE_KEY) ?: "{}")
-    o.keys().asSequence().associateWith { o.optString(it) }.filterValues { it.isNotBlank() }
+    o.keys().asSequence().associateWith { o.optString(it) }.filter { (serviceId, caseId) ->
+        caseId.isNotBlank() && !eg.rafeeq.app.services.ServiceEligibility.isRetiredCase(serviceId, caseId)
+    }
 }.getOrDefault(emptyMap())
 private fun saveChecklistCase(services: AppServices, serviceId: String, caseId: String): Map<String, String> {
     val next = loadChecklistCases(services) + (serviceId to caseId)

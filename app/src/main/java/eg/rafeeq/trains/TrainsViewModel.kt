@@ -77,6 +77,8 @@ class TrainsViewModel(
     /** Per-train stop lists, keyed "$number|$departIso". Loaded on tap only. */
     private val _stops = MutableStateFlow<Map<String, List<TrainStop>?>>(emptyMap())
     val stops: StateFlow<Map<String, List<TrainStop>?>> = _stops.asStateFlow()
+    private val _stopsBusy = MutableStateFlow<Set<String>>(emptySet())
+    val stopsBusy: StateFlow<Set<String>> = _stopsBusy.asStateFlow()
 
     /** Confirmed crowd reports per train, keyed "$number|$date". */
     private val _crowd = MutableStateFlow<Map<String, List<CrowdReport>>>(emptyMap())
@@ -87,8 +89,7 @@ class TrainsViewModel(
         _to.value = to
         _date.value = date
         _selectedClass.value = ""
-        _seatChecks.value = emptyMap()
-        _stops.value = emptyMap()
+        _classesPresent.value = emptyList()
         loadBoard()
     }
 
@@ -97,9 +98,13 @@ class TrainsViewModel(
      * the search card and stops there - the person presses «اعرض القطارات» when they mean it. [setRoute] loads.
      */
     fun fillRoute(from: EnrStation?, to: EnrStation?, date: LocalDate) {
+        invalidateJourneyReads()
         _from.value = from
         _to.value = to
         _date.value = date
+        _selectedClass.value = ""
+        _classesPresent.value = emptyList()
+        _uiState.value = TrainsUiState.Idle
     }
 
     fun swapStations() {
@@ -110,8 +115,7 @@ class TrainsViewModel(
         // cleared these three and this path did not, so a class filter, the seat ticks and the stop lists of the
         // previous direction survived into the new one.
         _selectedClass.value = ""
-        _seatChecks.value = emptyMap()
-        _stops.value = emptyMap()
+        _classesPresent.value = emptyList()
         loadBoard()
     }
 
@@ -125,18 +129,34 @@ class TrainsViewModel(
 
     /** The board request in flight, if any: a newer route or date must not be overwritten by an older answer. */
     private var boardJob: kotlinx.coroutines.Job? = null
+    private val journeyReads = TrainJourneyReadGuard()
+
+    private fun invalidateJourneyReads(): Long {
+        val token = journeyReads.invalidate()
+        boardJob?.cancel()
+        _seatChecks.value = emptyMap()
+        _seatCheckBusy.value = emptySet()
+        _stops.value = emptyMap()
+        _stopsBusy.value = emptySet()
+        return token
+    }
+
+    private fun isCurrentTrain(train: Train): Boolean =
+        train.from.id == _from.value?.id && train.to.id == _to.value?.id && train.date == _date.value
 
     fun loadBoard() {
-        val from = _from.value ?: return
-        val to = _to.value ?: return
+        val token = invalidateJourneyReads()
+        val from = _from.value
+        val to = _to.value
         val date = _date.value
-        if (from.id == to.id) return // UI prevents this; the repository refuses it too
-        // Cancel first (main, 24 Dec): two taps on different dates left both requests running, and whichever
-        // answered last wrote its board over the newer one.
-        boardJob?.cancel()
+        if (from == null || to == null || from.id == to.id) {
+            _uiState.value = TrainsUiState.Idle
+            return
+        }
+        _uiState.value = TrainsUiState.Loading
         boardJob = viewModelScope.launch {
-            _uiState.value = TrainsUiState.Loading
             val state = repository.dayBoard(from, to, date)
+            if (!journeyReads.accepts(token)) return@launch
             if (state is TrainsUiState.Live) {
                 _classesPresent.value = state.board.onSale
                     .flatMap { it.classes.map { c -> c.code } }
@@ -159,22 +179,42 @@ class TrainsViewModel(
      * (rendered distinctly in TrainsScreens.kt).
      */
     fun checkSeats(train: Train) {
-        val key = "${train.number}|${train.departIso}"
-        if (_seatCheckBusy.value.contains(key)) return
+        val key = trainRequestKey(train)
+        if (!isCurrentTrain(train) || _seatCheckBusy.value.contains(key)) return
+        val token = journeyReads.snapshot()
+        _seatCheckBusy.value = _seatCheckBusy.value + key
         viewModelScope.launch {
-            _seatCheckBusy.value = _seatCheckBusy.value + key
-            val answer = repository.seatAvailability(train.from, train.to, train.number, train.date)
-            _seatChecks.value = _seatChecks.value + (key to answer)
-            _seatCheckBusy.value = _seatCheckBusy.value - key
+            try {
+                val answer = repository.seatAvailability(train.from, train.to, train.number, train.date)
+                if (journeyReads.accepts(token)) _seatChecks.value = _seatChecks.value + (key to answer)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (journeyReads.accepts(token))
+                    _seatChecks.value = _seatChecks.value + (key to SeatAvailability.Unknown(java.time.Instant.now(), "request failed"))
+            } finally {
+                if (journeyReads.accepts(token)) _seatCheckBusy.value = _seatCheckBusy.value - key
+            }
         }
     }
 
     /** "Stations & times" for one train card. Timetable match, unique-match-only. */
     fun loadStops(train: Train) {
-        val key = "${train.number}|${train.departIso}"
-        if (_stops.value.containsKey(key)) return
+        val key = trainRequestKey(train)
+        if (!isCurrentTrain(train) || _stopsBusy.value.contains(key) || !_stops.value[key].isNullOrEmpty()) return
+        val token = journeyReads.snapshot()
+        _stopsBusy.value = _stopsBusy.value + key
         viewModelScope.launch {
-            _stops.value = _stops.value + (key to repository.trainStops(train))
+            try {
+                val answer = repository.trainStops(train)
+                if (journeyReads.accepts(token)) _stops.value = _stops.value + (key to answer)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (journeyReads.accepts(token)) _stops.value = _stops.value + (key to null)
+            } finally {
+                if (journeyReads.accepts(token)) _stopsBusy.value = _stopsBusy.value - key
+            }
         }
     }
 

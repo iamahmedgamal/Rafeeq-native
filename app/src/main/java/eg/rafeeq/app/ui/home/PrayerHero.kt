@@ -62,7 +62,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null, onRetry: () -> Unit = onClick) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null, onRetry: () -> Unit = onClick, cacheWarning: String? = null) {
     val p = LocalRafeeq.current
     // One material for the whole card, and in the night theme it is the card surface, not p.night (main, 25 Dec,
     // from the «بعد» frames): the page behind is the night family, so a p.night card had no edge and the band under
@@ -203,17 +203,44 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.Medium, color = p.mint.copy(alpha = 0.85f),
             )
+            // Animate the value only when the displayed minutes actually change,
+            // not on every 1-second clock tick; a small optical settle, not a loop.
+            val countdownWords = HomeTime.countdownWords(nowMs, target)
+            val environment = eg.rafeeq.app.ui.kit.rememberMotionEnvironment()
+            val suppressMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced() ||
+                !environment.resumed || environment.powerSave || environment.touchExploration
+            val previousWords = remember { androidx.compose.runtime.mutableStateOf(countdownWords) }
+            val settle = remember { androidx.compose.animation.core.Animatable(1f) }
+            val settleSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec<Float>(160)
+            androidx.compose.runtime.LaunchedEffect(countdownWords, suppressMotion) {
+                val changed = eg.rafeeq.app.ui.kit.MotionPolicy.timeIndicatorChanged(
+                    previousWords.value, countdownWords, suppressMotion,
+                )
+                previousWords.value = countdownWords
+                settle.snapTo(if (changed) 0f else 1f)
+                if (changed) settle.animateTo(1f, settleSpec)
+            }
             Text(
                 // In words, not a stopwatch (main, 25 Dec): «5 س 56 د». The full hh:mm:ss stays in the
                 // accessibility description below, where it costs nobody a second of decoding.
-                HomeTime.countdownWords(nowMs, target),
+                countdownWords,
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
                 fontWeight = FontWeight.SemiBold, color = p.mint,
                 // No forced LTR here any more: the line is Arabic words with numbers in it («5 س 56 د»), and a
                 // left-to-right direction reorders it. The accessibility description keeps the full stopwatch.
-                modifier = Modifier.clearAndSetSemantics {
+                modifier = Modifier.graphicsLayer {
+                    // No measure/layout changes, no motion of the target or hero.
+                    translationY = 2.dp.toPx() * (1f - settle.value)
+                }.clearAndSetSemantics {
                     contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to next.label, "timer" to timer))
                 },
+            )
+            // A cached countdown remains useful offline, but must not read as
+            // the selected city/method when the cache belongs to another request.
+            if (cacheWarning != null) Text(
+                cacheWarning, fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                color = Color.White, modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
             Spacer(Modifier.height(8.dp))
         } else {
@@ -221,7 +248,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // picked) with no location permission, so the card says that instead of asking for a city.
             Text(HomeProfileChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة، وبعدها بتشتغل من المحفوظ.")
+                if (noTimesFailed) HomeProfileChrome.tr("المواقيت مش متاحة دلوقتي. اتأكد من النت وحاول تاني.")
                 else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
                 color = Color.White, fontSize = 15.sp)
             // Explicit retry, not a whole-card tap the text has to explain:

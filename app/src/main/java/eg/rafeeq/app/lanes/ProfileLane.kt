@@ -184,7 +184,7 @@ object ProfileLane : LaneEntry {
             val closed = services.auth.signOut()
             au = services.auth.user
             signOutWarn = false
-            if (closed && au == null) {
+            if (eg.rafeeq.app.core.SignOutWipe.wipesAfterClose(closed, au?.uid)) {
                 // Wipe only after the account actually closed; a failed logout must preserve the local copy.
                 eg.rafeeq.app.core.SessionWipe.signOut(services.store)
                 gErr = ""

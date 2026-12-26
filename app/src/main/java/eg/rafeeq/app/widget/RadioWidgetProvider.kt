@@ -264,24 +264,26 @@ class RadioWidgetProvider : AppWidgetProvider() {
          */
         private fun play(context: Context) {
             val server = prefs(context).getInt(KEY_SERVER, 0).coerceIn(0, WorshipData.RADIO_FALLBACKS.size - 1)
-            playRadio(context, server, WorshipData.RADIO_FALLBACKS.size)
+            playRadio(context, server, WorshipData.RADIO_FALLBACKS.size, SystemClock.elapsedRealtime())
         }
 
-        private fun playRadio(context: Context, server: Int, attemptsLeft: Int) {
+        private fun playRadio(context: Context, server: Int, attemptsLeft: Int, startedElapsedMs: Long) {
             val prefs = prefs(context)
             val name = WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
             prefs.putLong(KEY_PENDING_AT, System.currentTimeMillis())
             prefs.putString(KEY_FAILED, "")
             prefs.putInt(KEY_SERVER, server)
             val player = ListenPlayback.obtain(context)
-            player.play(
-                WorshipData.RADIO_FALLBACKS[server], name,
+            val remaining = RadioWidgetLogic.remainingStartBudget(startedElapsedMs, SystemClock.elapsedRealtime())
+            player.playWithin(
+                WorshipData.RADIO_FALLBACKS[server], name, remaining,
                 onError = { message ->
-                    if (message.isNotEmpty() && attemptsLeft > 1) {
-                        playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
+                    val left = RadioWidgetLogic.remainingStartBudget(startedElapsedMs, SystemClock.elapsedRealtime())
+                    if (message.isNotEmpty() && attemptsLeft > 1 && left > 0L) {
+                        playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1, startedElapsedMs)
                     } else {
                         prefs.putLong(KEY_PENDING_AT, 0L)
-                        prefs.putString(KEY_FAILED, message)
+                        prefs.putString(KEY_FAILED, if (message.isNotEmpty() && left == 0L) WorshipChrome.tr("تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.") else message)
                         // The last server failed: no sound, so no row claiming one either.
                         ListenPlayback.clear()
                         ListenPlaybackService.stop(context)

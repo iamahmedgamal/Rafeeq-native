@@ -42,6 +42,14 @@ class ProductTitleTest {
         assertEquals("Abu Auf", ProductLogic.productTitle(product("Abu auf", brand = "Abu Auf")))
     }
 
+    @Test fun publishedSkuNameWinsOverBrandOnlyName() {
+        val row = product("Acme", brand = "Acme", nameEn = "Hazelnut Special Protein Bar")
+        assertEquals("Hazelnut Special Protein Bar", ProductLogic.productTitle(row))
+        assertEquals("Acme", ProductLogic.guideSubtitle(row))
+        assertEquals("Acme", ProductLogic.productTitle(row.copy(identity = "brand")))
+        assertEquals("Acme", ProductLogic.productTitle(row.copy(aliases = listOf("Hazelnut Special Protein Bar"))))
+    }
+
     @Test fun aBarcodeInTheNameFieldIsNeverTheTitle() {
         // The four pack rows with no published name carry their own barcode in `name`.
         for (code in listOf("6223001062769", "6223950644269", "6224000738402", "6225000128309")) {

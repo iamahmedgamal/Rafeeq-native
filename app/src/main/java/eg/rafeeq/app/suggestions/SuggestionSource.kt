@@ -19,7 +19,7 @@ import org.json.JSONObject
  * A barcode report is the exception: its counter has to be moved by the server, so it goes over HTTP.
  */
 interface SuggestionSender {
-    enum class Outcome { Sent, Already, SignIn, Failed, Invalid }
+    enum class Outcome { Sent, Already, SignIn, Failed, Invalid, Pending }
 
     suspend fun send(draft: SuggestionQueue.Draft): Outcome
 }
@@ -84,8 +84,15 @@ class FirestoreSuggestionSender(
         if (!payload.isNullOrEmpty()) row["payload"] = payload
         val id = SuggestionQueue.docId(user.uid, draft.type, target, payload, text, nowMs())
         return try {
-            firestore.collection(COLLECTION).document(id).set(row).await()
-            SuggestionSender.Outcome.Sent
+            // Firestore can keep an offline write pending; never claim success
+            // or freeze the form waiting indefinitely for the server.
+            val ack = kotlinx.coroutines.withTimeoutOrNull(15_000L) {
+                firestore.collection(COLLECTION).document(id).set(row).await()
+                true
+            }
+            if (ack == true) SuggestionSender.Outcome.Sent else SuggestionSender.Outcome.Pending
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Create-only rules answer PERMISSION_DENIED for a row that is already there - but they answer the same
             // way for an unverified email, an extra field, or a text that is too long, and calling every refusal
@@ -98,7 +105,12 @@ class FirestoreSuggestionSender(
                 SuggestionSender.Outcome.Failed
             } else {
                 val exists = try {
-                    firestore.collection(COLLECTION).document(id).get().await().exists()
+                    kotlinx.coroutines.withTimeoutOrNull(5_000L) {
+                        firestore.collection(COLLECTION).document(id)
+                            .get(com.google.firebase.firestore.Source.SERVER).await().exists()
+                    } == true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (_: Exception) {
                     false
                 }

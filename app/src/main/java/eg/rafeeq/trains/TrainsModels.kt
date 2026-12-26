@@ -118,6 +118,10 @@ data class Train(
     val aggregateSoldOut: Boolean = false,
 )
 
+/** Per-journey UI and async state key, not just the schedule's train/departure pair. */
+internal fun trainRequestKey(train: Train): String =
+    trainJourneyKey(train.from.id, train.to.id, train.date.toString(), train.number, train.departIso)
+
 /** One stop of one train, with scheduled times. Times come from the ENR day timetable. */
 data class TrainStop(
     val stationId: String,

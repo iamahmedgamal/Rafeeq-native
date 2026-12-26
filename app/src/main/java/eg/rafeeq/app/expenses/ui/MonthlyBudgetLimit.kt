@@ -36,5 +36,5 @@ object MonthlyBudgetLimit {
     }
 
     private fun parse(raw: String?): Double? =
-        BudgetTotals.parseAmount(raw?.trim('"')).let { if (it.isNaN() || it <= 0) null else it }
+        BudgetTotals.positiveEditableAmount(BudgetTotals.editableStoredAmount(raw))
 }
