@@ -143,7 +143,7 @@ jobs:
           fi
           find /tmp/relapk -name '*.apk' -exec ls -l {} \;
           find /tmp/relapk -name '*.apk' -exec sha256sum {} \;
-          REL=$(find /tmp/relapk -name '*.apk' | head -1)
+          REL=$(find /tmp/relapk -name '*.apk' | awk 'NR==1')
           [ -n "$REL" ] || { echo "::error::artifact has no apk inside"; exit 1; }
           echo "RELAPK_PATH=$REL" >> "$GITHUB_ENV"
       - name: write google-services.json from the repo secret
@@ -245,21 +245,21 @@ jobs:
             adb shell wm density | tee -a shots/size.txt
             # (main، ٢٦ ديسمبر ١٠:٢٠) رقم رن الإصدار ممكن ييجي من ملف في الفرع كمان: مُدخل الـdispatch
             # مش مضمون إنه يوصل، والملف مضمون ومقروء من نفس الشجرة.
-            { echo "mark=apk-block RELAPK_PATH=${RELAPK_PATH:-unset} APK_RUN_ID=${APK_RUN_ID:-unset} APK_URL=${APK_URL:-unset}"; ls -l /tmp/relapk 2>&1 | head -3; } >> shots/progress.txt
+            { echo "mark=apk-block RELAPK_PATH=${RELAPK_PATH:-unset} APK_RUN_ID=${APK_RUN_ID:-unset} APK_URL=${APK_URL:-unset}"; ls -l /tmp/relapk 2>&1 | awk 'NR<=3' || true; } >> shots/progress.txt
             if [ -n "${RELAPK_PATH:-}" ]; then
               echo "mark=branch-relapk" >> shots/progress.txt
               echo "release apk from ${RELAPK_PATH}" | tee shots/apk-source.txt
               cp "${RELAPK_PATH}" /tmp/prebuilt.apk
-            elif [ -z "${APK_RUN_ID:-}" ] && [ -s scripts/apk_run_id.txt ]; then
+            elif [ -z "${RELAPK_PATH:-}" ] && [ -s scripts/apk_run_id.txt ]; then
               APK_RUN_ID=$(tr -d '\r\n ' < scripts/apk_run_id.txt)
               export APK_RUN_ID
               echo "apk_run_id from scripts/apk_run_id.txt: ${APK_RUN_ID}"
             fi
-            if [ -n "${APK_RUN_ID:-}" ]; then
+            if [ -z "${RELAPK_PATH:-}" ] && [ -n "${APK_RUN_ID:-}" ]; then
               echo "release APK from run ${APK_RUN_ID}" | tee shots/apk-source.txt
               rm -rf /tmp/relapk && mkdir -p /tmp/relapk
               if gh run download "${APK_RUN_ID}" --repo "${GITHUB_REPOSITORY}" --name rafeeq-release-apk --dir /tmp/relapk; then
-                REL=$(find /tmp/relapk -name '*.apk' | head -1)
+                REL=$(find /tmp/relapk -name '*.apk' | awk 'NR==1')
                 echo "release apk file: ${REL}" | tee -a shots/apk-source.txt
                 if [ -z "$REL" ]; then echo "artifact has no apk inside"; exit 1; fi
                 cp "$REL" /tmp/prebuilt.apk
@@ -267,7 +267,7 @@ jobs:
                 echo "gh run download failed for run ${APK_RUN_ID}" | tee -a shots/apk-source.txt
                 exit 1
               fi
-            elif [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
+            elif [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL" || true; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk || true; fi
             sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
             echo "mark=sha-done" >> shots/progress.txt
             # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
