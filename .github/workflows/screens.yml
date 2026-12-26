@@ -146,6 +146,11 @@ jobs:
           REL=$(find /tmp/relapk -name '*.apk' | awk 'NR==1')
           [ -n "$REL" ] || { echo "::error::artifact has no apk inside"; exit 1; }
           echo "RELAPK_PATH=$REL" >> "$GITHUB_ENV"
+          # (main، ٢٦ ديسمبر ٦:١٠) بصمة الملف اللي اتنزّل من رن الإصدار بتتكتب في الـartifact نفسه،
+          # مش في اللوج بس، عشان الحكم يبقى على نفس البايتات اللي هتتنشر (٥٠٥: 4722ea87…).
+          mkdir -p shots
+          find /tmp/relapk -name '*.apk' -exec sha256sum {} \; | tee shots/release-apk-sha256.txt
+          { echo "release run: $RID"; echo "release apk: $(basename "$REL")"; echo "release apk size: $(stat -c %s "$REL")"; } | tee shots/release-apk.txt
       - name: write google-services.json from the repo secret
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
