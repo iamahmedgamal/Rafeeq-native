@@ -21,6 +21,38 @@
         android:layout_marginEnd="8dp"
         android:orientation="vertical">
 
+        <!-- «مباشر» while the stream is playing (approved design, 26 Dec): a dot and a word, above
+             the title, aligned to the end of the line. -->
+        <LinearLayout
+            android:id="@+id/widget_radio_live"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/rafeeq_widget_live_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:background="@drawable/rafeeq_widget_live_dot" />
+
+            <TextView
+                style="@style/RafeeqWidgetTextBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/widget_radio_live"
+                android:textColor="@color/widget_accent"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_radio_title"
@@ -28,7 +60,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="13sp" />
 
         <TextView
@@ -38,7 +70,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#F4F7F6"
+            android:textColor="@color/widget_text_primary"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="14sp"
@@ -55,7 +87,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="#BDE5D9"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -80,7 +112,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="▶"
-        android:textColor="#F4F7F6"
+        android:textColor="@color/widget_text_primary"
         android:textSize="20sp"
         android:textStyle="bold" />
 </LinearLayout>

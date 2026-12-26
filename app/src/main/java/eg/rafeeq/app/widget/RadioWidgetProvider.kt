@@ -159,6 +159,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 listOf(frame.title, frame.name, frame.sub).filter { it.isNotBlank() }.joinToString("، ")
             )
 
+            // «مباشر» says what the stream is doing right now, so it shows exactly while the bar does.
+            views.setViewVisibility(
+                R.id.widget_radio_live,
+                if (frame.indicator == RadioWidgetIndicator.PROGRESS) View.VISIBLE else View.GONE,
+            )
             when (frame.indicator) {
                 RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
                 RadioWidgetIndicator.PROGRESS -> {

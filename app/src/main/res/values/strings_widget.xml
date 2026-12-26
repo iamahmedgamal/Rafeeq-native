@@ -8,4 +8,5 @@
     <string name="widget_radio_label">إذاعة القرآن</string>
     <string name="widget_radio_description">تشغيل وإيقاف التلاوة، واسم السورة، ومؤشر التقدم</string>
     <string name="widget_radio_play">تشغيل التلاوة</string>
+    <string name="widget_radio_live">مباشر</string>
 </resources>
