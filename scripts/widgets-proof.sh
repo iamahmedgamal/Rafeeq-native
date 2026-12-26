@@ -6494,6 +6494,54 @@ widget5_phase() {
   place2 "مصروفاتك" "widget5-expenses" "سجّل مصروف"
   log "widget5: done"
 }
+# (main، ٢٦ ديسمبر ٤:٢٨) ودجت ٦: بنستخدم input draganddrop (ضغط مطوّل وسحب في أمر واحد).
+place3() { # place3 <label> <shot> <marker>
+  local label=$1 shot=$2 marker=$3 py
+  py=$(python3 - /tmp/ui.xml "$label" <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if want in (n.get('text') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            best = ((x1 + x2) // 2, (y1 + y2) // 2); break
+if best: print(*best)
+PYW
+)
+  [ -z "${py:-}" ] && { log "place3: «$label» مش في الشجرة"; return 1; }
+  set -- $py
+  log "place3: «$label» عند ($1,$2) — draganddrop لـ(585,1000)"
+  adb shell input draganddrop "$1" "$2" 585 1000 2500 >/dev/null 2>&1 || adb shell input swipe "$1" "$2" 585 1000 2500 >/dev/null 2>&1
+  sleep 4
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  raw_shot "$shot"
+  { echo "--- الهوم بعد $label ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/$shot.txt" 2>&1 || true
+  log "place3: الهوم بعد «$label» — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  texts 2>/dev/null | grep -q "$marker" && { log "place3: «$label» نزل ✅"; return 0; }
+  log "place3: «$label» مانزلش"; return 1
+}
+widget6_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "widget6: Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "widget6: رفيق مش في القايمة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget6-app"
+  place3 "مواقيت الصلاة" "widget6-prayer" "العشاء"
+  log "widget6: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7926,6 +7974,7 @@ case "${PHASE:-all}" in
   widget3) widget3_phase ;;
   widget4) widget4_phase ;;
   widget5) widget5_phase ;;
+  widget6) widget6_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
