@@ -1579,11 +1579,12 @@ for n in t.iter('node'):
 PYH
 }
 
-on_launcher_home() { # 0 = فيه ودجت مرسوم على الهوم دلوقتي (يعني اللانشر في المقدمة)، 1 = لأ
+on_launcher_home() { # 0 = الهوم وفيه ودجت رفيق ظاهر، 1 = لأ
   # (main، ٢٦ ديسمبر ١٠:٠٤) dumpsys activity قال «launcher» في 51999005237 والفريم كان شاشة التطبيق.
-  # الحكم من الشجرة: وجود LauncherAppWidgetHostView هو الدليل إن الهوم هو اللي على الشاشة.
+  # (main، ٢٦ ديسمبر ١٠:٣٢) رن 52002666430: الشرط بـLauncherAppWidgetHostView وحده خطّف باس الغامق
+  # وباس ١٫٣ والودجت كان على الهوم. الشرط بقى: باكدج اللانشر + عقد من باكدج التطبيق (الـRemoteViews) مع بعض.
   dump
-  grep -q 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null
+  grep -q 'package="com.android.launcher3"' /tmp/ui.xml 2>/dev/null && grep -q 'package="eg.rafeeq.app"' /tmp/ui.xml 2>/dev/null
 }
 
 adb wait-for-device
@@ -7197,14 +7198,25 @@ PYA
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
   nb=$(host_boxes | wc -l)
   log "pinsys: سحب «$want» من ($PCX,$PCY) — على الهوم $nb ودجت"
-  adb shell input draganddrop "$PCX" "$PCY" 585 900 1800 >/dev/null 2>&1
-  sleep 6
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-  dump
-  na=$(host_boxes | wc -l)
-  local got=0
-  if [ "${na:-0}" -gt "${nb:-0}" ] && grep -q "$marker" /tmp/ui.xml 2>/dev/null; then got=1; fi
+  # (main، ٢٦ ديسمبر ١٠:٣٢) محاولتين للسحب: في 52002666430 الصلاة والفلوس الاتنين ماحطّوش، والودجت
+  # اللي ظهر بعدين ظهر لوحده — يعني السحب بيروح هدر أحيانًا. بنعيده مرة تانية قبل ما نعلن الفشل.
+  local got=0 att
+  for att in 1 2; do
+    adb shell input draganddrop "$PCX" "$PCY" 585 900 1800 >/dev/null 2>&1
+    sleep 6
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+    dump
+    na=$(host_boxes | wc -l)
+    got=0
+    if [ "${na:-0}" -gt "${nb:-0}" ] && grep -q "$marker" /tmp/ui.xml 2>/dev/null; then got=1; break; fi
+    log "pinsys: محاولة السحب $att لـ«$want» — الودجتس $nb → ${na:-0}، العلامة مش موجودة"
+    if [ "$att" = 1 ]; then
+      tap "الودجات" "ودجات" "Widgets" "Widget" >/dev/null 2>&1 || true; sleep 3
+      for i in 1 2 3; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
+      tap "رفيق" >/dev/null 2>&1 || true; sleep 2
+    fi
+  done
   { echo "placed $want -> hosts $nb -> $na, marker «$marker» found: $got"; } >> "$OUT/pinsys.txt"
   if [ "$got" = 0 ]; then
     log "pinsys: «$want» ماحطّش ودجت جديد بعلامة «$marker» (الودجتس $nb → $na)"
@@ -7245,7 +7257,12 @@ qamatrix_phase() {
       if grep -q 'Create widget and allow access' /tmp/ui.xml 2>/dev/null; then
         tap "Always allow" >/dev/null 2>&1 || true
         tap "CREATE" >/dev/null 2>&1 || true
-        dlg=$((dlg + 1)); sleep 3
+        dlg=$((dlg + 1)); sleep 3; dump
+        # (main، ٢٦ ديسمبر ١٠:٣٢) رن 52002732118: أول مقاس (110×110) طلع «الربط اتلغى لـالمصروفات»
+        # وصفر سطور — يعني الضغط على CREATE مامسكش والحوار اتقفل بإلغاء. بنعيد الضغط ونتأكد.
+        if grep -q 'Create widget and allow access' /tmp/ui.xml 2>/dev/null; then
+          tap "CREATE" >/dev/null 2>&1 || true; sleep 3; dump
+        fi
       else
         break
       fi
@@ -7305,7 +7322,9 @@ pinsys_phase() {
   # 51982610741 لقى «مواقيت الصلاة» كده). الوصف عقدة نصية صغيرة منفصلة، والبحث بيه فشل في 51984730612.
   # (main، ٢٦ ديسمبر ٨:٣٠) التلاوة مالهاش عنوان في شجرة المنتقي — الوصف هو اللي موجود
   # («تشغيل وإيقاف التلاوة»). الصلاة والمصروفات عناوينهم موجودة.
-  for w in "مواقيت الصلاة" "التلاوة|إذاعة القرآن|تشغيل وإيقاف التلاوة" "مصروفاتك|مصروفات"; do
+  # (main، ٢٦ ديسمبر ١٠:٣٢) العلامة لازم تكون نص الودجت نفسه مش عنوان المنتقي: «مواقيت الصلاة» عنوان
+  # في المنتقي ومش موجود في الودجت، فكان كل تحقق بيفشل (رن 51999005237 و52002666430).
+  for w in "مواقيت الصلاة|فاضل 44 يوم|الفجر" "التلاوة|اختار قارئ|إذاعة القرآن" "مصروفاتك|من ميزانية الشهر|مصروفات اليوم"; do
     n=$((n + 1))
     if pinsys_place "${w%%|*}" "${w##*|}"; then
       sleep 2; dump; cp /tmp/ui.xml "$OUT/sys-home-$n.xml" 2>/dev/null || true
@@ -7334,6 +7353,7 @@ pinsys_phase() {
   # طلع نفسه بالحرف قبل/بعد (155,1423→1015,2169) والإصبع مامسكش المقبض، والفريم كان بيبان نتيجة وهو مش كده.
   local i b0 b1
   local -a HB
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4; dump
   mapfile -t HB < <(host_boxes)
   { echo "== عدد الودجتس على الهوم (host views): ${#HB[@]}"; } >> "$OUT/pinsys.txt"
   if [ "${#HB[@]}" -eq 0 ]; then
