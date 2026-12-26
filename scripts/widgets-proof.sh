@@ -6756,6 +6756,22 @@ if best:
 PYC
 }
 home3_phase() {
+  # (main، ٢٦ ديسمبر ١١:١٤) تثبيت الـAPK الموقّع من جوه المرحلة: سكربت الإيموليتور بيموت قبل التثبيت،
+  # والمرحلة دي بتنفّذ ومخرجها بيتسجل، فالتثبيت هنا هو اللي بيتحقق منه فعلًا.
+  if [ -n "${RELAPK_PATH:-}" ] && [ -f "${RELAPK_PATH}" ]; then
+    {
+      echo "mark=phase-install-start ${RELAPK_PATH}"
+      sha256sum "${RELAPK_PATH}"
+      adb uninstall "$PKG" >/dev/null 2>&1 || true
+      adb install "${RELAPK_PATH}" 2>&1 | tail -3
+      adb shell pm clear "$PKG" >/dev/null 2>&1 || true
+      adb shell pm list packages | grep -c "$PKG"
+    } >> "$OUT/progress.txt" 2>&1
+    sha256sum "${RELAPK_PATH}" | tee "$OUT/installed-apk-sha256.txt"
+    echo "mark=phase-install-done" >> "$OUT/progress.txt"
+  else
+    echo "mark=phase-install-skipped relapk=${RELAPK_PATH:-unset}" >> "$OUT/progress.txt"
+  fi
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
