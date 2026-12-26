@@ -7304,6 +7304,20 @@ pinsys_phase() {
     raw_shot "sys-home-4x1-real"
     cp /tmp/ui.xml "$OUT/sys-home-4x1-real.xml" 2>/dev/null || true
     log "pinsys: بعد التصغير — $(widget_box)"
+    # (main، ٢٦ ديسمبر ٩:٤٠) نرجّعه ٤×٢ تاني: المقارنة بين التلات حالات (٤×٢ → أصغر خانة → ٤×٢)
+    # هي اللي بتقول هل التحجيم أصلًا مسموح ولا اللانشر بيرفضه.
+    bx=$(widget_box)
+    if [ -n "${bx:-}" ]; then
+      set -- $bx
+      cx=$(( ($1+$3)/2 )); cy=$(( ($2+$4)/2 ))
+      adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900; sleep 2; dump
+      adb shell input swipe "$3" "$4" "$3" $(( $4 + 200 )) 1400; sleep 3
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+      dump
+      { echo "== after grow back: widget box $(widget_box)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
+      raw_shot "sys-home-4x2-back"
+      log "pinsys: بعد الرجوع — $(widget_box)"
+    fi
   fi
   # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
   {
