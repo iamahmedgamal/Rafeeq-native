@@ -7199,6 +7199,37 @@ PYA
 # (main، ٢٦ ديسمبر ٦:١٥) pinsys: الودجتس التلاتة من قايمة ودجات اللانشر على الـAPK **المنشور** نفسه.
 # شاشة المعرض موجودة في الـdebug source set بس، فالفريم كان من بناء debug لنفس الشجرة. المرحلة دي
 # بتثبّت الـrelease وبتسحب التلاتة بـdraganddrop — نفس اللي المستخدم بيعمله.
+# (main، ٢٦ ديسمبر ٩:١٦) qamatrix: مسار qaMatrix في شاشة الـdebug — بيبعت المقاس **صريح**
+# (OPTION_APPWIDGET_SIZES = SizeF(250,40)…) بدل حساب 70*cells-30، فمفيش host padding بيخصم منه.
+# والمهم: التطبيق نفسه بيسجّل في RafeeqWidgetQA المقاس المتوقع والمقاس اللي وصل فعلًا، وكمان لكل
+# TextView: النص، حجمه، عدد سطوره، وهل فيه ellipsis. ده قياس من التطبيق مش من البكسل.
+qamatrix_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+  adb install /tmp/prebuilt.apk 2>&1 | tail -2 | tee -a "$OUT/qa-install.txt"
+  for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
+    adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+  done
+  set_lang light ar
+  local s w h
+  for s in "110 110" "250 110" "250 40" "250 180"; do
+    set -- $s; w=$1; h=$2
+    adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    adb logcat -c >/dev/null 2>&1 || true
+    adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" --ei qa_width_dp "$w" --ei qa_height_dp "$h" >/dev/null 2>&1
+    sleep 12; clear_overlays || true; dump
+    raw_shot "qa-${w}x${h}"
+    { echo "== RafeeqWidgetQA ${w}x${h}"; adb logcat -d -s RafeeqWidgetQA 2>/dev/null | tr -d '\r';
+      echo "== الشجرة (النص الظاهر، ومنها شريط التشخيص)";
+      grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g';
+      echo "== content-desc"; grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sed 's/content-desc=//;s/"//g'; } > "$OUT/qa-${w}x${h}.txt" 2>&1
+    log "qamatrix ${w}x${h}: $(grep -c 'RafeeqWidgetQA' "$OUT/qa-${w}x${h}.txt" 2>/dev/null || echo 0) سطر من التطبيق"
+  done
+  log "qamatrix: done"
+}
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -7262,6 +7293,23 @@ pinsys_phase() {
   raw_shot "sys-home-placed"
   sleep 2; dump
   cp /tmp/ui.xml "$OUT/sys-home-placed.xml" 2>/dev/null || true
+  # (main، ٢٦ ديسمبر ٩:١٦) أصغر خانة حقيقية: بنمسك الودجت الأول، ونسحب مقبض التحجيم تحت-يمين لفوق
+  # صف واحد. وبنسجّل الصندوق اللي اللانشر بيديه فعلًا + النص اللي جوه الودجت (شريط التشخيص في بناء probe).
+  local bx
+  bx=$(widget_box)
+  { echo "== before resize: widget box ${bx:-none}"; } >> "$OUT/pinsys.txt"
+  if [ -n "${bx:-}" ]; then
+    set -- $bx
+    local cx=$(( ($1+$3)/2 )) cy=$(( ($2+$4)/2 ))
+    adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900; sleep 2; dump
+    adb shell input swipe "$3" "$4" "$3" $(( $2 + 30 )) 1400; sleep 3
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    dump
+    { echo "== after resize: widget box $(widget_box)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
+    raw_shot "sys-home-4x1-real"
+    cp /tmp/ui.xml "$OUT/sys-home-4x1-real.xml" 2>/dev/null || true
+    log "pinsys: بعد التصغير — $(widget_box)"
+  fi
   # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
   {
     echo "== حالة الثيم وقت التصوير (light pass)"
@@ -7309,6 +7357,9 @@ pinsys_phase() {
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
   adb shell cmd uimode night no >/dev/null 2>&1 || true
+  { echo "== manifest"; for f in "$OUT"/sys-*.png "$OUT"/qa-*.png; do
+      [ -f "$f" ] || continue
+      echo "$(basename "$f")  $(sha256sum "$f" | cut -d' ' -f1)  $(date -r "$f" +%H:%M:%S)"; done; } > "$OUT/shots-manifest.txt" 2>&1 || true
   log "pinsys: done — $hosts widget host(s)"
 }
 uatest_phase() {
@@ -8932,6 +8983,7 @@ case "${PHASE:-all}" in
   uatest) uatest_phase ;;
   pinwidgets) pinwidgets_phase ;;
   pinsys) pinsys_phase ;;
+  qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
   hostshot) hostshot_phase ;;
