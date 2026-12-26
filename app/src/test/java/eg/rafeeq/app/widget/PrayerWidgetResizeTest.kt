@@ -45,6 +45,17 @@ class PrayerWidgetResizeTest {
     }
 
     @Test
+    fun expensesTallOnlyWhenItsHeadlineAndFooterHaveRoom() {
+        assertTrue(WidgetLayoutPolicy.expensesTall(WidgetBounds(286, 249), 1.0f))
+        for (font in listOf(1.3f, 1.5f, 2.0f)) {
+            assertEquals(false, WidgetLayoutPolicy.expensesTall(WidgetBounds(286, 249), font))
+        }
+        for (height in listOf(40, 110, 180)) {
+            assertEquals(false, WidgetLayoutPolicy.expensesTall(WidgetBounds(250, height), 1.0f))
+        }
+    }
+
+    @Test
     fun allWidgetLayoutAutosizeRangesAreStrictAtDefaultFont() {
         val root = listOf(File("src/main/res/layout"), File("app/src/main/res/layout")).first { it.isDirectory }
         val layouts = root.listFiles().orEmpty().filter { it.name.startsWith("rafeeq_widget_") && it.extension == "xml" }

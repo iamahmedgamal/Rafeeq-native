@@ -95,7 +95,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val narrow = bounds.narrow
             val layout = when {
                 shallow -> R.layout.rafeeq_widget_expenses_shallow
-                bounds.short || (!narrow && bounds.heightDp < 220) -> R.layout.rafeeq_widget_expenses
+                bounds.short || (!narrow && !WidgetLayoutPolicy.expensesTall(bounds, fontScale)) -> R.layout.rafeeq_widget_expenses
                 narrow -> R.layout.rafeeq_widget_expenses_small
                 else -> R.layout.rafeeq_widget_expenses_tall
             }
@@ -134,8 +134,8 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_exp_today, todayLine)
             val showTodayLine = !short && todayLine.isNotEmpty()
             views.setViewVisibility(R.id.widget_exp_today, if (showTodayLine) View.VISIBLE else View.GONE)
-            // TalkBack speaks the same content as this size's card, in visual order.
-            // Never announce the hidden budget or the old second copy of today's amount.
+            // TalkBack retains full amount and optional context even when visual space requires omission.
+            // No duplicate invented amount; optional details remain available without forcing tiny text.
             views.setContentDescription(
                 R.id.widget_exp_root,
                 listOf(title, main, detail, todayLine)

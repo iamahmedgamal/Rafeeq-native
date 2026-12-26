@@ -89,7 +89,7 @@
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_radio_sub"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="36dp"
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_secondary"
