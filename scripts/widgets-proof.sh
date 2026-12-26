@@ -6163,6 +6163,69 @@ PYC
   log "bus8: النتايج — $(texts 2>/dev/null | head -34 | tr '\n' ' ')"
   log "bus8: done"
 }
+# (main، ٢٦ ديسمبر ٢:٤٩) ودجت: نحاول نوصّله على اللانشر ونصوّر الهوم.
+widget1_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  raw_shot "widget1-home"
+  log "widget1: الهوم — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1
+  sleep 3; clear_overlays || true; dump
+  raw_shot "widget1-longpress"
+  log "widget1: بعد الضغط المطوّل — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  { echo "--- شجرة الضغط المطوّل ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget1-longpress.txt" 2>&1 || true
+  local t
+  for t in "الودجات" "الودجت" "Widgets" "ودجات"; do
+    if tap "$t" >/dev/null 2>&1; then log "widget1: دوسنا «$t»"; break; fi
+  done
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget1-widgets"
+  log "widget1: قايمة الودجات — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  { echo "--- قايمة الودجات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget1-widgets.txt" 2>&1 || true
+  for t in "رفيق" "Rafeeq"; do
+    if tap "$t" >/dev/null 2>&1; then log "widget1: دوسنا «$t» في القايمة"; break; fi
+  done
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget1-app-widgets"
+  log "widget1: ودجات رفيق — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  { echo "--- ودجات رفيق ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget1-app-widgets.txt" 2>&1 || true
+  local py
+  py=$(python3 - /tmp/ui.xml <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 > 900 and (x2 - x1) > 300 and (y2 - y1) > 200:
+        if best is None or y1 < best[0]:
+            best = (y1, x1, x2, y2)
+if best:
+    print((best[1] + best[2]) // 2, (best[0] + best[3]) // 2)
+PYW
+)
+  if [ -n "${py:-}" ]; then
+    set -- $py
+    log "widget1: معاينة عند ($1,$2) — بنسحب للهوم"
+    adb shell input swipe "$1" "$2" 585 900 1800 >/dev/null 2>&1
+    sleep 3; clear_overlays || true; dump
+    raw_shot "widget1-drag"
+    log "widget1: بعد السحب — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    adb shell input keyevent 3 >/dev/null 2>&1; sleep 4; clear_overlays || true; dump
+    raw_shot "widget1-home2"
+    log "widget1: الهوم بعدين — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    { echo "--- الهوم بعد السحب ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget1-home2.txt" 2>&1 || true
+  else
+    log "widget1: مفيش معاينة ودجت في الشجرة"
+  fi
+  log "widget1: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7590,6 +7653,7 @@ case "${PHASE:-all}" in
   bus6) bus6_phase ;;
   bus7) bus7_phase ;;
   bus8) bus8_phase ;;
+  widget1) widget1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
