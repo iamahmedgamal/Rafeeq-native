@@ -6994,6 +6994,34 @@ playshots_phase() {
   adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
   log "playshots: done"
 }
+# (main، ٢٦ ديسمبر ٣:٠٦) boxread: أرقام صندوق اللانشر الحقيقية لودجت الصلاة ٤×٢، نص الشاشة زي ما هو.
+boxread_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1
+  sleep 6; clear_overlays || true; dump
+  raw_shot "box-1-gallery"
+  { echo "--- شاشة المعرض قبل التثبيت ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/box-1-gallery.txt" 2>&1 || true
+  log "boxread: قبل — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  # تثبيت الصلاة ٤×٢
+  tap_on_screen "تثبيت ودجت الصلاة" || tap_on_screen "ودجت الصلاة ٤×٢" || log "boxread: زر التثبيت مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap "ADD TO HOME SCREEN" || tap "ADD" || log "boxread: حوار اللانشر مش في الشجرة"
+  sleep 4; clear_overlays || true
+  # رجوع للمعرض — الأرقام بتتحدث بعد الربط
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1
+  sleep 6; clear_overlays || true; dump
+  raw_shot "box-2-after-pin"
+  { echo "--- شاشة المعرض بعد التثبيت ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/box-2-after-pin.txt" 2>&1 || true
+  { echo "=== كل سطر فيه dp أو # أو × ==="; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -E 'dp|#|×' ; } > "$OUT/boxread.txt" 2>&1 || true
+  log "boxread: السطور بالأرقام — $(cat "$OUT/boxread.txt" 2>/dev/null | tr '\n' ' ')"
+  # ونفس الأرقام من dumpsys كاحتياط
+  { echo "=== dumpsys appwidget ==="; adb shell dumpsys appwidget 2>/dev/null | grep -E 'minWidth|minHeight|maxWidth|maxHeight|provider|eg.rafeeq' | head -40; } >> "$OUT/boxread.txt" 2>&1 || true
+  log "boxread: done"
+}
 pinwidgets_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8670,6 +8698,7 @@ case "${PHASE:-all}" in
   sweep495) sweep495_phase ;;
   uatest) uatest_phase ;;
   pinwidgets) pinwidgets_phase ;;
+  boxread) boxread_phase ;;
   playshots) playshots_phase ;;
   hostshot) hostshot_phase ;;
   relexclude) relexclude_phase ;;
