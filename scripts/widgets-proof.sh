@@ -5905,6 +5905,50 @@ bus3_phase() {
   log "bus3: شرائح ٢ — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
   log "bus3: done"
 }
+# (main، ٢٦ ديسمبر ٢:٠٢) باص ٤: سحب نضيف جوه القايمة من غير كيبورد، وصف «وقت الوصول مش منشور».
+bus4_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus4: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  tap_into "اختار محطة" || log "bus4: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+  dump
+  raw_shot "bus4-list-0"
+  { echo "--- قبل السحب ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus4-scroll.txt" 2>&1 || true
+  local before after i
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  for i in 1 2 3 4; do
+    adb shell input swipe 585 2100 585 900 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/bus4-scroll.txt" 2>&1 || true
+    log "bus4: سحب $i — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  done
+  after=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  if [ "$before" = "$after" ]; then log "bus4: القايمة مااتحركتش — نفس النص قبل وبعد ٤ سحبات (من غير كيبورد)"; else log "bus4: القايمة اتحركت — النص اتغيّر"; fi
+  raw_shot "bus4-list-end"
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  tap_into "اختار محطة" || log "bus4: اختار محطة (تاني) مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 3 900 || log "bus4: مفيش صف محطة نختاره"
+  sleep 3; clear_overlays || true; dump
+  tap_into "إلى" || log "bus4: صف إلى مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 5 900 || log "bus4: مفيش صف وصول نختاره"
+  sleep 3; clear_overlays || true; dump
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "bus4: زرار اعرض الرحلات مش في الشجرة"
+  sleep 7; clear_overlays || true; dump
+  raw_shot "bus4-results"
+  { echo "--- نتايج ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus4-results.txt" 2>&1 || true
+  log "bus4: النتايج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -n 'وقت الوصول' > "$OUT/bus4-arrival.txt" 2>&1 || true
+  log "bus4: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7327,6 +7371,7 @@ case "${PHASE:-all}" in
   bus1) bus1_phase ;;
   bus2) bus2_phase ;;
   bus3) bus3_phase ;;
+  bus4) bus4_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
