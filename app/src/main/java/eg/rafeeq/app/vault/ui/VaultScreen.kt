@@ -202,19 +202,27 @@ fun VaultScreen(
 
     ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
         if (docsUnreadable) {
-            eg.rafeeq.app.ui.kit.RfCard {
-                SectionTitle(VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"))
-                MutedText(
-                    VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
-                )
-                // Not a dead end (Claude's review, item 24): the branch was a wall of text with nothing to press,
-                // while every way out of it - restore, wipe, retry - sat in the other branch that this state never
-                // reaches. Two doors here, both the person's own act: the Drive copy replaces the file, or a re-read
-                // takes the vault back once the file is sound again.
-                Spacer(Modifier.height(8.dp))
-                if (drive != null) RfButton(VaultChrome.tr("استرجاع من درايف"), {
-                    if (driveBusy) return@RfButton
-                    scope.launch {
+            // The vault file cannot be read. Two honest exits, both the person's own act - a re-read
+            // once the file is sound, or their Drive copy replacing it - carried by the kit's ErrorState
+            // so the failure looks like every other full-screen failure in the app instead of a card
+            // stranded at the top of an empty screen (main, 26 Dec).
+            eg.rafeeq.app.ui.kit.ErrorState(
+                message = VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"),
+                description = VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."),
+                retryLabel = VaultChrome.tr("حاول تاني"),
+                onRetry = {
+                    if (!driveBusy) {
+                        if (refreshRows()) {
+                            docsUnreadable = false
+                            driveMsg = ""
+                        } else {
+                            driveMsg = VaultChrome.tr("الملف لسه مش قابل للقراءة.")
+                        }
+                    }
+                },
+                secondaryLabel = if (drive != null) VaultChrome.tr("استرجاع من درايف") else null,
+                onSecondary = if (drive != null) ({
+                    if (!driveBusy) scope.launch {
                         driveBusy = true
                         driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
                             is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
@@ -227,21 +235,11 @@ fun VaultScreen(
                             else -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
                         }
                         driveBusy = false
-                    }
-                }, enabled = !driveBusy)
-                RfButton(VaultChrome.tr("حاول تاني"), {
-                    if (driveBusy) return@RfButton
-                    if (refreshRows()) {
-                        docsUnreadable = false
-                        driveMsg = ""
-                    } else {
-                        driveMsg = VaultChrome.tr("الملف لسه مش قابل للقراءة.")
-                    }
-                }, enabled = !driveBusy)
-                if (driveMsg.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    MutedText(driveMsg)
-                }
+                    } }) else null,
+            )
+            if (driveMsg.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                MutedText(driveMsg)
             }
         } else if (!unlocked) {
             val current = meta

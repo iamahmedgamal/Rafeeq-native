@@ -668,7 +668,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
  * retry button that says «إعادة المحاولة».
  */
 @Composable fun ErrorState(
-    message: String, onRetry: (() -> Unit)? = null, retryLabel: String = LanesChrome.tr("إعادة المحاولة"), description: String? = null
+    message: String, onRetry: (() -> Unit)? = null, retryLabel: String = LanesChrome.tr("إعادة المحاولة"), description: String? = null,
+    // A second way out, for a failure that has two honest exits (the vault file can be re-read or
+    // replaced from the person's own Drive copy). Null leaves every existing call site's shape untouched.
+    secondaryLabel: String? = null, onSecondary: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -688,6 +691,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             color = p.mutedText, modifier = Modifier.widthIn(max = 320.dp)
         )
         if (onRetry != null) RfButton(retryLabel, onRetry)
+        if (secondaryLabel != null && onSecondary != null) RfButtonSecondary(secondaryLabel, onSecondary)
     }
 }
 
