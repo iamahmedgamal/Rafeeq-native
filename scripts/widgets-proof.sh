@@ -7117,8 +7117,8 @@ pinwidgets_phase() {
 # شاشة المعرض اللي بنستخدمها في pinwidgets موجودة في الـdebug source set بس، فالفريم كان من بناء
 # debug لنفس الشجرة. المرحلة دي بتثبّت الـrelease وبتسحب الودجت من قايمة اللانشر بـdraganddrop —
 # نفس اللي المستخدم بيعمله — عشان الفريم يبقى من الملف اللي هيتنشر بالظبط.
-pinsys_place() { # pinsys_place <preview-label> — يفتح قايمة ودجات اللانشر ويسحب معاينة الودجت المطلوب
-  local want=$1 opened=0 pt PT i
+pinsys_place() { # pinsys_place <preview-match> <expected-widget-desc> — يسحب معاينة ويتأكد إن اللي اتحط هو المطلوب
+  local want=$1 marker=$2 opened=0 pt PT i nb na
   for pt in "585 1500" "585 1750" "585 400" "200 2200"; do
     set -- $pt
     adb shell input swipe "$1" "$2" "$1" "$2" 1400; sleep 3
@@ -7163,12 +7163,23 @@ PYA
   fi
   set -- $PT
   local PCX=$(( ($1+$3)/2 )) PCY=$(( ($2+$4)/2 ))
-  log "pinsys: سحب «$want» من ($PCX,$PCY)"
+  # (main، ٢٦ ديسمبر ٨:٣٠) قبل السحب بنعدّ الودجتس على الهوم، وبعدين بنتأكد إن واحد جديد ظهر
+  # ووصفه فيه العلامة المتوقعة — عشان ما نعدّش سحب صلاة بدل مصروفات كدليل.
+  dump; nb=$(grep -c 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null || echo 0)
+  log "pinsys: سحب «$want» من ($PCX,$PCY) — على الهوم $nb ودجت"
   adb shell input draganddrop "$PCX" "$PCY" 585 900 1800 >/dev/null 2>&1
   sleep 6
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
   dump
+  na=$(grep -c 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null || echo 0)
+  local got=0
+  if [ "${na:-0}" -gt "${nb:-0}" ] && grep -q "$marker" /tmp/ui.xml 2>/dev/null; then got=1; fi
+  { echo "placed $want -> hosts $nb -> $na, marker «$marker» found: $got"; } >> "$OUT/pinsys.txt"
+  if [ "$got" = 0 ]; then
+    log "pinsys: «$want» ماحطّش ودجت جديد بعلامة «$marker» (الودجتس $nb → $na)"
+    return 1
+  fi
   return 0
 }
 # (main، ٢٦ ديسمبر ٦:١٥) pinsys: الودجتس التلاتة من قايمة ودجات اللانشر على الـAPK **المنشور** نفسه.
@@ -7211,9 +7222,11 @@ pinsys_phase() {
   local w n=0
   # (main، ٢٦ ديسمبر ٨:٠٣) البحث بالعنوان: content-desc بتاع المعاينة فيه «<العنوان> widget» (رن
   # 51982610741 لقى «مواقيت الصلاة» كده). الوصف عقدة نصية صغيرة منفصلة، والبحث بيه فشل في 51984730612.
-  for w in "مواقيت الصلاة" "إذاعة القرآن" "مصروفاتك"; do
+  # (main، ٢٦ ديسمبر ٨:٣٠) التلاوة مالهاش عنوان في شجرة المنتقي — الوصف هو اللي موجود
+  # («تشغيل وإيقاف التلاوة»). الصلاة والمصروفات عناوينهم موجودة.
+  for w in "مواقيت الصلاة|مواقيت الصلاة" "تشغيل وإيقاف التلاوة|إذاعة القرآن" "مصروفاتك|مصروفات"; do
     n=$((n + 1))
-    if pinsys_place "$w"; then
+    if pinsys_place "${w%%|*}" "${w##*|}"; then
       sleep 2; dump; cp /tmp/ui.xml "$OUT/sys-home-$n.xml" 2>/dev/null || true
       raw_shot "sys-home-$n"
       { echo "== بعد $n ($w)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
@@ -7245,6 +7258,7 @@ pinsys_phase() {
   # (main، ٢٦ ديسمبر ٨:٣٠) set_lang بيرجّع التطبيق للمقدمة، فبعدها لازم هوم متحقّق منه، وإلا
   # «باس الغامق» بيصوّر شاشة التطبيق (رن 51988105123).
   set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
   sleep 8
   local fgd tryd
   for tryd in 1 2 3; do
@@ -7268,6 +7282,7 @@ pinsys_phase() {
   cp /tmp/ui.xml "$OUT/sys-home-dark.xml" 2>/dev/null || true
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
+  adb shell cmd uimode night no >/dev/null 2>&1 || true
   log "pinsys: done — $hosts widget host(s)"
 }
 uatest_phase() {
