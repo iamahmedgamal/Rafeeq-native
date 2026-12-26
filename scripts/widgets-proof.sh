@@ -7398,24 +7398,10 @@ pinsys_phase() {
     raw_shot "sys-home-w$((i+1))-big"
     cp /tmp/ui.xml "$OUT/sys-home-w$((i+1))-big.xml" 2>/dev/null || true
     { echo "== w$((i+1)) before: $b0"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
-    local cx=$(( ($1 + $3) / 2 )) cy=$(( ($2 + $4) / 2 ))
-    adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900; sleep 2; dump
-    adb shell input swipe "$3" "$4" "$3" $(( $2 + 30 )) 1400; sleep 3
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-    dump
-    b1=$(host_boxes | sed -n "$((i+1))p")
-    { echo "== w$((i+1)) after shrink attempt: ${b1:-none}"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
-    if [ -n "${b1:-}" ] && [ "${b1:-}" != "$b0" ]; then
-      raw_shot "sys-home-w$((i+1))-small"
-      cp /tmp/ui.xml "$OUT/sys-home-w$((i+1))-small.xml" 2>/dev/null || true
-      log "pinsys: w$((i+1)) اتغيّر $b0 → $b1"
-      adb shell input swipe "$3" "$4" "$3" $(( $4 + 200 )) 1400 >/dev/null 2>&1; sleep 2
-    else
-      { echo "RESIZE DID NOT HAPPEN: w$((i+1)) box ${b1:-none} = ${b0}"; } >> "$OUT/pinsys.txt"
-      log "pinsys: w$((i+1)) التحجيم ماحصلش — ${b1:-none}"
-      raw_shot "sys-home-w$((i+1))-resize-FAILED"
-    fi
+    # (main، ٢٧ ديسمبر ٠٠:٠٨) الضغط الطويل + السحب بقى في آخر المرحلة: في رن 52010162345 الودجت اختفى
+    # من الهوم بعد الحركة دي بالظبط، فباس الغامق وAMOLED مالاقوش ودجت (DARK PASS SKIPPED). الفريم الأول
+    # بس هنا؛ التحجيم مابيتلمسش قبل الغامق.
+    { echo "== w$((i+1)) big frame only: $b0"; } >> "$OUT/pinsys.txt"
   done
   # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
   {
@@ -7445,6 +7431,13 @@ pinsys_phase() {
   # ونفس التلاتة في الغامق: بنقلب الثيم وبنسيب الودجتس تعيد الرسم.
   # (main، ٢٦ ديسمبر ٨:٣٠) set_lang بيرجّع التطبيق للمقدمة، فبعدها لازم هوم متحقّق منه، وإلا
   # «باس الغامق» بيصوّر شاشة التطبيق (رن 51988105123).
+  # (main، ٢٧ ديسمبر ٠٠:٠٨) قبل الغامق: لو الهوم مافيهوش ودجت، بنحط واحد تاني بدل ما الباس يتخطى.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3; dump
+  if [ -z "$(host_boxes | sed -n '1p')" ]; then
+    log "pinsys: مفيش ودجت قبل الغامق — بنحط واحد تاني"
+    { echo "== no widget before dark pass: re-placing"; } >> "$OUT/pinsys.txt"
+    pinsys_place "مواقيت الصلاة|فاضل 44 يوم|الفجر" "الفجر" || true
+  fi
   set_lang dark ar
   adb shell cmd uimode night yes >/dev/null 2>&1 || true
   # (main، ٢٦ ديسمبر ١٠:٣٥) الهوم مرتين + ١٠ ثواني قبل الحكم: ضغطة واحدة مابتفلّحش واللانشر بيعيد الرسم متأخر.
@@ -7507,6 +7500,30 @@ pinsys_phase() {
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
   adb shell cmd uimode night no >/dev/null 2>&1 || true
+  # (main، ٢٧ ديسمبر ٠٠:٠٨) محاولة التحجيم الأخيرة، بعد كل الفريمات: الضغط الطويل بيسيب الهوم في حالة
+  # بتخلي الودجت يختفي عند أول إعادة رسم، فمستنية لآخر لحظة.
+  dump
+  b1=$(host_boxes | sed -n '1p')
+  if [ -n "${b1:-}" ]; then
+    set -- $b1
+    local cx2=$(( ($1 + $3) / 2 )) cy2=$(( ($2 + $4) / 2 ))
+    adb shell input swipe "$cx2" "$cy2" "$cx2" "$cy2" 900; sleep 2; dump
+    adb shell input swipe "$3" "$4" "$3" $(( $2 + 30 )) 1400; sleep 3
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+    dump
+    local b2
+    b2=$(host_boxes | sed -n '1p')
+    { echo "== last resize attempt: ${b1} -> ${b2:-none}"; } >> "$OUT/pinsys.txt"
+    if [ -n "${b2:-}" ] && [ "${b2:-}" != "$b1" ]; then
+      raw_shot "sys-home-resized-small"
+      log "pinsys: التحجيم الأخير $b1 → $b2"
+    else
+      { echo "RESIZE DID NOT HAPPEN: last attempt box ${b2:-none} = ${b1}"; } >> "$OUT/pinsys.txt"
+      raw_shot "sys-home-resize-FAILED"
+      log "pinsys: التحجيم الأخير ماحصلش"
+    fi
+  fi
   { echo "== manifest"; for f in "$OUT"/sys-*.png "$OUT"/qa-*.png; do
       [ -f "$f" ] || continue
       echo "$(basename "$f")  $(sha256sum "$f" | cut -d' ' -f1)  $(date -r "$f" +%H:%M:%S)"; done; } > "$OUT/shots-manifest.txt" 2>&1 || true
