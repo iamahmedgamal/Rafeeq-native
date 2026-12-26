@@ -6976,6 +6976,19 @@ playshots_phase() {
     if tap "مصروفاتك" >/dev/null 2>&1 || tap "المصروفات" >/dev/null 2>&1; then sleep 4; clear_overlays || true; dump; clean_shot "play-$th-5-expenses"; adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; fi
     navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
     clean_shot "play-$th-6-paper"
+    # (main، ٢٦ ديسمبر ٣:٠٣) شاشة Pro: السعر اللي في التطبيق لازم يطابق اللي على المتجر — الأرقام كلها تبان.
+    navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    if tap "باقات Pro" >/dev/null 2>&1 || tap "الاشتراك والمزايا" >/dev/null 2>&1 || tap "Pro" >/dev/null 2>&1; then
+      sleep 4; clear_overlays || true; dump
+      clean_shot "play-$th-7-pro"
+      log "play($th): Pro — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+      adb shell input swipe 585 1900 585 1100 500 >/dev/null 2>&1; sleep 2; dump
+      clean_shot "play-$th-7b-pro-scrolled"
+      log "play($th): Pro بعد السحب — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    else
+      log "play($th): مدخل Pro مش في الشجرة"
+    fi
     log "play($th): $(ls "$OUT" | grep -c "^play-$th-") لقطات"
   done
   adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
