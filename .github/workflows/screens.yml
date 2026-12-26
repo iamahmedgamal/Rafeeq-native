@@ -210,7 +210,11 @@ jobs:
             adb shell wm density | tee -a shots/size.txt
             if [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
             sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
-            adb install -r /tmp/prebuilt.apk | tee shots/install.txt
+            # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
+            # و«install -r» فوق نسخة قديمة خلّى كروت المنتقي تطلع بمحتوى متزحزح عن عنوانه. بنمسح الباكدج الأول.
+            adb uninstall eg.rafeeq.app >/dev/null 2>&1 || true
+            echo 'clean install: package removed before install' | tee shots/install.txt
+            adb install /tmp/prebuilt.apk | tee -a shots/install.txt
             adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
             for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do adb shell pm grant eg.rafeeq.app "$perm" >/dev/null 2>&1 || true; done
             # التطبيق بيطلب تثبيت تحديث لما يلاقي نفسه أقدم من المنشور، فبيفتح شاشة «تثبيت تطبيقات مجهولة» —
