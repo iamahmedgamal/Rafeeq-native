@@ -129,7 +129,10 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
-                if (picked != null || selectedDate == null) Text(
+                // Only while nothing is picked: as soon as a day is picked the title already carries the
+                // month (the picked day's own month, or the month on screen), so this line would repeat it
+                // (Ahmed, 26 Dec: «ديسمبر 2026» under «السبت 26 ديسمبر 2026»).
+                if (selectedDate == null) Text(
                     text = month.month.getDisplayName(TextStyle.FULL, locale) + " " + n(month.year),
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
