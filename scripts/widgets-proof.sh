@@ -7054,13 +7054,25 @@ pinwidgets_phase() {
       # حوار اللانشر: «إضافة» / «إضافة تلقائية» / Add
       # (main، ٢٦ ديسمبر ٢:٠٠) حوار اللانشر على الإيموليتور إنجليزي كبير: ADD TO HOME SCREEN / CANCEL.
       # المطابقة حساسة لحالة الحرف، فـ«Add» مش بتلاقي «ADD TO HOME SCREEN».
-      if tap "ADD TO HOME SCREEN" || tap "ADD" || tap "Add to Home" || tap "إضافة إلى الشاشة الرئيسية" || tap "إضافة"; then
-        log "pin: وافقنا على الحوار"
-      else
-        log "pin: مفيش حوار موافقة في الشجرة"
-      fi
+      # (main، ٢٦ ديسمبر ٦:٣٠) الحوار بيتأخر عن الضغط: في رن 51973306520 مالقيناهوش في اللقطة اللي بعدها،
+      # فالتطبيق فضل في المقدمة والفريم طلع «المعرض» مش الهوم. بنستنى الحوار لحد ١٢ ثانية.
+      local dlg=0 w
+      for w in 1 2 3 4 5 6; do
+        dump
+        if tap "ADD TO HOME SCREEN" || tap "ADD" || tap "Add to Home" || tap "إضافة إلى الشاشة الرئيسية" || tap "إضافة"; then dlg=1; break; fi
+        sleep 2
+      done
+      if [ "$dlg" = 1 ]; then log "pin: وافقنا على الحوار"; else log "pin: حوار الموافقة مظهرش في ١٢ ثانية"; fi
       sleep 4; clear_overlays || true
-      adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+      adb shell input keyevent 3 >/dev/null 2>&1; sleep 3
+      # الفريم لازم يبقى الهوم: بنتأكد مين في المقدمة قبل ما نصوّر، وإلا اللقطة بتتسمّى «الهوم» وهي المعرض.
+      local fg
+      fg=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+      case "$fg" in
+        *launcher*) : ;;
+        *) log "pin: اللانشر مش في المقدمة ($fg) — بنضغط هوم تاني"; adb shell input keyevent 3 >/dev/null 2>&1; sleep 3 ;;
+      esac
+      dump
       raw_shot "pin-home-$n"
       log "pin: الهوم بعد $n — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
       { echo "--- الهوم بعد $n ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-$n.txt" 2>&1 || true
