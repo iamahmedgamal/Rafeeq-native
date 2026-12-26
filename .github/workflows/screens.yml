@@ -223,8 +223,9 @@ jobs:
             adb shell wm density | tee -a shots/size.txt
             if [ -n "${APK_RUN_ID:-}" ]; then
               echo "release APK from run ${APK_RUN_ID}" | tee shots/apk-source.txt
-              AURL=$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${APK_RUN_ID}/artifacts" | jq -r '.artifacts[] | select(.name=="rafeeq-release-apk") | .archive_download_url' | head -1)
-              if [ -z "$AURL" ] || [ "$AURL" = "null" ]; then echo "no rafeeq-release-apk artifact on run ${APK_RUN_ID}"; exit 1; fi
+              # أي أرتفاكت فيه APK: «rafeeq-release-apk» من رن الإصدار، أو «debug-apk» من رن البناء.
+              AURL=$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${APK_RUN_ID}/artifacts" | jq -r '[.artifacts[] | select(.name|test("apk";"i"))] | sort_by(-.size_in_bytes) | .[0].archive_download_url // empty' | head -1)
+              if [ -z "$AURL" ] || [ "$AURL" = "null" ]; then echo "no apk artifact on run ${APK_RUN_ID}"; exit 1; fi
               curl -sL -H "Authorization: Bearer ${GH_TOKEN}" "$AURL" -o /tmp/relapk.zip
               rm -rf /tmp/relapk && mkdir -p /tmp/relapk && unzip -o -q /tmp/relapk.zip -d /tmp/relapk
               REL=$(find /tmp/relapk -name '*.apk' | head -1)
