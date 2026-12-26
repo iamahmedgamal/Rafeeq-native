@@ -171,11 +171,21 @@ class RadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_radio_main, main)
             // A playing surah names its reciter under the surah (the approved design's second line).
             // Read from the same store the Listen screen writes, so the card can never invent a name.
-            views.setTextViewText(
-                R.id.widget_radio_sub,
-                sub
-            )
-            views.setViewVisibility(R.id.widget_radio_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+            // The card names the reciter that will actually play: under the surah name while it plays, and on the
+            // waiting card too (the preview promises it, and the name is real data from the Listen screen's store).
+            // With nothing chosen it asks for a reciter instead of inventing one.
+            val reciterName = when {
+                frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
+                frame.idle -> listenReciterName(context)
+                else -> ""
+            }
+            val subText = when {
+                reciterName.isNotBlank() -> reciterName
+                frame.idle -> WorshipChrome.tr("اختار قارئ")
+                else -> sub
+            }
+            views.setTextViewText(R.id.widget_radio_sub, subText)
+            views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(

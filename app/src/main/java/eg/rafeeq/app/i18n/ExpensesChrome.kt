@@ -200,6 +200,7 @@ object ExpensesChrome {
         "المتبقي من الميزانية" to "Budget remaining",
         "المتبقي من ميزانية الشهر ({limit} ج.م): {remaining} ج.م" to "Remaining from this month's budget ({limit} EGP): {remaining} EGP",
         "من ميزانية الشهر {limit} ج.م" to "Out of this month's budget: {limit} EGP",
+        "مفيش ميزانية محددة" to "No monthly budget set",
         "ملخص ميزانية وفواتير البيت — رفيق" to "Household budget and bills summary — Rafeeq",
         "أول خطوة" to "First step",
         "أنجزت أول هدف ليك" to "You completed your first goal",

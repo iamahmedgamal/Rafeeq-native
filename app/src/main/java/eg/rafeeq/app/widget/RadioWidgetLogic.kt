@@ -43,7 +43,12 @@ data class RadioWidgetFrame(
     val action: RadioWidgetAction,
     val indicator: RadioWidgetIndicator,
     /** 0..[RadioWidgetLogic.BAR_MAX]; 0 whenever [indicator] is not PROGRESS. */
-    val progress: Int
+    val progress: Int,
+    /**
+     * Nothing is playing and nothing failed: the card is waiting for a tap. A field, not a comparison against the
+     * idle sentence, so a wording change can never silently turn this state into another one.
+     */
+    val idle: Boolean = false,
 )
 
 object RadioWidgetLogic {
@@ -113,7 +118,8 @@ object RadioWidgetLogic {
                 glyph = GLYPH_PLAY,
                 action = RadioWidgetAction.PLAY,
                 indicator = RadioWidgetIndicator.NONE,
-                progress = 0
+                progress = 0,
+                idle = true
             )
         }
     }

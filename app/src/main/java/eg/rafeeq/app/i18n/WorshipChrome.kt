@@ -18,6 +18,7 @@ object WorshipChrome {
         "آخر محاولة لبناء منبهات الصلاة فشلت — التطبيق هيجرّب تاني لما تفتحه. لو المنبهات مش شغالة، اتأكد من إذن المنبهات الدقيقة." to "The last attempt to build the prayer alarms failed - the app will try again when you open it. If the alarms are not working, check the exact-alarm permission.",
         "إذاعة القرآن الكريم" to "Quran Radio",
         "باقي على {label}" to "Remaining until {label}",
+        "اختار قارئ" to "Choose a reciter",
         "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",
         "تلاوة متصلة للسورة مع تظليل الآية" to "Continuous surah audio with verse highlighting",
         "تعذر تحميل قائمة القراء" to "Could not load the reciter list",
