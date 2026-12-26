@@ -173,8 +173,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             // The card names the reciter that will actually play: while a surah plays (the sub line under the
             // surah name) and while it is idle (the line that used to say only «اضغط تشغّل البث»). With no reciter
             // chosen the line asks for one instead of inventing a name.
-            val idle = frame.action == RadioWidgetAction.PLAY && frame.indicator == RadioWidgetIndicator.NONE &&
-                frame.sub == WorshipChrome.tr("اضغط تشغّل البث")
+            val idle = frame.idle
             val reciterName = when {
                 frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
                 idle -> listenReciterName(context)

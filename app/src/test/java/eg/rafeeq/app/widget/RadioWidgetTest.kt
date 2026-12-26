@@ -2,6 +2,7 @@ package eg.rafeeq.app.widget
 
 import eg.rafeeq.app.i18n.Strings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -28,6 +29,16 @@ class RadioWidgetTest {
         val file = candidates.firstOrNull { it.isFile }
         assertTrue("missing $path (tried ${candidates.map { it.path }})", file != null)
         return file!!.readText()
+    }
+
+    @Test fun onlyTheWaitingCardIsMarkedIdle() {
+        // A field, not a sentence: the provider names the chosen reciter on the idle card, and that used to be
+        // decided by comparing the sub line against «اضغط تشغّل البث» - a wording change would have turned the
+        // state into another one without a compile error.
+        assertTrue("the card waiting for a tap is the idle one", RadioWidgetLogic.frame(RadioWidgetState()).idle)
+        assertFalse(RadioWidgetLogic.frame(RadioWidgetState(live = true, liveTitle = "سورة الكهف")).idle)
+        assertFalse(RadioWidgetLogic.frame(RadioWidgetState(loading = true, liveTitle = "سورة الكهف")).idle)
+        assertFalse(RadioWidgetLogic.frame(RadioWidgetState(failed = "تعذر تشغيل البث")).idle)
     }
 
     @Test fun theIdleCardOffersTheLiveStream() {
