@@ -6050,6 +6050,61 @@ PYC
   raw_shot "bus6-list-end"
   log "bus6: done"
 }
+# (main، ٢٦ ديسمبر ٢:٤٠) باص ٧: سحب قايمة المحطات بمكان مقيس من الشجرة، وبعدها رحلة ووقت وصولها.
+bus7_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus7: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  tap_into "اختار محطة" || log "bus7: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus7-picker"
+  local sy
+  sy=$(python3 - /tmp/ui.xml <<'PYC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '')
+    if 'اكتب اسم المحطة' in t:
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((y1 + y2) // 2); break
+PYC
+)
+  log "bus7: خانة البحث عند y=${sy:-؟}"
+  local top bottom before after i
+  if [ -n "${sy:-}" ]; then top=$(( sy + 620 )); bottom=$(( sy + 120 )); else top=2250; bottom=1800; fi
+  [ "$top" -gt 2400 ] && top=2400
+  log "bus7: هنسحب جوه القايمة من y=$top لـ$bottom"
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  { echo "--- قبل السحب ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus7-list.txt" 2>&1 || true
+  for i in 1 2 3; do
+    adb shell input swipe 585 "$top" 585 "$bottom" 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/bus7-list.txt" 2>&1 || true
+    log "bus7: سحب $i — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  done
+  after=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  if [ "$before" = "$after" ]; then log "bus7: قايمة المحطات مااتحركتش (سحب جوه القايمة من $top لـ$bottom)"; else log "bus7: قايمة المحطات اتحركت"; fi
+  raw_shot "bus7-list-end"
+  tap_row_index 0 1500 || log "bus7: مفيش صف محطة للقيام"
+  sleep 3; clear_overlays || true; dump
+  tap_into "إلى" || log "bus7: صف إلى مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 1 1500 || log "bus7: مفيش صف محطة للوصول"
+  sleep 3; clear_overlays || true; dump
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "bus7: زرار اعرض الرحلات مش في الشجرة"
+  sleep 8; clear_overlays || true; dump
+  raw_shot "bus7-results"
+  { echo "--- نتايج الأتوبيس ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus7-results.txt" 2>&1 || true
+  log "bus7: النتايج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  log "bus7: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7475,6 +7530,7 @@ case "${PHASE:-all}" in
   bus4) bus4_phase ;;
   bus5) bus5_phase ;;
   bus6) bus6_phase ;;
+  bus7) bus7_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
