@@ -4,7 +4,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_expenses_description"
     android:initialLayout="@layout/rafeeq_widget_expenses"
-    android:previewLayout="@layout/rafeeq_widget_expenses"
+    android:previewLayout="@layout/rafeeq_widget_expenses_preview"
     android:maxResizeWidth="420dp"
     android:maxResizeHeight="220dp"
     android:minWidth="250dp"

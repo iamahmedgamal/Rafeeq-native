@@ -488,7 +488,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // still holds on every other size, where both stay gone.
             val headerClock = size == WidgetSize.DEFAULT
             views.setViewVisibility(R.id.widget_clock, if (headerClock) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.widget_gregorian, if (headerClock) View.VISIBLE else View.GONE)
+            // The Gregorian day rides on the same line as the Hijri one on the 4x2 (the approved design's
+            // «15 رجب 1448 · 24 ديسمبر 2026»), so the separate view stays gone everywhere and the line is
+            // allowed two rows instead of being cut with an ellipsis.
+            views.setViewVisibility(R.id.widget_gregorian, View.GONE)
             // Default stays the approved brand gradient. An explicit dashboard picture is shared
             // with the home card; text remains behind the dark widget scrim/gradient.
             if (size == WidgetSize.TALL) {
@@ -540,9 +543,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // the Hijri/Ramadan line is the widget's one date, so the
                     // 4x3 row that used to overflow in Ramadan season now holds
                     // countdown + that line only.
-                    if (headerClock) {
-                        views.setTextViewText(R.id.widget_gregorian, state.gregorian.ifEmpty { state.hijri })
-                    }
+
                     if (size == WidgetSize.TALL) {
                         renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                         if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
@@ -557,6 +558,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         // it - never a truncated line (Ahmed, 2026-12-18).
                         val dateLine = if (size == WidgetSize.SMALL) {
                             ramadanLabel() ?: state.hijri
+                        } else if (headerClock) {
+                            listOf(hijriWithRamadan(state.hijri), state.gregorian)
+                                .filter { it.isNotBlank() }.joinToString(" · ")
                         } else {
                             hijriWithRamadan(state.hijri)
                         }
