@@ -5,7 +5,7 @@
     android:background="@drawable/rf_card_expenses_light"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/rafeeq_widget_expenses_surface"
+   
     android:layoutDirection="locale"
     android:gravity="center_vertical"
     android:orientation="horizontal"
