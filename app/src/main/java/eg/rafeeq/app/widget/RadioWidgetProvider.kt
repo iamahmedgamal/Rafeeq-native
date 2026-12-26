@@ -148,7 +148,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
         /** The reciter the Listen screen has selected, or "" when it cannot be read. */
         private fun listenReciterName(context: Context): String = runCatching {
             val kv = eg.rafeeq.app.lanes.KvWorship(
-                eg.rafeeq.app.storage.SyncingKeyValueStore(
+                eg.rafeeq.app.sync.SyncingKeyValueStore(
                     eg.rafeeq.app.storage.PrefsStore(context.applicationContext)
                 )
             )
