@@ -69,16 +69,15 @@
             android:layout_weight="1"
             android:layout_marginEnd="12dp"
             android:layout_height="match_parent"
-            android:includeFontPadding="false"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_primary"
             android:textSize="28sp"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMinTextSize="12dp"
             android:autoSizeMaxTextSize="28sp"
             android:autoSizeStepGranularity="1sp"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:maxLines="2"
             android:textStyle="bold" />
         <TextView
         style="@style/RafeeqWidgetTextBold"
@@ -92,19 +91,18 @@
         android:text="▶"
         android:textColor="@color/widget_action_ink"
         android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
     <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_radio_sub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
     <ProgressBar
             android:id="@+id/widget_radio_progress"
             style="@android:style/Widget.ProgressBar.Horizontal"

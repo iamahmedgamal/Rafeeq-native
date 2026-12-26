@@ -69,11 +69,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:ellipsize="end"
                 android:gravity="end"
                 android:maxLines="1"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
         <!-- Line 2: the date. Two lines allowed, never an ellipsis: a cut date is a date nobody can read. -->
