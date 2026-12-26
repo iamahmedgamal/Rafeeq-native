@@ -228,8 +228,8 @@ class WidgetGalleryActivity : Activity() {
     }
 
     override fun onDestroy() {
+        // deleteAppWidgetId is the only cleanup AppWidgetHost offers; a host-wide sweep is not in the SDK surface.
         slots.forEach { if (it.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) host.deleteAppWidgetId(it.widgetId) }
-        host.deleteAllWidgets()
         super.onDestroy()
     }
 
