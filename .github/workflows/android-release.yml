@@ -17,7 +17,7 @@ jobs:
     # build-482/transit-icons is allowed (main, 25 Dec): the release Ahmed is promised at 14:45 is built from that
     # branch's head, and moving main to carry it is not on the table. The branch only ever uploads run artifacts -
     # nothing is published to Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons' || github.ref == 'refs/heads/integration/dot-release-review-2026-12-25' || github.ref == 'refs/heads/integration/device-feedback-2026-12-25' || github.ref == 'refs/heads/integration/complete-fix-2026-12-26'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons' || github.ref == 'refs/heads/integration/dot-release-review-2026-12-25' || github.ref == 'refs/heads/integration/device-feedback-2026-12-25' || github.ref == 'refs/heads/integration/complete-fix-2026-12-26' || github.ref == 'refs/heads/integration/bus-audit-2026-12-26'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
