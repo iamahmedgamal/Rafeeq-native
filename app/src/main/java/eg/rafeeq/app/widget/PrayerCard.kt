@@ -33,7 +33,7 @@ internal object PrayerCard {
             views.setImageViewBitmap(R.id.widget_bg, photo)
             views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_photo_scrim)
         } else {
-            views.setImageViewResource(R.id.widget_bg, when (ink.theme) {
+            val bgRes = when (ink.theme) {
                 "amoled" -> R.drawable.bg_widget_prayer_amoled
                 "light" -> R.drawable.bg_widget_prayer_light
                 else -> when (hour) {
@@ -42,17 +42,13 @@ internal object PrayerCard {
                     in 17..18 -> R.drawable.bg_widget_prayer_maghrib
                     else -> R.drawable.bg_widget_prayer_night
                 }
-            })
-        }
-        // The mosque is a fixed drawing now, not a share of the card (main, 27 Dec 2026): 42dp at the bottom,
-        // behind the content, so no card height can push its minarets into the date line. Below 160dp a 42dp
-        // drawing plus the six-time strip has no room, so it goes rather than crowding the text - the threshold
-        // is where the minaret tips would meet the date line, not a taste call. A chosen photo keeps its own
-        // frame and draws no mosque, as before.
-        val mosqueShown = photo == null && bounds.heightDp >= 160
-        views.setViewVisibility(R.id.widget_mosque, if (mosqueShown) View.VISIBLE else View.GONE)
-        if (mosqueShown) {
-            views.setImageViewResource(R.id.widget_mosque, when (ink.theme) {
+            }
+            // The mosque is drawn into the card's own bitmap at a share of the measured height (main, 27 Dec
+            // 2026). As a separate view with a fixed bottom margin it was tuned on the harness's 354x193 card;
+            // the launcher draws 288x197, the strip's top sits at 58.7dp there instead of 54, and the minarets
+            // ran 4.7dp into «العشاء». The strip's top is (12+36+2)/168 of the height by the layout's own
+            // weights, so drawing at that share cannot drift on any card size.
+            val mosqueRes = when (ink.theme) {
                 "amoled" -> R.drawable.widget_mosque_amoled
                 "light" -> R.drawable.widget_mosque_light
                 else -> when (hour) {
@@ -61,8 +57,33 @@ internal object PrayerCard {
                     in 17..18 -> R.drawable.widget_mosque_maghrib
                     else -> R.drawable.widget_mosque_night
                 }
-            })
+            }
+            val density = context.resources.displayMetrics.density
+            val wPx = (bounds.widthDp * density).toInt().coerceAtLeast(1)
+            val hPx = (bounds.heightDp * density).toInt().coerceAtLeast(1)
+            val card = android.graphics.Bitmap.createBitmap(wPx, hPx, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(card)
+            androidx.core.content.ContextCompat.getDrawable(context, bgRes)?.let {
+                it.setBounds(0, 0, wPx, hPx); it.draw(canvas)
+            }
+            if (bounds.heightDp >= 160) {
+                androidx.core.content.ContextCompat.getDrawable(context, mosqueRes)?.let {
+                    val mh = (42 * density).toInt()
+                    val stripTop = (hPx * (50f / 168f)).toInt()
+                    val bottom = hPx - stripTop
+                    it.setBounds(0, bottom - mh, (82 * density).toInt(), bottom)
+                    it.draw(canvas)
+                }
+            }
+            views.setImageViewBitmap(R.id.widget_bg, card)
         }
+        // The mosque is a fixed drawing now, not a share of the card (main, 27 Dec 2026): 42dp at the bottom,
+        // behind the content, so no card height can push its minarets into the date line. Below 160dp a 42dp
+        // drawing plus the six-time strip has no room, so it goes rather than crowding the text - the threshold
+        // is where the minaret tips would meet the date line, not a taste call. A chosen photo keeps its own
+        // frame and draws no mosque, as before.
+        // The mosque is part of the background bitmap now, so its own view stays hidden.
+        views.setViewVisibility(R.id.widget_mosque, View.GONE)
         val large = context.resources.configuration.fontScale >= 1.5f
         val half = (bounds.widthDp - 32) / 2f
         views.text(context, R.id.widget_place, place, 14f, true, ink.main, half, 22f)
