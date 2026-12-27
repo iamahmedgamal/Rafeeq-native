@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_radio_root"
-    android:background="@drawable/rf_card_radio_light"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layoutDirection="locale"
-   
-    android:orientation="vertical"
-    android:gravity="top"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:background="@drawable/rf_card_radio_light" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 
     <LinearLayout
             android:id="@+id/widget_radio_live"
@@ -113,3 +102,4 @@
             android:max="1000"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 </LinearLayout>
+</FrameLayout>

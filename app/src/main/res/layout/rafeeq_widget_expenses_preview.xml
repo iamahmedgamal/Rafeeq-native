@@ -6,18 +6,8 @@
      reads as the person's own money. A preview shows the shape; only the widget shows a fact.
 
      Expenses widget, wide/rectangular. Identity colours only: Nile ground, porcelain text, brass add. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_exp_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/rf_card_expenses_light"
-    android:layoutDirection="locale"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_card_expenses_light" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -92,3 +82,4 @@
         android:textSize="26sp"
         android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>
+</FrameLayout>

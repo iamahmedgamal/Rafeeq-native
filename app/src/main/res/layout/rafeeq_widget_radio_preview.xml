@@ -4,18 +4,8 @@
 
      The surah name, the reciter, the duration and the position were removed on 26 Dec: they were
      sample values a person could read as their own listening state. A preview shows the shape. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_radio_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/rf_card_radio_light"
-    android:layoutDirection="locale"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_card_radio_light" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -77,3 +67,4 @@
         android:textSize="20sp"
         android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>
+</FrameLayout>
