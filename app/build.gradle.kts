@@ -34,7 +34,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // flavour stays one ahead at 537. Both literals move together - bumping one left a duplicate number twice tonight.
 // 538 (27 Dec 2026): the round after 536 - the mosque clear of the date line, the small card's zero, the
 // expenses figure on one axis, the keyboard frame in the harness. Site 537, Play flavour 538.
-val playVersionCode = 538
+val playVersionCode = 539
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -194,7 +194,7 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 537
+      versionCode = rafeeqVersionCodeOverride ?: 538
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())

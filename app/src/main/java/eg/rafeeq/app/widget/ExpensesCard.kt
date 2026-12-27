@@ -49,7 +49,7 @@ internal object ExpensesCard {
         if (amount != null) {
             val unitPx = WidgetText.bitmap(context, if (english) "EGP" else "ج.م", 40f * 0.4f, true, main, width, 44f, 1).width
             val shiftPx = (unitPx / 2f).toInt().coerceAtLeast(0)
-            views.setViewPadding(R.id.widget_exp_main, 0, 0, shiftPx, 0)
+            views.setViewPadding(R.id.widget_exp_main, shiftPx, 0, 0, 0)
         }
         val month = java.text.SimpleDateFormat("LLLL", java.util.Locale(if (english) "en" else "ar")).format(java.util.Date())
         val line = budget.ifEmpty { if (context.resources.configuration.fontScale >= 1.5f) "" else month }
