@@ -9571,7 +9571,7 @@ storelight_phase() {
   install_release_apk
   measured_theme light
   measured_sheet_clean
-  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm size 1080x2340 >/dev/null 2>&1
   adb shell wm density 440 >/dev/null 2>&1
   sleep 3
   measured_theme light
@@ -9635,6 +9635,17 @@ storelight_phase() {
   sleep 4; clear_overlays || true
   swipe_down_by 2400; sleep 2
   top_shot "storeL-adhkar"
+
+  # ---------- فريم غامق واحد للتباين (المواصلات: أنضف شاشة، الزرار على فراغ) ----------
+  measured_theme dark
+  navtab transit >/dev/null 2>&1 || log "storelight: تاب مواصلات مش اتفتح (غامق)"
+  sleep 4; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  top_shot "storeD-transit"
+
+  measured_theme light
+  navtab prayer >/dev/null 2>&1 || log "storelight: تاب صلاتك مش اتفتح (تاني)"
+  sleep 4; clear_overlays || true
 
   # ---------- المصحف: صفحة حقيقية لو التحميل خلّى صفحة تتفتح ----------
   tap_control "المصحف" >/dev/null 2>&1 || log "storelight: تاب المصحف مش اتلقى"
