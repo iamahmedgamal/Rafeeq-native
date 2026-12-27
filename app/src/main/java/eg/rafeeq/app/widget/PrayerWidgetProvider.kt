@@ -467,7 +467,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     is WidgetState.NoTimes -> widgetPlace(state.place)
                     is WidgetState.Ready -> widgetPlace(state.place)
                 }
-                val userPhoto = if (pictureOnWidget) bgBitmap else null
+                // bgBitmap already carries the choice: render() passes null unless the dashboard opted the
+                // picture back in (WidgetBackgroundChoice).
+                val userPhoto = bgBitmap
                 val card = PrayerCard.build(context, bounds, state, now, place,
                     clockText(now, TimeZone.getDefault()), ramadanLabel().orEmpty(), userPhoto)
                 context.packageManager.getLaunchIntentForPackage(context.packageName)
