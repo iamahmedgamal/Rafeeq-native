@@ -28,6 +28,10 @@ on:
         required: false
         default: ""
       shots:
+        # ONE phase name per dispatch. A pipe («wmatdesign|transportime») is not parsed as two phases:
+        # run 52130744519 was dispatched that way and fell through to the default phases (mushaf/home/night),
+        # spent 25 minutes on shots nobody asked for, and went red on «every expected shot exists». Two phases
+        # need two dispatches.
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
