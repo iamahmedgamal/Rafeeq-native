@@ -54,7 +54,14 @@ place_and_shoot() { # place_and_shoot <name>
   [ "$opened" = 1 ] || { log "$name: picker did not open"; return 1; }
   sleep 4; dump
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 2; done
-  tap_label "رفيق" || { cp /tmp/ui.xml "$OUT/$name-picker.xml" 2>/dev/null; log "$name: رفيق not in the picker"; return 1; }
+  # الضغط على «رفيق» ممكن ياخد على قايمة التطبيقات نفسها لو النقرة وقعت على صف تاني — بنعيد المحاولة
+  # لحد تلات مرات مع تمرير، وبنسجّل الشجرة كل مرة (رن 52172649599 وقف هنا: القايمة فضلت على التطبيقات).
+  local opened_app=0
+  for attempt in 1 2 3; do
+    if tap_label "رفيق"; then sleep 3; dump; opened_app=1; break; fi
+    adb shell input swipe 540 1700 540 900 300 >/dev/null 2>&1; sleep 2; dump
+  done
+  [ "$opened_app" = 1 ] || { cp /tmp/ui.xml "$OUT/$name-picker.xml" 2>/dev/null; log "$name: رفيق not in the picker"; return 1; }
   cp /tmp/ui.xml "$OUT/$name-apps.xml" 2>/dev/null
   # المعاينات تحتاج تمرير: البطاقات مش كلها على الشاشة، والقائمة بتفتح من فوق.
   for i in 1 2 3 4 5 6 7 8; do
