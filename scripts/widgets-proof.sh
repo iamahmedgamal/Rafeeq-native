@@ -7922,6 +7922,144 @@ vault533_phase() {
   log "vault533: done"
 }
 
+# (main، ٢٧ ديسمبر ١٢:٢٤) store7clean: السبع صور كلها في رن واحد، من غير شريط حالة ولا ساعة ولا شريط تنقّل
+# (immersive.full)، ١٠٨٠×١٩٢٠، عربي، غامق، من الـAPK الموقّع. ٠٥ بتحفظ مصروفين حقيقيين، ولو الحفظ فشل
+# الفريم بيتكتب NOT-FOUND-EMPTY ومش بيتسلّم كصورة متجر.
+store7clean_phase() {
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
+  # البارات تتشال من الجذر — مش ديمو مود
+  adb shell settings put global policy_control immersive.full=* >/dev/null 2>&1 || true
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  adb shell settings put global policy_control immersive.full=* >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== store7clean"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"; echo "policy: $(adb shell settings get global policy_control 2>/dev/null | tr -d '\r')"; } > "$OUT/store7clean.txt" 2>&1
+
+  # 01 خلّص ورقك
+  navtab paper >/dev/null 2>&1 || log "store7clean: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-01-papers"
+  { echo "== 01 papers"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -14; } >> "$OUT/store7clean.txt" 2>&1
+
+  # 02 المواصلات
+  navtab transit >/dev/null 2>&1 || log "store7clean: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-02-transit"
+  { echo "== 02 transit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -14; } >> "$OUT/store7clean.txt" 2>&1
+
+  # 03 مسار المترو (وصفة store7b اللي طلعت كاملة)
+  if chip_tap 'المترو|Metro'; then
+    sleep 3; adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+    chip_tap 'مسار الخطوط|Route' >/dev/null 2>&1 || log "store7clean: شيب مسار الخطوط مش اتلقى"
+    sleep 4
+    adb shell input swipe 540 1600 540 800 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-03-metro-route"
+    { echo "== 03 route"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -16; } >> "$OUT/store7clean.txt" 2>&1
+  else
+    clean_shot "store-03-metro-route-NOT-FOUND"
+  fi
+
+  # 04 أذكار
+  navtab prayer >/dev/null 2>&1 || log "store7clean: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "store7clean: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-04-adhkar"
+  { echo "== 04 adhkar"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -16; } >> "$OUT/store7clean.txt" 2>&1
+
+  # 05 المصروفات — مصروفين حقيقيين
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tapscroll "مصروفات"; then
+    sleep 5; clear_overlays || true; dump
+    { echo "== 05 شاشة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7clean.txt" 2>&1
+    add_one() {
+      local amt="$1" cat="$2" tag="$3" s=0 hit=0
+      dump
+      if tap "صرفت كام"; then
+        sleep 3; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+        adb shell input keyevent 111 >/dev/null 2>&1; sleep 2
+      else
+        log "store7clean: خانة المبلغ مش اتلقت ($tag)"
+      fi
+      dump
+      { echo "== 05 بعد المبلغ $amt ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7clean.txt" 2>&1
+      chip_tap "$cat" >/dev/null 2>&1 || tap "$cat" >/dev/null 2>&1 || log "store7clean: تصنيف $cat مش اتلقى ($tag)"
+      sleep 2
+      while [ $s -lt 5 ]; do
+        dump
+        for b in "سجّل المصروف" "سجل المصروف" "سجّل" "حفظ" "إضافة" "تم"; do
+          if tap "$b"; then hit=1; break; fi
+        done
+        [ "$hit" = 1 ] && break
+        adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+        s=$((s+1))
+      done
+      log "store7clean: حفظ ($tag) hit=$hit بعد $s سحب"
+      sleep 4; clear_overlays || true; dump
+      { echo "== 05 بعد الحفظ ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7clean.txt" 2>&1
+      return 0
+    }
+    add_one 125 "تسوق" "أول"
+    add_one 40 "مواصلات" "تاني"
+    local u
+    for u in 1 2 3 4; do adb shell input swipe 540 900 540 1700 300 >/dev/null 2>&1; sleep 1; done
+    sleep 3; clear_overlays || true; dump
+    { echo "== 05 آخر شجرة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7clean.txt" 2>&1
+    # لازم أرقام حقيقية في الشاشة — غير كده الفريم مش صورة متجر
+    if grep -q 'لسه مفيش مصروفات' /tmp/ui.xml 2>/dev/null; then
+      clean_shot "store-05-expenses-NOT-FOUND-EMPTY"
+      log "store7clean: المصروفات لسه فاضية — الفريم اترفض"
+    else
+      clean_shot "store-05-expenses"
+    fi
+  else
+    clean_shot "store-05-expenses-NOT-FOUND"
+    log "store7clean: كارت المصروفات مش اتلقى"
+  fi
+
+  # 06 خدمة الرقم القومي
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if tapscroll "بطاقة الرقم القومي"; then
+    sleep 4; clear_overlays || true; dump; clean_shot "store-06-national-id"
+    { echo "== 06 national id"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -16; } >> "$OUT/store7clean.txt" 2>&1
+  else
+    clean_shot "store-06-national-id-NOT-FOUND"
+  fi
+
+  # 07 خريطة المترو (وصفة store7b)
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if chip_tap 'المترو|Metro'; then
+    local m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      m=$((m+1)); [ "$m" -lt 3 ] || break
+      adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+    done
+    sleep 4
+    adb shell input swipe 540 1600 540 800 400 >/dev/null 2>&1; sleep 3
+    adb shell input swipe 540 1600 540 900 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-07-metro-map"
+    { echo "== 07 map"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -16; } >> "$OUT/store7clean.txt" 2>&1
+  else
+    clean_shot "store-07-metro-map-NOT-FOUND"
+  fi
+  adb shell settings put global policy_control null >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
+  log "store7clean: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9773,6 +9911,7 @@ case "${PHASE:-all}" in
   store7c) store7c_phase ;;
   defects533) defects533_phase ;;
   vault533) vault533_phase ;;
+  store7clean) store7clean_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
