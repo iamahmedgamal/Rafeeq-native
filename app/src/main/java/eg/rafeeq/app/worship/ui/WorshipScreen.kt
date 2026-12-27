@@ -988,7 +988,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text(WorshipChrome.tr("{x} من 5 صلوات", mapOf("x" to ltr("$doneCount / 5"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+        // The template already says «من 5 صلوات», so x is the count alone: it read «0 / 5 من 5 صلوات»
+            // (review of build 533, 27 Dec).
+            Text(WorshipChrome.tr("{x} من 5 صلوات", mapOf("x" to ltr("$doneCount"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true

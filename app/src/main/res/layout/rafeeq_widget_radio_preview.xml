@@ -1,72 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PREVIEW ONLY: the Quran-listening card with its label and no values, so the picker shows the
-     card's structure instead of an empty frame. Never used at runtime.
-
-     The surah name, the reciter, the duration and the position were removed on 26 Dec: they were
-     sample values a person could read as their own listening state. A preview shows the shape. -->
-<!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
-     here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_radio" android:layoutDirection="rtl" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
-  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginEnd="8dp"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-
-        <TextView
-            style="@style/RafeeqWidgetTextBold"
-            android:id="@+id/widget_radio_main"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="true"
-            android:gravity="start|center_vertical"
-            android:text="إذاعة القرآن"
-            android:textColor="@color/preview_text_primary"
-            android:textSize="20sp"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="12dp"
-            android:autoSizeMaxTextSize="20sp"
-            android:autoSizeStepGranularity="1sp"
-            android:maxLines="2"
-            android:textStyle="normal" />
-
-        <TextView
-            style="@style/RafeeqWidgetText"
-            android:id="@+id/widget_radio_sub"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="true"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/preview_text_secondary"
-            android:textSize="12sp"
-            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
-
-        <ProgressBar
-            android:id="@+id/widget_radio_progress"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="6dp"
-            android:max="1000"
-            android:progressDrawable="@drawable/rf_preview_progress" />
+<!-- PREVIEW ONLY: the widget's own layout, pinned dark. The picker preview is inflated by the launcher with the
+     launcher's theme, so every surface and ink here is fixed rather than resolved (the light-card-with-white-text
+     picker of 27 Dec). The structure - ids, sizes, weights, paddings - is the real layout's, unchanged: a preview
+     that draws a different arrangement is not a preview of anything. Values are the widget's own first-run state,
+     never an invented time or amount: a preview cannot compute today's prayer times, and a fixed date would tell a
+     reader the widget is stale. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/rf_preview_radio" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+  <!-- The widget root is a FrameLayout on purpose: a LinearLayout root is measured
+       wrap by the host, so weights never stretched and the content floated with
+       ~45dp of dead card under it (main, 27 Dec). -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+      <TextView style="@style/RafeeqWidgetText" android:id="@+id/widget_radio_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:textColor="@color/preview_text_secondary" android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:maxLines="1" />
+      <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_radio_main" android:layout_width="match_parent" android:layout_height="0dp" android:includeFontPadding="false" android:textColor="@color/preview_text_primary" android:textSize="24sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12dp" android:autoSizeMaxTextSize="24sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:layout_weight="1" android:maxLines="1" android:text="القرآن الكريم" />
+      <TextView style="@style/RafeeqWidgetText" android:id="@+id/widget_radio_sub" android:layout_width="match_parent" android:layout_height="20dp" android:includeFontPadding="false" android:textColor="@color/preview_text_muted" android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:maxLines="2" android:text="بث مباشر" />
     </LinearLayout>
-
-    <TextView
-        style="@style/RafeeqWidgetTextBold"
-        android:id="@+id/widget_radio_btn"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="@drawable/rafeeq_widget_action_circle_explicit_dark"
-        android:contentDescription="@string/widget_radio_play"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:text="▶"
-        android:textColor="@color/preview_action_ink"
-        android:textSize="20sp"
-        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
+    <LinearLayout android:id="@+id/widget_radio_live" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/rafeeq_widget_live_pill" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:visibility="gone">
+      <ImageView android:id="@+id/widget_radio_live_dot" android:layout_width="7dp" android:layout_height="7dp" android:contentDescription="@null" android:src="@drawable/rafeeq_widget_live_dot"/>
+      <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_radio_live_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:includeFontPadding="false" android:maxLines="1" android:text="@string/widget_radio_live" android:textColor="@color/preview_accent" android:textSize="12sp"/>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+    <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_radio_btn" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/rafeeq_widget_action_circle_explicit_dark" android:contentDescription="@string/widget_radio_play" android:gravity="center" android:includeFontPadding="false" android:text="▶" android:textColor="@color/preview_action_ink" android:textSize="18dp"/>
+    <ProgressBar android:id="@+id/widget_radio_progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_height="4dp" android:layout_weight="1" android:layout_marginStart="12dp" android:max="1000" android:mirrorForRtl="true" android:progressDrawable="@drawable/rf_preview_progress"/>
+  </LinearLayout>
 </LinearLayout>
 </FrameLayout>

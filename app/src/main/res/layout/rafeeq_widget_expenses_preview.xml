@@ -1,87 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PREVIEW ONLY: the expenses card with its labels and no amounts, so the picker shows the card's
-     structure. Never used at runtime.
+<!-- PREVIEW ONLY: the widget's own layout, pinned dark. The picker preview is inflated by the launcher with the
+     launcher's theme, so every surface and ink here is fixed rather than resolved (the light-card-with-white-text
+     picker of 27 Dec). The structure - ids, sizes, weights, paddings - is the real layout's, unchanged: a preview
+     that draws a different arrangement is not a preview of anything. Values are the widget's own first-run state,
+     never an invented time or amount: a preview cannot compute today's prayer times, and a fixed date would tell a
+     reader the widget is stale. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/rf_preview_expenses" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+  <!-- FrameLayout root: the host measures a LinearLayout root wrap, so the
+       weighted amount row never stretched (main, 27 Dec). -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+    <ImageView android:id="@+id/widget_exp_icon" android:layout_width="18dp" android:layout_height="18dp" android:padding="3dp" android:layout_marginEnd="8dp" android:background="@drawable/rafeeq_widget_icon_tile_dark" android:contentDescription="@null" android:src="@drawable/ic_rafeeq_widget_receipt"/>
+    <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_exp_title" android:layout_width="0dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:textColor="@color/preview_text_secondary" android:textSize="12sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:layout_weight="1" android:maxLines="1" android:text="مصروفات اليوم" />
+    <TextView style="@style/RafeeqWidgetText" android:id="@+id/widget_exp_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:includeFontPadding="false" android:maxLines="1" android:textColor="@color/preview_text_secondary" android:textSize="11sp"/>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+    <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_exp_main" android:layout_width="0dp" android:layout_height="match_parent" android:includeFontPadding="false" android:textColor="@color/preview_text_primary" android:textSize="28sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12dp" android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:layout_weight="1" android:maxLines="1" android:layout_marginEnd="8dp" android:text="0.00 ج.م" />
+    <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_exp_add" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/rafeeq_widget_action_circle_explicit_dark" android:contentDescription="@string/widget_expenses_add" android:gravity="center" android:includeFontPadding="false" android:text="+" android:textColor="@color/preview_action_ink" android:textSize="28dp"/>
+  </LinearLayout>
 
-     The sample total and the sample monthly budget were removed on 26 Dec: a number in a preview
-     reads as the person's own money. A preview shows the shape; only the widget shows a fact.
-
-     Expenses widget, wide/rectangular. Identity colours only: Nile ground, porcelain text, brass add. -->
-<!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
-     here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_expenses" android:layoutDirection="rtl" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
-  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginEnd="8dp"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-
-        <TextView
-            style="@style/RafeeqWidgetText"
-            android:id="@+id/widget_exp_title"
-            android:text="مصروفات اليوم"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/preview_text_secondary"
-            android:textSize="13sp" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" />
-
-        <TextView
-            style="@style/RafeeqWidgetTextBold"
-            android:id="@+id/widget_exp_main"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="true"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/preview_text_primary"
-            android:textSize="20sp"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="12dp"
-            android:autoSizeMaxTextSize="20sp"
-            android:autoSizeStepGranularity="1sp"
-            android:maxLines="2"
-            android:textStyle="normal" />
-
-        <TextView
-            style="@style/RafeeqWidgetText"
-            android:id="@+id/widget_exp_sub"
-            android:text="من ميزانية الشهر"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="true"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/preview_text_secondary"
-            android:textSize="12sp"
-            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
-
-        <TextView
-            style="@style/RafeeqWidgetText"
-            android:id="@+id/widget_exp_today"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="true"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/preview_accent"
-            android:textSize="12sp"
-            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
-    </LinearLayout>
-
-    <TextView
-        style="@style/RafeeqWidgetTextBold"
-        android:id="@+id/widget_exp_add"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="@drawable/rafeeq_widget_action_circle_explicit_dark"
-        android:contentDescription="@string/widget_expenses_add"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:text="+"
-        android:textColor="@color/preview_action_ink"
-        android:textSize="26sp"
-        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
+  <TextView style="@style/RafeeqWidgetText" android:id="@+id/widget_exp_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:textColor="@color/preview_text_secondary" android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:maxLines="1" android:text="اضغط + وسجّل أول مصروف" />
+  <TextView style="@style/RafeeqWidgetText" android:id="@+id/widget_exp_today" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:textColor="@color/preview_text_secondary" android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" android:gravity="start|center_vertical" android:maxLines="1" />
 </LinearLayout>
 </FrameLayout>

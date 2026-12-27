@@ -777,9 +777,13 @@ if [ "$opened" = 1 ]; then
       sleep 2; dump
       grep -q 'مواقيت الصلاة' /tmp/ui.xml && break
     done
-    # The frame itself, not only the hierarchy (27 Dec): the pickerproof phase asked for a PNG that only `keep`
-    # wrote as XML, so run 52089694947 finished with the picker open and nothing to show for it.
+    # The frames themselves, not only the hierarchy (27 Dec): the phase asked for a PNG that only `keep` wrote as
+    # XML, so run 52089694947 finished with the picker open and nothing to show for it. Two frames, because three
+    # cards do not fit one screen: the top of the list, then the bottom, so every card is seen whole.
+    adb shell input swipe 585 900 585 1800 300 >/dev/null 2>&1; sleep 2
     shot wproof-picker-open; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
+    adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1; sleep 2
+    shot wproof-picker-bottom; keep wproof-picker-bottom; texts > "$OUT/wproof-picker-bottom-text.txt"
     log "picker open: $(head -c 200 "$OUT/wproof-picker-open-text.txt")"
     # The picker's previews, on their own (27 Dec): the launcher draws these, so a screenshot of the picker is the
     # proof and a layout is not. This phase stops here instead of walking the rest of the sweep.
