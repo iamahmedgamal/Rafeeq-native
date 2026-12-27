@@ -194,7 +194,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80' || '' }}" WMAT_FONTS="${{ inputs.shots == 'wmatdesign' && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ]; then echo widgets-matrix.sh; else echo widgets-proof.sh; fi )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || '' }}" WMAT_FONTS="${{ inputs.shots == 'wmatdesign' && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ]; then echo widgets-matrix.sh; else echo widgets-proof.sh; fi )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
@@ -225,6 +225,9 @@ jobs:
             wmat) LIST=scripts/expected-wmat.txt ;;
             wmat13) LIST=scripts/expected-wmat13.txt ;;
             wmat15) LIST=scripts/expected-wmat15.txt ;;
+            # 350x190 (main, 27 Dec 2026): the size Ahmed's own phone reports for the 4x2 card - 608x342px on a
+            # 1080-wide screen, and his home screen draws the prayer card ~355x183dp. The 286x249 frames were a size
+            # no phone shows, so they hid both collisions he saw. Every widget also renders at this size now.
             # wmatdesign: each widget at the size it was designed for (main, 27 Dec 2026) - prayer 4x2 286x249,
             # expenses 2x2 164x168, radio 4x1 344x80 - three themes, font 1.0. The full wmat matrix renders every
             # widget at every size, so a judgement of the expenses card was made on a 4x2 frame it was never drawn for.

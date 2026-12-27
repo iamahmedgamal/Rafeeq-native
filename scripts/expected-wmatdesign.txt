@@ -37,3 +37,12 @@ wmat-prayer-dark-250x110-f1.0
 wmat-prayer-dark-250x40-f1.0
 wmat-prayer-amoled-250x110-f1.0
 wmat-prayer-amoled-250x40-f1.0
+wmat-prayer-light-350x190-f1.0
+wmat-prayer-dark-350x190-f1.0
+wmat-prayer-amoled-350x190-f1.0
+wmat-radio-light-350x190-f1.0
+wmat-radio-dark-350x190-f1.0
+wmat-radio-amoled-350x190-f1.0
+wmat-expenses-light-350x190-f1.0
+wmat-expenses-dark-350x190-f1.0
+wmat-expenses-amoled-350x190-f1.0
