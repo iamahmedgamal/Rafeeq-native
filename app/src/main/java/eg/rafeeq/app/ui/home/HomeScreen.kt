@@ -347,13 +347,15 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
             // The + sits on the figure's own line (P3 item 3, 22 Dec), not centred across both lines:
             // the figure takes the remaining width and ellipsises, the + never leaves the card.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
-                    fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
-                    lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
-                    fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                    modifier = Modifier.weight(1f), maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                // No clipping in any state (main, 27 Dec 2026): «1,234,567.89 ج.م» at a fixed title size beside
+                // the 48dp «+» ellipsised to «1,234,567…» and lost «ج.م», which reads as a cut number rather than
+                // a big one. FittedAmount steps the size down to the caption size and then abbreviates the amount;
+                // the line is never cut.
+                FittedAmount(
+                    text = figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
+                    empty = figure == null,
+                    color = if (dark) Color.White else p.nile,
+                    modifier = Modifier.weight(1f),
                 )
                 // 44dp visual (radius 14, matching the 40dp icon tiles' family)
                 // inside a 48dp touch target with its own accessibility label,
@@ -372,6 +374,62 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
             }
         }
     }
+}
+
+/**
+ * The expenses figure, drawn whole (main, 27 Dec 2026). The card is one line beside a 48dp «+», and
+ * «1,234,567.89 ج.م» at title size did not fit: it ellipsised and lost «ج.م». The size steps down to the
+ * caption size, and if the figure still does not fit there the amount is abbreviated («1.23 مليون ج.م»).
+ * `softWrap = false` and no ellipsis: a number the person typed is never drawn cut.
+ */
+@Composable
+private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: Modifier = Modifier) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val maxSize = if (empty) RafeeqType.body else RafeeqType.title
+    val floorSize = RafeeqType.caption
+    val weight = if (empty) FontWeight.Medium else FontWeight.Bold
+    BoxWithConstraints(modifier) {
+        val limit = constraints.maxWidth.toFloat()
+        fun widthAt(sizeSp: Float, value: String): Float = measurer.measure(
+            androidx.compose.ui.text.AnnotatedString(value),
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = sizeSp.sp,
+                fontWeight = weight,
+            ),
+        ).size.width.toFloat()
+        var sizeSp = maxSize.value
+        var value = text
+        if (!empty && widthAt(sizeSp, value) > limit) {
+            value = abbreviateAmount(text)
+            while (sizeSp > floorSize.value && widthAt(sizeSp, value) > limit) sizeSp *= 0.92f
+        }
+        Text(
+            value,
+            fontSize = sizeSp.sp,
+            lineHeight = RafeeqType.lineHeight(sizeSp.sp),
+            fontWeight = weight,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** «1,234,567.89 ج.م» -> «1.23 مليون ج.م»; anything under a thousand is left exactly as it is. */
+private fun abbreviateAmount(text: String): String {
+    val suffix = text.substringAfterLast(' ', "")
+    val numeric = text.substringBeforeLast(' ')
+    val digits = numeric.map { c -> if (c in '٠'..'٩') '0' + (c - '٠') else c }
+        .filter { it.isDigit() || it == '.' }
+        .joinToString("")
+    val value = digits.toDoubleOrNull() ?: return text
+    val body = when {
+        value >= 1_000_000 -> String.format(java.util.Locale.US, "%.2f مليون", value / 1_000_000)
+        value >= 1_000 -> String.format(java.util.Locale.US, "%.1f ألف", value / 1_000)
+        else -> return text
+    }
+    return if (suffix.isEmpty()) body else "$body $suffix"
 }
 
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
