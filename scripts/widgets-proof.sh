@@ -9508,7 +9508,7 @@ measured_add_expense() { # عشان المصروفات تبان ببيانات �
   navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
   tapscroll "مصروفات" >/dev/null 2>&1 || { log "measured: كارت المصروفات مش اتلقى"; return 1; }
   sleep 4; dump
-  tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "measured: خانة المبلغ مش اتلقت"
+  tap "صرفت كام" >/dev/null 2>&1 || tap "صرفت كام؟" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || tap "150" >/dev/null 2>&1 || log "measured: خانة المبلغ مش اتلقت"
   sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
   chip_tap "$cat" >/dev/null 2>&1 || log "measured: تصنيف $cat مش اتلقى"
   sleep 2
