@@ -7503,9 +7503,12 @@ store7_phase() {
   adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
   install_release_apk
-  set_lang dark ar
-  adb shell cmd uimode night yes >/dev/null 2>&1 || true
-  restart_home; sleep 8; clear_overlays || true; dump
+  # (main، ٦:٥٢) بدل set_lang: set_lang بيكتب prefs بـrun-as (مش شغال على build موقّع) وبعدها بيعيد
+  # التشغيل؛ على ٥٣٧ العملية كانت بتختفي بعدها في رنّين متتاليين. measured_theme بيعمل force-stop
+  # وam start وبيتحقق من الـuimode، وهو المسار اللي اشتغل على ٥٣٦.
+  measured_theme dark
+  measured_sheet_clean
+  dump
   local k
   for k in 1 2 3; do
     dump
