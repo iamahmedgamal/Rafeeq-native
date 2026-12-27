@@ -9241,13 +9241,9 @@ storeFinal_phase() {
   measured_theme dark
   measured_sheet_clean
   dump
-  local k
-  for k in 1 2 3; do
-    dump
-    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
-    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
-    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
-  done
+  # (main، ٧:٥٤) بدل اللوب القديم: «ظبط الأذونات» بيفتح شاشة أذونات النظام والتطبيق بيغيب،
+  # وnavtab بعدها بيلاقي pidof فاضي. measured_sheet_clean هو اللي اشتغل في w539 على نفس الهيد.
+  measured_sheet_clean
   { echo "== storeFinal"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
