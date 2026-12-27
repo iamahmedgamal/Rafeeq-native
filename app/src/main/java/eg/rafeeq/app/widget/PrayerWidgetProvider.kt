@@ -548,10 +548,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     hideSecondary(views, size)
                 }
                 is WidgetState.NoTimes -> {
-                    // The smallest card at enlarged text shows the prayer and its time only; the
-                    // place line is the one that stands down so the time keeps the card (review 27 Dec).
-                    views.setViewVisibility(R.id.widget_place,
-                        if (WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
@@ -563,6 +559,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 }
                 is WidgetState.Ready -> {
                     val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
+                    // The smallest card at enlarged text shows the prayer and its time only; the place
+                    // line is the one that stands down so the time keeps the card (review, 27 Dec).
+                    views.setViewVisibility(R.id.widget_place,
+                        if (WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(
                         R.id.widget_next_label,
