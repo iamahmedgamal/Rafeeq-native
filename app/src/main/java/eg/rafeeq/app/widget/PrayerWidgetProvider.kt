@@ -728,7 +728,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     row.isNext -> R.color.widget_accent
                     else -> R.color.widget_strip_text
                 })
-                views.setTextViewText(timeIds[index], rowTimeText(row.time, color))
+                // Digits only in the six-time strip (Claude, 27 Dec 2026): at 250dp every column is ~39dp and
+                // «5:17 ص» + «6:50 ص» ran together («ص6:50 ص 5:17» in the 250x110 frame). The 4x2 strip never
+                // carried the meridiem either, so this is the small cards joining it - the capsule above keeps
+                // its «5:03 م», which is where the meridiem still has room to be read.
+                views.setTextViewText(timeIds[index], PrayerWidgetLogic.timeParts(row.time).first)
                 views.setTextColor(labelIds[index], color)
                 views.setTextColor(timeIds[index], color)
             }
