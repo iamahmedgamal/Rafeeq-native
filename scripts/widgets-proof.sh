@@ -7412,6 +7412,45 @@ storemushaf_phase() {
   { echo "shot: store-04-mushaf-raw.png $(stat -c %s "$OUT/store-04-mushaf-raw.png" 2>/dev/null || echo missing)"; } >> "$OUT/storemushaf.txt"
   log "storemushaf: done"
 }
+# (main، ٢٧ ديسمبر ١٠:٠٠) passport: صفحة خدمة جواز السفر من تاب «خلّص ورقك» على الـAPK الموقّع.
+# رن 52074781855 (audit1) و52076635749 (p1fix) الاتنين طلعوا «جواز السفر مش اتلقى» لأنهم بيدوروا في
+# دليل المكاتب مش في قايمة الخدمات. المرحلة دي بتفتح تاب ورقك، بتلف على الأقسام، وبتصوّر اللي بتلاقيه.
+passport_phase() {
+  install_release_apk
+  set_lang light ar
+  restart_home; sleep 6; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  navtab paper || log "passport: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  { echo "== تاب خلّص ورقك"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -40; } > "$OUT/passport-tree.txt" 2>&1
+  local hit=0 i
+  for i in 1 2 3 4 5 6 7 8; do
+    if tapscroll "جواز السفر"; then hit=1; break; fi
+    { echo "-- محاولة $i: مش موجود، الأقسام الظاهرة:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -vE '^$' | head -12; } >> "$OUT/passport-tree.txt" 2>&1
+    adb shell input swipe 540 1900 540 900 400 >/dev/null 2>&1; sleep 3
+  done
+  if [ "$hit" = 1 ]; then
+    sleep 4; clear_overlays || true; dump
+    { echo "== بعد دوس جواز السفر"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -30; } >> "$OUT/passport-tree.txt" 2>&1
+    if grep -qE 'الأوراق المطلوبة|اختار حالتك|الرسوم|المكاتب|جواز السفر' /tmp/ui.xml; then
+      raw_shot "passport-service"
+      cp /tmp/ui.xml "$OUT/passport-service.xml" 2>/dev/null || true
+      log "passport: الصفحة اتفتحت"
+    else
+      raw_shot "passport-service-UNCLEAR"
+      log "passport: دوسنا بس العنوان مش واضح"
+    fi
+  else
+    raw_shot "passport-NOT-FOUND"
+    log "passport: جواز السفر مش موجود في تاب ورقك"
+  fi
+}
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9255,6 +9294,7 @@ case "${PHASE:-all}" in
   storemushaf) storemushaf_phase ;;
   storemushafdebug) STORE_DEBUG=1 storemushaf_phase ;;
   storemushafp2) STORE_DEBUG=1 STORE_PAGE=2 storemushaf_phase ;;
+  passport) passport_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
