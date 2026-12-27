@@ -219,7 +219,13 @@ class RadioWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(R.id.widget_radio_live_label, if (eg.rafeeq.app.i18n.Strings.lang == "en") "LIVE" else "مباشر")
             when (frame.indicator) {
-                RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
+                // Ahmed (27 Dec): with nothing playing the whole bottom row was empty and the card
+                // read as half-drawn. The track stays, at zero, so the row is a progress line waiting
+                // rather than a hole.
+                RadioWidgetIndicator.NONE -> {
+                    views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
+                    views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, 0, false)
+                }
                 RadioWidgetIndicator.PROGRESS -> {
                     views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
                     views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)

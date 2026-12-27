@@ -115,4 +115,31 @@ class PrayerWidgetResizeTest {
             hook.contains("render(context, manager, widgetId)") || hook.contains("render(context, manager, appWidgetId)")
         )
     }
+
+    /**
+     * Ahmed (27 Dec): on the smallest card at double text the clock time has to be on screen.
+     * The 110x110 frame at font 2.0 showed neither the time nor the countdown (internalClip,
+     * visible=none): the countdown kept its lines and the hero had no bounded height, so the
+     * frame clipped both. The countdown stands down first and the hero is weighted, so autosize
+     * shrinks the time instead of the card pushing it out.
+     */
+    @Test
+    fun smallestCardAtDoubleTextKeepsThePrayerTimeAndDropsTheCountdown() {
+        assertTrue(WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 2.0f))
+        assertTrue(WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 1.5f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 1.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(250, 110), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(286, 249), 2.0f))
+        assertTrue(WidgetLayoutPolicy.prayerSmallDropsDate(WidgetBounds(110, 110), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallDropsDate(WidgetBounds(110, 110), 1.0f))
+
+        val layouts = listOf(File("src/main/res/layout"), File("app/src/main/res/layout"))
+            .first { it.isDirectory }
+        val small = File(layouts, "rafeeq_widget_prayer_2x2.xml").readText()
+        val time = small.substringAfter("@+id/widget_next_time").substringBefore("/>")
+        assertTrue("the time needs a bounded height", time.contains("layout_height=\"0dp\""))
+        assertTrue("the time needs to take the slack", time.contains("layout_weight=\"1\""))
+        val label = small.substringAfter("@+id/widget_next_label").substringBefore("/>")
+        assertTrue("the label must stay on one line", label.contains("maxLines=\"1\""))
+    }
 }

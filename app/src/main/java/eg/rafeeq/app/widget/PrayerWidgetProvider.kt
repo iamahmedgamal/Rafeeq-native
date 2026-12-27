@@ -509,7 +509,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_gradient_bg, View.GONE)
                 views.setViewVisibility(R.id.widget_hero, View.GONE)
                 views.setInt(R.id.widget_content, "setBackgroundResource", 0)
-                views.setInt(R.id.widget_root, "setBackgroundResource", palette.card("prayer", bounds.heightDp < 100))
+                views.setInt(R.id.widget_root, "setBackgroundResource", palette.card("prayer", bounds.heightDp < 100 || bounds.widthDp < 200))
             } else if (size.isTall()) {
                 views.setInt(R.id.widget_root, "setBackgroundResource", palette.prayerScrim)
                 views.setViewVisibility(R.id.widget_gradient_bg, View.VISIBLE)
@@ -594,7 +594,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                             WidgetSize.ROW -> ""
                             else -> hijriWithRamadan(state.hijri)
                         }
-                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty()) View.GONE else View.VISIBLE)
+                        views.setViewVisibility(R.id.widget_hijri,
+                            if (dateLine.isEmpty() || WidgetLayoutPolicy.prayerSmallDropsDate(bounds, fontScale)) View.GONE else View.VISIBLE)
                         views.setTextViewText(R.id.widget_hijri, dateLine)
                     }
                     if (size.isStrip() || size.isTall()) {
@@ -620,7 +621,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // any font size).
                     val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid && !tightLargeText
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown, if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(
+                        R.id.widget_countdown,
+                        if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale) ||
+                            WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE
+                    )
                     if (heroTicks) {
                         // A Chronometer counts inside the launcher with no wake-up from the app, so the seconds
                         // move: base is the prayer moment on the elapsedRealtime clock, and countDown makes it
