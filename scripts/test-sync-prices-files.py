@@ -166,6 +166,19 @@ class PricesFileGate(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_the_release_window_narrows_the_in_flight_allowance(self):
+        """The release path passes --in-flight-hours 3 (main, 27 Dec 2026): a day written two hours ago is still
+        "being published" for the nightly sync, and already stale for a build that puts prices in people's hands."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=2)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 3, printed)
+            code, printed = self.check_offline(root, '--in-flight-hours', '1')
+            self.assertEqual(code, 1, printed)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_a_complete_new_day_that_differs_is_still_a_mismatch(self):
         """The in-flight allowance must not soften a real difference: a day the publisher marks complete, carrying
         files the bundle has not got, is 1 exactly as before."""
