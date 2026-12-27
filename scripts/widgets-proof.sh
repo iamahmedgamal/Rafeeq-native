@@ -9479,19 +9479,54 @@ PYLAST
 
 # (main، ٢٧ ديسمبر ٣:٥٥) measured1/measured2: الست شاشات مقاسة ٣٦٠×٨٠٠dp (1080×2400px @480) —
 # فاتح وغامق على خط ١٫٠، وبعدين خط ١٫٥ و٢٫٠. الفريم كامل بالبارات لأن القياس هو المطلوب مش صورة متجر.
-measured_shots() { # measured_shots <tag> <lang> — المسارات من الكود (main، ٢٧ ديسمبر ٤:٣٥)
-  # مفيش شاشة «الإعدادات» ولا «الأذان»: الإعدادات = تاب «حسابي» نفسه، والأذان = شيت «تنبيهات الصلاة»
-  # جوّه «حسابي». والقرآن/الإذاعة = «صلاتك» ← تاب فرعي «الاستماع». التابات الفرعية في صلاتك:
-  # «المواقيت» · «المصحف» · «الأذكار» · «الاستماع» · «المسبحة».
-  local tag="$1" lang="$2" i
+measured_theme() { # measured_theme <light|dark> — التطبيق بيتبع النظام، وrun-as مش شغال على build الموقع
+  # (stored= فاضي في رن 52123887465 فالفريم اللي اتسمّى dark طلع فاتح). الليل بيتقلب من النظام.
+  case "$1" in
+    dark) adb shell cmd uimode night yes >/dev/null 2>&1 ;;
+    *)    adb shell cmd uimode night no  >/dev/null 2>&1 ;;
+  esac
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  echo "uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')" >> "$OUT/theme-proof.txt"
+}
+
+measured_sheet_clean() {
+  local i
   for i in 1 2 3 4; do
     dump
     if grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
     elif grep -q 'Skip' /tmp/ui.xml 2>/dev/null; then tap "Skip" >/dev/null 2>&1 || true; sleep 2
     elif grep -q 'إغلاق' /tmp/ui.xml 2>/dev/null; then tap "إغلاق" >/dev/null 2>&1 || true; sleep 2
+    elif grep -q 'Close' /tmp/ui.xml 2>/dev/null; then tap "Close" >/dev/null 2>&1 || true; sleep 2
     else break; fi
   done
-  log "$tag: بعد تنظيف الشيت"
+}
+
+measured_add_expense() { # عشان المصروفات تبان ببيانات مش فاضية
+  local amt="$1" cat="$2" s=0 hit=0
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  tapscroll "مصروفات" >/dev/null 2>&1 || { log "measured: كارت المصروفات مش اتلقى"; return 1; }
+  sleep 4; dump
+  tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "measured: خانة المبلغ مش اتلقت"
+  sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+  chip_tap "$cat" >/dev/null 2>&1 || log "measured: تصنيف $cat مش اتلقى"
+  sleep 2
+  adb shell input swipe 540 1900 540 1200 400 >/dev/null 2>&1; sleep 2
+  while [ "$hit" = 0 ] && [ $s -lt 5 ]; do
+    if tap_last "سجّل المصروف"; then hit=1; break; fi
+    adb shell input swipe 540 1900 540 1200 400 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "measured: مصروف $amt/$cat hit=$hit"
+  sleep 3; return 0
+}
+
+measured_shots() { # measured_shots <tag>
+  # المسارات: الإعدادات = تاب «حسابي»، الأذان = شيت «تنبيهات الصلاة» جوّاه،
+  # والقرآن/الإذاعة = «صلاتك» ← «الاستماع».
+  local tag="$1" before after
+  measured_sheet_clean
   navtab home >/dev/null 2>&1 || log "$tag: تاب الرئيسية مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-home"
   navtab prayer >/dev/null 2>&1 || log "$tag: تاب صلاتك مش اتفتح"
@@ -9504,8 +9539,13 @@ measured_shots() { # measured_shots <tag> <lang> — المسارات من ال�
   else clean_shot "$tag-expenses-NOT-FOUND"; log "$tag: المصروفات مش اتلقت"; fi
   navtab account >/dev/null 2>&1 || log "$tag: تاب حسابي مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-account"
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
   if tap "تنبيهات الصلاة" >/dev/null 2>&1 || tap "Prayer alerts" >/dev/null 2>&1; then
-    sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
+    sleep 4; clear_overlays || true; dump
+    after=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
+    if [ "$before" = "$after" ]; then
+      clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: الشيت مفتحش — نفس شجرة حسابي"
+    else clean_shot "$tag-adhan"; fi
   else clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: شيت تنبيهات الصلاة مش اتلقى"; fi
   { echo "== $tag"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/$tag.txt" 2>&1
 }
@@ -9522,11 +9562,12 @@ measured1_phase() {
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
   } > "$OUT/measured1.txt" 2>&1
-  set_lang light ar; sleep 2; clear_overlays || true
-  measured_shots "m1-light-1.0" ar
-  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-  set_lang dark ar; sleep 2; clear_overlays || true
-  measured_shots "m1-dark-1.0" ar
+  measured_theme light; measured_sheet_clean
+  measured_add_expense 125 "تسوق"
+  measured_theme light
+  measured_shots "m1-light-1.0"
+  measured_theme dark
+  measured_shots "m1-dark-1.0"
   log "measured1: done"
 }
 
@@ -9540,21 +9581,21 @@ measured2_phase() {
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
   } > "$OUT/measured2.txt" 2>&1
+  measured_theme light; measured_sheet_clean
+  measured_add_expense 125 "تسوق"
   adb shell settings put system font_scale 1.5 >/dev/null 2>&1
-  set_lang dark ar; sleep 2; clear_overlays || true
-  { echo "font now: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } >> "$OUT/measured2.txt" 2>&1
-  measured_shots "m2-dark-1.5" ar
+  measured_theme dark
+  echo "font=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')" >> "$OUT/measured2.txt"
+  measured_shots "m2-dark-1.5"
   adb shell settings put system font_scale 2.0 >/dev/null 2>&1
-  set_lang dark ar; sleep 2; clear_overlays || true
-  { echo "font now: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } >> "$OUT/measured2.txt" 2>&1
-  measured_shots "m2-dark-2.0" ar
-  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
-  set_lang light ar; sleep 2; clear_overlays || true
-  measured_shots "m2-light-2.0" ar
+  measured_theme dark
+  echo "font=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')" >> "$OUT/measured2.txt"
+  measured_shots "m2-dark-2.0"
+  measured_theme light
+  measured_shots "m2-light-2.0"
   log "measured2: done"
 }
 
-# (main، ٢٧ ديسمبر ٣:٥٩) measured3: الحالات (فاضي، تحميل، خطأ، نص طويل) + نسخة إنجليزي، ٣٦٠×٨٠٠dp.
 measured3_phase() {
   adb shell wm size 1080x2400 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -9667,15 +9708,16 @@ measured4_phase() {
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
   } > "$OUT/measured4.txt" 2>&1
-  set_lang dark en; sleep 2; clear_overlays || true
-  local i
-  for i in 1 2 3 4; do
-    dump
-    if grep -q 'Skip' /tmp/ui.xml 2>/dev/null; then tap "Skip" >/dev/null 2>&1 || true; sleep 2
-    elif grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
-    elif grep -q 'Close' /tmp/ui.xml 2>/dev/null; then tap "Close" >/dev/null 2>&1 || true; sleep 2
-    else break; fi
-  done
+  measured_theme dark; measured_sheet_clean
+  # اللغة من صف «اللغة» جوّه «حسابي» — الـpref (rfq_lang) مش بيغيّر لغة التطبيق (رن 52123280308).
+  navtab account >/dev/null 2>&1 || log "measured4: تاب حسابي مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if tap "اللغة"; then
+    sleep 3; dump
+    tap "English" >/dev/null 2>&1 || tap "الإنجليزية" >/dev/null 2>&1 || tap "إنجليزي" >/dev/null 2>&1 || log "measured4: خيار الإنجليزي مش اتلقى"
+    sleep 5; clear_overlays || true
+  else log "measured4: صف اللغة مش اتلقى"; fi
+  { echo "== بعد تحويل اللغة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured4.txt" 2>&1
   { echo "== بعد تنظيف الشيت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured4.txt" 2>&1
   navtab home >/dev/null 2>&1 || log "measured4: Home tab not opened"
   sleep 4; clear_overlays || true; dump; clean_shot "m4-en-home"
