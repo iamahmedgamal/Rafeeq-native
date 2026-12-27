@@ -7335,6 +7335,11 @@ storemushaf_phase() {
   else
     install_release_apk
   fi
+  # (main، ٢٧ ديسمبر ٣:١٠) رن 52034952421: حوار إذن الإشعارات قعد على الشاشة وقفل المسار. بنمنح الأذونات
+  # قبل التشغيل بدل ما نستنى الحوار.
+  for perm in android.permission.POST_NOTIFICATIONS android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
+    adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+  done
   { echo "== storemushaf"; echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"; echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"; } > "$OUT/storemushaf.txt" 2>&1
   # ضيف + فاتح + عربي + الصفحة ١ (الفاتحة). الصفحة بتتقرأ من الـprefs فمفيش داعي نلف في الفهرس.
   printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string></map>' > /tmp/store_prefs.xml
@@ -7353,6 +7358,7 @@ storemushaf_phase() {
     tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
     tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
     tap "فهمت" >/dev/null 2>&1 || true; sleep 1
+    tap "ALLOW" >/dev/null 2>&1 || true; sleep 1
   done
   { echo "== بعد قفل الشيت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
   # (main، ٢٧ ديسمبر ٢:٤٦) الثيم من الشاشة نفسها: الـrelease مش debuggable فـrun-as بيفشل وprefs
