@@ -329,7 +329,7 @@ fun AskRafeeqModalSheet(
         eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
             services = services,
             backend = remember(services) {
-                eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
+                eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http, signedIn = { services.auth.user != null }) { services.auth.idToken() }
             },
             data = guide,
             health = health,
