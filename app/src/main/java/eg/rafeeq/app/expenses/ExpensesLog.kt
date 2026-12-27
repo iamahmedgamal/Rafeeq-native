@@ -339,16 +339,25 @@ object ExpensesLog {
     fun loadExpenses(store: ExpensesKeyValue?, now: Instant): List<Expense> =
         eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadExpensesState(store, now))
 
-    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean {
+    enum class SaveResult { SAVED, CHANGED, FAILED }
+
+    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean =
+        saveIfCurrent(rows, store, null) == SaveResult.SAVED
+
+    // The screen can survive a widget add or sync. Validate the visible snapshot on the
+    // same read used for integrity checking. This is not a transaction with external writers.
+    @Synchronized
+    fun saveIfCurrent(rows: List<Expense>?, store: ExpensesKeyValue?, expected: List<Expense>?): SaveResult {
         return try {
-            if (store == null) return false
+            if (store == null) return SaveResult.FAILED
             val current = store.get(EXPENSES_KEY)
-            if (!current.isNullOrBlank() && currentRows(current) == null) return false
+            val existing = if (current.isNullOrBlank()) emptyList() else currentRows(current) ?: return SaveResult.FAILED
             val deleted = tombstones(store)
+            if (expected != null && existing.filter { it.id !in deleted } != expected) return SaveResult.CHANGED
             store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
-            true
+            SaveResult.SAVED
         } catch (e: Exception) {
-            false
+            SaveResult.FAILED
         }
     }
 

@@ -40,6 +40,29 @@ class CurrentFinancialDocumentIntegrityTest {
         }
     }
 
+    @Test fun retainedScreenCannotEraseWidgetAddsSyncEditsOrDeletions() {
+        val store = Memory()
+        store.set(ExpensesLog.LEGACY_MIGRATED_KEY, "1")
+        store.set(ExpensesLog.EXPENSES_KEY, "[$row]")
+        val seen = ExpensesLog.loadExpenses(store, now)
+        val original = seen.single()
+        val added = original.copy(id = "widget")
+        for (actual in listOf(seen + added, listOf(original.copy(amount = 5.0)), emptyList())) {
+            assertTrue(ExpensesLog.saveExpenses(actual, store))
+            val before = store.data.toMap()
+            for (next in listOf(emptyList(), seen + original.copy(id = "new"), listOf(original.copy(note = "edit")))) {
+                assertEquals(ExpensesLog.SaveResult.CHANGED, ExpensesLog.saveIfCurrent(next, store, seen))
+                assertEquals(before, store.data)
+            }
+        }
+        assertEquals(ExpensesLog.SaveResult.SAVED, ExpensesLog.saveIfCurrent(seen, store, emptyList()))
+        assertEquals(seen, ExpensesLog.loadExpenses(store, now))
+        ExpensesLog.recordDeletion(store, original.id, 4L)
+        assertEquals(ExpensesLog.SaveResult.CHANGED, ExpensesLog.saveIfCurrent(seen + added, store, seen))
+        assertEquals(ExpensesLog.SaveResult.SAVED, ExpensesLog.saveIfCurrent(listOf(added), store, emptyList()))
+        assertEquals(listOf(added), ExpensesLog.loadExpenses(store, now))
+    }
+
     @Test fun validCurrentAndLegacyRowsStillMergeAndSave() {
         val store = Memory()
         store.set(ExpensesLog.EXPENSES_KEY, "[$row]")

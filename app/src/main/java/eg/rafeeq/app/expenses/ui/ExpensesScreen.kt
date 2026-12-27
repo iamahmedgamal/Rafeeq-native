@@ -140,7 +140,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             error = ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
             return false
         }
-        if (ExpensesLog.saveExpenses(next, kv)) { rows = next; return true }
+        saved = ""
+        when (ExpensesLog.saveIfCurrent(next, kv, rows)) {
+            ExpensesLog.SaveResult.SAVED -> { rows = next; return true }
+            ExpensesLog.SaveResult.CHANGED -> {
+                error = ExpensesChrome.tr("المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ.")
+                return false
+            }
+            ExpensesLog.SaveResult.FAILED -> Unit
+        }
         // The list on screen must not claim a save the device refused.
         error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
         return false

@@ -109,6 +109,7 @@ object ExpensesChrome {
         "تصدير CSV وتقرير PDF شهري متاحين للمشتركين." to "CSV export and the monthly PDF report are available to subscribers.",
         "جارٍ تجهيز الملف..." to "Preparing the file…",
         "التقرير اتجهز على جهازك." to "The report was prepared on your device.",
+        "المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ." to "Expenses changed. Reopen this screen and review them before saving.",
         "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية." to "Couldn't save on this device. Make sure there's free space.",
         "مقدرتش أجهز الملف." to "Couldn't prepare the file.",
         "المتصفح منع فتح الصفحة. اسمح بالنوافذ المنبثقة وجرّب تاني." to "The browser blocked the page from opening. Allow pop-ups and try again.",
