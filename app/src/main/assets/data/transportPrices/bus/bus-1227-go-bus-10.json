@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-23-10-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مرسى علم",
+  "destination": "سفاجا",
+  "originAr": "مرسى علم",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "مرسى علم",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=23&to=10&tripDate=27/12/2026",
+  "startFrom": 285,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ }
+]

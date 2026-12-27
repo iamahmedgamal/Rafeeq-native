@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-59-378-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=378&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-78-8-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورسعيد",
+  "destination": "عبد المنعم رياض",
+  "originAr": "بورسعيد",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورسعيد",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=8&tripDate=28/12/2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-78-27-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورسعيد",
+  "destination": "محطة مدينه نصر",
+  "originAr": "بورسعيد",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورسعيد",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=27&tripDate=28/12/2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ }
+]

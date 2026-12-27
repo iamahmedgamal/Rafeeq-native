@@ -1,0 +1,149 @@
+[
+ {
+  "id": "gobus-7-98-2026-12-28-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "قرية الجونة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قرية الجونة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=98&tripDate=28/12/2026",
+  "startFrom": 850,
+  "departureCount": 2,
+  "seatsAvailable": 5
+ },
+ {
+  "id": "gobus-7-98-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "قرية الجونة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قرية الجونة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:05",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=98&tripDate=28/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-7-64-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "قرية الجونة",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "قرية الجونة",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:29",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=64&tripDate=28/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-7-18-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "محرم بك",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "قرية الجونة",
+   "محرم بك"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:29",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=18&tripDate=28/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-7-18-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "محرم بك",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "قرية الجونة",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=18&tripDate=28/12/2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 61
+ },
+ {
+  "id": "gobus-7-635-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "الكيلو 21",
+  "originAr": "قرية الجونة",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "قرية الجونة",
+   "الكيلو 21"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:29",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=635&tripDate=28/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-7-145-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "قرية الجونة",
+  "destination": "ميامى",
+  "originAr": "قرية الجونة",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "قرية الجونة",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:29",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=145&tripDate=28/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ }
+]
