@@ -156,9 +156,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 val vaultWidth = vaultRowWidth()
                 val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f) ||
                     (maxWidth - RafeeqSpacing.md) / 2 < vaultWidth
-                val expense: @Composable (Modifier) -> Unit = { cell ->
+                val expense: @Composable (Modifier, androidx.compose.ui.unit.Dp) -> Unit = { cell, width ->
                     ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") },
-                        onAdd = { onOpen("expenses:add") }, modifier = cell)
+                        onAdd = { onOpen("expenses:add") }, modifier = cell, availableWidth = width)
                 }
                 val vault: @Composable (Modifier) -> Unit = { cell ->
                     VaultHomeCard(onClick = { onOpen("vault") }, modifier = cell, compact = maxWidth < vaultWidth)
@@ -171,13 +171,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                         // shared 72 that held the caption's line. With a figure the card is content-sized (86dp)
                         // and this floor never shows. The vault card keeps 72.
                         val expenseFull = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        if ("expenses" in pair) expense(expenseFull)
+                        if ("expenses" in pair) expense(expenseFull, maxWidth)
                         if ("vault" in pair) vault(full)
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val cell = Modifier.weight(1f).heightIn(min = 84.dp).fillMaxHeight()
-                        expense(cell)
+                        expense(cell, (maxWidth - 12.dp) / 2)
                         vault(cell)
                     }
                 }
@@ -327,7 +327,8 @@ fun AskMojarrabCard(onClick: () -> Unit) {
 
 /** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
 @Composable
-fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick, modifier: Modifier = Modifier) {
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick, modifier: Modifier = Modifier,
+                        availableWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
@@ -356,6 +357,7 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
                     empty = figure == null,
                     color = if (dark) Color.White else p.nile,
                     modifier = Modifier.weight(1f),
+                    availableWidth = availableWidth,
                 )
                 // 44dp visual (radius 14, matching the 40dp icon tiles' family)
                 // inside a 48dp touch target with its own accessibility label,
@@ -383,13 +385,21 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
  * `softWrap = false` and no ellipsis: a number the person typed is never drawn cut.
  */
 @Composable
-private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: Modifier = Modifier) {
+private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: Modifier = Modifier,
+                         availableWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val maxSize = if (empty) RafeeqType.body else RafeeqType.title
     val floorSize = RafeeqType.caption
     val weight = if (empty) FontWeight.Medium else FontWeight.Bold
-    BoxWithConstraints(modifier) {
-        val limit = constraints.maxWidth.toFloat()
+    // The width is handed in by the parent's BoxWithConstraints instead of measured by a BoxWithConstraints of
+    // this card's own (main, 27 Dec 2026). This card sits in a Row measured with IntrinsicSize.Min, and a
+    // SubcomposeLayout anywhere inside that row makes the intrinsic pass throw «Asking for intrinsic
+    // measurements of SubcomposeLayout layouts is not supported» - the first-run crash at 393dp, where the two
+    // cards go side by side instead of stacking. Same measurement, one less subcomposition.
+    val limit = with(androidx.compose.ui.platform.LocalDensity.current) {
+        if (availableWidth == androidx.compose.ui.unit.Dp.Unspecified) 320.dp.toPx() else availableWidth.toPx()
+    }
+    Box(modifier) {
         fun widthAt(sizeSp: Float, value: String): Float = measurer.measure(
             androidx.compose.ui.text.AnnotatedString(value),
             style = androidx.compose.ui.text.TextStyle(

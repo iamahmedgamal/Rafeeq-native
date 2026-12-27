@@ -8,7 +8,11 @@ log() { echo "[firstrun] $*"; printf '%s\n' "[firstrun] $*" >> "$OUT/run.log" 2>
 shot() { adb shell screencap -p /sdcard/fr.png >/dev/null 2>&1 && adb pull /sdcard/fr.png "$OUT/$1.png" >/dev/null 2>&1 && log "shot $1"; }
 
 adb logcat -b crash -c >/dev/null 2>&1 || true
-adb shell wm size 1080x2167 2>&1 | tee "$OUT/firstrun-size.txt"
+# العرض من مدخل المرحلة: 1080px @ 440 = 393dp افتراضيًا، و320dp بنفس الكثافة للتحقق من إن الرقم
+# لسه بيدخل في الكارت الأضيق (FittedAmount).
+DP=${WP_WIDTH_DP:-390}
+PX=$(python3 -c "print(round($DP*2.75))")
+adb shell wm size "${PX}x2167" 2>&1 | tee "$OUT/firstrun-size.txt"
 adb shell wm density 440 2>&1 | tee -a "$OUT/firstrun-size.txt"
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 adb shell pm clear "$PKG" >/dev/null 2>&1
