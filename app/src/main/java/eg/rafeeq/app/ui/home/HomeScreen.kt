@@ -152,6 +152,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 if ("vault" !in disabledTabs) add("vault")
             }
             if (pair.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Captured once: a nested composable lambda cannot read BoxWithConstraints' maxWidth implicitly
+                // (Kotlin: «'val maxWidth: Dp' can't be called in this context by implicit receiver»).
+                val rowWidth = maxWidth
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val vaultWidth = vaultRowWidth()
                 val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f) ||
@@ -171,13 +174,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                         // shared 72 that held the caption's line. With a figure the card is content-sized (86dp)
                         // and this floor never shows. The vault card keeps 72.
                         val expenseFull = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        if ("expenses" in pair) expense(expenseFull, maxWidth)
+                        if ("expenses" in pair) expense(expenseFull, rowWidth)
                         if ("vault" in pair) vault(full)
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val cell = Modifier.weight(1f).heightIn(min = 84.dp).fillMaxHeight()
-                        expense(cell, (maxWidth - 12.dp) / 2)
+                        expense(cell, (rowWidth - 12.dp) / 2)
                         vault(cell)
                     }
                 }
