@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/widget_outline_24" android:clipToOutline="true">
 <ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/bg_widget_prayer_dark" android:contentDescription="@null"/>
+<!-- The mosque as its own drawing (main, 27 Dec 2026). Inside the stretched background its height was a share of
+     the card - 28.6 per cent - so a phone's ~190dp card put its minarets at 54dp, through the date line at
+     48..67dp. Fixed 42dp at the bottom, behind the content, and hidden below 160dp (see PrayerCard). -->
+<ImageView android:id="@+id/widget_mosque" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_gravity="bottom|left" android:layout_marginBottom="48dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/widget_mosque_dark" android:contentDescription="@null"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_content">
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="22">

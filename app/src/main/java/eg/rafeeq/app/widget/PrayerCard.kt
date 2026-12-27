@@ -28,11 +28,11 @@ internal object PrayerCard {
         // A dashboard photo is always drawn under the dark scrim, so it takes the dark inks.
         val ink = if (photo != null && !palette.amoled) CardInk("dark", -1, 0xFFD5E8E3.toInt(), 0xFFF4C562.toInt()) else CardInk.of(palette)
         views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         if (photo != null && !palette.amoled) {
             views.setImageViewBitmap(R.id.widget_bg, photo)
             views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_photo_scrim)
         } else {
-            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
             views.setImageViewResource(R.id.widget_bg, when (ink.theme) {
                 "amoled" -> R.drawable.bg_widget_prayer_amoled
                 "light" -> R.drawable.bg_widget_prayer_light
@@ -41,6 +41,25 @@ internal object PrayerCard {
                     in 7..16 -> R.drawable.bg_widget_prayer_dark
                     in 17..18 -> R.drawable.bg_widget_prayer_maghrib
                     else -> R.drawable.bg_widget_prayer_night
+                }
+            })
+        }
+        // The mosque is a fixed drawing now, not a share of the card (main, 27 Dec 2026): 42dp at the bottom,
+        // behind the content, so no card height can push its minarets into the date line. Below 160dp a 42dp
+        // drawing plus the six-time strip has no room, so it goes rather than crowding the text - the threshold
+        // is where the minaret tips would meet the date line, not a taste call. A chosen photo keeps its own
+        // frame and draws no mosque, as before.
+        val mosqueShown = photo == null && bounds.heightDp >= 160
+        views.setViewVisibility(R.id.widget_mosque, if (mosqueShown) View.VISIBLE else View.GONE)
+        if (mosqueShown) {
+            views.setImageViewResource(R.id.widget_mosque, when (ink.theme) {
+                "amoled" -> R.drawable.widget_mosque_amoled
+                "light" -> R.drawable.widget_mosque_light
+                else -> when (hour) {
+                    in 4..6 -> R.drawable.widget_mosque_fajr
+                    in 7..16 -> R.drawable.widget_mosque_dark
+                    in 17..18 -> R.drawable.widget_mosque_maghrib
+                    else -> R.drawable.widget_mosque_night
                 }
             })
         }
@@ -76,6 +95,11 @@ internal object PrayerCard {
             // 22dp of height + 6dp margin keeps «رمضان» above the horizon line at 143dp.
             views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 160f, 22f, 1)
 
+        // The countdown's bitmap cannot be taller than the row it sits in (main, 27 Dec 2026): it had a fixed
+        // 40dp cap while the row is 48/168 of the card, so at a phone's ~190dp the row is 54dp and the digits'
+        // 40dp plus the Ramadan line's 22dp do not fit - the two met in one ink band at 166dp (76.3..110.0 on
+        // wmat-prayer-light-191x166). The cap follows the row: never above 40dp, never below 18.
+        val countdownCap = (bounds.heightDp * 48f / 168f - 22f - 4f).coerceIn(18f, 40f)
         val remaining = ready.nextAtMillis - now
         // A countdown that cannot be kept exact must not show a stale number (Claude, 27 Dec 2026): with no exact
         // alarm granted the widget can wake late, so it ticks itself instead and the drawn clock is hidden rather
@@ -87,7 +111,7 @@ internal object PrayerCard {
             // The number is gone at zero: «حان وقت العصر» says what is happening instead of a countdown stuck at 0:00.
             views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
             views.text(context, R.id.widget_countdown,
-                WorshipChrome.tr("حان وقت {label}", mapOf("label" to ready.nextLabel)), 16f, true, ink.accent, half, 40f)
+                WorshipChrome.tr("حان وقت {label}", mapOf("label" to ready.nextLabel)), 16f, true, ink.accent, half, countdownCap)
         } else if (ticking && remaining > 60_000L) {
             views.setViewVisibility(R.id.widget_countdown, View.GONE)
             views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
@@ -96,7 +120,7 @@ internal object PrayerCard {
             views.setChronometerCountDown(R.id.widget_countdown_tick, true)
         } else {
             views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
-            views.text(context, R.id.widget_countdown, PrayerCountdown.numericLabel(remaining), 34f, true, ink.accent, half, 40f)
+            views.text(context, R.id.widget_countdown, PrayerCountdown.numericLabel(remaining), 34f, true, ink.accent, half, countdownCap)
         }
 
         val density = context.resources.displayMetrics.density
