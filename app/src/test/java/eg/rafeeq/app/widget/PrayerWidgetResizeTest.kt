@@ -137,8 +137,14 @@ class PrayerWidgetResizeTest {
             .first { it.isDirectory }
         val small = File(layouts, "rafeeq_widget_prayer_2x2.xml").readText()
         val time = small.substringAfter("@+id/widget_next_time").substringBefore("/>")
-        assertTrue("the time needs a bounded height", time.contains("layout_height=\"0dp\""))
-        assertTrue("the time needs to take the slack", time.contains("layout_weight=\"1\""))
+        // The pill hugs its text now: wrap_content inside a centred, weighted FrameLayout, capped at
+        // 40dp. A weighted TextView was laid out at its whole share, so maxHeight never applied and
+        // the gold capsule drew 72dp tall on the 110dp card at font 1.3.
+        assertTrue("the time hugs its text", time.contains("layout_height=\"wrap_content\""))
+        assertTrue("the time is capped", time.contains("maxHeight=\"40dp\""))
+        assertTrue("the time is centred in its box", time.contains("layout_gravity=\"center\""))
+        val box = small.substringBefore("@+id/widget_next_time").substringAfterLast("<FrameLayout")
+        assertTrue("the time sits in a weighted box", box.contains("layout_weight=\"1\""))
         val label = small.substringAfter("@+id/widget_next_label").substringBefore("/>")
         assertTrue("the label must stay on one line", label.contains("maxLines=\"1\""))
     }
