@@ -47,7 +47,10 @@ val REMOTE_SECTION_IDS = listOf(
 
 /** Legacy live-control rule kept: these never hide. Home/profile added —
  *  disabling either traps the user with no way back. */
-val REMOTE_ALWAYS_ENABLED = setOf("home", "profile", "emergency", "services", "worship")
+// «دليل المنتجات» is in this set (main, 27 Dec 2026): Ahmed named it one of the sections that must never be
+// hidden, and a dashboard row with enabled:false took it off Home in 541 - the audit's whole-home dump had no
+// products card under any name. A flag that can remove it is a flag that can remove the section he asked for.
+val REMOTE_ALWAYS_ENABLED = setOf("home", "profile", "emergency", "services", "worship", "products")
 
 data class RemoteSection(
     val enabled: Boolean = true,

@@ -88,6 +88,9 @@ object HomeModel {
      * @param disabledTabs ids hidden by the app config
      * @param userOrder rfq_home_order from storage, or null
      */
+    /** Ids the config may not take off Home (main, 27 Dec 2026): «دليل المنتجات» is one of them. */
+    private val NEVER_HIDDEN = setOf("emergency", "products")
+
     fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null, en: Boolean = false): List<Group> {
         val base = homeCardsBase(health)
         val tx = i18n(health)
@@ -118,13 +121,13 @@ object HomeModel {
         val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
         val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, en).map { card(it.card, it.liveTitle, it.liveDescription) } }
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
-            .filter { it.id == "emergency" || it.id !in disabledTabs }
+            .filter { it.id in NEVER_HIDDEN || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
             userOrder != null -> HomeProfileChrome.tr("ترتيبي") to (userOrder.distinct().mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
             hasLive -> HomeProfileChrome.tr("أقسام رفيق") to liveItems
             else -> "" to DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
         }
-        val visible = grp.second.filter { it.id == "emergency" || it.id !in disabledTabs }
+        val visible = grp.second.filter { it.id in NEVER_HIDDEN || it.id !in disabledTabs }
         val withEmergency = if (visible.any { it.id == "emergency" }) visible
             else listOfNotNull(byId["emergency"]?.let { card(it, null, null) }) + visible
         return listOf(Group(grp.first, withEmergency))

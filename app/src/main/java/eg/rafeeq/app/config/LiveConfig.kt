@@ -9,7 +9,7 @@ val LIVE_STATES = listOf("active","maintenance","hidden")
 // A card the app cannot lose (review, 8.1): REMOTE_ALWAYS_ENABLED already treats profile as unhideable, and the
 // guard only covered the `hidden` flag - a publish with state:"hidden" on emergency, services or worship passed
 // validation and took the card off Home for every user, which the pack contract forbids.
-private val ALWAYS_VISIBLE = setOf("emergency","services","worship","profile")
+private val ALWAYS_VISIBLE = setOf("emergency","services","worship","profile","products")
 
 data class LiveCardRow(
     val id: String, val hidden: Boolean, val state: String?, val maintenance: String, val maintenanceEn: String,
