@@ -25,6 +25,16 @@ class ExpensesWidgetReadStateTest {
     @Before fun arabic() { Strings.lang = "ar" }
     @After fun restoreLanguage() { Strings.lang = originalLanguage }
 
+    @Test fun quickAddDistinguishesOverLimitFromZero() {
+        fun errorFor(amount: String) = quickAmountError(
+            ExpensesLog.makeExpense(amount, "food", "", "2026-12-25", now).error
+        )
+        assertEquals("المبلغ كبير قوي. راجعه تاني.", errorFor("10000001"))
+        assertEquals("اكتب مبلغ صح أكبر من صفر", errorFor("0"))
+        Strings.lang = "en"
+        assertEquals("That amount is very large. Please check it again.", errorFor("10000001"))
+    }
+
     @Test fun missingStoreIsStillAnHonestEmptyPeriod() {
         val data = ExpensesLog.expensesWidgetData(Memory(), now)
         assertEquals("0", data["expSpentNum"])

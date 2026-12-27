@@ -291,47 +291,54 @@ object ExpensesLog {
         }
     }
 
-    /** Deleted row ids with their deletion millis. Unreadable sidecar = no tombstones known. */
-    fun tombstones(store: ExpensesKeyValue?): Map<String, Long> = try {
-        val rows = Json.asArray(Json.parse(store?.get(EXPENSES_DELETED_KEY) ?: "[]")) ?: emptyList()
-        rows.mapNotNull { Json.asObject(it) }
-            .mapNotNull { row -> Json.string(row["id"])?.takeIf { it.isNotEmpty() }
-                ?.let { it to (Json.number(row["deletedAt"])?.toLong() ?: 0L) } }
-            // Duplicate ids (a synced merge can produce them): the newest stamp wins,
-            // not whichever copy happens to sit last in the array.
-            .fold(mutableMapOf<String, Long>()) { acc, (id, at) -> acc[id] = maxOf(acc[id] ?: 0L, at); acc }
-    } catch (e: Exception) { emptyMap() }
+    // A partly readable sidecar is not permission to rewrite just the surviving ids.
+    private fun readDeletions(store: ExpensesKeyValue?): Map<String, Long>? {
+        return try {
+            val raw = store?.get(EXPENSES_DELETED_KEY) ?: return emptyMap()
+            val rows = Json.asArray(Json.parseComplete(raw)) ?: return null
+            val result = mutableMapOf<String, Long>()
+            for (item in rows) {
+                val row = Json.asObject(item) ?: return null
+                val id = Json.string(row["id"])?.takeIf { it.isNotEmpty() } ?: return null
+                val stamp = Json.number(row["deletedAt"]) ?: return null
+                if (!stamp.isFinite() || stamp < 0 || stamp >= Long.MAX_VALUE.toDouble() || stamp != floor(stamp)) return null
+                result[id] = maxOf(result[id] ?: 0L, stamp.toLong())
+            }
+            result
+        } catch (_: Exception) { null }
+    }
 
-    /** Records [id] as deleted at [nowMillis] in the synced sidecar. Keeps the newest stamp per id. */
-    fun recordDeletion(store: ExpensesKeyValue?, id: String, nowMillis: Long) {
-        if (store == null || id.isEmpty()) return
-        // An unreadable sidecar still holds other deletions; replacing it with only
-        // this one would resurrect every row it was keeping deleted.
-        val rawSidecar = try { store.get(EXPENSES_DELETED_KEY) } catch (e: Exception) { return }
-        if (!rawSidecar.isNullOrBlank() &&
-            runCatching { Json.asArray(Json.parse(rawSidecar)) }.getOrNull() == null) return
-        val next = tombstones(store).toMutableMap()
+    fun tombstones(store: ExpensesKeyValue?): Map<String, Long> = readDeletions(store).orEmpty()
+
+    @Synchronized
+    fun recordDeletion(store: ExpensesKeyValue?, id: String, nowMillis: Long): Boolean {
+        if (store == null || id.isEmpty() || nowMillis < 0) return false
+        val next = readDeletions(store)?.toMutableMap() ?: return false
         next[id] = maxOf(next[id] ?: 0L, nowMillis)
-        store.set(EXPENSES_DELETED_KEY, Json.write(
-            next.entries.sortedBy { it.value }.map { linkedMapOf<String, Any?>("id" to it.key, "deletedAt" to it.value) }
-        ))
+        return try {
+            val encoded = Json.write(
+                next.entries.sortedBy { it.value }.map { linkedMapOf<String, Any?>("id" to it.key, "deletedAt" to it.value) }
+            )
+            store.set(EXPENSES_DELETED_KEY, encoded)
+            store.get(EXPENSES_DELETED_KEY) == encoded
+        } catch (_: Exception) { false }
     }
 
     /** Deletes row [id]: tombstone first, then the filtered list for the caller to persist. */
     fun deleteExpense(rows: List<Expense>?, id: String, store: ExpensesKeyValue?, nowMillis: Long): List<Expense> {
-        recordDeletion(store, id, nowMillis)
+        if (!recordDeletion(store, id, nowMillis)) return clean(rows)
         return clean(rows).filter { it.id != id }
     }
 
     /** The log as it really stands: absent, readable, or unreadable. A corrupt log is not an empty one. */
     fun loadExpensesState(store: ExpensesKeyValue?, now: Instant): eg.rafeeq.app.storage.Stored<List<Expense>> {
+        val deleted = readDeletions(store) ?: return eg.rafeeq.app.storage.Stored.Broken("expense deletions")
         migrateLegacyExpenses(store, now)
         val raw = try { store?.get(EXPENSES_KEY) } catch (e: Exception) {
             return eg.rafeeq.app.storage.Stored.Broken(e.javaClass.simpleName)
         }
         return eg.rafeeq.app.storage.StoredRead.parse(raw) { text ->
             val rows = currentRows(text) ?: return@parse null
-            val deleted = tombstones(store)
             rows.filter { it.id !in deleted }
         }
     }
@@ -352,10 +359,11 @@ object ExpensesLog {
             if (store == null) return SaveResult.FAILED
             val current = store.get(EXPENSES_KEY)
             val existing = if (current.isNullOrBlank()) emptyList() else currentRows(current) ?: return SaveResult.FAILED
-            val deleted = tombstones(store)
+            val deleted = readDeletions(store) ?: return SaveResult.FAILED
             if (expected != null && existing.filter { it.id !in deleted } != expected) return SaveResult.CHANGED
-            store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
-            SaveResult.SAVED
+            val encoded = Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() })
+            store.set(EXPENSES_KEY, encoded)
+            if (store.get(EXPENSES_KEY) == encoded) SaveResult.SAVED else SaveResult.FAILED
         } catch (e: Exception) {
             SaveResult.FAILED
         }

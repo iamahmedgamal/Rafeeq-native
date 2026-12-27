@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,8 +77,10 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 var saving by remember { mutableStateOf(false) }
                 val amountFocus = androidx.compose.runtime.remember { FocusRequester() }
                 LaunchedEffect(Unit) { amountFocus.requestFocus() }
+                val scroll = rememberScrollState()
+                LaunchedEffect(error) { if (error.isNotEmpty()) scroll.scrollTo(0) }
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.card)) {
-                    Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
+                    Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().verticalScroll(scroll).padding(20.dp)) {
                         Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
@@ -87,7 +94,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth().focusRequester(amountFocus), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                         if (error.isNotEmpty()) {
                             Spacer(Modifier.height(8.dp))
-                            Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                            Text(error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,14 +107,14 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("النهارده"), onClick = { dayOffset = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == 0, enabled = !saving)
                             eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("امبارح"), onClick = { dayOffset = -1 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == -1, enabled = !saving)
                         }
                         Spacer(Modifier.height(16.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             RfTextAction(ExpensesChrome.tr("إلغاء"), { finish() }, enabled = !saving)
-                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                                 if (saving) return@RfAction
                                 saving = true
                                 val now = Instant.now()
@@ -117,7 +124,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                 val entry = made.entry
                                 if (!made.ok || entry == null) {
                                     saving = false
-                                    error = ExpensesChrome.tr("اكتب مبلغ صح أكبر من صفر")
+                                    error = quickAmountError(made.error)
                                 } else {
                                     val kv = KvExpenses(
                                         SyncingKeyValueStore(PrefsStore(applicationContext))
@@ -129,16 +136,23 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                     val state = ExpensesLog.loadExpensesState(kv, now)
                                     if (state is eg.rafeeq.app.storage.Stored.Broken) {
                                         saving = false
-                                        error = ExpensesChrome.tr("السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول.")
+                                        error = ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
                                     } else {
-                                    val previous = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
-                                    if (ExpensesLog.saveIfCurrent(previous + entry, kv, previous) == ExpensesLog.SaveResult.SAVED) {
-                                        ExpensesWidgetProvider.refreshAll(applicationContext)
-                                        finish()
-                                    } else {
-                                        saving = false
-                                        error = ExpensesChrome.tr("ما اتحفظش، جرّب تاني")
-                                    }
+                                        val previous = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
+                                        when (ExpensesLog.saveIfCurrent(previous + entry, kv, previous)) {
+                                            ExpensesLog.SaveResult.SAVED -> {
+                                                ExpensesWidgetProvider.refreshAll(applicationContext)
+                                                finish()
+                                            }
+                                            ExpensesLog.SaveResult.CHANGED -> {
+                                                saving = false
+                                                error = ExpensesChrome.tr("المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ.")
+                                            }
+                                            ExpensesLog.SaveResult.FAILED -> {
+                                                saving = false
+                                                error = ExpensesChrome.tr("ما اتحفظش، جرّب تاني")
+                                            }
+                                        }
                                     }
                                 }
                             })
@@ -149,3 +163,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
         }
     }
 }
+
+internal fun quickAmountError(reason: String?): String =
+    if (reason == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.")
+    else ExpensesChrome.tr("اكتب مبلغ صح أكبر من صفر")

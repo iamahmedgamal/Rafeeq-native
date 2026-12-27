@@ -158,7 +158,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
      *  behind that deletes the row on the next load anyway. */
     fun deleteRow(id: String) {
         if (persist(rows.filter { it.id != id })) {
-            ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())
+            error = if (ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())) "" else
+                ExpensesChrome.tr("المصروف اتمسح من الجهاز، بس ممكن يرجع مع المزامنة.")
         }
     }
 
