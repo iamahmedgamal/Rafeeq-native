@@ -159,7 +159,14 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
             .padding(4.dp)
     ) {
         val scale = LocalDensity.current.fontScale
-        val columns = if (maxWidth >= 270.dp && scale < 1.3f) 5 else 3
+        // Five tiles only when each is wide enough for the longest label («المواقيت»). At 320dp the
+        // row has ~280dp, so five tiles are ~56dp and every label broke mid-word («المواقي/ت»,
+        // «الاستما/ع» — Ahmed's 320dp frame, 27 Dec). Under 66dp a tile, the row goes 3 + 2 instead.
+        val columns = when {
+            maxWidth / 5 >= 66.dp && scale < 1.3f -> 5
+            scale >= 1.5f -> 2
+            else -> 3
+        }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TABS.chunked(columns).forEach { tabs ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -196,7 +203,7 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
                             Spacer(Modifier.height(3.dp))
                             Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                                 color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = TextAlign.Center)
+                                textAlign = TextAlign.Center, maxLines = 1)
                             Spacer(Modifier.height(4.dp))
                             Box(Modifier.width(18.dp).height(2.dp).clip(RoundedCornerShape(50))
                                 .background(if (active) p.brandText else Color.Transparent))
@@ -408,9 +415,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         var controlsOpen by rememberSaveable { mutableStateOf(false) }
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                // Short place line on one line: «القاهرة · هيئة المساحة» —
-                // the full authority name wrapped with «العامة للمساحة» as an
-                // orphan second line. The full method stays in the note
+                // «القاهرة · هيئة المساحة» must read complete: at 320dp the row's one line
+                // ellipsised it to «هيئة المساح…» (Ahmed's 320dp frame, 27 Dec). It wraps after
+                // the «·» onto a second line instead, and the full method stays in the note
                 // under the prayer rows.
                 listOf(
                     displayGov.ifBlank { WorshipChrome.tr("القاهرة") },
@@ -419,7 +426,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 ).joinToString(" · "),
                 modifier = Modifier.weight(1f),
                 fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                maxLines = 2, softWrap = true, overflow = androidx.compose.ui.text.style.TextOverflow.Clip
             )
             Spacer(Modifier.width(8.dp))
             // «غيّر المكان» is the kit's small secondary action with the place mark on it (Muse, 22 Dec):

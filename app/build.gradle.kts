@@ -27,7 +27,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // takes 483.
 // 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
 // the next number - two files with one number is a build nobody can tell apart.
-val playVersionCode = 534
+// 535 (main, 27 Dec): 533 is the build on Ahmed's phone, so this one takes the next number and stays above
+// every number published or handed over. The 320dp fixes ride with it.
+val playVersionCode = 535
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.

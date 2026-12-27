@@ -27,10 +27,19 @@ class WidgetNextTimeThemeTest {
             if (largeText && !grid) assertFalse("large text hides the strip, so the capsule carries the time", stripOnly)
             assertFalse("not a strip, so the capsule always carries it", WidgetLayoutPolicy.prayerTimeInStripOnly(false, omit, largeText, grid))
         }
+        // The 4x2 card the approved design ships (27 Dec) draws the six times once, in the strip, and marks
+        // the next one with a box: it has no capsule to repeat that time. So the guard is the layout, not a
+        // call in the provider - a second copy anywhere here fails this test.
+        val card = File(root(), "res/layout/rafeeq_widget_prayer_4x2.xml").readText()
+        assertFalse("the card carries no second copy of the next time", card.contains("@+id/widget_next_time"))
+        for (i in 0..5) assertTrue("strip time $i is drawn", card.contains("@+id/widget_strip_time_$i"))
+        val cardSource = File(root(), "java/eg/rafeeq/app/widget/PrayerCard.kt").readText()
+        assertTrue(cardSource.contains("views.text(context, TIMES[i]"))
+        assertTrue("the next one is marked, not repeated", cardSource.contains("R.drawable.widget_next_box"))
         val provider = File(root(), "java/eg/rafeeq/app/widget/PrayerWidgetProvider.kt").readText()
+        assertEquals("exactly one place writes the capsule's text", 1,
+            Regex("setTextViewText\\(R\\.id\\.widget_next_time").findAll(provider).count())
         val ready = provider.substringAfter("is WidgetState.Ready -> {").substringBefore("val summary =")
-        assertTrue(ready.contains("WidgetLayoutPolicy.prayerTimeInStripOnly("))
-        assertTrue(ready.contains("setViewVisibility(R.id.widget_next_time, if (stripShown) View.GONE else View.VISIBLE)"))
         assertFalse(ready.contains("fontScale >= 1.8f"))
     }
     @Test fun accessibleHeroUsesFiniteWeightedTimeBoxAndSameIds() {
