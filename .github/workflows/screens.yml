@@ -35,7 +35,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | pickerproof | transportime"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | pickerproof | transportime"
         required: false
         default: "all"
       app_sha:
@@ -194,7 +194,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; else echo widgets-proof.sh; fi )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; else echo widgets-proof.sh; fi )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
@@ -236,6 +236,9 @@ jobs:
             # for the 4x2 card, and the picker's preview raster is a 191x166 card at 3x (574x498) stretched with
             # fitXY. Neither was in the harness, so every frame we judged was a size nothing draws.
             wmatphone) LIST=scripts/expected-wmatphone.txt ;;
+            # firstrun (main, 27 Dec 2026): the first-run crash at 393x788dp - welcome sheet dismissed, home
+            # measured for the first time. Two shots and the crash buffer; the phase exists to prove a fix.
+            firstrun) LIST=scripts/expected-firstrun.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
