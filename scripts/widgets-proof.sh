@@ -7368,18 +7368,18 @@ storemushaf_phase() {
     log "storemushaf: القارئ مافتحش على صفحة ١ — مفيش لقطة"
     return 0
   fi
-  # إخفاء الأدوات: لمسة في نص الصفحة بتقلب الشريط (تظهر/تختفي)، فبنلفم لحد ما العنوان يختفي —
-  # رن 52027792560: لمسة واحدة ماخفّتش الشريط، فالفريم طلع فيه «رجوع/ليلي» و«تفسير/استماع/التالي».
-  local cx=540 cy=1200 k
-  for k in 1 2 3 4; do
-    adb shell input tap "$cx" "$cy"; sleep 3; dump
-    if ! grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null; then break; fi
-  done
-  { echo "== after chrome taps ($k)"; grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null | head -1;
-    echo "-- شريط سفلي؟"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'تفسير|استماع|التالي|السابق|المزيد|رجوع' | head -5; } >> "$OUT/storemushaf.txt" 2>&1
-  clean_shot "store-04-mushaf-raw"
+  # (main، ٢٧ ديسمبر ٢:٣٣) مش عارفين إذا كان القارئ بيفتح مخفي الأدوات ولا لأ، ولا إذا كان «ليلي» بيقلب
+  # لنهاري — فبنصوّر تلات حالات ونختار واحدة بالعين بدل ما نخمّن: زي ما فتح، بعد «ليلي»، وبعد لمسة صفحة.
+  { echo "== uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"; } >> "$OUT/storemushaf.txt" 2>&1
+  clean_shot "store-04-a-asopened"
+  tap "ليلي" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  clean_shot "store-04-b-daytoggle"
+  { echo "b-daytoggle: $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -6 | tr '\n' ' ')"; } >> "$OUT/storemushaf.txt" 2>&1
+  adb shell input tap 540 1200; sleep 3; dump
+  clean_shot "store-04-c-pagetap"
+  { echo "c-pagetap: $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -6 | tr '\n' ' ')"; } >> "$OUT/storemushaf.txt" 2>&1
+  cp "$OUT/store-04-a-asopened.png" "$OUT/store-04-mushaf-raw.png" 2>/dev/null || true
   { echo "shot: store-04-mushaf-raw.png $(stat -c %s "$OUT/store-04-mushaf-raw.png" 2>/dev/null || echo missing)"; } >> "$OUT/storemushaf.txt"
-  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
   log "storemushaf: done"
 }
 pinsys_phase() {
