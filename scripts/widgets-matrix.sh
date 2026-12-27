@@ -60,7 +60,14 @@ shoot() { # shoot <provider> <theme> <widthDp> <heightDp> <fontScale>
     [ -n "$line" ] && break
   done
   adb logcat -d -s RafeeqWidgetQA:I '*:S' 2>/dev/null | tr -d '\r' > "$OUT/$name.log" || true
-  [ -n "$line" ] || hard_fail "$name" "no geometry line for ${w}x${h} — the gallery did not render (log kept in $OUT/$name.log)"
+  if [ -z "$line" ]; then
+    # A filtered logcat is what the shot needs; an unfiltered one is what a FAILURE needs. 27 Dec 2026: every wmat
+    # shot failed with "the gallery did not render" and the log kept only the RafeeqWidgetQA tag, so a crash in the
+    # QA path would have been invisible. Keep both.
+    { echo "--- RafeeqWidgetQA ---"; cat "$OUT/$name.log" 2>/dev/null; echo "--- full logcat (tail) ---";
+      adb logcat -d 2>/dev/null | tr -d '\r' | tail -400; } > "$OUT/$name.log.failure" 2>/dev/null || true
+    hard_fail "$name" "no geometry line for ${w}x${h} — the gallery did not render (log kept in $OUT/$name.log, full logcat in $OUT/$name.log.failure)"
+  fi
   sleep 1
   adb shell screencap -p /sdcard/wmat.png >/dev/null 2>&1 && adb pull /sdcard/wmat.png "$OUT/$name.png" >/dev/null 2>&1
   adb shell uiautomator dump /sdcard/wmat.xml >/dev/null 2>&1; adb pull /sdcard/wmat.xml "$OUT/$name.xml" >/dev/null 2>&1
