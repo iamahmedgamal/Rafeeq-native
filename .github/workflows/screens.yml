@@ -404,6 +404,7 @@ jobs:
             # (main، ٢٧ ديسمبر ١:٥٢) لقطة متجر واحدة، من غير قايمة ٦٩ لقطة.
             storemushaf) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storemushafdebug) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storemushafp2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
           esac
           # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
           # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
