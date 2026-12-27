@@ -9231,13 +9231,16 @@ tracker535_phase() {
 #     عشان نختار الأنضف من البكسلات مش من الرقم.
 # (ج) عيوب الهيد الجديد: كارت المتابعة عند ٣٢٠ و٣٩٠، وكارت جواز السفر عند ٣٢٠.
 storeFinal_phase() {
-  adb shell wm size 1080x2167 >/dev/null 2>&1
-  adb shell wm density 440 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
   install_release_apk
-  # (main، ٦:٥٢) بدل set_lang: set_lang بيكتب prefs بـrun-as (مش شغال على build موقّع) وبعدها بيعيد
-  # التشغيل، وعلى ٥٣٧ العملية كانت بتختفي بعد خطوة إعادة التشغيل (logcat -b crash فاضي = مش كريش تطبيق).
+  # (main، ٨:٣٨) الكريش على ٥٣٩: IllegalStateException من intrinsic measurement على SubcomposeLayout،
+  # وبيحصل لما المقاس بيتغير والتطبيق شغال (resize). فبنقفل شيت الترحيب على المقاس الافتراضي،
+  # وبعدين بنغيّر المقاس وبنعمل launch جديد — إقلاع جديد على نفس المقاس عاش في crashprobe2.
+  measured_sheet_clean
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
   measured_theme dark
   measured_sheet_clean
   dump
