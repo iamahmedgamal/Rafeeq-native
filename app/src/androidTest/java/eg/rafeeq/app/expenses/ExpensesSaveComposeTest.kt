@@ -55,6 +55,12 @@ class ExpensesSaveComposeTest {
         assertTrue("nothing was written to ${ExpensesLog.EXPENSES_KEY}: $stored", stored != null && stored.contains("125"))
         val rows = ExpensesLog.loadExpenses(KvExpenses(services.store), java.time.Instant.now())
         assertTrue("the store holds no row of 125: $stored", rows.any { it.amount == 125.0 })
-        rule.onNodeWithText("125.00", substring = true).assertExists()
+        // The total is drawn in more than one place (the month figure, today, the seven-day line), so this asks
+        // whether 125.00 is on the screen at all rather than for exactly one node: run 52188763544 found 8 and
+        // failed on the matcher, not on the app.
+        assertTrue(
+            "125.00 is not drawn anywhere on the screen after the save",
+            rule.onAllNodesWithText("125.00", substring = true).fetchSemanticsNodes().isNotEmpty(),
+        )
     }
 }
