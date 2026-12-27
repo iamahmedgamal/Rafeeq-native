@@ -55,9 +55,11 @@ object DeadAccount {
         return removed + if (gone) documents else 0
     }
 
-    /** Say it, then do it: the message is not a question, because there is nothing left to ask about. */
+    /** Do it, then say it (main, 27 Dec): the notice goes out once the files are gone, so it never announces an
+     *  outcome a failed write could still contradict. Nothing is asked either way - there is nothing left to ask. */
     fun handle(store: KeyValueStore, docs: VaultDocuments, say: (String) -> Unit): Int {
+        val removed = wipe(store, docs)
         say(notice())
-        return wipe(store, docs)
+        return removed
     }
 }

@@ -19,6 +19,7 @@ object WorshipChrome {
         "إذاعة القرآن الكريم" to "Quran Radio",
         "باقي على {label}" to "Remaining until {label}",
         "اختار قارئ" to "Choose a reciter",
+        "بث مباشر" to "Live broadcast",
         "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",
         "تلاوة متصلة للسورة مع تظليل الآية" to "Continuous surah audio with verse highlighting",
         "تعذر تحميل قائمة القراء" to "Could not load the reciter list",

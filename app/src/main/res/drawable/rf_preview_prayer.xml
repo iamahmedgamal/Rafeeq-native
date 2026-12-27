@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PREVIEW ONLY: the dark card, pinned rather than resolved from the host theme. The launcher draws a
+     previewLayout with its own uiMode, so a theme-resolved surface plus a theme-resolved ink could pair a light
+     card with white text - the unreadable picker of 27 Dec. A pinned dark card reads the same in a light picker
+     and a dark one, and its light inks are what WidgetPreviewContrastTest measures. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape><gradient android:angle="270" android:startColor="#16484F" android:endColor="#0B2B30"/><corners android:radius="28dp"/></shape></item></layer-list>

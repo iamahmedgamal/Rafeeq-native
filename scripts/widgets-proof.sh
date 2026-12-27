@@ -779,6 +779,13 @@ if [ "$opened" = 1 ]; then
     done
     keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
     log "picker open: $(head -c 200 "$OUT/wproof-picker-open-text.txt")"
+    # The picker's previews, on their own (27 Dec): the launcher draws these, so a screenshot of the picker is the
+    # proof and a layout is not. This phase stops here instead of walking the rest of the sweep.
+    if [ "${PHASE:-all}" = "pickerproof" ]; then
+      log "pickerproof done: the picker's previews"
+      report_remaining scripts/expected-pickerproof.txt
+      exit 0
+    fi
   fi
   PT=$(python3 - /tmp/ui.xml <<'PYA'
 import sys, re, xml.etree.ElementTree as ET

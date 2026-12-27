@@ -74,6 +74,44 @@ class DeadAccountTest {
         assertEquals("0", store.get(VaultCrypto.ATTEMPTS_KEY))
     }
 
+    /** The main source root, whichever way the test is run (module dir or repo root). */
+    private fun mainSource(relative: String): String {
+        val roots = listOf("src/main/java", "app/src/main/java")
+        val root = roots.map { File(it) }.firstOrNull { it.isDirectory }
+            ?: error("no main source root found from ${File("").absolutePath}")
+        return File(root, relative).readText()
+    }
+
+    @Test
+    fun thePersonIsToldAfterTheDocumentsAreGoneNotBefore() {
+        val store = seededStore()
+        val docs = seededDocs()
+        var documentsLeftWhenTold = -1
+        var lockLeftWhenTold: String? = "unset"
+        DeadAccount.handle(store, docs) {
+            documentsLeftWhenTold = docs.list().size
+            lockLeftWhenTold = store.get(VaultCrypto.VAULT_META_KEY)
+        }
+        assertEquals("nothing to announce while the files are still there", 0, documentsLeftWhenTold)
+        assertNull("and no lock left that could open them", lockLeftWhenTold)
+    }
+
+    @Test
+    fun theWipeRunsOffTheCallersThreadAndOnlyTheToastComesBack() {
+        val main = mainSource("eg/rafeeq/app/MainActivity.kt")
+        val scope = main.substringAfter("private val deadAccountScope", "")
+        assertTrue("the wipe has a scope of its own", scope.isNotEmpty())
+        assertTrue("and it is the IO dispatcher, not whatever thread the token refresh used",
+            scope.substringBefore("
+
+").contains("Dispatchers.IO"))
+        val wiring = main.substringAfter("onDeadAccount = {").substringBefore("Unit")
+        assertTrue("the wipe is launched, not called inline", wiring.contains("deadAccountScope.launch"))
+        assertTrue("the handle call sits inside that launch",
+            wiring.indexOf("DeadAccount.handle") > wiring.indexOf("deadAccountScope.launch"))
+        assertTrue("and the telling is posted back to the UI thread", wiring.contains("runOnUiThread"))
+    }
+
     @Test
     fun theAuthSeamRoutesOnlyTheInvalidUserExceptionThroughTheGate() {
         val roots = listOf("src/main/java", "app/src/main/java")

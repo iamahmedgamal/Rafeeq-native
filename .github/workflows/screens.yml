@@ -31,7 +31,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | pickerproof"
         required: false
         default: "all"
       app_sha:
@@ -210,6 +210,7 @@ jobs:
             # 475: six screens on one hash, each name listed so a missing one is red, not silent.
             v475) LIST=scripts/expected-v475.txt ;;
             picker) LIST=scripts/expected-picker.txt ;;
+            pickerproof) LIST=scripts/expected-pickerproof.txt ;;
             acct) LIST=scripts/expected-acct.txt ;;
             voice) LIST=scripts/expected-voice.txt ;;
             mat-light) LIST=scripts/expected-mat-light.txt ;;

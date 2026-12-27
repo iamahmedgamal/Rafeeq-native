@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker previews' own inks, pinned to the dark card (main, 27 Dec). This is not a theme palette: the
+     launcher renders a previewLayout with the launcher's own uiMode, so a preview that reads @color/widget_*
+     pairs a light card with dark-theme white text - which is what Ahmed's picker showed on 27 Dec: three light
+     cards whose labels could not be read. Every value clears 4.5:1 on the preview surfaces, and
+     WidgetPreviewContrastTest holds that. -->
+<resources>
+    <color name="preview_text_primary">#FFFFFF</color>
+    <color name="preview_text_secondary">#E7F1EC</color>
+    <color name="preview_text_muted">#C2D8D0</color>
+    <color name="preview_strip_text">#E5EFE9</color>
+    <color name="preview_accent">#F7CE6E</color>
+    <color name="preview_capsule_text">#123F46</color>
+</resources>

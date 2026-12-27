@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PREVIEW ONLY: the dark progress rule, pinned like the surface. drawable-night carries the same colours, but a
+     preview cannot rely on the host's uiMode to reach it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <solid android:color="#456A64" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="2dp" />
+                <solid android:color="#F4B942" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

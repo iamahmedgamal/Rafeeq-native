@@ -198,7 +198,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 // Board: one quiet line under the title while the broadcast runs.
                 liveBroadcast && cairoRadio -> WorshipChrome.tr("من القاهرة")
                 reciterName.isNotBlank() -> reciterName
-                frame.idle -> WorshipChrome.tr("اختار قارئ")
+                // The radio is one live stream; there is no reciter to choose on the widget (Ahmed, 27 Dec). The
+                // reciter picker stays on the Quran screen inside the app.
+                frame.idle -> WorshipChrome.tr("بث مباشر")
                 else -> sub
             }
             views.setTextViewText(R.id.widget_radio_sub, subText)

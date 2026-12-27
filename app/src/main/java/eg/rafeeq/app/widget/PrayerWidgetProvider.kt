@@ -437,10 +437,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            // Main's decision (27 Dec): unset keeps the approved brand gradient (19 Dec) instead of a
-            // bundled photo. The board's Azhar picture is what a chosen preset draws, as before.
-            val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
-            val bgBitmap = if (configured) backgroundBitmap(context) else null
+            // Ahmed's decision (27 Dec): the widget draws the card by default, even when a picture is chosen for the
+            // home prayer card - a photo behind the six times was the thing he asked to be rid of. A chosen picture
+            // reaches the widget only when the dashboard opts it back in (WidgetBackgroundChoice).
+            val pictureOnWidget = WidgetBackgroundChoice.showsPicture(
+                prefs.getStringOrNull(KEY_BG), prefs.getStringOrNull(WidgetBackgroundChoice.KEY_ON_WIDGET)
+            )
+            val bgBitmap = if (pictureOnWidget) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
             val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
                 buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap)

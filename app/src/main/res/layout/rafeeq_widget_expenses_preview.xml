@@ -6,7 +6,9 @@
      reads as the person's own money. A preview shows the shape; only the widget shows a fact.
 
      Expenses widget, wide/rectangular. Identity colours only: Nile ground, porcelain text, brass add. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_card_expenses_light" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+<!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
+     here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_expenses" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
 
     <LinearLayout
@@ -25,7 +27,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:gravity="start|center_vertical"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/preview_text_secondary"
             android:textSize="13sp" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" />
 
         <TextView
@@ -35,7 +37,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
-            android:textColor="@color/widget_text_primary"
+            android:textColor="@color/preview_text_primary"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="12dp"
@@ -52,7 +54,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/preview_text_secondary"
             android:textSize="12sp"
             android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
@@ -63,7 +65,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
-            android:textColor="@color/widget_accent"
+            android:textColor="@color/preview_accent"
             android:textSize="12sp"
             android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
@@ -78,7 +80,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="+"
-        android:textColor="@color/widget_text_primary"
+        android:textColor="@color/preview_text_primary"
         android:textSize="26sp"
         android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>

@@ -9,12 +9,14 @@
      Prayer 4x2, the shape Ahmed approved on 26 Dec. The card is 360x156dp: a header line, one date line,
      the countdown as the hero, the day's progress, and the six times in ONE row. Nothing here carries a
      weight spacer - the design is compact, and a spacer was what pushed the strip and the bar apart. -->
+<!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
+     here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="locale"
-    android:background="@drawable/rf_card_prayer_light">
+    android:background="@drawable/rf_preview_prayer">
 
     <LinearLayout
         android:id="@+id/widget_content"
@@ -40,7 +42,7 @@
                 android:layout_height="18dp"
                 android:layout_marginEnd="6dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_rafeeq_logo_widget_light" />
+                android:src="@drawable/ic_rafeeq_logo_dark" />
 
             <TextView
                 style="@style/RafeeqWidgetTextBold"
@@ -48,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="@color/widget_text_primary"
+                android:textColor="@color/preview_text_primary"
                 android:textSize="13sp"
                 android:textDirection="ltr" />
 
@@ -61,7 +63,7 @@
                 android:layout_weight="1"
                 android:gravity="end"
                 android:maxLines="1"
-                android:textColor="@color/widget_text_primary"
+                android:textColor="@color/preview_text_primary"
                 android:textSize="14sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
@@ -73,7 +75,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="2"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/preview_text_secondary"
             android:textSize="11sp" />
 
         <!-- The hero: the countdown, then what it counts to. Two separate boxes, never one over the other. -->
@@ -92,7 +94,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textColor="@color/widget_accent"
+                android:textColor="@color/preview_accent"
                 android:textSize="26sp"
                 android:textDirection="ltr" />
 
@@ -101,7 +103,7 @@
                 android:id="@+id/widget_countdown_tick"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/widget_accent"
+                android:textColor="@color/preview_accent"
                 android:textSize="26sp"
                 android:visibility="gone" />
 
@@ -113,7 +115,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:maxLines="2"
-                android:textColor="@color/widget_text_secondary"
+                android:textColor="@color/preview_text_secondary"
                 android:textSize="12sp" />
 
             <TextView
@@ -128,7 +130,7 @@
                 android:paddingEnd="9dp"
                 android:paddingTop="1dp"
                 android:paddingBottom="1dp"
-                android:textColor="@color/widget_capsule_text"
+                android:textColor="@color/preview_capsule_text"
                 android:textSize="16sp"
                 android:textDirection="ltr" />
         </LinearLayout>
@@ -142,7 +144,7 @@
             android:layout_marginTop="7dp"
             android:max="1000"
             android:mirrorForRtl="true"
-            android:progressDrawable="@drawable/rafeeq_widget_progress" />
+            android:progressDrawable="@drawable/rf_preview_progress" />
 
         <!-- The six times, one row: Fajr at the start (right in Arabic), Isha at the end. -->
         <LinearLayout
@@ -167,7 +169,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -177,7 +179,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -198,7 +200,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -208,7 +210,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -229,7 +231,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -239,7 +241,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -260,7 +262,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -270,7 +272,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -291,7 +293,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -301,7 +303,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -322,7 +324,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="11sp" />
 
                 <TextView
@@ -332,7 +334,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
+                    android:textColor="@color/preview_strip_text"
                     android:textSize="12sp"
                     android:textDirection="ltr" />
             </LinearLayout>
@@ -345,7 +347,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="@color/widget_text_muted"
+            android:textColor="@color/preview_text_muted"
             android:textSize="10sp"
             android:visibility="gone" />
 
@@ -356,7 +358,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
-            android:textColor="@color/widget_accent"
+            android:textColor="@color/preview_accent"
             android:textSize="10sp"
             android:visibility="gone" />
     </LinearLayout>

@@ -4,7 +4,9 @@
 
      The surah name, the reciter, the duration and the position were removed on 26 Dec: they were
      sample values a person could read as their own listening state. A preview shows the shape. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_card_radio_light" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+<!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
+     here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_radio" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
 
     <LinearLayout
@@ -23,7 +25,7 @@
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:text="إذاعة القرآن"
-            android:textColor="@color/widget_text_primary"
+            android:textColor="@color/preview_text_primary"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="12dp"
@@ -39,7 +41,7 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="true"
             android:gravity="start|center_vertical"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/preview_text_secondary"
             android:textSize="12sp"
             android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
@@ -50,7 +52,7 @@
             android:layout_height="4dp"
             android:layout_marginTop="6dp"
             android:max="1000"
-            android:progressDrawable="@drawable/rafeeq_widget_progress" />
+            android:progressDrawable="@drawable/rf_preview_progress" />
     </LinearLayout>
 
     <TextView
@@ -63,7 +65,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="▶"
-        android:textColor="@color/widget_text_primary"
+        android:textColor="@color/preview_text_primary"
         android:textSize="20sp"
         android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>
