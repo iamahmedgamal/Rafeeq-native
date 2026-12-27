@@ -607,6 +607,18 @@ tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell 
 # رن 50342831600 (شيتات): أوفرلاي أول تشغيل «المصحب بيتحمّل أول مرة» أزراره Close / Got it بالإنجليزي،
 # والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
 clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي"; then sleep 2; else return 1; fi; done; }
+# goto: dump, tap a label, close the intro sheet that opens on first visit, then let the probe read the real
+# screen. It used to be defined at the bottom of this script, after the review20 section already called it, so
+# every review20 run died at "line 1222: goto: command not found" and filed the vault/expenses/home shots missing
+# (run 52099206554). A function has to exist before the line that calls it, so it lives here with the other helpers.
+goto() { # goto <label> [<alt>]
+  dump
+  tap "$@" >/dev/null 2>&1 || return 1
+  sleep 4
+  clear_overlays || true
+  sleep 1
+  return 0
+}
 widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
   python3 - /tmp/ui.xml <<'PY'
 import sys, re, xml.etree.ElementTree as ET
@@ -1532,14 +1544,6 @@ fabcheck 71-night-home
 # كل تبويب بيطلع «جولة تعريفية» أول مرة («فهمت» / «إغلاق»). رن 50025015882 صوّر الخزنة
 # وفيها الجولة فوقها، وفشّل الصلاة والمواصلات لأن النص المستهدف كان متغطي. goto بيسحب
 # الشجرة، يضغط، وبعد الضغط يقفل الجولة — وبعدها بس الپروب بيشوف الشاشة الحقيقية.
-goto() { # goto <label> [<alt>]
-  dump
-  tap "$@" >/dev/null 2>&1 || return 1
-  sleep 4
-  clear_overlays || true
-  sleep 1
-  return 0
-}
 # 72: الخزنة — من كارت «الخزنة» على الرئيسية
 if goto "الخزنة"; then probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
 # 73: الصلاة — قبل/بعد الممر الجانبي على نفس الهاش (قاعدة ٩ ديسمبر: تغيير الشكل يتعرض بصورة).
