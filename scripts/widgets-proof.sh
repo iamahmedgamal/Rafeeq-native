@@ -1053,6 +1053,8 @@ home48_phase() {
 # One theme (light) because these are geometry, not colour: the station fields' widths and the swap button's axis,
 # then the service call to action and the account rows with fab_overlap writing whether the pill still lands on them.
 p1fix_phase() {
+  # (main، ٢٧ ديسمبر ٩:٤١) الفريم لازم يكون من الـAPK الموقّع (بناء ٥٣١) مش من debug مبيّت هنا.
+  install_release_apk
   set_lang light ar
   restart_home; sleep 5; clear_overlays || true
   expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
@@ -4265,6 +4267,8 @@ e2_phase() {
 }
 
 metro_phase() {
+  # (main، ٢٧ ديسمبر ٩:٤١) نفس السبب: الفريم من الـrelease الموقّع.
+  install_release_apk
   # The metro schematic, moved here from screens.sh (main, 20 Dec): screens.sh is never run by the workflow, so
   # every step it alone carried - 43-metro-schematic among them - could not be captured at all. The chips are
   # «المترو» (the sub-route chip), «خريطة المترو», then «رسم تخطيطي» inside the panel.
