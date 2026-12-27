@@ -4,5 +4,4 @@
 
 <path android:pathData="M0.0,70.0 L128.0,70.0 L128.0,154.0 L0.0,154.0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="0" android:endX="128" android:endY="0" android:startColor="#73FFFFFF" android:endColor="#00FFFFFF"/></aapt:attr></path>
 <path android:fillColor="#FFFDF7" android:fillAlpha="1.00" android:pathData="M0.0,154.0 L287.0,154.0 L287.0,249.0 L0.0,249.0Z"/>
-<path android:fillColor="#9A6A12" android:fillAlpha="0.70" android:pathData="M16.0,153.0 L271.0,153.0 L271.0,154.5 L16.0,154.5Z"/>
 </vector>

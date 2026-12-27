@@ -93,7 +93,9 @@ internal object PrayerCard {
             // landed on top of the countdown digits in a 63.8dp cell (frame wmat-prayer-light-286x249 on
             // 98561d06). WidgetText shrinks a single line instead of wrapping, so 1.3x/1.5x fonts still fit;
             // 22dp of height + 6dp margin keeps «رمضان» above the horizon line at 143dp.
-            views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 160f, 22f, 1)
+            // A short card gives the note a 16dp box (main, 27 Dec 2026): at 22dp its bitmap pushed past its own row
+            // and the horizon bar drew through the last 1.3dp of the glyphs.
+            views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 160f, if (bounds.heightDp < 210) 16f else 22f, 1)
 
         // The countdown's bitmap cannot be taller than the row it sits in (main, 27 Dec 2026): it had a fixed
         // 40dp cap while the row is 48/168 of the card, so at a phone's ~190dp the row is 54dp and the digits'
@@ -134,6 +136,10 @@ internal object PrayerCard {
         views.setImageViewResource(R.id.widget_sun,
             if (ink.theme == "light") R.drawable.widget_sun_light else R.drawable.widget_sun)
         views.setViewPadding(R.id.widget_horizon, if (rtl) side else side + travel, 0, if (rtl) side + travel else side, 0)
+        // The bar rides the same row as the knob now, at the palette's accent with the background's old 70 per
+        // cent alpha, so the two cannot drift apart at any card height.
+        views.setInt(R.id.widget_horizon_line, "setBackgroundColor",
+            (palette.color(R.color.widget_accent) and 0x00FFFFFF) or (0xB3 shl 24))
 
         views.setViewVisibility(R.id.widget_strip_group, if (large) View.GONE else View.VISIBLE)
         val column = (bounds.widthDp - 24) / 6f - 4
