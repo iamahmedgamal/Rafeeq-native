@@ -85,6 +85,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             dueError = ExpensesChrome.tr("أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.")
             return false
         }
+        val latest = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(current)
+        if (!GoalsStore.matchesSnapshot(items, latest)) {
+            items = latest
+            dueError = ExpensesChrome.tr("الأهداف اتغيّرت. راجعها وجرّب تاني.")
+            return false
+        }
         val kept = try {
             val sidecar = store.get(GoalsStore.DELETED_KEY)
             GoalsStore.withoutDeleted(next, sidecar).also { store.set(GoalsStore.KEY, GoalsStore.write(it, sidecar)) }

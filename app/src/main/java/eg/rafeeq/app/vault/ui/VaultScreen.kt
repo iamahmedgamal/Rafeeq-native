@@ -186,6 +186,7 @@ fun VaultScreen(
         if (!eg.rafeeq.app.sync.VaultSync.ready(services.store, docs)) throw VaultDocumentsUnreadableException()
         if (pending) {
             meta = lock.meta()
+            viewDoc = null
             key = null
             unlocked = false
         }
@@ -471,6 +472,18 @@ fun VaultScreen(
                     RfButton(VaultChrome.tr("قفل الآن"), onClick = {
                         unlocked = false
                         key = null
+                        viewDoc = null
+                        confirmDelete = ""
+                        driveRestoreArmedAt = 0L
+                        driveWipeArmedAt = 0L
+                        backupPin = ""
+                        backupJson = ""
+                        backupName = ""
+                        importing = false
+                        editId = ""
+                        title = ""
+                        expiry = ""
+                        images = emptyList()
                         adding = false
                         pin = ""
                         error = ""

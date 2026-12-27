@@ -129,6 +129,9 @@ object GoalsStore {
     fun read(text: String?, deletedText: String? = null): List<Goal> =
         eg.rafeeq.app.storage.StoredRead.valueOrEmpty(readState(text, deletedText))
 
+    /** A retained screen may predate a sync. Never replace a different visible list. */
+    fun matchesSnapshot(visible: List<Goal>, stored: List<Goal>): Boolean = visible == stored
+
     fun write(rows: List<Goal>, deletedText: String? = null): String =
         Json.write(withoutDeleted(rows, deletedText).map { toJson(it) })
 
