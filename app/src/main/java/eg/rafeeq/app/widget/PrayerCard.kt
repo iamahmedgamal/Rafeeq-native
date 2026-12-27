@@ -129,7 +129,10 @@ internal object PrayerCard {
         // than left showing a time that stopped being true.
         val exactAlarm = runCatching { eg.rafeeq.app.core.ExactAlarms.granted(context) }.getOrDefault(false)
         val ticking = LIVE_SECONDS || !exactAlarm
-        if (ticking) views.setViewVisibility(R.id.widget_clock, View.GONE)
+        // The clock stays on the card (main, 28 Dec 2026): hiding it whenever the exact alarm was missing meant a
+        // shipped widget with no clock at all on any device that had not granted it - Ahmed asked for the clock, and
+        // its absence is a defect, not a preference. The countdown keeps the chronometer when it cannot be kept
+        // exact; the clock is the Alexandria time the last update drew, and the same update redraws it.
         if (remaining <= 0L) {
             // The number is gone at zero: «حان وقت العصر» says what is happening instead of a countdown stuck at 0:00.
             views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
@@ -156,7 +159,10 @@ internal object PrayerCard {
         // sun, a darker ring, so it reads without changing what the drawing is.
         views.setImageViewResource(R.id.widget_sun,
             if (ink.theme == "light") R.drawable.widget_sun_light else R.drawable.widget_sun)
-        views.setViewPadding(R.id.widget_horizon, if (rtl) side else side + travel, 0, if (rtl) side + travel else side, 0)
+        // The filled part grows from the START edge (main, 28 Dec 2026): in Arabic that is the right, and the
+        // padding was growing on the right instead, so the bar appeared to fill leftwards away from the sun and the
+        // rest of the track was invisible. Padding on the end side, travel on the start side.
+        views.setViewPadding(R.id.widget_horizon, if (rtl) side + travel else side, 0, if (rtl) side else side + travel, 0)
         // The bar rides the same row as the knob now, at the palette's accent with the background's old 70 per
         // cent alpha, so the two cannot drift apart at any card height.
         views.setInt(R.id.widget_horizon_line, "setBackgroundColor",

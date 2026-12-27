@@ -100,7 +100,11 @@ internal class CardInk(val theme: String, val main: Int, val sub: Int, val accen
         fun of(p: WidgetPalette) = when {
             p.amoled -> CardInk("amoled", -1, 0xFFC9DAD6.toInt(), 0xFFF4C562.toInt())
             p.dark -> CardInk("dark", -1, 0xFFD5E8E3.toInt(), 0xFFF4C562.toInt())
-            else -> CardInk("light", 0xFF123F46.toInt(), 0xFF355350.toInt(), 0xFF7F5007.toInt())
+            // The next prayer's name is gold on every theme (main, 28 Dec 2026). On the light card the gold has to
+            // carry a 12sp name, so it is the deepest gold that still reads as gold: #8A5F10 measures 5.10:1 on
+            // #FAF3E3. #F4C562 is 1.46:1 there and #A9761A is 3.59:1, and the old #7F5007 was an amber that read as
+            // the same ink as the other rows - which is why the row was not distinguishable at all.
+            else -> CardInk("light", 0xFF123F46.toInt(), 0xFF355350.toInt(), 0xFF8A5F10.toInt())
         }
     }
 }

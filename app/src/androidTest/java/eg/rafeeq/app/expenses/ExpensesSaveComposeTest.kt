@@ -2,14 +2,14 @@ package eg.rafeeq.app.expenses
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.assertExists
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.expenses.ui.ExpensesScreen
+import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.nav.NavState
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import org.junit.Assert.assertTrue
@@ -53,7 +53,7 @@ class ExpensesSaveComposeTest {
 
         val stored = services.store.get(ExpensesLog.EXPENSES_KEY)
         assertTrue("nothing was written to ${ExpensesLog.EXPENSES_KEY}: $stored", stored != null && stored.contains("125"))
-        val rows = ExpensesLog.loadExpenses(services.store, java.time.Instant.now())
+        val rows = ExpensesLog.loadExpenses(KvExpenses(services.store), java.time.Instant.now())
         assertTrue("the store holds no row of 125: $stored", rows.any { it.amount == 125.0 })
         rule.onNodeWithText("125.00", substring = true).assertExists()
     }
