@@ -9720,6 +9720,50 @@ storegaps_phase() {
   log "storegaps: done"
 }
 
+# storepage (main، ٢٨ ديسمبر ١٢:٤٨): فريم المصحف الغامق لازم صفحة مليانة نص، مش صفحة ١ (الفاتحة)
+# اللي نصها فاضي. بنفتح القارئ، وبنقلب صفحات في الاتجاه اللي بيمشي فعلًا (بنعرف الاتجاه من سطر
+# «صفحة … الجزء …» في الشجرة)، وبنصوّر أول ست صفحات بأرقامها عشان نختار بالعين.
+storepage_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme light
+  measured_sheet_clean
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme light
+  measured_sheet_clean
+  dump
+  { echo "== storepage"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storepage.txt" 2>&1
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storepage.txt" 2>&1; }
+  foot() { grep -o 'صفحة[^|"]*' /tmp/ui.xml 2>/dev/null | head -1; }
+  turn() { adb shell input swipe "$1" 1200 "$2" 1200 400 >/dev/null 2>&1; sleep 3; }
+
+  navtab prayer >/dev/null 2>&1 || log "storepage: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "المصحف" >/dev/null 2>&1 || log "storepage: تاب المصحف مش اتلقى"
+  sleep 6; clear_overlays || true
+  tap_control "كمّل من هنا" >/dev/null 2>&1 || log "storepage: كمّل من هنا مش اتلقى"
+  sleep 28; clear_overlays || true
+  dump; logtree "storeP-open"; clean_shot "storeP-open"
+  F0=$(foot)
+  turn 800 250
+  dump; F1=$(foot)
+  if [ "$F1" = "$F0" ]; then DIR="lr"; turn 250 800; else DIR="rl"; fi
+  { echo "dir=$DIR foot0=$F0 foot1=$F1"; } >> "$OUT/storepage.txt" 2>&1
+  local i
+  for i in 1 2 3 4 5 6; do
+    if [ "$DIR" = "rl" ]; then turn 800 250; else turn 250 800; fi
+    dump; logtree "storeP-turn$i"
+    clean_shot "storeP-turn$i"
+  done
+  log "storepage: done dir=$DIR"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12304,6 +12348,7 @@ case "${PHASE:-all}" in
   storetop) storetop_phase ;;
   storelight) storelight_phase ;;
   storegaps) storegaps_phase ;;
+  storepage) storepage_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
