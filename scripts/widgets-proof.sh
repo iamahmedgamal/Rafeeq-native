@@ -777,7 +777,9 @@ if [ "$opened" = 1 ]; then
       sleep 2; dump
       grep -q 'مواقيت الصلاة' /tmp/ui.xml && break
     done
-    keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
+    # The frame itself, not only the hierarchy (27 Dec): the pickerproof phase asked for a PNG that only `keep`
+    # wrote as XML, so run 52089694947 finished with the picker open and nothing to show for it.
+    shot wproof-picker-open; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
     log "picker open: $(head -c 200 "$OUT/wproof-picker-open-text.txt")"
     # The picker's previews, on their own (27 Dec): the launcher draws these, so a screenshot of the picker is the
     # proof and a layout is not. This phase stops here instead of walking the rest of the sweep.
