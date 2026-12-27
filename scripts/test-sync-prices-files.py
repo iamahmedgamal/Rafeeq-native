@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = pathlib.Path(__file__).with_name('sync-prices-files.py')
@@ -38,6 +39,47 @@ class PricesFileGate(unittest.TestCase):
             [sys.executable, str(SCRIPT), '--check', '--from', str(root / 'index.json')],
             cwd=root, check=False, capture_output=True, text=True)
 
+    def check_offline(self, root, *extra, check=True, from_index=True):
+        """The same `--check`, in-process, with every network call refused by a stub.
+
+        27 December 2026: the runner and a laptop disagreed on the same commit. `_publish_new_bus_day` names a chunk
+        the bundle has not got, so the gate went to the host for it - and once a real file carried that name, one
+        machine downloaded it and called the day a MISMATCH while the other saw a refused connection and called it
+        unverifiable. A test that reaches the network is a test that answers differently tomorrow. The stub raises
+        ConnectionRefusedError for every request, so the only question left is how the gate classifies what it
+        cannot read.
+        """
+        cwd = os.getcwd()
+        real_urlopen = urllib.request.urlopen
+        try:
+            os.chdir(root)
+            spec = importlib.util.spec_from_file_location('syncprices_offline', SCRIPT)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def refuse(*args, **kwargs):
+                raise ConnectionRefusedError('offline stub: this test must not reach the network')
+
+            urllib.request.urlopen = refuse
+            out = io.StringIO()
+            argv = sys.argv
+            args = ['sync-prices-files.py']
+            if check:
+                args.append('--check')
+            if from_index:
+                args += ['--from', str(root / 'index.json')]
+            args += list(extra)
+            sys.argv = args
+            try:
+                with contextlib.redirect_stdout(out):
+                    code = module.main()
+            finally:
+                sys.argv = argv
+            return code, out.getvalue()
+        finally:
+            urllib.request.urlopen = real_urlopen
+            os.chdir(cwd)
+
     def test_a_clean_bundle_passes(self):
         root = self.fixture()
         try:
@@ -51,30 +93,15 @@ class PricesFileGate(unittest.TestCase):
         `MISMATCH <file>: download failed` and exited 1 - the same sentence and the same code as a chunk whose bytes
         really disagree with the published digest. A network wobble was indistinguishable from a bad bundle."""
         root = self.fixture()
-        cwd = os.getcwd()
         try:
             # A day whose chunk is not in the bundle, so this run tries to fetch it, and a host that cannot answer.
             victim = sorted((root / 'app/src/main/assets/data/transportPrices/bus').glob('bus-*.json'))[0]
             victim.unlink()
-            os.chdir(root)
-            spec = importlib.util.spec_from_file_location('syncprices_under_test', SCRIPT)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            module.BUS_URL = 'http://127.0.0.1:9/bus/'
-            out = io.StringIO()
-            argv = sys.argv
-            sys.argv = ['sync-prices-files.py', '--from', str(root / 'index.json')]
-            try:
-                with contextlib.redirect_stdout(out):
-                    code = module.main()
-            finally:
-                sys.argv = argv
-            printed = out.getvalue()
+            code, printed = self.check_offline(root, check=False)
             self.assertEqual(code, 3, printed)
             self.assertIn('COULD NOT VERIFY', printed)
             self.assertNotIn('MISMATCH', printed)
         finally:
-            os.chdir(cwd)
             shutil.rmtree(root, ignore_errors=True)
 
     def _publish_new_bus_day(self, root, day, complete, hours_ago=1):
@@ -107,9 +134,9 @@ class PricesFileGate(unittest.TestCase):
         root = self.fixture()
         try:
             self._publish_new_bus_day(root, '2026-12-27', False)
-            result = self.check(root)
-            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
-            self.assertIn('IN FLIGHT', result.stdout)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 3, printed)
+            self.assertIn('IN FLIGHT', printed)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -119,8 +146,36 @@ class PricesFileGate(unittest.TestCase):
         root = self.fixture()
         try:
             self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=13)
-            result = self.check(root)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 1, printed)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_an_older_unmarked_day_is_in_flight_too(self):
+        """27 December 2026 (main, from the web agent's finding): the allowance was computed for `max(by_date)` only,
+        so an unmarked day with a newer unmarked day above it stayed a MISMATCH - the gate went red on the runner
+        over a tree that disagreed with nothing, because today's publish had already written tomorrow's header."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', False)
+            self._publish_new_bus_day(root, '2026-12-28', False)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 3, printed)
+            self.assertIn('IN FLIGHT', printed)
+            self.assertNotIn('MISMATCH', printed)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_the_release_window_narrows_the_in_flight_allowance(self):
+        """The release path passes --in-flight-hours 3 (main, 27 Dec 2026): a day written two hours ago is still
+        "being published" for the nightly sync, and already stale for a build that puts prices in people's hands."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=2)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 3, printed)
+            code, printed = self.check_offline(root, '--in-flight-hours', '1')
+            self.assertEqual(code, 1, printed)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -130,8 +185,8 @@ class PricesFileGate(unittest.TestCase):
         root = self.fixture()
         try:
             self._publish_new_bus_day(root, '2026-12-27', True)
-            result = self.check(root)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            code, printed = self.check_offline(root)
+            self.assertEqual(code, 1, printed)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -142,11 +197,8 @@ class PricesFileGate(unittest.TestCase):
         apart from a real disagreement."""
         root = self.fixture()
         try:
-            result = subprocess.run(
-                [sys.executable, str(SCRIPT), '--check', '--url', 'http://127.0.0.1:9/index.json'],
-                cwd=root, check=False, capture_output=True, text=True, timeout=120)
-            output = result.stdout + result.stderr
-            self.assertEqual(result.returncode, 3, output)
+            code, output = self.check_offline(root, '--url', 'https://stub.invalid/index.json', from_index=False)
+            self.assertEqual(code, 3, output)
             self.assertIn('could not read the published index', output)
             self.assertNotIn('Traceback', output)
         finally:

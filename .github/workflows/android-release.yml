@@ -50,7 +50,9 @@ jobs:
             fi
             exit "$status"
           }
-          python3 scripts/sync-prices-files.py || {
+          # 3 hours, not the nightly sync's 12 (main, 27 Dec 2026): a build that puts prices in people's hands must
+          # not ride on a day the publisher has left half-written for most of a day.
+          python3 scripts/sync-prices-files.py --in-flight-hours 3 || {
             status=$?
             if [ "$status" -eq 3 ]; then
               echo "::warning::published price snapshot not verified; retaining committed snapshot"
@@ -58,6 +60,13 @@ jobs:
             fi
             exit "$status"
           }
+
+      # The snapshot's own age, printed whether or not the step above verified it (main, 27 Dec 2026): the release
+      # path tolerates an unverified snapshot and carries the committed one, so the log has to say which published
+      # day that is - otherwise "this build shipped three-day-old prices" is only answerable after the fact.
+      - name: Print the price snapshot the build carries
+        if: always()
+        run: python3 scripts/sync-prices-files.py --report-only
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

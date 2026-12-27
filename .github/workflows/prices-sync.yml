@@ -31,7 +31,10 @@ jobs:
           # fix/claude-pass, a branch nothing builds from, so the tree it was keeping current was not the tree any
           # gate or release read: the bundle went a day stale every night and every gate that started in the
           # publish minute was red with nothing wrong in the code.
-          ref: build-482/transit-icons
+          # main (27 Dec 2026): the branch that is actually built and released from. This job used to commit to
+          # fix/claude-pass, then to build-482/transit-icons - both branches nothing builds from - so the tree every
+          # gate and release reads went three days stale while the dead branch stayed current.
+          ref: main
           fetch-depth: 0
       - name: set up python
         uses: actions/setup-python@v5
@@ -55,7 +58,7 @@ jobs:
           # a new day's chunks on the runner's disk and the repository one day short (main's reviewer, 22 Dec).
           git add app/src/main/assets/data/transportPrices/ app/src/main/assets/data/transportPrices.index.json
           git commit -m "prices: nightly sync of the transport index (web transport-open-day, 00:01 Cairo)"
-          git push origin HEAD:build-482/transit-icons
+          git push origin HEAD:main
       - name: the tree matches what was published, day for day
         run: |
           set -euo pipefail
