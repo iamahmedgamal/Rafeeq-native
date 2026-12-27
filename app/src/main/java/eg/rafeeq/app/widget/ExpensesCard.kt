@@ -28,14 +28,12 @@ internal object ExpensesCard {
         val title = if (english) "Today's expenses" else "مصروفات اليوم"
         views.text(context, R.id.widget_exp_title, title, 13f, true, sub, width, 24f)
         val figure: CharSequence = if (amount == null) fallback else {
-            // ASCII digits whatever the device locale. The small card drops the cents when the amount is whole
-            // (main, 27 Dec 2026): «0.00» on a 164dp card spends a quarter of the line on two zeros that are not
-            // there - 0 is «0», 1250 is «1,250», 1234.56 keeps «1,234.56». No rounding: the number shown is the
-            // number in the data. The large card keeps its two decimals, where there is room for them.
-            val smallCard = bounds.widthDp <= 170f
-            val whole = amount == kotlin.math.floor(amount)
-            val pattern = if (smallCard && whole) "#,##0" else "#,##0.00"
-            val number = java.text.DecimalFormat(pattern, java.text.DecimalFormatSymbols(java.util.Locale.US)).format(amount)
+            // ASCII digits whatever the device locale, and the cents drop when the amount is whole at every card
+            // size (main, 27 Dec 2026): 0 is «0», 1250 is «1,250», 1234.56 keeps «1,234.56». This used to be gated
+            // on widthDp <= 170f, a size taken from the 164dp harness card; the phone's own 4x2 card is ~350dp
+            // wide, so it kept «0.00» while the preview showed «0» (Ahmed's frame, 27 Dec 2026). The rule is the
+            // amount, not the card: WidgetFigure.money takes no width.
+            val number = WidgetFigure.money(amount)
             val unit = if (english) "EGP" else "ج.م"
             SpannableString("$number $unit").apply {
                 setSpan(RelativeSizeSpan(0.4f), number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
