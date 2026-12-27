@@ -7342,7 +7342,10 @@ storemushaf_phase() {
   done
   { echo "== storemushaf"; echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"; echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"; } > "$OUT/storemushaf.txt" 2>&1
   # ضيف + فاتح + عربي + الصفحة ١ (الفاتحة). الصفحة بتتقرأ من الـprefs فمفيش داعي نلف في الفهرس.
-  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string></map>' > /tmp/store_prefs.xml
+  # (main، ٢٧ ديسمبر ٣:٢٣) القارئ ليه ورق خاص بيه (rafeeq_mushaf_mode، الافتراضي night) — عشان كده الفريم
+  # طلع غامق والتطبيق فاتح. وبيقدّم rfq_wird_last_read على rafeeq_last_mushaf_page، فبنكتب الاتنين.
+  local now_ms; now_ms=$(($(date +%s) * 1000))
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string><string name="rafeeq_mushaf_mode">day</string><string name="rfq_wird_last_read">{"page":1,"surahNum":0,"surahName":"","at":'"$now_ms"'}</string></map>' > /tmp/store_prefs.xml
   adb push /tmp/store_prefs.xml /data/local/tmp/store_prefs.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/store_prefs.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
