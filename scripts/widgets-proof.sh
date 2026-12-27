@@ -9230,6 +9230,178 @@ tracker535_phase() {
 # (ب) لكل شاشة بتتمرّر (٠٣ و٠٥ و٠٧) تلات فريمات: من غير تمرير، وعند حد الكارت، وواحد فوقه 100px،
 #     عشان نختار الأنضف من البكسلات مش من الرقم.
 # (ج) عيوب الهيد الجديد: كارت المتابعة عند ٣٢٠ و٣٩٠، وكارت جواز السفر عند ٣٢٠.
+# storeset541 (main، ٢٧ ديسمبر ١١:٠٥): مجموعة المتجر على ٥٤١ — فريم واحد لكل فكرة، ومفيش فريمين
+# شاشتهما واحدة. وكل فريم بيعدّي «فحص الزرار»: زرار «اسأل رفيق» العايم ممنوع يقف فوق نص أو فوق حاجة
+# تتضغط — بنقرا الشجرة، ولو فوق حاجة بنمرّر خطوة صغيرة لحد ما يقع على فراغ.
+storeset541_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme dark
+  measured_sheet_clean
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme dark
+  measured_sheet_clean
+  dump
+  { echo "== storeset541"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "insets-2167:"; adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E 'InsetsSource id=.*type=(statusBars|navigationBars)' | head -2;
+  } > "$OUT/storeset541.txt" 2>&1
+
+  swipe_up_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 1750 540 $((1750 - s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  swipe_down_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 800 540 $((800 + s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeset541.txt" 2>&1; }
+  tap_last() {
+    local want="$1" xy
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYLAST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != want: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if best is None or cy > best[1]: best = ((x1 + x2) // 2, cy)
+if best: print(*best)
+PYLAST
+)
+    [ -n "${xy:-}" ] || return 1
+    set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
+  }
+  # fab_blocked: 1 لما الزرار العايم يغطّي نص ظاهر أو أي حاجة تتضغط. بيتقاس من نفس الشجرة اللي
+  # الفريم اتاخد منها، مش بالعين.
+  fab_blocked() {
+    python3 - /tmp/ui.xml <<'PYFAB'
+import re, sys, xml.etree.ElementTree as ET
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+try:
+    nodes = list(ET.parse(sys.argv[1]).iter('node'))
+except Exception:
+    print(1); raise SystemExit
+fab = None
+for n in nodes:
+    if 'اسأل رفيق' in (n.get('content-desc') or ''):
+        fab = b(n); break
+if fab is None:
+    print(0); raise SystemExit
+x1, y1, x2, y2 = fab
+for n in nodes:
+    nb = b(n)
+    if nb is None or nb == fab: continue
+    if not ((n.get('text') or '').strip() or n.get('clickable') == 'true'): continue
+    if nb[0] < x2 and nb[2] > x1 and nb[1] < y2 and nb[3] > y1:
+        print(1); raise SystemExit
+print(0)
+PYFAB
+  }
+  shoot_fab_clear() { # shoot_fab_clear <name>
+    local i st=1
+    for i in 1 2 3 4 5 6; do
+      dump
+      st=$(fab_blocked)
+      if [ "${st:-1}" = 0 ]; then
+        log "storeset541: $1 — الزرار نضيف (بعد $((i-1)) تمريرة)"
+        clean_shot "$1"; return 0
+      fi
+      log "storeset541: $1 — الزرار فوق حاجة (محاولة $i) — تمرير 120"
+      swipe_up_by 120
+    done
+    dump; st=$(fab_blocked)
+    if [ "${st:-1}" = 0 ]; then clean_shot "$1"; return 0; fi
+    log "storeset541: $1 — الزرار فضل فوق حاجة — الفريم اتاخد ومتعلّم FABBLOCKED"
+    clean_shot "$1-FABBLOCKED"; return 1
+  }
+
+  # ---------- الرئيسية ----------
+  navtab home >/dev/null 2>&1 || log "storeset541: تاب الرئيسية مش اتفتح"
+  sleep 5; clear_overlays || true; dump; logtree "home"; shoot_fab_clear "store-home"
+
+  # ---------- ورقك ----------
+  navtab paper >/dev/null 2>&1 || log "storeset541: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; logtree "papers"; shoot_fab_clear "store-papers"
+
+  # ---------- المواصلات (فريم واحد بس للمواصلات) ----------
+  navtab transit >/dev/null 2>&1 || log "storeset541: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; logtree "transit"; shoot_fab_clear "store-transit"
+
+  # ---------- صلاتك: المواقيت والمصحف والأذكار ----------
+  navtab prayer >/dev/null 2>&1 || log "storeset541: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_last "المواقيت" >/dev/null 2>&1 || log "storeset541: تاب المواقيت مش اتلقى"
+  sleep 4; clear_overlays || true; dump; logtree "prayer-times"; shoot_fab_clear "store-prayer-times"
+  tap_last "المصحف" >/dev/null 2>&1 || log "storeset541: تاب المصحف مش اتلقى"
+  sleep 5; clear_overlays || true; dump; logtree "mushaf"; shoot_fab_clear "store-mushaf"
+  tap_last "الأذكار" >/dev/null 2>&1 || log "storeset541: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; logtree "adhkar"; shoot_fab_clear "store-adhkar"
+
+  # ---------- خدمة واحدة بعمق: بطاقة الرقم القومي ----------
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tapscroll "بطاقة الرقم القومي" >/dev/null 2>&1 || log "storeset541: بطاقة الرقم القومي مش اتلقت"
+  sleep 4; clear_overlays || true; dump; logtree "national-id"; shoot_fab_clear "store-national-id"
+
+  # ---------- المنتجات ----------
+  navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if tapscroll "بدّل منتجك" >/dev/null 2>&1 || tapscroll "منتجات" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump; logtree "products"; shoot_fab_clear "store-products"
+  else
+    log "storeset541: شاشة المنتجات مش اتلقت — مفيش فريم"
+    { echo "== products: NOT-FOUND"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeset541.txt" 2>&1
+  fi
+
+  # ---------- المصروفات: مصروف واحد حقيقي وبعدين الفريم من أول الشاشة ----------
+  navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if tapscroll "مصروفات" >/dev/null 2>&1; then
+    sleep 5; clear_overlays || true; dump
+    tap "فهمت" >/dev/null 2>&1 || true; sleep 1
+    tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "storeset541: خانة المبلغ مش اتلقت"
+    sleep 2; adb shell input text "125" >/dev/null 2>&1; sleep 2
+    chip_tap "تسوق" >/dev/null 2>&1 || log "storeset541: تصنيف تسوق مش اتلقى"
+    sleep 2
+    local s=0 hit=0
+    while [ "$hit" = 0 ] && [ "$s" -lt 4 ]; do
+      if tap_last "سجّل المصروف"; then hit=1; break; fi
+      swipe_up_by 400; sleep 2; s=$((s + 1))
+    done
+    { echo "== expenses save hit=$hit"; } >> "$OUT/storeset541.txt" 2>&1
+    sleep 5; clear_overlays || true
+    swipe_down_by 2400; sleep 2
+    dump; logtree "expenses"
+    shoot_fab_clear "store-expenses"
+  else
+    log "storeset541: كارت المصروفات مش اتلقى"
+  fi
+
+  dump
+  { echo "== فحص الزرار على كل فريم"; } >> "$OUT/storeset541.txt" 2>&1
+  local f
+  for f in store-home store-papers store-transit store-prayer-times store-mushaf store-adhkar store-national-id store-products store-expenses; do
+    [ -s "$OUT/$f.png" ] && { echo "frame $f: $(sha256sum "$OUT/$f.png" | cut -c1-16)"; } >> "$OUT/storeset541.txt" 2>&1
+  done
+  log "storeset541: done"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -11809,6 +11981,7 @@ case "${PHASE:-all}" in
   final535) final535_phase ;;
   tracker535) tracker535_phase ;;
   storeFinal) storeFinal_phase ;;
+  storeset541) storeset541_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
