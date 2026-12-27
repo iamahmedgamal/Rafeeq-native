@@ -20,15 +20,19 @@
 <ImageView android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </FrameLayout>
 </LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="48">
-<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="48">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <ImageView android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 <Chronometer android:id="@+id/widget_countdown_tick" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:textSize="32dp" android:textColor="#F4C562" android:visibility="gone"/>
+</FrameLayout>
 <!-- The Ramadan line was the only line in the card not aligned to the right column, and in RTL `end` put it on
      the LEFT of its cell (Claude, 27 Dec 2026). It sits under the countdown now, 100dp wide, `start` = the same
-     right edge as «باقي على …» and the countdown. -->
-<ImageView android:id="@+id/widget_ramadan" android:layout_width="160dp" android:layout_height="wrap_content" android:layout_gravity="start|bottom" android:layout_marginBottom="6dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
-</FrameLayout>
+     right edge as «باقي على …» and the countdown.
+     It is its own row, not a bottom-anchored child of the countdown's cell (Claude, 27 Dec 2026): a phone's 4x2
+     card is ~350x190, not the 286x249 this layout was drawn for, and in a 54dp cell the centred countdown bitmap
+     and this bottom-anchored line landed on top of each other - «43 يوم على رمضان» ran across «10:07:07» (frame
+     wmat-prayer-light-350x190 on 7aa923ac). Stacked, no height can make them collide. -->
+<ImageView android:id="@+id/widget_ramadan" android:layout_width="160dp" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </LinearLayout>
 <FrameLayout android:id="@+id/widget_horizon" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" android:paddingStart="16dp" android:paddingEnd="16dp">
 <ImageView android:id="@+id/widget_sun" android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="start|center_vertical" android:src="@drawable/widget_sun" android:contentDescription="@null"/>
