@@ -93,6 +93,7 @@ fun AskRafeeqSheet(
     var reportIdx by rememberSaveable { mutableStateOf(-1) }
     var reported by remember { mutableStateOf(mapOf<Int, String>()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
     var deleteNote by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size, busy, view) { if (view == "chat" && messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) }
@@ -119,7 +120,8 @@ fun AskRafeeqSheet(
             busy = false
             val updated = AssistantChat.persistReply(chats, requestId, chatId, next, services.clock().toEpochMilli()) ?: return@launch
             messages = next
-            chats = updated.also { AssistantChat.save(services.store, it) }
+            chats = updated
+            saveFailed = !AssistantChat.save(services.store, updated)
         }
     }
     fun selectChat(chat: SavedChat? = null) {
@@ -168,6 +170,15 @@ fun AskRafeeqSheet(
                 }
             }
             HorizontalDivider(color = line)
+            if (saveFailed) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg)) {
+                    Text(ProductsSearchAssistantChrome.tr("ماقدرناش نتأكد إن المحادثات اتحفظت على الجهاز. جرّب الحفظ تاني."),
+                        fontSize = RafeeqType.caption, color = p.failure)
+                    RfTextAction(ProductsSearchAssistantChrome.tr("حاول تاني"), {
+                        if (!busy && !deleting) saveFailed = !AssistantChat.save(services.store, chats)
+                    }, enabled = !locked)
+                }
+            }
             if (view == "history") {
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -195,7 +206,7 @@ fun AskRafeeqSheet(
                             HorizontalDivider(Modifier.padding(horizontal = RafeeqSpacing.lg), color = line)
                         }
                     }
-                    Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    if (!saveFailed) Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                 }
             } else {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().background(if (dark) p.night else p.paper), state = listState, contentPadding = PaddingValues(horizontal = 14.dp, vertical = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -293,6 +304,7 @@ fun AskRafeeqSheet(
                           catch (_: Exception) { false }
                         val localGone = AssistantChat.clearLocal(services.store)
                         if (localGone) {
+                            saveFailed = false
                             chats = emptyList()
                             selectChat()
                             q = ""
