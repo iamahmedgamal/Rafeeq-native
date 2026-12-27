@@ -133,7 +133,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val state = widgetState(context)
             val frame = RadioWidgetLogic.frame(state)
             val placed = widgetPlacedBounds(context, manager.getAppWidgetOptions(widgetId))
-            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110),
+            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110), WidgetBounds(250, 52),
                 WidgetBounds(250, 110), WidgetBounds(250, 160))
             val views = responsiveWidgetViews(placed, fallback, WidgetBounds(146, 60)) { bounds ->
                 buildViews(context, frame, state.live && state.radio, bounds)
@@ -155,6 +155,18 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }.getOrDefault("")
 
         internal fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, bounds: WidgetBounds): RemoteViews {
+            if (!bounds.narrow && bounds.heightDp >= 52) {
+                val card = RadioCard.build(context, bounds, frame, actionLabel(frame.action))
+                card.setOnClickPendingIntent(R.id.widget_radio_btn, PendingIntent.getBroadcast(context, REQUEST_TOGGLE,
+                    Intent(context, RadioWidgetProvider::class.java).setAction(ACTION_TOGGLE),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "worship")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_radio_root, PendingIntent.getActivity(context, REQUEST_OPEN, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
@@ -166,7 +178,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layout)
             val palette = WidgetPalette.of(context)
-            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.card("radio", bounds.short))
+            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.radioSurface)
             views.setInt(R.id.widget_radio_btn, "setBackgroundResource", palette.action)
             views.setInt(R.id.widget_radio_live, "setBackgroundResource", palette.livePill)
             views.setImageViewResource(R.id.widget_radio_live_dot, palette.liveDot)
@@ -174,11 +186,10 @@ class RadioWidgetProvider : AppWidgetProvider() {
             palette.ink(views, R.color.widget_text_secondary, R.id.widget_radio_title, R.id.widget_radio_sub)
             palette.ink(views, R.color.widget_accent, R.id.widget_radio_live_label)
             palette.ink(views, R.color.widget_action_ink, R.id.widget_radio_btn)
-            palette.radioProgress(views, R.id.widget_radio_progress)
+            palette.progress(views, R.id.widget_radio_progress)
             views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
             val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
-            val english = eg.rafeeq.app.i18n.Strings.lang == "en"
-            val main = if (!cairoRadio) frame.name else if (english) "Holy Quran" else "القرآن الكريم"
+            val main = if (cairoRadio) frame.title else frame.name
             val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
                 .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
             views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio || fontScale >= 1.5f) View.GONE else View.VISIBLE)
@@ -189,26 +200,22 @@ class RadioWidgetProvider : AppWidgetProvider() {
             // The card names the reciter that will actually play: under the surah name while it plays, and on the
             // waiting card too (the preview promises it, and the name is real data from the Listen screen's store).
             // With nothing chosen it asks for a reciter instead of inventing one.
-            // A reciter belongs to a recitation, not to the idle card (review, 27 Dec): a name chosen inside the
-            // app was showing under a radio that was not playing. The waiting card says what the stream is.
             val reciterName = when {
                 frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
+                // A reciter belongs to a recitation, not to the idle card (review, 27 Dec): a name chosen inside the
+                // app was showing under a radio that was not playing.
+                frame.idle -> ""
                 else -> ""
             }
             val subText = when {
-                // Board: one quiet line under the title while the broadcast runs.
-                liveBroadcast && cairoRadio -> WorshipChrome.tr("من القاهرة")
                 reciterName.isNotBlank() -> reciterName
-                // The radio is one live stream; there is no reciter to choose on the widget (Ahmed, 27 Dec). The
-                // reciter picker stays on the Quran screen inside the app.
+                // The radio is one live stream: there is no reciter to choose here (Ahmed, 27 Dec).
                 frame.idle -> WorshipChrome.tr("بث مباشر")
                 else -> sub
             }
             views.setTextViewText(R.id.widget_radio_sub, subText)
             views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty() || shallow) View.GONE else View.VISIBLE)
-            views.setTextViewText(R.id.widget_radio_btn, if (liveBroadcast) "" else frame.glyph)
-            if (liveBroadcast) views.setInt(R.id.widget_radio_btn, "setBackgroundResource",
-                if (palette.dark) R.drawable.rafeeq_widget_pause_dark else R.drawable.rafeeq_widget_pause_light)
+            views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(
                 R.id.widget_radio_root,
@@ -222,24 +229,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(R.id.widget_radio_live_label, if (eg.rafeeq.app.i18n.Strings.lang == "en") "LIVE" else "مباشر")
             when (frame.indicator) {
-                // Ahmed (27 Dec): with nothing playing the whole bottom row was empty and the card
-                // read as half-drawn. The track stays, at zero, so the row is a progress line waiting
-                // rather than a hole.
-                RadioWidgetIndicator.NONE -> {
-                    views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
-                    views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, 0, false)
-                }
+                RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
                 RadioWidgetIndicator.PROGRESS -> {
                     views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
                     views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)
                 }
-            }
-
-            // Board: a sound line beside the button while live. It is a fixed "on air" mark, not a
-            // position (a live stream has none); the frame's indicator stays NONE.
-            if (liveBroadcast && !shallow) {
-                views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
-                views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, 220, false)
             }
 
             val toggle = PendingIntent.getBroadcast(

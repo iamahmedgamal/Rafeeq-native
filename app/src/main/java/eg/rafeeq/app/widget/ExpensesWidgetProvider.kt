@@ -89,6 +89,21 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         }
 
         internal fun buildViews(context: Context, data: Map<String, String>, bounds: WidgetBounds): RemoteViews {
+            if (bounds.heightDp >= 110) {
+                val card = ExpensesCard.build(context, bounds,
+                    data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
+                    data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"),
+                    data["expBudget"].orEmpty())
+                card.setOnClickPendingIntent(R.id.widget_exp_add, PendingIntent.getActivity(context, REQUEST_ADD,
+                    Intent(context, ExpenseQuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "expenses")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_exp_root, PendingIntent.getActivity(context, REQUEST_OPEN, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.3f) || (bounds.heightDp < 220 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
@@ -101,23 +116,12 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layout)
             val palette = WidgetPalette.of(context)
-            views.setInt(R.id.widget_exp_root, "setBackgroundResource", palette.card("expenses", bounds.short))
+            views.setInt(R.id.widget_exp_root, "setBackgroundResource", palette.expensesSurface)
             views.setInt(R.id.widget_exp_add, "setBackgroundResource", palette.action)
             palette.ink(views, R.color.widget_text_primary, R.id.widget_exp_main)
             palette.ink(views, R.color.widget_text_secondary, R.id.widget_exp_title, R.id.widget_exp_sub, R.id.widget_exp_today)
             palette.ink(views, R.color.widget_action_ink, R.id.widget_exp_add)
             views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
-            views.setInt(R.id.widget_exp_icon, "setBackgroundResource",
-                if (palette.dark) R.drawable.rafeeq_widget_icon_tile_dark else R.drawable.rafeeq_widget_icon_tile)
-            views.setInt(R.id.widget_exp_icon, "setColorFilter",
-                if (palette.dark) 0xFFFFFFFF.toInt() else 0xFF0F766E.toInt())
-            views.setImageViewResource(R.id.widget_exp_divider,
-                if (palette.dark) R.drawable.rafeeq_widget_divider_dark else R.drawable.rafeeq_widget_divider)
-            palette.ink(views, R.color.widget_text_secondary, R.id.widget_exp_month)
-            val monthLocale = java.util.Locale(if (eg.rafeeq.app.i18n.Strings.lang == "en") "en" else "ar")
-            views.setTextViewText(R.id.widget_exp_month, java.text.SimpleDateFormat("LLLL", monthLocale).format(java.util.Date()))
-            views.setViewVisibility(R.id.widget_exp_month,
-                if (bounds.narrow || fontScale >= 1.5f) View.GONE else View.VISIBLE)
             val title = if (eg.rafeeq.app.i18n.Strings.lang == "en") "Today's expenses" else "مصروفات اليوم"
             views.setTextViewText(R.id.widget_exp_title, title)
             val sub = data["expSub"].orEmpty()
@@ -131,12 +135,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val dailyAmount = data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() }
             val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
                 ?: data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
-            // The currency is set smaller than the figure, as on the board.
-            val styled = android.text.SpannableString(main)
-            val unit = main.indexOf("ج.م")
-            if (unit > 0) styled.setSpan(android.text.style.RelativeSizeSpan(0.5f), unit, unit + 3,
-                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            views.setTextViewText(R.id.widget_exp_main, styled)
+            views.setTextViewText(R.id.widget_exp_main, main)
             views.setViewVisibility(R.id.widget_exp_title, if (shallow) View.GONE else View.VISIBLE)
             val budgetLine = data["expBudget"].orEmpty()
             val detail = when {
@@ -150,10 +149,9 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val showDetail = !short && !narrow && detail.isNotEmpty() && fontScale < 1.5f &&
                 (bounds.heightDp >= 160 || detail.length <= 32)
             views.setViewVisibility(R.id.widget_exp_sub, if (showDetail) View.VISIBLE else View.GONE)
-            // One line in the empty state (review, 27 Dec): the card said the same thing twice - "tap + and log
-            // your first expense" above "no expenses today yet" - so the day line stands down while the card is
-            // empty and the line that tells the person what to do keeps the space.
-            val todayLine = if (empty) "" else if (dailyAmount == null) "" else if (eg.rafeeq.app.i18n.Strings.lang == "en") "Period: ${data["expMain"].orEmpty()}" else "إجمالي الفترة: ${data["expMain"].orEmpty()}"
+            // An empty account says so on the day line, the way the design draws it, instead of
+            // dropping the line and leaving the card with a bare total.
+            val todayLine = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات") else if (dailyAmount == null) "" else if (eg.rafeeq.app.i18n.Strings.lang == "en") "Period: ${data["expMain"].orEmpty()}" else "إجمالي الفترة: ${data["expMain"].orEmpty()}"
             views.setTextViewText(R.id.widget_exp_today, todayLine)
             val showTodayLine = !short && todayLine.isNotEmpty()
             views.setViewVisibility(R.id.widget_exp_today, if (showTodayLine) View.VISIBLE else View.GONE)

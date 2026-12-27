@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- «أوقات الصلاة» and not «مواقيت الصلاة» (main, 27 Dec): the launcher sorts the picker by the label's code
-         points, and «أ» (0623) comes before «إ» (0625) while «م» comes after both. This is the widget's label only -
-         the app's own screen is still «صلاتك». -->
     <string name="widget_prayer_label">أوقات الصلاة</string>
     <string name="widget_prayer_description">الصلاة الجاية والعدّاد ومواقيت اليوم</string>
     <string name="widget_expenses_label">مصروفاتك</string>

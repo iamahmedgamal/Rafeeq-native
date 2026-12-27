@@ -437,9 +437,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            // Ahmed's decision (27 Dec): the widget draws the card by default, even when a picture is chosen for the
-            // home prayer card - a photo behind the six times was the thing he asked to be rid of. A chosen picture
-            // reaches the widget only when the dashboard opts it back in (WidgetBackgroundChoice).
+            // Ahmed's decision (27 Dec): the widget draws the card by default, even when a picture is chosen for
+            // the home prayer card; the dashboard opts the picture back in (WidgetBackgroundChoice).
             val pictureOnWidget = WidgetBackgroundChoice.showsPicture(
                 prefs.getStringOrNull(KEY_BG), prefs.getStringOrNull(WidgetBackgroundChoice.KEY_ON_WIDGET)
             )
@@ -462,12 +461,25 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             now: Long,
             bgBitmap: Bitmap?
         ): RemoteViews {
+            if (size == WidgetSize.DEFAULT) {
+                val place = when (state) {
+                    WidgetState.NoPlace -> WorshipChrome.tr("رفيق · مواقيت الصلاة")
+                    is WidgetState.NoTimes -> widgetPlace(state.place)
+                    is WidgetState.Ready -> widgetPlace(state.place)
+                }
+                val userPhoto = if (pictureOnWidget) bgBitmap else null
+                val card = PrayerCard.build(context, bounds, state, now, place,
+                    clockText(now, TimeZone.getDefault()), ramadanLabel().orEmpty(), userPhoto)
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "worship")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, REQUEST_REFRESH, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val accessibleGrid = size == WidgetSize.DEFAULT && WidgetLayoutPolicy.prayerAccessibleGrid(bounds, fontScale)
-            // Enlarged text on a 145-219dp card cannot hold six columns without cutting them.
-            val tightLargeText = size == WidgetSize.DEFAULT && !accessibleGrid && fontScale >= 1.3f && bounds.heightDp < 220
-            val accessibleCompact = tightLargeText ||
-                (size == WidgetSize.COMPACT && WidgetLayoutPolicy.prayerAccessibleCompact(bounds, fontScale))
+            val accessibleCompact = size == WidgetSize.COMPACT && WidgetLayoutPolicy.prayerAccessibleCompact(bounds, fontScale)
             val views = RemoteViews(context.packageName, when {
                 accessibleGrid -> R.layout.rafeeq_widget_prayer_4x2_accessible
                 accessibleCompact -> R.layout.rafeeq_widget_prayer_4x2_compact_accessible
@@ -482,61 +494,48 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             palette.ink(views, R.color.widget_capsule_text, R.id.widget_next_time)
             palette.ink(views, if (size == WidgetSize.SMALL) R.color.widget_text_secondary else R.color.widget_accent,
                 R.id.widget_countdown, R.id.widget_countdown_tick)
-            palette.ink(views, R.color.widget_text_secondary, R.id.widget_note)
+            palette.ink(views, R.color.widget_accent, R.id.widget_note)
             palette.progress(views, R.id.widget_progress)
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
-            views.setImageViewResource(R.id.widget_logo,
-                if (palette.dark) R.drawable.ic_rafeeq_logo_dark else R.drawable.ic_rafeeq_logo_widget_light)
-            // Board: the big counter is teal on light and gold on dark; the label beside it is secondary.
-            if (size.isStrip()) palette.ink(views, if (palette.dark) R.color.widget_accent else R.color.widget_text_primary,
-                R.id.widget_countdown, R.id.widget_countdown_tick)
             val largeText = fontScale >= 1.5f
-            val omitCompactStrip = (size == WidgetSize.COMPACT && fontScale >= 1.3f) || tightLargeText
+            val omitCompactStrip = size == WidgetSize.COMPACT && fontScale >= 1.3f
 
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
-            val clock = SpannableString(rowTimeText(clockText(now, TimeZone.getDefault()), palette.color(R.color.widget_text_secondary)))
-            val meridiemAt = clock.indexOf(THIN_SPACE)
-            if (meridiemAt >= 0) clock.setSpan(android.text.style.RelativeSizeSpan(0.65f), meridiemAt, clock.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            views.setTextViewText(R.id.widget_clock, clock)
+            views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault()), palette.color(R.color.widget_text_secondary)))
             // Measured strip and tall cards retain both dates. The 40dp row has only one prayer line.
             val headerClock = size.isStrip() && !accessibleCompact
             views.setViewVisibility(R.id.widget_clock, if (headerClock) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_gregorian, View.GONE)
-            // The default card is drawn, not photographed: a calm gradient with the mihrab line art, as
-            // vectors (no bitmap decode, no blur). A picture chosen in the dashboard still wins, and AMOLED
-            // always takes the black vector so the panel stays truly off.
-            if (bgBitmap == null || palette.amoled) {
-                views.setViewVisibility(R.id.widget_bg, View.GONE)
-                views.setViewVisibility(R.id.widget_gradient_bg, View.GONE)
-                views.setViewVisibility(R.id.widget_hero, View.GONE)
-                views.setInt(R.id.widget_content, "setBackgroundResource", 0)
-                views.setInt(R.id.widget_root, "setBackgroundResource", palette.card("prayer", bounds.heightDp < 100 || bounds.widthDp < 200))
-            } else if (size.isTall()) {
+            // Default stays the approved brand gradient. An explicit dashboard picture is shared
+            // with the home card; text remains behind the dark widget scrim/gradient.
+            if (size.isTall()) {
                 views.setInt(R.id.widget_root, "setBackgroundResource", palette.prayerScrim)
-                views.setViewVisibility(R.id.widget_gradient_bg, View.VISIBLE)
-                views.setViewVisibility(R.id.widget_hero, if (largeText || size == WidgetSize.TALL_COMPACT) View.GONE else View.VISIBLE)
-                applyBackground(context, views, R.id.widget_hero, bgBitmap)
-                if (bgBitmap != null) applyTallGradient(palette.dark, views, bgBitmap)
-                else applyIdentityGradient(palette.dark, views, R.id.widget_gradient_bg)
+                views.setViewVisibility(R.id.widget_gradient_bg, if (palette.amoled) View.GONE else View.VISIBLE)
+                views.setViewVisibility(R.id.widget_hero, if (palette.amoled || largeText || size == WidgetSize.TALL_COMPACT) View.GONE else View.VISIBLE)
+                if (!palette.amoled) {
+                    applyBackground(context, views, R.id.widget_hero, bgBitmap)
+                    if (bgBitmap != null) applyTallGradient(palette.dark, views, bgBitmap)
+                    else applyIdentityGradient(palette.dark, views, R.id.widget_gradient_bg)
+                }
+            } else if (palette.amoled) {
+                views.setViewVisibility(R.id.widget_bg, View.GONE)
+                views.setInt(R.id.widget_content, "setBackgroundResource", palette.prayerScrim)
             } else if (bgBitmap != null) {
                 views.setViewVisibility(R.id.widget_bg, View.VISIBLE)
                 val stored = PrayerCardBackground.stored(context)
                 val isKnownDarkPreset = stored == "preset:al-azhar-night"
-                val bundled = PrayerCardBackground.presetDrawable(stored) != null
                 val narrow = size == WidgetSize.TINY || size == WidgetSize.SMALL
-                val squarish = bounds.widthDp < bounds.heightDp * 1.8f
-                val photo = if (isKnownDarkPreset && (narrow || squarish)) cropToBuilding(bgBitmap) else bgBitmap
-                // Bundled pictures get the board's lighter veil; an uploaded one keeps the strong
-                // scrim because its brightness is unknown.
-                views.setInt(R.id.widget_content, "setBackgroundResource", when {
-                    bundled && palette.dark -> R.drawable.rafeeq_widget_scrim_preset_dark
-                    bundled -> R.drawable.rafeeq_widget_scrim_preset_light
-                    palette.dark -> R.drawable.rafeeq_widget_photo_scrim
-                    else -> palette.prayerScrim
-                })
+                val photo = if (isKnownDarkPreset && narrow) cropToBuilding(bgBitmap) else bgBitmap
+                views.setInt(R.id.widget_content, "setBackgroundResource",
+                    if (!palette.dark) palette.prayerScrim
+                    else if (isKnownDarkPreset) R.drawable.rafeeq_widget_photo_scrim_night else R.drawable.rafeeq_widget_photo_scrim)
                 applyBackground(context, views, R.id.widget_bg, photo)
+            } else {
+                views.setViewVisibility(R.id.widget_bg, View.VISIBLE)
+                views.setInt(R.id.widget_content, "setBackgroundResource", palette.prayerScrim)
+                applyIdentityGradient(palette.dark, views, R.id.widget_bg)
             }
 
             when (state) {
@@ -562,10 +561,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 }
                 is WidgetState.Ready -> {
                     val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
-                    // The smallest card at enlarged text shows the prayer and its time only; the place
-                    // line is the one that stands down so the time keeps the card (review, 27 Dec).
-                    views.setViewVisibility(R.id.widget_place,
-                        if (WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(
                         R.id.widget_next_label,
@@ -574,12 +569,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // The approved 4x2 carries the next prayer twice on purpose: the hero's label beside the
                     // countdown and the gold capsule. Hiding the capsule on DEFAULT because the strip repeats
                     // that time dropped an element the design draws, so it stays - the design is the spec.
-                    // Board: the next prayer and its time appear once, in the strip. The capsule
-                    // remains wherever there is no strip.
-                    val stripShown = WidgetLayoutPolicy.prayerTimeInStripOnly(
-                        size.isStrip(), omitCompactStrip, largeText, accessibleGrid
-                    )
-                    views.setViewVisibility(R.id.widget_next_time, if (stripShown) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, palette.color(R.color.widget_capsule_text)))
                     // Reserve separate date boxes on both wider layouts, never a long concatenated label.
                     if (size.isTall()) {
@@ -587,7 +577,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                     } else {
                         if (size.isStrip()) {
-                            renderRows(palette, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS, strip = true)
+                            renderRows(palette, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
                             if ((largeText && !accessibleGrid) || omitCompactStrip) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                             views.setViewVisibility(R.id.widget_strip_group, if ((largeText && !accessibleGrid) || omitCompactStrip) View.GONE else View.VISIBLE)
                         }
@@ -601,8 +591,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                             WidgetSize.ROW -> ""
                             else -> hijriWithRamadan(state.hijri)
                         }
-                        views.setViewVisibility(R.id.widget_hijri,
-                            if (dateLine.isEmpty() || WidgetLayoutPolicy.prayerSmallDropsDate(bounds, fontScale)) View.GONE else View.VISIBLE)
+                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty()) View.GONE else View.VISIBLE)
                         views.setTextViewText(R.id.widget_hijri, dateLine)
                     }
                     if (size.isStrip() || size.isTall()) {
@@ -626,13 +615,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // A Chronometer cannot autosize, so at a large font scale it would clip the hero: the text
                     // label takes over there and shrinks into the box instead (Ahmed's rule: no text is cut at
                     // any font size).
-                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid && !tightLargeText
+                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
-                    views.setViewVisibility(
-                        R.id.widget_countdown,
-                        if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale) ||
-                            WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE
-                    )
+                    views.setViewVisibility(R.id.widget_countdown, if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
                     if (heroTicks) {
                         // A Chronometer counts inside the launcher with no wake-up from the app, so the seconds
                         // move: base is the prayer moment on the elapsedRealtime clock, and countDown makes it
@@ -649,10 +634,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.widget_countdown, if (size == WidgetSize.ROW || size.isStrip() || size.isTall()) PrayerCountdown.numericLabel(remaining) else PrayerCountdown.label(remaining))
                     }
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
-                    // No progress line on the 110dp card at all: the review read it as a thin gold
-                    // strip stuck under the capsule rather than a bar (27 Dec).
-                    views.setViewVisibility(R.id.widget_progress,
-                        if (size == WidgetSize.SMALL) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
                     if (state.polar) {
                         views.setViewVisibility(R.id.widget_note, View.VISIBLE)
@@ -661,12 +643,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         val seasonal = if (size == WidgetSize.DEFAULT || size == WidgetSize.TALL) ramadanLabel().orEmpty() else ""
                         views.setTextViewText(R.id.widget_note, seasonal)
                         views.setViewVisibility(R.id.widget_note, if (seasonal.isBlank()) View.GONE else View.VISIBLE)
-                    }
-                    if (size == WidgetSize.DEFAULT && !accessibleGrid && !accessibleCompact && !largeText && state.gregorian.isNotBlank()) {
-                        views.setTextViewText(R.id.widget_hijri,
-                            listOf(state.hijri, state.gregorian).filter { it.isNotBlank() }.joinToString(" · "))
-                        views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                        views.setViewVisibility(R.id.widget_gregorian, View.GONE)
                     }
                     if (size.isTall()) {
                         val dateLine = state.hijri
@@ -732,8 +708,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             state: WidgetState.Ready,
             rowIds: IntArray,
             labelIds: IntArray,
-            timeIds: IntArray,
-            strip: Boolean = false
+            timeIds: IntArray
         ) {
             for (index in 0 until TALL_ROWS) {
                 val row = state.allRows.getOrNull(index)
@@ -751,13 +726,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     row.isNext -> R.color.widget_accent
                     else -> R.color.widget_strip_text
                 })
-                val labelColor = if (strip && !row.isNext) palette.color(R.color.widget_text_secondary) else color
-                val timeColor = if (strip && !row.isNext) palette.color(R.color.widget_strip_text) else color
-                // The six-column strip shows digits only, as on the board.
-                views.setTextViewText(timeIds[index],
-                    if (strip) "\u200E" + PrayerWidgetLogic.timeParts(row.time).first else rowTimeText(row.time, timeColor))
-                views.setTextColor(labelIds[index], labelColor)
-                views.setTextColor(timeIds[index], timeColor)
+                views.setTextViewText(timeIds[index], rowTimeText(row.time, color))
+                views.setTextColor(labelIds[index], color)
+                views.setTextColor(timeIds[index], color)
             }
         }
 
