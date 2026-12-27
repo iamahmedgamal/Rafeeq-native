@@ -9247,6 +9247,8 @@ storeFinal_phase() {
   measured_theme dark
   measured_sheet_clean
   dump
+  { echo "-- قبل navtab paper: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')";
+    echo "== الشجرة قبل paper"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|' | cut -c1-300; } >> "$OUT/storeFinal.txt" 2>&1
   # (main، ٧:٥٤) بدل اللوب القديم: «ظبط الأذونات» بيفتح شاشة أذونات النظام والتطبيق بيغيب،
   # وnavtab بعدها بيلاقي pidof فاضي. measured_sheet_clean هو اللي اشتغل في w539 على نفس الهيد.
   measured_sheet_clean
@@ -9495,7 +9497,8 @@ measured_theme() { # measured_theme <light|dark> — التطبيق بيتبع �
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
   clear_overlays || true
-  echo "uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')" >> "$OUT/theme-proof.txt"
+  echo "uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r') pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/theme-proof.txt"
+  log "measured_theme $1: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
 }
 
 tap_control() { # tap_control <regex> — يدوس على أقرب أب clickable للعقدة، مش على النص نفسه
@@ -9535,6 +9538,7 @@ measured_sheet_clean() {
   local i
   for i in 1 2 3 4; do
     dump
+    log "sheet_clean $i: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r') sheet=$(grep -c 'تخطّي' /tmp/ui.xml 2>/dev/null)"
     if grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
     elif grep -q 'Skip' /tmp/ui.xml 2>/dev/null; then tap "Skip" >/dev/null 2>&1 || true; sleep 2
     elif grep -q 'إغلاق' /tmp/ui.xml 2>/dev/null; then tap "إغلاق" >/dev/null 2>&1 || true; sleep 2
