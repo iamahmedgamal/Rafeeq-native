@@ -9880,6 +9880,98 @@ storeadh2_phase() {
   log "storeadh2: done"
 }
 
+# storealign (main، ٢٨ ديسمبر ١:٤٣): الحل الصح للأذكار — حلقة مقفولة. مش بنفترض إن السحب بيساوي
+# بكسل تمرير: بنقرا من الشجرة أول كارت ظاهر كامل، بنحسب الفرق بين حدّه الأعلى وحد الهيدر، وبنزحلق
+# بالفرق ده بالظبط، وبنعيد القياس لحد ما الفرق يبقى في حدود ±٦ بكسل. ساعتها حد الكارت واقع على حد
+# الهيدر بالظبط، فمفيش سطر مقصوص من فوق.
+storealign_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme light
+  measured_sheet_clean
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme light
+  measured_sheet_clean
+  dump
+  { echo "== storealign"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storealign.txt" 2>&1
+  swipe_up_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 700 ] && s=700
+      adb shell input swipe 540 1750 540 $((1750 - s)) 700 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  swipe_down_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 700 ] && s=700
+      adb shell input swipe 540 800 540 $((800 + s)) 700 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storealign.txt" 2>&1; }
+  card_delta() {
+    python3 - /tmp/ui.xml <<'PYA'
+import re,sys,xml.etree.ElementTree as ET
+HB=252
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: print(''); raise SystemExit
+tops=[]
+for n in root.iter('node'):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 180<(y2-y1)<1000 and 900<(x2-x1)<1080 and not (n.get('text') or '').strip() and y1>=0:
+        tops.append(y1)
+if not tops: print(''); raise SystemExit
+tops.sort()
+print(tops[0]-HB)
+PYA
+  }
+  align() {
+    local i d
+    for i in 1 2 3 4 5 6; do
+      dump
+      d=$(card_delta)
+      { echo "align try$i delta=$d"; } >> "$OUT/storealign.txt" 2>&1
+      [ -z "$d" ] && return 1
+      if [ "$d" -ge -6 ] && [ "$d" -le 6 ]; then return 0; fi
+      if [ "$d" -gt 0 ]; then swipe_up_by "$d"; else swipe_down_by $((0 - d)); fi
+      sleep 2
+    done
+    return 1
+  }
+
+  navtab prayer >/dev/null 2>&1 || log "storealign: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "الأذكار" >/dev/null 2>&1 || log "storealign: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  swipe_up_by 900; sleep 2
+  if align; then
+    dump; logtree "storeA-adhkar-aligned"; clean_shot "storeA-adhkar-aligned"
+    log "storealign: aligned ok"
+  else
+    dump; logtree "storeA-adhkar-failed"; clean_shot "storeA-adhkar-failed"
+    log "storealign: align failed"
+  fi
+  # محاولة تانية بعد ٤٠٠ بكسل زيادة، لو الأولى طلعت على كارت طويل
+  swipe_up_by 400; sleep 2
+  if align; then
+    dump; logtree "storeA-adhkar-aligned2"; clean_shot "storeA-adhkar-aligned2"
+    log "storealign: aligned2 ok"
+  fi
+  log "storealign: done"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12467,6 +12559,7 @@ case "${PHASE:-all}" in
   storepage) storepage_phase ;;
   storefine) storefine_phase ;;
   storeadh2) storeadh2_phase ;;
+  storealign) storealign_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
