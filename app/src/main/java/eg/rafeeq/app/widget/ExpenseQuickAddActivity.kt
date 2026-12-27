@@ -131,8 +131,8 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                         saving = false
                                         error = ExpensesChrome.tr("السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول.")
                                     } else {
-                                    val rows = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state) + entry
-                                    if (ExpensesLog.saveExpenses(rows, kv)) {
+                                    val previous = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
+                                    if (ExpensesLog.saveIfCurrent(previous + entry, kv, previous) == ExpensesLog.SaveResult.SAVED) {
                                         ExpensesWidgetProvider.refreshAll(applicationContext)
                                         finish()
                                     } else {
