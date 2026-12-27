@@ -9480,7 +9480,16 @@ PYLAST
 # (main، ٢٧ ديسمبر ٣:٥٥) measured1/measured2: الست شاشات مقاسة ٣٦٠×٨٠٠dp (1080×2400px @480) —
 # فاتح وغامق على خط ١٫٠، وبعدين خط ١٫٥ و٢٫٠. الفريم كامل بالبارات لأن القياس هو المطلوب مش صورة متجر.
 measured_shots() { # measured_shots <tag> <lang>
-  local tag="$1" lang="$2"
+  local tag="$1" lang="$2" i
+  # set_lang بيعيد تشغيل التطبيق، وشيت الترحيب بيرجع يظهر تاني، فبيغطي التابات وكل تاب بيرجع فاشل
+  # (رن 52119112850: الفريم الوحيد اللي اتاخد كان شيت الترحيب نفسه). التنظيف لازم هنا بعد كل set_lang.
+  for i in 1 2 3 4; do
+    dump
+    if grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    elif grep -q 'إغلاق' /tmp/ui.xml 2>/dev/null; then tap "إغلاق" >/dev/null 2>&1 || true; sleep 2
+    else break; fi
+  done
+  log "$tag: بعد تنظيف الشيت — $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|' | cut -c1-120)"
   navtab home >/dev/null 2>&1 || log "$tag: تاب الرئيسية مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-home"
   navtab prayer >/dev/null 2>&1 || log "$tag: تاب صلاتك مش اتفتح"
