@@ -7347,6 +7347,13 @@ storemushaf_phase() {
     tap "فهمت" >/dev/null 2>&1 || true; sleep 1
   done
   { echo "== بعد قفل الشيت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
+  # (main، ٢٧ ديسمبر ٢:٤٦) الثيم من الشاشة نفسها: الـrelease مش debuggable فـrun-as بيفشل وprefs
+  # مابتوصلش، والتطبيق بيفضل على الغامق/الأسود مهما عملنا cmd uimode night no (رن 52032208620: النظام
+  # «Night mode: no» والسطوع ٣١). الطريق اللي بيشتغل: حسابي → صف المظهر → «فاتح».
+  navtab account >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  if tap_on_screen "فاتح"; then log "storemushaf: الثيم اتغيّر لفاتح من الشاشة"; else log "storemushaf: «فاتح» مش اتلقى"; fi
+  sleep 5; clear_overlays || true; dump
+  { echo "== بعد اختيار فاتح"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'فاتح|غامق|أسود|تلقائي|المظهر' | head -6; } >> "$OUT/storemushaf.txt" 2>&1
   navtab prayer >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   tap "المصحف" >/dev/null 2>&1 || true; sleep 10; clear_overlays || true; dump
   { echo "== بعد المصحف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
