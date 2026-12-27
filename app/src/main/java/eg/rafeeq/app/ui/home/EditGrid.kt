@@ -3,6 +3,8 @@ package eg.rafeeq.app.ui.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -11,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,10 +43,10 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
- * The home's one grid system: ALL tiles equal size, 3 columns, icon + title,
+ * The home's one grid system: equal tile heights, normally 3 columns, icon + title,
  * no description (Instinct: 2-col with desc = 7 rows; description lives on
  * the section screen). View mode and edit mode render the same tiles from
- * the same sizes in HomeModel.HomeGrid; edit mode only adds the check badge
+ * the same sizes in HomeModel.HomeGrid; edit mode adds selection
  * and dragging. Identity tints only; icon never overlaps the label.
  */
 
@@ -53,9 +54,10 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     val g = HomeModel.HomeGrid
-    val labelSize = rememberGridLabelSize(cards)
+    val columns = gridColumns()
+    val labelSize = rememberGridLabelSize(cards, columns)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
-        cards.chunked(g.COLUMNS).forEach { row ->
+        cards.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEach { c -> HomeGridTile(c, onOpen, labelSize, Modifier.weight(1f).fillMaxHeight()) }
                 // No filler spacers (P3 item 4, 22 Dec): a short last row stretches its tiles across the
@@ -76,13 +78,19 @@ fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
  * its UI thread and never came back after a relaunch (67bfa19f, bisected against 822e9e69 with the same harness).
  */
 @Composable
-private fun rememberGridLabelSize(cards: List<HomeCard>): Float {
+private fun gridColumns(): Int = HomeLayoutRules.columns(
+    androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp,
+    androidx.compose.ui.platform.LocalDensity.current.fontScale,
+)
+
+@Composable
+private fun rememberGridLabelSize(cards: List<HomeCard>, columns: Int): Float {
     val g = HomeModel.HomeGrid
     val density = androidx.compose.ui.platform.LocalDensity.current
     val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val room = remember(screenWidthDp, density, g.COLUMNS, g.spacing) {
-        val outer = with(density) { (RafeeqSpacing.lg * 2 + g.spacing * (g.COLUMNS - 1)).toPx() }
-        val tile = (with(density) { screenWidthDp.dp.toPx() } - outer) / g.COLUMNS
+    val room = remember(screenWidthDp, density, columns, g.spacing) {
+        val outer = with(density) { (RafeeqSpacing.lg * 2 + g.spacing * (columns - 1)).toPx() }
+        val tile = (with(density) { screenWidthDp.dp.toPx() } - outer) / columns
         (tile - with(density) { (RafeeqSpacing.sm * 2).toPx() }).coerceAtLeast(1f)
     }
     return eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
@@ -116,10 +124,11 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val g = HomeModel.HomeGrid
+    val urgent = c.id == "emergency"
     Box(Modifier.fillMaxWidth().heightIn(min = g.minHeight).padding(RafeeqSpacing.sm)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
+            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (urgent) p.emergency.copy(alpha = if (dark) .32f else .10f) else if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(c.icon), null, tint = if (urgent) { if (dark) Color.White else p.emergency } else if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
             }
             // Two caption lines reserved on every tile, not just allowed (main, 22 Dec, list item 4): with only
             // maxLines = 2 a one-line label made its row shorter than the row above it, so at 1.3x - where more
@@ -135,7 +144,7 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
 }
 
 /**
- * Edit-mode grid: same equal tiles, brand border, check badge.
+ * Edit-mode grid: tap the source then its destination, or drag.
  * Long press then drag; drop at the nearest card centre (OrderEditor).
  */
 @Composable
@@ -143,27 +152,45 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val haptic = LocalHapticFeedback.current
-    val centers = remember { mutableStateMapOf<String, Offset>() }
-    var dragId by remember { mutableStateOf(previewDragId) }
-    var to by rememberSaveable { mutableStateOf<Int?>(null) }
-    var pointer by remember { mutableStateOf(Offset.Zero) }
     val ids = cards.map { it.id }
+    var picked by remember(ids) { mutableStateOf<String?>(null) }
+    val centers = remember(ids) { mutableStateMapOf<String, Offset>() }
+    var dragId by remember(ids) { mutableStateOf(previewDragId) }
+    var to by remember(ids) { mutableStateOf<Int?>(null) }
+    var pointer by remember { mutableStateOf(Offset.Zero) }
     val g = HomeModel.HomeGrid
-    val labelSize = rememberGridLabelSize(cards)
+    val columns = gridColumns()
+    val labelSize = rememberGridLabelSize(cards, columns)
+    Text(
+        if (picked == null) HomeProfileChrome.tr("اختار قسم، وبعدها اضغط على مكانه الجديد. أو اضغط مطوّل واسحبه.")
+        else HomeProfileChrome.tr("اضغط على المكان الجديد، أو على نفس القسم عشان تلغي."),
+        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        color = if (dark) p.mint else p.nile,
+    )
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
-        cards.chunked(g.COLUMNS).forEachIndexed { rowIdx, row ->
+        cards.chunked(columns).forEachIndexed { rowIdx, row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEachIndexed { colIdx, c ->
-                    val idx = rowIdx * g.COLUMNS + colIdx
-                    val isTarget = dragId != null && to == idx && dragId != c.id
+                    val idx = rowIdx * columns + colIdx
+                    val isTarget = (dragId != null && to == idx && dragId != c.id) || picked == c.id
                     val shape = RoundedCornerShape(g.radius)
                     Box(
                         Modifier.weight(1f).fillMaxHeight()
                             .onGloballyPositioned { val b = it.boundsInRoot(); centers[c.id] = Offset((b.left + b.right) / 2, (b.top + b.bottom) / 2) }
                             .alpha(if (dragId == c.id) .4f else 1f)
-                            .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
-                            .border(BorderStroke(if (isTarget) 2.dp else 1.dp, p.brand), shape)
+                            .clip(shape).background(if (isTarget) {
+                                if (dark) p.brand.copy(alpha = .32f) else p.mintWash
+                            } else eg.rafeeq.app.ui.theme.rafeeqCard())
+                            .border(BorderStroke(if (isTarget) 2.dp else 1.dp,
+                                if (isTarget) { if (dark) p.mint else p.brand }
+                                else if (dark) p.nightLine else p.line), shape)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                val (selection, order) = HomeLayoutRules.tap(ids, picked, c.id)
+                                picked = selection
+                                order?.let(onReorder)
+                            }
                             .semantics(mergeDescendants = true) {
+                                selected = picked == c.id
                                 customActions = buildList {
                                     if (idx > 0) add(CustomAccessibilityAction(HomeProfileChrome.tr("قدّم القسم في الترتيب")) {
                                         OrderEditor.move(ids, c.id, -1)?.let(onReorder) != null
@@ -173,10 +200,10 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                     })
                                 }
                             }
-                            .pointerInput(ids) {
+                            .pointerInput(ids, columns) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = { off ->
-                                        dragId = c.id; to = idx
+                                        picked = null; dragId = c.id; to = idx
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         // The centre is recorded on layout; if a drag somehow starts
                                         // before that, fall back to the tile's own centre instead
@@ -193,19 +220,18 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 )
                             }
                     ) {
-                        HomeGridTileContent(c, showCheck = true, labelSize = labelSize)
+                        HomeGridTileContent(c, showCheck = false, labelSize = labelSize)
                         // Visible drag handle: long-press alone was undiscoverable.
                         Box(
-                            Modifier.align(Alignment.TopStart).padding(6.dp).size(28.dp)
+                            Modifier.align(Alignment.TopStart).padding(3.dp).size(18.dp)
                                 .clip(CircleShape).background(if (dark) p.nightLine else p.mintWash)
                                 .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(painterResource(R.drawable.rf_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
+                            Icon(painterResource(if (picked == c.id) R.drawable.rf_check else R.drawable.rf_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(14.dp))
                         }
                     }
                 }
-                repeat(g.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

@@ -27,7 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -63,7 +63,7 @@ fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(health
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, prayerNoTimesFailed: Boolean = false, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesToday: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}, onShareCard: ((eg.rafeeq.app.cards.DailyCard) -> Unit)? = null, onPrayerRetry: (() -> Unit)? = null, prayerCacheWarning: String? = null) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, prayerNoTimesFailed: Boolean = false, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesToday: String? = "", onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}, onShareCard: ((eg.rafeeq.app.cards.DailyCard) -> Unit)? = null, onPrayerRetry: (() -> Unit)? = null, prayerCacheWarning: String? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -72,6 +72,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
+    androidx.activity.compose.BackHandler(enabled = edit) { edit = false }
     val askPillHere = "ask" !in disabledTabs && !edit
     Box(Modifier.fillMaxSize()) {
     Scaffold(
@@ -154,8 +155,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (pair.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val vaultWidth = vaultRowWidth()
+                val expenseWidth = expenseRowWidth(expensesToday)
                 val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f) ||
-                    (maxWidth - RafeeqSpacing.md) / 2 < vaultWidth
+                    (maxWidth - RafeeqSpacing.md) / 2 < maxOf(vaultWidth, expenseWidth)
                 val expense: @Composable (Modifier) -> Unit = { cell ->
                     ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") },
                         onAdd = { onOpen("expenses:add") }, modifier = cell)
@@ -202,44 +204,43 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // No heading over an empty grid (21 Dec): with every section removed the title drew on its own,
             // pinned to the bottom edge of the screen.
             if (gridCards.isNotEmpty() || edit) {
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // Full width, no side lane for the FAB (Ahmed, 2026-12-18:
-                // «مش عايز زحزحة والعرض يكون كامل»): heading, edit pills and
-                // hint keep the screen's full width; the only FAB clearance
-                // is the bottom clearance at the end of the scroll, and the
-                // FAB already hides in edit mode.
-                Column {
-                    Text(HomeProfileChrome.tr("الأقسام الرئيسية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
-                        // Heading hugs the start edge (right in Arabic), never floats mid-row.
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
-                }
-                // In edit mode the FAB hides, so these pills need no lane.
-                Row( horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    // heightIn, not height (main, 24 Dec): a fixed 48 with Arabic text inside clips the label at a
-                    // large font scale, and the pill has room to grow.
-                    val pill = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50))
-                    val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
-                    if (edit) Box(pill.background(p.brand).clickable { edit = false }.padding(horizontal = RafeeqSpacing.lg), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("تم"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
+                val editable = gridCards.size > 1 || userOrder != null
+                val title = HomeProfileChrome.tr("الأقسام الرئيسية")
+                val editLabel = HomeProfileChrome.tr("رتّب")
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                        modifier = Modifier.weight(1f).semantics { heading() }
+                            .then(if (editable && !edit) Modifier.combinedClickable(
+                                onClick = { edit = true }, onLongClick = { edit = true },
+                                onClickLabel = editLabel, onLongClickLabel = editLabel,
+                            ) else Modifier))
+                    if (editable || edit) {
+                        Row(Modifier.heightIn(min = FusionTokens.minTarget)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (edit) p.brand else if (dark) p.nightLine else p.mintWash)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { edit = !edit }
+                            .padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val actionInk = if (edit) Color.White else brandText
+                            Icon(painterResource(if (edit) R.drawable.rf_check else R.drawable.rf_chevrons_up_down),
+                                null, tint = actionInk, modifier = Modifier.size(16.dp))
+                            Text(if (edit) HomeProfileChrome.tr("تم") else editLabel,
+                                fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = actionInk)
+                        }
                     }
-                    if (edit) Box(pill.alpha(if (userOrder == null) .65f else 1f).border(line, RoundedCornerShape(50))
-                        .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)
-                        .padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = nileText, maxLines = 1, softWrap = false)
-                    }
                 }
-            }
-            // The hint exists to be used once (Ahmed, 24 Dec, D4-16): `orderHintSeen` was passed in from HomeRoute
-            // and read by nothing, so the drag instruction stayed on Home for the life of the install and kept
-            // telling people to do something they had already done. It now retires after the first reorder, which
-            // is the moment HomeHintStore already records.
-            if (!edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-
-            if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
+                if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub)
+                if (edit) {
+                    if (userOrder != null) Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"),
+                        fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = brandText,
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSaveOrder(null); edit = false }
+                            .wrapContentHeight().padding(horizontal = 8.dp))
+                    EditGrid(gridCards, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() })
+                } else HomeCardGrid(gridCards, onOpen = onOpen)
             }
 
             dailyCard?.let { card -> if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(card, onClick = { onOpen("cards") }, onShare = onShareCard?.let { share -> { share(card) } }) }
@@ -290,7 +291,7 @@ private fun androidx.compose.foundation.layout.BoxScope.UnreadBadge(count: Int, 
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (count > 9) "\u200E9+" else count.toString(),
+            HomeLayoutRules.badge(count),
             fontSize = RafeeqType.caption, maxLines = 1,
             fontWeight = FontWeight.Bold, color = Color.White,
         )
@@ -336,24 +337,22 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            val figure = total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 }
+            val figure = total?.takeIf { it.isNotBlank() }
             // The caption is the number's title; with no figure there is nothing to title, and the empty line
             // already says «لسه مفيش مصروفات» (independent review, 25 Dec, item 11 - main's call: drop the caption in
             // the empty state only). 86dp -> 64dp, and the + keeps its 48dp target. The card's own accessibility
             // name is unchanged: the contentDescription on this card's Row still names المصروفات.
             if (figure != null) {
-                Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
+                Text(HomeProfileChrome.tr("مصروفات النهارده"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
             }
-            // The + sits on the figure's own line (P3 item 3, 22 Dec), not centred across both lines:
-            // the figure takes the remaining width and ellipsises, the + never leaves the card.
+            // Wrap instead of clipping a price. Keep the add target outside the label.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
+                    expenseLine(total),
                     fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
                     lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
                     fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                    modifier = Modifier.weight(1f), maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 4.dp),
                 )
                 // 44dp visual (radius 14, matching the 40dp icon tiles' family)
                 // inside a 48dp touch target with its own accessibility label,
@@ -400,6 +399,23 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: B
             }
             if (!compact) ForwardChevron(tint = p.mutedText)
     }
+}
+
+private fun expenseLine(total: String?): String = when {
+    total == null -> eg.rafeeq.app.i18n.ExpensesChrome.tr("تعذر قراءة المصروفات")
+    total.isBlank() -> HomeProfileChrome.tr("لسه مفيش مصروفات")
+    else -> total
+}
+
+@Composable
+private fun expenseRowWidth(total: String?): androidx.compose.ui.unit.Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val hasTotal = !total.isNullOrBlank()
+    val width = measurer.measure(expenseLine(total), style = base.copy(
+        fontSize = if (hasTotal) RafeeqType.title else RafeeqType.body,
+        fontWeight = if (hasTotal) FontWeight.Bold else FontWeight.Medium), softWrap = false).size.width
+    return with(androidx.compose.ui.platform.LocalDensity.current) { width.toDp() } + RafeeqSpacing.lg * 2 + 54.dp
 }
 
 @Composable

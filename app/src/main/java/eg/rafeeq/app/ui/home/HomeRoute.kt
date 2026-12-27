@@ -252,8 +252,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     }
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.
-    val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
-    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
+    val todayAmount = HomeLayoutRules.todayAmount(ExpensesLog.expensesWidgetData(KvExpenses(services.store), now))
+    val expenses = todayAmount?.let { amount ->
+        if (amount == 0.0) "" else eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م",
+            mapOf("amount" to ExpensesLog.fmtMoney(amount)))
+    }
     val account = services.auth.user?.uid
     val entitlement = services.entitlements
     var showPro by remember(account, entitlement) { mutableStateOf(entitlement.resolved && entitlement.pro) }

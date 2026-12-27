@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -295,10 +296,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 rememberVectorPainter(vector),
                                 null,
                                 tint = tint,
-                                modifier = Modifier.size(20.dp).graphicsLayer { scaleX = iconScale.value; scaleY = iconScale.value },
+                                modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale.value; scaleY = iconScale.value },
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(2.dp))
                         // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels are pinned — but
                         // pinned flat they ignored a person who enlarged their text at all, and a flat cap at 1.3x
                         // still cut «خلّص ورقك» at a 1.3x font scale (the bottom1 round photographed «خلص ور...»).
@@ -333,6 +334,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // and a second line is allowed instead of squeezing the label.
                             Text(
                                 labelText,
+                                modifier = Modifier.clearAndSetSemantics {},
                                 color = tint,
                                 // The bar's own size, not the person's scale taken raw (Ahmed, 24 Dec): at 200%
                                 // all five labels split mid-word and the second half was clipped. One number decides
