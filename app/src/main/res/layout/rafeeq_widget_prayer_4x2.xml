@@ -460,8 +460,8 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp"
-            android:visibility="gone" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
+            android:textSize="12sp"
+            android:visibility="gone" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
     </LinearLayout>
 
