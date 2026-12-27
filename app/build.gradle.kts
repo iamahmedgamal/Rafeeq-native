@@ -38,7 +38,12 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // flavour stays one ahead at 540. The round: the Ramadan line off the countdown at a phone's 350x190, the
 // expenses figure's cents following the amount instead of the card's width, and the six commits of the
 // independent 27 Dec review. Site 538, Play flavour 539.
-val playVersionCode = 540
+// 540 (27 Dec 2026): 539 was handed over at 19:45 and is installed, so this round takes 540 on the site and 541
+// on Play. The round: the mosque out of the stretched background into its own 42dp drawing (it crossed the date
+// line at every card height), the countdown's cap following its row, and the picker preview regenerated from a
+// real 4x2 frame - the shipped 574x498 raster was a 4x2 drawn at 191x166 and fitXY squashed it into the cell.
+// Site 539, Play flavour 540.
+val playVersionCode = 541
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -198,7 +203,7 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 539
+      versionCode = rafeeqVersionCodeOverride ?: 540
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
