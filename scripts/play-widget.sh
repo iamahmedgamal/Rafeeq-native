@@ -92,7 +92,11 @@ PYA
 }
 
 place_and_shoot playwidget-dark
-adb shell cmd uimode night no >/dev/null 2>&1; sleep 6
+# الودجت بياخد ثيمه من التطبيق (WidgetPalette) وبيتعاد رسمه لما التطبيق ييجي للمقدمة، فتبديل وضع
+# النظام لوحده ما بيلمسش الكارت (شوفنا ده في الرن 52170409677: الشوت اللايت طلع غامق).
+adb shell cmd uimode night no >/dev/null 2>&1; sleep 2
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
 shot playwidget-light
 log "done"
 exit 0
