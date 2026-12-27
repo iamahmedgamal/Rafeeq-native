@@ -432,6 +432,7 @@ jobs:
             storegaps) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storepage) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storefine) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storeadh2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured1) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
