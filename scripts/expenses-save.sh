@@ -79,6 +79,11 @@ if ! tapkind desc 'المصروفات'; then
   tapkind desc 'المصروفات' >/dev/null 2>&1 || tapkind text 'مصروفات' >/dev/null 2>&1 || log "FAIL: مش لاقي كارت المصروفات"
 fi
 sleep 5
+# الشاشة بتفتح ومعاها كوتش-مارك «سجّل مصروفك» فيه «فهمت» بيغطي الفورم: الرن 52184661003 وقف عليه، والإطار
+# expenses-01-empty بيوريه فوق الشاشة. بنقفله قبل أي بحث.
+dump
+tapkind text 'فهمت' >/dev/null 2>&1 || true
+sleep 2
 dump_until 'صرفت الشهر ده' 4 || log "مش لاقي شاشة المصروفات"
 shot expenses-01-empty
 # الفورم تحت الطية: بنمرّر لحد ما خانة المبلغ تبان.
