@@ -9826,6 +9826,65 @@ measured13_phase() {
   log "measured13: done"
 }
 
+# (main، ٥:٤٣) adhan_deep: هل فيه محتوى تحت الطيّة في شيت تنبيهات الصلاة (أصوات/«اسمع»/مقرئ)؟
+# بنسحب جوّه الشيت تلات مرات، وبنطبع الشجرة بعد كل سحبة، وبنعدّ العُقد اللي فيها الكلمات دي.
+adhan_deep_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== adhan_deep"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; } > "$OUT/adhan_deep.txt" 2>&1
+  measured_theme dark; measured_sheet_clean
+  navtab account >/dev/null 2>&1 || log "adhan_deep: تاب حسابي مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  tap_control "تنبيهات الصلاة" >/dev/null 2>&1 || tap_control "Prayer alerts" >/dev/null 2>&1 || log "adhan_deep: الصف مش اتلقى"
+  sleep 3; dump
+  local step
+  for step in 0 1 2 3; do
+    { echo "== سحبة $step";
+      echo "اسمع: $(grep -o 'اسمع' /tmp/ui.xml 2>/dev/null | wc -l)";
+      echo "صوت الأذان: $(grep -o 'صوت الأذان' /tmp/ui.xml 2>/dev/null | wc -l)";
+      echo "مقرئ/قارئ: $(grep -oE 'مقرئ|قارئ|مؤذن' /tmp/ui.xml 2>/dev/null | wc -l)";
+      echo "جرّب: $(grep -o 'جرّب' /tmp/ui.xml 2>/dev/null | wc -l)";
+      grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo;
+    } >> "$OUT/adhan_deep.txt" 2>&1
+    clean_shot "m-adhan-scroll$step"
+    adb shell input swipe 540 2000 540 1200 500 >/dev/null 2>&1; sleep 2
+    dump
+  done
+  log "adhan_deep: done"
+}
+
+# (main، ٦:٥٠) crashprobe: ٥٣٧ بيموت بعد set_lang في رنّين متتاليين. بنجيب الـstack بدل التخمين:
+# logcat -b crash، وقائمة العمليات، ومسار الحزمة، وفريم واحد.
+crashprobe_phase() {
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== crashprobe"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "pm path: $(adb shell pm path "$PKG" 2>/dev/null | tr -d '\r')";
+  } > "$OUT/crashprobe.txt" 2>&1
+  adb shell logcat -b crash -c >/dev/null 2>&1 || true
+  adb shell logcat -c >/dev/null 2>&1 || true
+  echo "-- قبل set_lang: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  set_lang dark ar
+  sleep 5
+  echo "-- بعد set_lang: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  echo "-- pidof raw: $(adb shell pidof "$PKG" 2>&1 | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  { echo "== logcat crash"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -80; } >> "$OUT/crashprobe.txt" 2>&1
+  { echo "== logcat main (آخر 60 سطر فيها rafeeq أو FATAL)"; adb shell logcat -d 2>/dev/null | tr -d '\r' | grep -iE 'rafeeq|FATAL|AndroidRuntime|ANR' | tail -60; } >> "$OUT/crashprobe.txt" 2>&1
+  { echo "== dropbox"; adb shell dumpsys dropbox --print 2>/dev/null | tr -d '\r' | grep -iA 25 'rafeeq' | tail -80; } >> "$OUT/crashprobe.txt" 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+  echo "-- بعد إعادة التشغيل: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  raw_shot "probe-after-relaunch"
+  log "crashprobe: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11694,6 +11753,8 @@ case "${PHASE:-all}" in
   measured4) measured4_phase ;;
   adhan_only) adhan_only_phase ;;
   measured13) measured13_phase ;;
+  adhan_deep) adhan_deep_phase ;;
+  crashprobe) crashprobe_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
