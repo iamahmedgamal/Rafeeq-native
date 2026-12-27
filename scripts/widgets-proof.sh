@@ -9236,9 +9236,11 @@ storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
   install_release_apk
-  set_lang dark ar
-  adb shell cmd uimode night yes >/dev/null 2>&1 || true
-  restart_home; sleep 8; clear_overlays || true; dump
+  # (main، ٦:٥٢) بدل set_lang: set_lang بيكتب prefs بـrun-as (مش شغال على build موقّع) وبعدها بيعيد
+  # التشغيل، وعلى ٥٣٧ العملية كانت بتختفي بعد خطوة إعادة التشغيل (logcat -b crash فاضي = مش كريش تطبيق).
+  measured_theme dark
+  measured_sheet_clean
+  dump
   local k
   for k in 1 2 3; do
     dump
