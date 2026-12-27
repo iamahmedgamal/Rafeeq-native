@@ -9221,6 +9221,262 @@ tracker535_phase() {
   log "tracker535: done"
 }
 
+# (main، ٢٧ ديسمبر ٢:٥٧) storeFinal: السبعة على البناء النهائي + عيوب ٣٢٠/٣٩٠ على نفس الهيد.
+# (أ) صور المتجر لازم تبدأ عند حد كارت، مش في نص كارت: بنقرأ حدود الكروت من الشجرة وبنحرّك
+#     أقرب حدّ كارت لحدّ أعلى الفريم بالظبط (116px = شريط الحالة المقصوص). مفيش تخمين تمرير.
+# (ب) لكل شاشة بتتمرّر (٠٣ و٠٥ و٠٧) تلات فريمات: من غير تمرير، وعند حد الكارت، وواحد فوقه 100px،
+#     عشان نختار الأنضف من البكسلات مش من الرقم.
+# (ج) عيوب الهيد الجديد: كارت المتابعة عند ٣٢٠ و٣٩٠، وكارت جواز السفر عند ٣٢٠.
+storeFinal_phase() {
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== storeFinal"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "insets-2167:"; adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E 'InsetsSource id=.*type=(statusBars|navigationBars)' | head -2;
+  } > "$OUT/storeFinal.txt" 2>&1
+
+  # سحب لبرّه بمسافة معيّنة: موجب = المحتوى يطلع (اللي تحت يبان)، سالب = المحتوى ينزل.
+  swipe_up_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 1750 540 $((1750 - s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  swipe_down_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 800 540 $((800 + s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  # align_card_top: أقرب حدّ كارت (صندوق بعرض الشاشة) يتحط عند 116 بالظبط.
+  align_card_top() {
+    local top=116 i=0 d
+    for i in 1 2 3; do
+      dump
+      d=$(python3 - /tmp/ui.xml "$top" <<'PYCARD'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); top = int(sys.argv[2])
+W = 1080
+def boxes(clickable_only):
+    out = []
+    for n in root.iter('node'):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if not m: continue
+        x1, y1, x2, y2 = map(int, m.groups())
+        if x2 - x1 < W - 140: continue
+        h = y2 - y1
+        if h < 220 or h > 2400: continue
+        if clickable_only and n.get('clickable') != 'true' and n.get('scrollable') != 'true': continue
+        out.append(y1)
+    return sorted(set(out))
+c = boxes(True) or boxes(False)
+if not c:
+    print(''); raise SystemExit
+best = min(c, key=lambda y: abs(y - top))
+print(best - top)
+PYCARD
+)
+      [ -n "${d:-}" ] || { log "storeFinal: مفيش حدّ كارت في الشجرة"; return 1; }
+      log "storeFinal: حدّ الكارت على بُعد $d من أعلى الفريم"
+      if [ "$d" -gt 40 ]; then swipe_up_by "$d"
+      elif [ "$d" -lt -40 ]; then swipe_down_by $((0 - d))
+      else return 0; fi
+    done
+    return 0
+  }
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeFinal.txt" 2>&1; }
+
+  # ---------- ٠١ ورقك ----------
+  navtab paper >/dev/null 2>&1 || log "storeFinal: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-01-papers"
+
+  # ---------- ٠٢ المواصلات ----------
+  navtab transit >/dev/null 2>&1 || log "storeFinal: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-02-transit"
+
+  # ---------- ٠٣ مسار المترو ----------
+  if chip_tap 'المترو|Metro'; then
+    sleep 3; adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    chip_tap 'مسار الخطوط|Route' >/dev/null 2>&1 || log "storeFinal: شيب مسار الخطوط مش اتلقى"
+    sleep 4; dump; logtree "٠٣ مسار الخطوط"
+    clean_shot "store-03a-metro-route-top"
+    if align_card_top; then
+      sleep 2; dump; logtree "٠٣ بعد محاذاة الكارت"
+      clean_shot "store-03b-metro-route"
+      swipe_up_by 100; sleep 2; dump; clean_shot "store-03c-metro-route-up"
+    else
+      log "storeFinal: ٠٣ مفيش محاذاة — الفريم واحد بس"
+    fi
+  else
+    clean_shot "store-03-metro-route-NOT-FOUND"
+  fi
+
+  # ---------- ٠٤ أذكار ----------
+  navtab prayer >/dev/null 2>&1 || log "storeFinal: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "storeFinal: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-04-adhkar"
+
+  # ---------- ٠٥ المصروفات ----------
+  add_one() {
+    local amt="$1" cat="$2" tag="$3" s=0 hit=0
+    navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    tapscroll "مصروفات" >/dev/null 2>&1 || log "storeFinal: كارت المصروفات مش اتلقى ($tag)"
+    sleep 5; clear_overlays || true; dump
+    tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "storeFinal: خانة المبلغ مش اتلقت ($tag)"
+    sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+    chip_tap "$cat" >/dev/null 2>&1 || log "storeFinal: تصنيف $cat مش اتلقى ($tag)"
+    sleep 2
+    adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+    while [ "$hit" = 0 ] && [ $s -lt 4 ]; do
+      if tap_last "سجّل المصروف"; then hit=1; break; fi
+      adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+      s=$((s+1))
+    done
+    sleep 5; clear_overlays || true; dump
+    { echo "== ٠٥ بعد الحفظ ($tag) hit=$hit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeFinal.txt" 2>&1
+    return 0
+  }
+  tap_last() {
+    local want="$1" xy
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYLAST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != want: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if best is None or cy > best[1]: best = ((x1 + x2) // 2, cy)
+if best: print(*best)
+PYLAST
+)
+    [ -n "${xy:-}" ] || return 1
+    set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
+  }
+  add_one 125 "تسوق" "أول"
+  add_one 40 "مواصلات" "تاني"
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  tapscroll "مصروفات" >/dev/null 2>&1 || log "storeFinal: الشاشة مش اتفتحت للقطة"
+  sleep 5; clear_overlays || true; dump
+  if grep -q 'لسه مفيش مصروفات' /tmp/ui.xml 2>/dev/null; then
+    clean_shot "store-05-expenses-NOT-FOUND-EMPTY"
+    log "storeFinal: المصروفات لسه فاضية — الفريم اترفض"
+  else
+    logtree "٠٥ من غير تمرير"
+    clean_shot "store-05a-expenses-top"
+    if align_card_top; then
+      sleep 2; dump; logtree "٠٥ عند حد الكارت"
+      clean_shot "store-05b-expenses"
+      swipe_up_by 100; sleep 2; dump; clean_shot "store-05c-expenses-up"
+    fi
+  fi
+
+  # ---------- ٠٦ الرقم القومي ----------
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  local q=0 f6=0
+  while [ $q -lt 6 ]; do
+    dump
+    if tapscroll "بطاقة الرقم القومي"; then f6=1; break; fi
+    if tapscroll "الرقم القومي"; then f6=1; break; fi
+    adb shell input swipe 540 1700 540 900 400 >/dev/null 2>&1; sleep 2
+    q=$((q+1))
+  done
+  if [ "$f6" = 1 ]; then
+    sleep 4; clear_overlays || true; dump; clean_shot "store-06-national-id"
+  else
+    clean_shot "store-06-national-id-NOT-FOUND"
+  fi
+
+  # ---------- ٠٧ خريطة المترو ----------
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if chip_tap 'المترو|Metro'; then
+    local m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      m=$((m+1)); [ "$m" -lt 3 ] || break
+      adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    done
+    sleep 4; dump; logtree "٠٧ من غير تمرير"
+    clean_shot "store-07a-metro-map-top"
+    if align_card_top; then
+      sleep 2; dump; logtree "٠٧ عند حد الكارت"
+      clean_shot "store-07b-metro-map"
+      swipe_up_by 100; sleep 2; dump; clean_shot "store-07c-metro-map-up"
+    fi
+  else
+    clean_shot "store-07-metro-map-NOT-FOUND"
+  fi
+
+  # ---------- عيوب الهيد الجديد عند ٣٢٠ ----------
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || log "storeFinal: تاب صلاتك مش اتفتح (٣٢٠)"
+  sleep 5; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 16 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 360 1100 360 800 250 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "storeFinal: كارت المتابعة ٣٢٠ found=$found بعد $s سحب"
+  dump
+  { echo "== ٣٢٠ متابعة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeFinal.txt" 2>&1
+  raw_shot "final-tracker-320"
+
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  q=0; f6=0
+  while [ $q -lt 6 ]; do
+    dump
+    if tapscroll "جواز السفر"; then f6=1; break; fi
+    adb shell input swipe 360 1200 360 700 400 >/dev/null 2>&1; sleep 2
+    q=$((q+1))
+  done
+  sleep 2; dump
+  { echo "== ٣٢٠ جواز السفر f=$f6"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeFinal.txt" 2>&1
+  raw_shot "final-passport-320"
+
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 5; clear_overlays || true; dump
+  s=0; found=0
+  while [ $s -lt 16 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 540 1600 540 1200 250 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "storeFinal: كارت المتابعة ٣٩٠ found=$found بعد $s سحب"
+  dump
+  { echo "== ٣٩٠ متابعة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeFinal.txt" 2>&1
+  raw_shot "final-tracker-390"
+  log "storeFinal: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11082,6 +11338,7 @@ case "${PHASE:-all}" in
   store7z) store7z_phase ;;
   final535) final535_phase ;;
   tracker535) tracker535_phase ;;
+  storeFinal) storeFinal_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
