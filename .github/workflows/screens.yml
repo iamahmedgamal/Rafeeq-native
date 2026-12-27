@@ -426,6 +426,7 @@ jobs:
             storeFinal) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             # (main، ٢٧ ديسمبر ١١:٠٥) مجموعة المتجر على ٥٤١ — أسماء فريماتها متغيّرة، فقايمتها فاضية.
             storeset541) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            expensesave) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured1) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
