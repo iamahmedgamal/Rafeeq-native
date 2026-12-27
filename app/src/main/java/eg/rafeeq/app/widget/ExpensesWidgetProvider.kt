@@ -94,7 +94,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             if (bounds.heightDp >= 110) {
                 val card = ExpensesCard.build(context, bounds,
                     data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
-                    data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"),
+                    ExpensesLog.fmtMoneyShortText(data["expMain"]) ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"),
                     data["expBudget"].orEmpty())
                 card.setOnClickPendingIntent(R.id.widget_exp_add, PendingIntent.getActivity(context, REQUEST_ADD,
                     Intent(context, ExpenseQuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -135,7 +135,9 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             // The amount is the card's headline in every state, empty account included: the design
             // reads «0 ج.م» with the budget under it, and «لسه مفيش مصروفات» belongs on the day line.
             val dailyAmount = data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() }
-            val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
+            // «0» not «0.00» on the card (Claude, 27 Dec 2026): a zero with cents reads as a calculator. The
+            // decimals stay for an amount that actually has piastres, and the data map keeps the legacy format.
+            val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoneyShort(it))) }
                 ?: data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
             views.setTextViewText(R.id.widget_exp_main, main)
             views.setViewVisibility(R.id.widget_exp_title, if (shallow) View.GONE else View.VISIBLE)

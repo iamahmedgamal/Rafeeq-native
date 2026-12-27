@@ -428,6 +428,14 @@ object ExpensesLog {
      * read as a calculator, not a card. 0 is «0», 1234.5 is «1,234.50», 1234 is «1,234». The decimals appear
      * exactly when the amount has piastres, so nothing is rounded away.
      */
+    /**
+     * The same rule applied to an already formatted line: «0.00 ج.م» -> «0 ج.م». The widget draws this at the
+     * display edge, so `expensesWidgetData` keeps returning exactly what the legacy port returns and the parity
+     * tests stay the contract (main, 27 Dec 2026).
+     */
+    fun fmtMoneyShortText(text: String?): String? =
+        text?.replace(Regex("(\\d[\\d,]*)\\.00(\\s*ج\\.م)"), "$1$2")
+
     fun fmtMoneyShort(value: Double?): String {
         val v = value ?: 0.0
         return if (v == kotlin.math.floor(v)) String.format(Locale.US, "%,.0f", v)
@@ -467,10 +475,10 @@ object ExpensesLog {
         val s = summarize(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(stored), period, todayKey)
         return linkedMapOf(
             "expTitle" to ExpensesChrome.tr("💸 مصروفاتك"),
-            "expMain" to ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoneyShort(s.spent))),
+            "expMain" to ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoney(s.spent))),
             "expSub" to if (s.count > 0) ExpensesChrome.tr("من {start} · {count} عملية", mapOf("start" to fmtDay(period.start), "count" to s.count))
             else ExpensesChrome.tr("من {start} · لسه مفيش مصروفات", mapOf("start" to fmtDay(period.start))),
-            "expToday" to ExpensesChrome.tr("النهارده {amount} ج.م", mapOf("amount" to fmtMoneyShort(s.today))),
+            "expToday" to ExpensesChrome.tr("النهارده {amount} ج.م", mapOf("amount" to fmtMoney(s.today))),
             "expPeriodEnd" to period.end,
             "expPeriodStart" to period.start,
             "expSpentNum" to jsNum(s.spent),
