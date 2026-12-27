@@ -174,6 +174,10 @@ android {
       // Site 523, Play flavour 524 (playVersionCode 524).
       // 525 (27 Dec): the last design build before the frame matrix - every shape on the drawn card.
       // Site 525, Play flavour 526 (playVersionCode 526).
+      // 527/529 (27 Dec): the pixel-review fixes. 527 (875cabef) was built and handed over, so the
+      // corrected build took the next free pair: site 529, Play flavour 530 (playVersionCode 530).
+      // 531 (27 Dec): the font-1.3 frames found the 110dp card losing its time and the capsule
+      // growing past its cap. Site 531, Play flavour 532 (playVersionCode 532).
       versionCode = rafeeqVersionCodeOverride ?: 531
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
