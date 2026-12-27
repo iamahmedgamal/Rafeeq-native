@@ -102,9 +102,7 @@ class DeadAccountTest {
         val scope = main.substringAfter("private val deadAccountScope", "")
         assertTrue("the wipe has a scope of its own", scope.isNotEmpty())
         assertTrue("and it is the IO dispatcher, not whatever thread the token refresh used",
-            scope.substringBefore("
-
-").contains("Dispatchers.IO"))
+            scope.take(400).contains("Dispatchers.IO"))
         val wiring = main.substringAfter("onDeadAccount = {").substringBefore("Unit")
         assertTrue("the wipe is launched, not called inline", wiring.contains("deadAccountScope.launch"))
         assertTrue("the handle call sits inside that launch",
