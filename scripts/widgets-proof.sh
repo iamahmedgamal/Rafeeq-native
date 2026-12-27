@@ -9537,10 +9537,21 @@ measured_sheet_clean() {
 }
 
 measured_add_expense() { # عشان المصروفات تبان ببيانات مش فاضية
-  local amt="$1" cat="$2" s=0 hit=0
+  local amt="$1" cat="$2" s=0 hit=0 tries=0
   navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
-  tapscroll "مصروفات" >/dev/null 2>&1 || { log "measured: كارت المصروفات مش اتلقى"; return 1; }
-  sleep 4; dump
+  # (main، ٥:٣٨) hit=0 في الرنّات اللي فاتت كان لأن كارت المصروفات ما فتحش أصلًا؛ بنتأكد من الشاشة
+  # (خانة «صرفت كام») وبندوس على أقرب أب clickable للكارت، وبنجرّب تاني بدل ما نكمّل على شاشة غلط.
+  while [ $tries -lt 3 ]; do
+    dump
+    grep -q 'صرفت كام' /tmp/ui.xml 2>/dev/null && break
+    tapscroll "مصروفات" >/dev/null 2>&1 || tap_control "مصروفات" >/dev/null 2>&1 || true
+    sleep 4; tries=$((tries+1))
+  done
+  dump
+  if ! grep -q 'صرفت كام' /tmp/ui.xml 2>/dev/null; then
+    log "measured: شاشة المصروفات ما اتفتحتش — مفيش إضافة مصروف (الهارنس)"
+    return 1
+  fi
   tap "صرفت كام" >/dev/null 2>&1 || tap "صرفت كام؟" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || tap "150" >/dev/null 2>&1 || log "measured: خانة المبلغ مش اتلقت"
   sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
   chip_tap "$cat" >/dev/null 2>&1 || log "measured: تصنيف $cat مش اتلقى"
@@ -9789,6 +9800,30 @@ adhan_only_phase() {
     fi
   done
   log "adhan_only: done"
+}
+
+# (main، ٥:٣٨) measured13: البند منصوص عليه «١٫٣ و١٫٥ و٢×» — ١٫٣ كان ناقص.
+measured13_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  { echo "== measured13"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/measured13.txt" 2>&1
+  measured_theme dark; measured_sheet_clean
+  measured_add_expense 125 "تسوق"
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  measured_theme dark
+  echo "font=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')" >> "$OUT/measured13.txt"
+  measured_shots "m13-dark-1.3"
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  measured_theme light
+  measured_shots "m13-light-1.3"
+  log "measured13: done"
 }
 
 pinsys_phase() {
@@ -11658,6 +11693,7 @@ case "${PHASE:-all}" in
   measured3) measured3_phase ;;
   measured4) measured4_phase ;;
   adhan_only) adhan_only_phase ;;
+  measured13) measured13_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
