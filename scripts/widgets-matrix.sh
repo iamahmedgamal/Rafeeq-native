@@ -60,6 +60,9 @@ shoot() { # shoot <provider> <theme> <widthDp> <heightDp> <fontScale>
     [ -n "$line" ] && break
   done
   adb logcat -d -s RafeeqWidgetQA:I '*:S' 2>/dev/null | tr -d '\r' > "$OUT/$name.log" || true
+  # Every shot keeps the whole logcat, not only the ones that fail (main, 27 Dec 2026): a run of screenshots with
+  # no full log is blind, and the tag filter above would hide a crash in the QA path entirely.
+  adb logcat -d 2>/dev/null | tr -d '\r' | tail -600 > "$OUT/$name.logcat" || true
   if [ -z "$line" ]; then
     # A filtered logcat is what the shot needs; an unfiltered one is what a FAILURE needs. 27 Dec 2026: every wmat
     # shot failed with "the gallery did not render" and the log kept only the RafeeqWidgetQA tag, so a crash in the
