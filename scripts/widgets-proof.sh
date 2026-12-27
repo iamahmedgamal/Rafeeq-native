@@ -9972,6 +9972,95 @@ PYA
   log "storealign: done"
 }
 
+# storealign2 (main، ٢٨ ديسمبر ١:٥٧): المحاولة الأولى وصلت لفرق ٢٧ بكسل وما قدرتش تقلّه — سحب ٢٧px
+# في ٧٠٠ms بيتبلع كـfling. هنا السحب التصحيحي بطيء (٣٠٠٠ms) وبيتحرك ١:١ مع الصباع، والهدف بقى
+# إن حد الكارت الأعلى يقع على حد الهيدر أو أعلى منه بشوية (‎-10..0‎) عشان مفيش ذيل كارت قبله يبان.
+storealign2_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme light
+  measured_sheet_clean
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme light
+  measured_sheet_clean
+  dump
+  { echo "== storealign2"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storealign2.txt" 2>&1
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storealign2.txt" 2>&1; }
+  big() { # big <px> — تمرير سريع للتوصيل
+    local d=$1
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 700 ] && s=700
+      adb shell input swipe 540 1750 540 $((1750 - s)) 400 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  slow() { # slow <px> — سحب بطيء ١:١ (موجب = لفوق)
+    local d=$1
+    if [ "$d" -gt 0 ]; then
+      adb shell input swipe 540 1400 540 $((1400 - d)) 3000 >/dev/null 2>&1
+    else
+      adb shell input swipe 540 1000 540 $((1000 - d)) 3000 >/dev/null 2>&1
+    fi
+    sleep 2
+  }
+  card_delta() {
+    python3 - /tmp/ui.xml <<'PYB'
+import re,sys,xml.etree.ElementTree as ET
+HB=252
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: print(''); raise SystemExit
+tops=[]
+for n in root.iter('node'):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 180<(y2-y1)<1000 and 900<(x2-x1)<1080 and not (n.get('text') or '').strip() and y1>=0:
+        tops.append(y1)
+if not tops: print(''); raise SystemExit
+tops.sort(); print(tops[0]-HB)
+PYB
+  }
+  align2() {
+    local i d prev=""
+    for i in 1 2 3 4 5 6 7 8; do
+      dump
+      d=$(card_delta)
+      { echo "align2 try$i delta=$d prev=$prev"; } >> "$OUT/storealign2.txt" 2>&1
+      [ -z "$d" ] && return 1
+      if [ "$d" -le 0 ] && [ "$d" -ge -10 ]; then return 0; fi
+      local step=$d
+      [ "$d" = "$prev" ] && step=$((d * 2))
+      [ "$step" -gt 320 ] && step=320
+      [ "$step" -lt -320 ] && step=-320
+      slow "$step"
+      prev=$d
+    done
+    return 1
+  }
+
+  navtab prayer >/dev/null 2>&1 || log "storealign2: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "الأذكار" >/dev/null 2>&1 || log "storealign2: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  adb shell input swipe 540 500 540 2000 300 >/dev/null 2>&1; sleep 2
+  big 1100; sleep 2
+  if align2; then
+    dump; logtree "storeB-adhkar-aligned"; clean_shot "storeB-adhkar-aligned"
+    log "storealign2: aligned ok"
+  else
+    dump; logtree "storeB-adhkar-failed"; clean_shot "storeB-adhkar-failed"
+    log "storealign2: align failed"
+  fi
+  log "storealign2: done"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12560,6 +12649,7 @@ case "${PHASE:-all}" in
   storefine) storefine_phase ;;
   storeadh2) storeadh2_phase ;;
   storealign) storealign_phase ;;
+  storealign2) storealign2_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
