@@ -47,7 +47,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The round: the first-run crash - a BoxWithConstraints inside the home expenses card sat under a Row measured
 // with IntrinsicSize.Min, so the intrinsic pass threw at 393dp where the two cards go side by side. The card
 // takes its width from the parent now. Site 540, Play flavour 541.
-val playVersionCode = 542
+// 542 (27 Dec 2026): 541 was never published - the mosque drew in #06191C on a card of the same darkness and
+// disappeared on the dark widget, so 541 is held and this round takes 542 on the site and 543 on Play. The
+// round: the mosque reads on dark, amoled and night (#2E6B66 / #12332F), and nothing else changed.
+val playVersionCode = 543
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -207,7 +210,7 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 541
+      versionCode = rafeeqVersionCodeOverride ?: 542
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
