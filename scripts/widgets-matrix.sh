@@ -35,7 +35,7 @@ adb shell appwidget grantbind --package "$PKG" >/dev/null 2>&1 \
   || log "grantbind: neither form ran (already granted, or the emulator refused)"
 
 write_prefs() { # write_prefs <light|dark|amoled>
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">ar</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">ar</string></map>" > /tmp/rafeeq_local.xml
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1

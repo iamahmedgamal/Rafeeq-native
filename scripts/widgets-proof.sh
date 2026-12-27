@@ -654,7 +654,7 @@ fi
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
   adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
 done
-printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
@@ -941,7 +941,7 @@ open_reader() {
 }
 db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
 
-printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
@@ -1420,7 +1420,7 @@ mushaf_phase() {
 # المرحلة دي بتشتغل لوحدها كمان، مش بعد النهاري: لازم التطبيق يفتح الأول، وإلا الشجرة تبقى شاشة
 # اللانشر (رن 50252479898: «Search | Gallery | Home | Phone» والـ٣ لقطات وقعوا).
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string></map>' > /tmp/rafeeq_local.xml
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">dark</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -1491,7 +1491,7 @@ into_reader() { # يدخل القارئ من أي حالة: يشيل إشعار 
 }
 mushaf_night() { # mushaf_night <page> <name>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   # مفتاح الوضع مكتوب صريح ومقروء تاني من ملف الجهاز — عشان اللقطة تتقال عليها «غامق» بالدليل
@@ -1527,7 +1527,7 @@ night_phase() {
 # dark من جديد ونصوّر الخمسة — فالشاهد بيثبت إن نفس الشاشة بتتقلب بالإعداد ده بعينه.
 set_theme() { # set_theme <light|dark|amoled|system>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -1550,7 +1550,7 @@ if goto "الخزنة"; then probe 72-night-vault 'الرقم السري|إضا�
 # الممر بيتقرأ من التفضيلات في بناء debug بس؛ في release دايمًا 64dp.
 set_corridor() { # set_corridor <dp>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rfq_prayers_corridor\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rfq_prayers_corridor\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -1651,7 +1651,7 @@ fabcheck 85-night-subscription
 # ومفتاح debug «rfq_corridor» بيسمح بتصوير «قبل» (0) و«بعد» (64) على نفس الهاش.
 set_corridor_all() { # set_corridor_all <dp>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><int name=\"rfq_corridor\" value=\"$1\" /></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><int name=\"rfq_corridor\" value=\"$1\" /></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -1693,7 +1693,7 @@ fab_pair after
 # نفس المسار ونفس السكرول في التلاتة، والفرق بس المفتاحين theme وrfq_lang.
 sub_shot() { # sub_shot <name> <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$2</string><string name=\"rfq_lang\">$3</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$2</string><string name=\"rfq_lang\">$3</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -1716,7 +1716,7 @@ sub_shot 90-sub-en dark en
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
 set_lang() { # set_lang <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -1964,7 +1964,7 @@ manualpro 98-manualpro-en dark en
 # فالصورتين من نفس الـAPK — مش مقارنة بين نسختين.
 lane_prefs() { # lane_prefs <theme> <lang> <start>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string><int name=\"rfq_corridor\" value=\"64\" /><int name=\"rfq_lane_start\" value=\"$3\" /></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string><int name=\"rfq_corridor\" value=\"64\" /><int name=\"rfq_lane_start\" value=\"$3\" /></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
@@ -3035,7 +3035,7 @@ mushafaudio_phase() {
 # القارئ مختار مسبقًا في تفضيلات الجهاز (rfq_mp3quran_recitation) عشان زر التحميل يبقى مفعّل من غير
 # ما نضغط قائمة منسدلة — واللقطة بتقول القارئ اللي اتختار. السورة = سورة صفحة ١ (الفاتحة، أصغر ملف).
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string></map>' > /tmp/rafeeq_local.xml
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3080,7 +3080,7 @@ mat_phase() { # mat_phase <light|dark|amoled|system> <suffix>
 local mode=$1 sfx=$2
 set_theme() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3111,7 +3111,7 @@ voice_phase() {
 # التصوير على الحالات: 97 الطلب · 98 بعد الرفض · 99 بعد الموافقة.
 set_theme() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3191,7 +3191,7 @@ acct_phase() {
 # «حسابي» لوحدها (٢٢ ديسمبر): إعادة تصوير بعد تثبيت زرار R فوق شريط التنقل — لقطة واحدة بدل ستة.
 set_theme() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3224,7 +3224,7 @@ picker_phase() {
 # مرحلة لوحدها بتخلّي إعادة المحاولة رخيصة بدل ما نعيد الخمسة كلهم.
 set_theme() { # set_theme <light|dark|amoled|system>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3285,7 +3285,7 @@ v475_phase() {
 # Same body, same prefs file, defined here so the phase stands on its own.
 set_theme() { # set_theme <light|dark|amoled|system>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
