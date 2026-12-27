@@ -9890,6 +9890,67 @@ crashprobe_phase() {
   log "crashprobe: done"
 }
 
+# (main، ٧:١٩) w539: أولوية أحمد على ٥٣٩ — المصروفات (من الشاشة + من الويدجت)، ودجت الصلاة 4X2
+# على ٣٥٠×١٩٠dp (1050×570px @480)، الخزنة بعد القفل اليدوي، والأهداف.
+w539_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== w539"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/w539.txt" 2>&1
+  measured_theme dark; measured_sheet_clean
+
+  # ---------- ١) المصروفات: إضافة من الشاشة ----------
+  navtab home >/dev/null 2>&1 || log "w539: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  measured_add_expense 125 "تسوق"
+  dump; clean_shot "w539-expenses-added"
+  { echo "== المصروفات بعد الإضافة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+  navtab home >/dev/null 2>&1 || true; sleep 4; dump; clean_shot "w539-home-after-expense"
+  { echo "== الرئيسية بعد المصروف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+
+  # ---------- ٣) الخزنة: القفل اليدوي بيفضّي المعروض ----------
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tap_control "الخزنة"; then
+    sleep 5; clear_overlays || true; dump; clean_shot "w539-vault-open"
+    { echo "== الخزنة مفتوحة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+    if tap_control "قفل" || tap_control "اقفل" || tap_control "إغلاق"; then
+      sleep 4; dump; clean_shot "w539-vault-locked"
+      { echo "== الخزنة بعد القفل"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+    else clean_shot "w539-vault-lock-NOT-FOUND"; log "w539: زرار القفل مش اتلقى"; fi
+  else clean_shot "w539-vault-NOT-FOUND"; log "w539: كارت الخزنة مش اتلقى"; fi
+
+  # ---------- ٤) الأهداف ----------
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tap_control "الأهداف" || tap_control "أهداف"; then
+    sleep 5; clear_overlays || true; dump; clean_shot "w539-goals"
+    { echo "== الأهداف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+  else clean_shot "w539-goals-NOT-FOUND"; log "w539: كارت الأهداف مش اتلقى"; fi
+
+  # ---------- ٢) ودجت الصلاة 4X2 على ٣٥٠×١٩٠dp ----------
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+  if pinsys_place "مواقيت الصلاة|فاضل 44 يوم|الفجر" "الفجر"; then
+    sleep 3; dump
+    local BOX; BOX=$(widget_box)
+    log "w539: صندوق الودجت ${BOX:-none}"
+    echo "widget box: ${BOX:-none}" >> "$OUT/w539.txt"
+    if [ -n "${BOX:-}" ]; then
+      set -- $BOX
+      local w=$(( $3 - $1 )) h=$(( $4 - $2 ))
+      echo "widget px: ${w}x${h}  (dp: $(( w * 160 / 480 ))x$(( h * 160 / 480 )))" >> "$OUT/w539.txt"
+      log "w539: ودجت ${w}x${h}px"
+    fi
+    clean_shot "w539-widget-prayer-4x2"
+    { echo "== الودجت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
+  else clean_shot "w539-widget-NOT-FOUND"; log "w539: الودجت ماتحطّش"; fi
+  log "w539: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11760,6 +11821,7 @@ case "${PHASE:-all}" in
   measured13) measured13_phase ;;
   adhan_deep) adhan_deep_phase ;;
   crashprobe) crashprobe_phase ;;
+  w539) w539_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
