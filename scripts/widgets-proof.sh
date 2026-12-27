@@ -9237,6 +9237,9 @@ storeFinal_phase() {
   # (main، ٨:٣٨) الكريش على ٥٣٩: IllegalStateException من intrinsic measurement على SubcomposeLayout،
   # وبيحصل لما المقاس بيتغير والتطبيق شغال (resize). فبنقفل شيت الترحيب على المقاس الافتراضي،
   # وبعدين بنغيّر المقاس وبنعمل launch جديد — إقلاع جديد على نفس المقاس عاش في crashprobe2.
+  # لازم التطبيق يكون شغال على المقاس الافتراضي الأول عشان شيت الترحيب يتقفل هناك — إغلاق الشيت
+  # على 1080x2167@440 هو اللي بيرمي IllegalStateException (intrinsic measurement) وبيموت العملية.
+  measured_theme dark
   measured_sheet_clean
   adb shell wm size 1080x2167 >/dev/null 2>&1
   adb shell wm density 440 >/dev/null 2>&1
