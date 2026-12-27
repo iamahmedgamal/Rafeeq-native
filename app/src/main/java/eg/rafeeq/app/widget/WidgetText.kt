@@ -3,6 +3,7 @@ package eg.rafeeq.app.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -12,6 +13,7 @@ import android.util.TypedValue
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import kotlin.math.ceil
+import kotlin.math.max
 import kotlin.math.min
 
 /** App widgets ignore app fonts, so Alexandria text is drawn here, in the app process. */
@@ -41,17 +43,40 @@ internal object WidgetText {
             return StaticLayout.Builder.obtain(text, 0, text.length, paint, width).setIncludePad(false).build()
         }
         var built = layout()
+        // The layout's height is ascent + descent, and an Arabic glyph reaches past both: the dots of ي sit above the
+        // ascent and the tails of ر and ن below the descent. A bitmap cut to the layout's box lost them - «افتراضى»
+        // came out without its dots and with its tails sliced (Claude's review of the R4 frames, 27 Dec 2026). The
+        // ink box decides the fit and the bitmap's height now; the layout only supplies the line breaks.
+        val ink = Rect()
+        fun measureInk() {
+            ink.setEmpty()
+            for (i in 0 until built.lineCount) {
+                val start = built.getLineStart(i)
+                val end = built.getLineEnd(i)
+                if (end <= start) continue
+                val line = Rect()
+                paint.getTextBounds(text, start, end, line)
+                ink.union(line)
+            }
+        }
+        measureInk()
         while (paint.textSize > 8 * metrics.density &&
-            (built.lineCount > maxLines || built.width > maxW || built.height > maxH)) {
+            (built.lineCount > maxLines || built.width > maxW || built.height > maxH ||
+                ink.width() > maxW || ink.height() > maxH)) {
             paint.textSize -= metrics.density / 2
             built = layout()
+            measureInk()
         }
+        val padTop = max(0, -ink.top).toFloat()
+        val padBottom = max(0, ink.bottom - built.height).toFloat()
+        val contentW = max(built.width, ink.width()).toFloat().coerceAtLeast(1f)
+        val contentH = (built.height + padTop + padBottom).coerceAtLeast(1f)
         // Last resort for very long text: scale the whole drawing.
-        val scale = min(1f, min(maxW.toFloat() / built.width, maxH.toFloat() / built.height))
-        val out = Bitmap.createBitmap(ceil(built.width * scale).toInt().coerceAtLeast(1),
-            ceil(built.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val scale = min(1f, min(maxW / contentW, maxH / contentH))
+        val out = Bitmap.createBitmap(ceil(contentW * scale).toInt().coerceAtLeast(1),
+            ceil(contentH * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         out.density = metrics.densityDpi
-        Canvas(out).apply { scale(scale, scale); built.draw(this) }
+        Canvas(out).apply { scale(scale, scale); translate(0f, padTop); built.draw(this) }
         cache.put(key, out)
         return out
     }
