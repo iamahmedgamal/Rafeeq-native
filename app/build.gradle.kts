@@ -178,6 +178,9 @@ android {
       // corrected build took the next free pair: site 529, Play flavour 530 (playVersionCode 530).
       // 531 (27 Dec): the font-1.3 frames found the 110dp card losing its time and the capsule
       // growing past its cap. Site 531, Play flavour 532 (playVersionCode 532).
+      // 533 (27 Dec): the review round - the picker previews pinned dark and readable, the prayer widget's
+      // drawn card as the default, the radio and expenses shapes, the service card's 2x2 case grid.
+      // Site 533, Play flavour 534 (playVersionCode 534).
       versionCode = rafeeqVersionCodeOverride ?: 533
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"

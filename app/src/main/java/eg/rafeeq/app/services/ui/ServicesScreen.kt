@@ -503,28 +503,32 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     ArabicSourceLabel("تفاصيل الحالة")
                     // Two equal columns, filled down the right one first (main, 27 Dec): a FlowRow sized every chip
                     // to its own text, so four cases came out as three ragged lines, the last one half empty with the
-                    // hint stranded under it. RTL column-major: 1 top-right, 2 under it, 3 top-left, 4 under it. Both
-                    // cells of a row share one width and one height, so the card is only as tall as its content. The
-                    // template is shared, so every service page gets the grid.
+                    // hint stranded under it. RTL column-major: 1 top-right, 2 under it, 3 top-left, 4 under it.
+                    // A lone case keeps its own width instead of half a row, and an odd tail spans the whole row
+                    // rather than sitting beside a placeholder cell. The template is shared, so every service page
+                    // gets the grid.
                     if (flow.cases.isNotEmpty()) {
-                        val caseColumns = flow.cases.chunked((flow.cases.size + 1) / 2)
+                        val caseRows: List<List<Int>> = if (flow.cases.size == 1) listOf(listOf(0)) else {
+                            val half = (flow.cases.size + 1) / 2
+                            (0 until half).map { row -> listOfNotNull(row, (row + half).takeIf { it < flow.cases.size }) }
+                        }
                         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                            for (row in caseColumns[0].indices) {
+                            caseRows.forEach { caseRow ->
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                    for (column in 0..1) {
-                                        val c = caseColumns.getOrNull(column)?.getOrNull(row)
-                                        if (c == null) {
-                                            Spacer(Modifier.weight(1f))
-                                        } else {
-                                            RfChip(
-                                                TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label),
-                                                selected = c.id == caseId,
-                                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                            ) {
-                                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
-                                                if (v?.goto != null) nav.push("service:${v.goto}")
-                                                else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
-                                            }
+                                    caseRow.forEach { index ->
+                                        val c = flow.cases[index]
+                                        RfChip(
+                                            TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label),
+                                            selected = c.id == caseId,
+                                            modifier = when {
+                                                caseRows.size == 1 && caseRow.size == 1 -> Modifier
+                                                caseRow.size == 1 -> Modifier.fillMaxWidth()
+                                                else -> Modifier.weight(1f).fillMaxHeight()
+                                            },
+                                        ) {
+                                            val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
+                                            if (v?.goto != null) nav.push("service:${v.goto}")
+                                            else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
                                         }
                                     }
                                 }
