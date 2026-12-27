@@ -9500,6 +9500,68 @@ PYVERDICT
   log "storeset541: done"
 }
 
+# storetop (main، ٢٨ ديسمبر ١٢:١٥): المصحف والأذكار على ٥٤١ بيوصلوا الشاشة وهي متزحلقة ~٢٠dp، فصف
+# التابات (المواقيت/المصحف/الأذكار/الاستماع/المسبحة) بيتقص من فوق في كل مواضع السلم. المرحلة دي
+# بتزحلق لآخر فوق (swipe لتحت مرتين) قبل اللقطة، وبتاخد كمان موضع +٦٠، وبتسجّل الشجرة بعد كل لقطة
+# عشان نتأكد إن تاب الأذكار اتفتح فعلًا مش المصحف تاني.
+storetop_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme dark
+  measured_sheet_clean
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme dark
+  measured_sheet_clean
+  dump
+  { echo "== storetop"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storetop.txt" 2>&1
+
+  swipe_up_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 1750 540 $((1750 - s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  swipe_down_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 800 540 $((800 + s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storetop.txt" 2>&1; }
+  top_shot() {
+    local name="$1"
+    dump; logtree "$name-top0"
+    clean_shot "$name-top0"
+    swipe_up_by 60; sleep 1
+    dump; logtree "$name-top60"
+    clean_shot "$name-top60"
+  }
+
+  navtab prayer >/dev/null 2>&1 || log "storetop: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "المصحف" >/dev/null 2>&1 || log "storetop: تاب المصحف مش اتلقى"
+  sleep 5; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  top_shot "store-mushaf"
+
+  swipe_down_by 2400; sleep 1
+  tap_control "الأذكار" >/dev/null 2>&1 || log "storetop: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  top_shot "store-adhkar"
+  log "storetop: done"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12081,6 +12143,7 @@ case "${PHASE:-all}" in
   storeFinal) storeFinal_phase ;;
   storeset541) storeset541_phase ;;
   expensesave) expensesave_phase ;;
+  storetop) storetop_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
