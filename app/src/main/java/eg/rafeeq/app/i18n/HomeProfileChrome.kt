@@ -3,7 +3,7 @@ package eg.rafeeq.app.i18n
 /** Home + profile English dictionary (Ahmed, 17 Dec 2026), keyed by the Arabic source string;
  * templates use {name} placeholders filled by [tr] after lookup. An untranslated string stays
  * visibly Arabic and fails the coverage test. Web mirror: src/utils/homeProfileI18n.js.
- * Entries: 728. */
+ * Entries: 795. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         "تعذر تأكيد كود الدعوة. جرّب تاني." to "Could not confirm the referral code. Please try again.",
@@ -20,6 +20,8 @@ object HomeProfileChrome {
         "حساب الداعي غير موجود" to "Inviter account not found.",
         "تعذر تفعيل كود الدعوة" to "Could not apply the referral code.",
         "اخرج على أي حال" to "Sign out anyway",
+        // The dead-account notice (27 Dec): the vault wipe speaks to the person, so it needs its English line.
+        "الحساب ده اتمسح من السيرفر، فمستندات الخزنة اللي على الجهاز ده هتتشال. مش هينفع ترجع من الجهاز ده تاني." to "This account was deleted from the server, so the vault documents on this phone are being removed. They cannot be brought back from this phone.",
         // The sign-out warning from ProfileScreen (guard, 20 Dec): the Arabic shipped without its entry.
         "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be deleted",
         "سعر الدولار مش منشور" to "The dollar rate is not published",

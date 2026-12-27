@@ -88,9 +88,13 @@ class WidgetPreviewContrastTest {
             assertFalse("$layout must not read a theme colour", xml.contains("@color/widget_"))
             assertFalse("$layout must not read a theme card", xml.contains("@drawable/rf_card_"))
             assertFalse("$layout must not read the theme progress", xml.contains("@drawable/rafeeq_widget_progress"))
-            // The widget's real action is a circle; the preview drew a rounded square (review, 27 Dec).
-            assertTrue("$layout draws the widget's own action circle",
-                xml.contains("@drawable/rafeeq_widget_action_circle_explicit_dark"))
+            // The widget's real action is a circle; the preview drew a rounded square (review, 27 Dec). The prayer
+            // preview has no button at all, so this holds wherever there is one.
+            val hasAction = xml.contains("@+id/widget_exp_add") || xml.contains("@+id/widget_radio_btn")
+            if (hasAction) {
+                assertTrue("$layout draws the widget's own action circle",
+                    xml.contains("@drawable/rafeeq_widget_action_circle_explicit_dark"))
+            }
             assertFalse("$layout must not draw the rounded square", xml.contains("@drawable/rafeeq_widget_add_bg"))
             // The prayer strip read Fajr on the left and Isha on the right: the launcher decided the direction.
             assertTrue("$layout states its direction", xml.contains("android:layoutDirection=\"rtl\""))
