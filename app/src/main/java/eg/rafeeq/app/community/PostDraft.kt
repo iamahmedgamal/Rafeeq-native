@@ -9,7 +9,7 @@ object PostDraft {
     /** Returns the Arabic message legacy shows, or null when the draft may be sent. */
     fun error(title: String, body: String): String? {
         val n = body.trim().length
-        if (n < 4) return CommunityChrome.tr("اكتب تفاصيل واضحة للمشاركة (4 أحرف على الأقل — الحالي {n}).", mapOf("n" to n))
+        if (n < 4) return CommunityChrome.tr("اكتب تفاصيل واضحة للمشاركة (4 حروف على الأقل — كتبت {n}).", mapOf("n" to n))
         if (title.trim().length > 120 || n > 1500) return CommunityChrome.tr("العنوان بحد أقصى 120 حرف، والنص من 4 إلى 1500 حرف.")
         return privacyError("$body $title")
     }

@@ -102,7 +102,7 @@ object CommunityChrome {
         "اكتب تعليقاً لا يقل عن حرفين." to "Write a comment of at least two characters.",
         "اكتب تعليقك أو منشن @username..." to "Write your comment or mention @username...",
         "اكتب تعليقك..." to "Write your comment...",
-        "اكتب تفاصيل واضحة للمشاركة (4 أحرف على الأقل — الحالي {n})." to "Write clear details for your post (at least 4 characters — currently {n}).",
+        "اكتب تفاصيل واضحة للمشاركة (4 حروف على الأقل — كتبت {n})." to "Write clear details for your post (at least 4 characters — currently {n}).",
         "اكتب كلمتين على الأقل عشان نفهم المشكلة." to "Write at least a couple of words so we understand the problem.",
         "الأحدث" to "Latest",
         "الأكثر فائدة" to "Most helpful",
@@ -368,7 +368,7 @@ object CommunityChrome {
         "يفضل عدم التحديد" to "Prefer not to say",
         "يوم" to "day",
         "يومين" to "two days",
-        "↩ رداً على @{username}" to "↩ Replying to @{username}",
+        "↩ بتردّ على @{username}" to "↩ Replying to @{username}",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "تعذّر نشر المنشور، حاول مرة أخرى." to "Couldn't publish the post, try again.",
         // 19 Dec 2026: the community repository returned its error and confirmation lines in

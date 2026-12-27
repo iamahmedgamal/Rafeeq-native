@@ -199,7 +199,7 @@ fun SubscriptionCard(
                                 if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(FusionTokens.actionRadius), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.rf_alert_triangle), null, Modifier.size(16.dp), tint = p.goldDeep)
-                                        Text(ProTravelChrome.tr("اشتراكك قرب ينتهي خلال {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldDeep)
+                                        Text(ProTravelChrome.tr("اشتراكك قرب ينتهي. باقي {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldDeep)
                                     }
                                 }
                             }

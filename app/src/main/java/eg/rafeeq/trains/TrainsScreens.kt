@@ -780,7 +780,7 @@ fun TrainsScreen(
                     }
                     if (s.board.skippedUnreconciled > 0) {
                         item {
-                            TrainListNote(TransitServicesChrome.tr("{count} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.", mapOf("count" to ltr(s.board.skippedUnreconciled.toString()))))
+                            TrainListNote(TransitServicesChrome.tr("{count} قطار يومها ما قدرناش نقرأ حالة مقاعده من الرد، فمش ظاهر هنا.", mapOf("count" to ltr(s.board.skippedUnreconciled.toString()))))
                         }
                     }
                     item {
@@ -1575,13 +1575,13 @@ fun DayBoardHeader(
     // the noun agrees with the count instead of one frozen form.
     val parts = buildList {
         if (onSaleShown > 0) add(TransitServicesChrome.tr(
-            when (onSaleShown) { 1 -> "قطار واحد للبيع"; 2 -> "قطاران للبيع"; in 3..10 -> "{count} قطارات للبيع"; else -> "{count} قطارًا للبيع" },
+            when (onSaleShown) { 1 -> "قطار واحد للبيع"; 2 -> "قطاران للبيع"; in 3..10 -> "{count} قطارات للبيع"; else -> "عدد القطارات المعروضة للبيع: {count}" },
             mapOf("count" to ltr(onSaleShown.toString()))))
         if (timetableShown > 0) add(TransitServicesChrome.tr(
-            when (timetableShown) { 1 -> "قطار واحد في الجدول بس"; 2 -> "قطاران في الجدول بس"; in 3..10 -> "{count} قطارات في الجدول بس"; else -> "{count} قطارًا في الجدول بس" },
+            when (timetableShown) { 1 -> "قطار واحد في الجدول بس"; 2 -> "قطاران في الجدول بس"; in 3..10 -> "{count} قطارات في الجدول بس"; else -> "عدد القطارات في الجدول بس: {count}" },
             mapOf("count" to ltr(timetableShown.toString()))))
         if (hiddenByFilter > 0) add(TransitServicesChrome.tr(
-            when (hiddenByFilter) { 1 -> "قطار واحد مخفي بالفلتر"; 2 -> "قطاران مخفيان بالفلتر"; in 3..10 -> "{count} قطارات مخفية بالفلتر"; else -> "{count} قطارًا مخفي بالفلتر" },
+            when (hiddenByFilter) { 1 -> "قطار واحد مخفي بالفلتر"; 2 -> "قطاران مخفيان بالفلتر"; in 3..10 -> "{count} قطارات مخفية بالفلتر"; else -> "عدد القطارات المخفية بسبب الفلتر: {count}" },
             mapOf("count" to ltr(hiddenByFilter.toString()))))
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {

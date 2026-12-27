@@ -225,7 +225,7 @@ fun RewardsCenter(
                                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Btn(ProTravelChrome.tr("استبدال"), brand, ink, false, enabled = can) { confirmRedeem = row }
                                         if (!can && !busy) Text(
-                                            if (row.revision.isBlank()) ProTravelChrome.tr("حدّث التطبيق أو المتجر قبل الاستبدال.") else if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج سمعة {xp}", mapOf("xp" to row.minXp)),
+                                            if (row.revision.isBlank()) ProTravelChrome.tr("حدّث التطبيق أو المتجر قبل الاستبدال.") else if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج رصيد سمعة {xp}", mapOf("xp" to row.minXp)),
                                             fontSize = RafeeqType.caption, color = muted,
                                         )
                                     }

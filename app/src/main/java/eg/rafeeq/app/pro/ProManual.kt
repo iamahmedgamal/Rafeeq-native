@@ -315,7 +315,7 @@ object ManualPaymentRules {
         parts += if (r.currency == "USD") "$" + amount else "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
         if (r.methodLabel.isNotBlank()) parts += ProTravelChrome.tr(r.methodLabel)
         val paidDate = ProDateFormat.dmy(r.paidAtMs)
-        if (paidDate.isNotEmpty()) parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to paidDate))
+        if (paidDate.isNotEmpty()) parts += ProTravelChrome.tr("تاريخ التحويل: {date}", mapOf("date" to paidDate))
         parts += ProTravelChrome.tr(
             "صورة التحويل {v} ({kb} ك.ب)",
             mapOf("v" to r.screenshotSha256, "kb" to (r.screenshotBytes / 1024)),

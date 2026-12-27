@@ -231,7 +231,7 @@ fun ManualProBlock(
                                 if (saving > 0) {
                                     Surface(shape = RoundedCornerShape(RafeeqRadius.small), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
                                         Text(
-                                            ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
+                                            ProTravelChrome.tr("توفير {percent}٪", mapOf("percent" to saving)),
                                             Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                         )

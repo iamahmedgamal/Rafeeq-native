@@ -567,7 +567,7 @@ fun VaultScreen(
                         placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     RfButton(
-                        if (images.isEmpty()) VaultChrome.tr(VaultChrome.tr("رفع صور المستند (صورة أو أكثر)")) else VaultChrome.tr(VaultChrome.tr("إضافة صورة أخرى (تم اختيار {count})"), mapOf("count" to images.size)),
+                        if (images.isEmpty()) VaultChrome.tr(VaultChrome.tr("رفع صور المستند (صورة أو أكثر)")) else VaultChrome.tr(VaultChrome.tr("ضيف صورة تانية (اتحدد {count})"), mapOf("count" to images.size)),
                         onClick = {
                             scope.launch {
                                 val picked = try { picker.pick() } catch (e: Exception) { emptyList() }
@@ -644,7 +644,7 @@ fun VaultScreen(
                     val count = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupDocs(services.store)
                     MutedText(
                         if (at == null)
-                            VaultChrome.tr(VaultChrome.tr("لسه مفيش نسخة في درايفك. النسخة بتتخزن مشفّرة في مجلد «{folder}» جوه حساب جوجل بتاعك، ومحدش يقدر يقراها غيرك — لا إحنا ولا جوجل."), mapOf("folder" to eg.rafeeq.app.vault.drive.VaultDriveBackup.FOLDER_NAME))
+                            VaultChrome.tr(VaultChrome.tr("لسه مفيش نسخة في درايفك. النسخة بتتخزن مشفّرة في مجلد «{folder}» جوه حساب جوجل بتاعك. ومحدش يقدر يقراها غيرك — لا إحنا ولا جوجل."), mapOf("folder" to eg.rafeeq.app.vault.drive.VaultDriveBackup.FOLDER_NAME))
                         else if (count != null)
                             VaultChrome.tr(VaultChrome.tr("آخر نسخة في درايفك: {at} · {count} مستند. مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."), mapOf("at" to at, "count" to count))
                         else
@@ -782,7 +782,7 @@ fun VaultScreen(
                 }
                 if (backupName.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    MutedText(VaultChrome.tr(VaultChrome.tr("النسخة: {name}. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر."), mapOf("name" to backupName)))
+                    MutedText(VaultChrome.tr(VaultChrome.tr("النسخة: {name}. الاستيراد متاح لخزنة فاضية بس. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. هنراجع الملف كله قبل حفظ أي مستند، ومش هنرفعه على أي سيرفر."), mapOf("name" to backupName)))
                     Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي."))
                     Spacer(Modifier.height(8.dp))
@@ -949,7 +949,7 @@ fun VaultScreen(
                         val count = VaultCrypto.documentImages(row).size
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
-                        MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · ينتهي {date}"), mapOf("date" to expiryText)) else "")
+                        MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · بينتهي {date}"), mapOf("date" to expiryText)) else "")
                         Spacer(Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(

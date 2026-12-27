@@ -209,7 +209,7 @@ fun VaultRecoveryScreen(
             if (step == 0) {
                 MutedText(
                     VaultChrome.tr(
-                        VaultChrome.tr("استرجاع الخزنة بيمشي بحساب جوجل بتاعك. هنسألك تسجّل دخول تاني بنفس الحساب ({email})."),
+                        VaultChrome.tr("استرجاع الخزنة بيتم بحساب جوجل بتاعك. هنطلب منك تسجّل دخول تاني بنفس الحساب ({email})."),
                         mapOf("email" to (email ?: VaultChrome.tr("مفيش")))
                     )
                 )

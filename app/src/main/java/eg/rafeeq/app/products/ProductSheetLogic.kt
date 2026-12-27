@@ -241,7 +241,7 @@ object ProductSheetLogic {
         ProductsSearchAssistantChrome.tr("احتفظ بفاتورة الشراء."),
         ProductsSearchAssistantChrome.tr("حاول تحل المشكلة وديًا مع مكان الشراء الأول."),
         ProductsSearchAssistantChrome.tr("لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك."),
-        ProductsSearchAssistantChrome.tr("بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة.", mapOf("hotline" to CPA_HOTLINE)),
+        ProductsSearchAssistantChrome.tr("بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وأرفق صورة من الفاتورة.", mapOf("hotline" to CPA_HOTLINE)),
     )
 
     // ---- Licence notice, legacy-verbatim (ProductsDirectory.jsx) ----

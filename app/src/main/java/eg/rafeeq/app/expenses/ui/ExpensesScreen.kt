@@ -266,7 +266,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 Spacer(Modifier.height(8.dp))
                 MutedText(
                     if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
-                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
+                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ {over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {

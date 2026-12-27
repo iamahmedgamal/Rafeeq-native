@@ -234,7 +234,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                 c["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), nowMs), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
             }
         }
-        if (Usernames.isStored(c.s("replyToUsername"))) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        if (Usernames.isStored(c.s("replyToUsername"))) Text(CommunityChrome.tr("↩ بتردّ على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         val parts = Usernames.mentions(c.s("body")).parts
         Text(
             buildAnnotatedString {
