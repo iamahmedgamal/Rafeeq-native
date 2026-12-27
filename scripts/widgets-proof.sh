@@ -7707,6 +7707,221 @@ review533_phase() {
   log "review533: done"
 }
 
+# (main، ٢٧ ديسمبر ١٢:٢٠) store7c: المصروفات بس. store7b فتح الشاشة لكن النموذج فضل فاضي
+# (زر «+» مش موجود — الفورم جوّه الشاشة) فالفريم طلع empty state. هنا بنكتب المبلغ في الخانة،
+# بنختار تصنيف، بنمرّر لزر الحفظ، وبعدها مصروف تاني.
+store7c_phase() {
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== store7c"; } > "$OUT/store7c.txt" 2>&1
+  navtab home >/dev/null 2>&1 || log "store7c: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  tapscroll "مصروفات" >/dev/null 2>&1 || log "store7c: كارت المصروفات مش اتلقى"
+  sleep 5; clear_overlays || true; dump
+  { echo "== شاشة المصروفات"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7c.txt" 2>&1
+
+  add_expense() {
+    local amount="$1" cat="$2" tag="$3"
+    dump
+    if ! tap "صرفت كام"; then log "store7c: خانة المبلغ مش اتلقت ($tag)"; return 1; fi
+    sleep 3
+    adb shell input text "$amount" >/dev/null 2>&1; sleep 2
+    adb shell input keyevent 111 >/dev/null 2>&1; sleep 2
+    dump
+    { echo "== بعد كتابة $amount ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7c.txt" 2>&1
+    chip_tap "$cat" >/dev/null 2>&1 || tap "$cat" >/dev/null 2>&1 || log "store7c: تصنيف $cat مش اتلقى ($tag)"
+    sleep 2
+    local s=0
+    while [ $s -lt 4 ]; do
+      dump
+      if tap "سجّل المصروف"; then break; fi
+      if tap "سجل المصروف"; then break; fi
+      if tap "حفظ"; then break; fi
+      if tap "إضافة"; then break; fi
+      adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+      s=$((s+1))
+    done
+    log "store7c: حفظ ($tag) بعد $s سحب"
+    sleep 4; clear_overlays || true; dump
+    { echo "== بعد الحفظ ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7c.txt" 2>&1
+  }
+  add_expense 125 "تسوق" "أول"
+  add_expense 40 "مواصلات" "تاني"
+  # نرجّع لأول الشاشة ونصوّر
+  local u
+  for u in 1 2 3 4; do adb shell input swipe 540 900 540 1700 300 >/dev/null 2>&1; sleep 1; done
+  sleep 3; clear_overlays || true; dump
+  { echo "== آخر شجرة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7c.txt" 2>&1
+  clean_shot "store-05-expenses"
+  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
+  log "store7c: done"
+}
+
+# (main، ٢٧ ديسمبر ١٢:٢٠) defects533: العيوب التلاتة اللي محتاجة عرض/تمرير —
+# «المغرب» بيتكسر وشيب 0/5 على ٣٢٠ (كارت متابعة صلوات اليوم تحت الطيّة)، ووصف «جواز السفر» المقصوص على ٣٢٠.
+defects533_phase() {
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== defects533"; echo "size: $(adb shell wm size | tr -d '\r') / $(adb shell wm density | tr -d '\r')"; } > "$OUT/defects533.txt" 2>&1
+
+  # ---- جواز السفر على ٣٢٠
+  navtab paper >/dev/null 2>&1 || log "defects533: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
+  if tapscroll "جواز السفر"; then
+    sleep 5; clear_overlays || true; dump
+    raw_shot "d533-passport-320"
+    { echo "== جواز ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533.txt" 2>&1
+  else
+    raw_shot "d533-passport-320-NOT-FOUND"
+    log "defects533: جواز السفر مش اتلقى"
+  fi
+
+  # ---- كارت متابعة صلوات اليوم على ٣٢٠
+  navtab prayer >/dev/null 2>&1 || log "defects533: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 6 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 540 1300 540 700 300 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "defects533: كارت الصلوات على ٣٢٠ بعد $s سحب (found=$found)"
+  adb shell input swipe 540 1300 540 900 300 >/dev/null 2>&1; sleep 2; dump
+  raw_shot "d533-prayer-tracker-320"
+  { echo "== صلوات ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533.txt" 2>&1
+
+  # ---- نفس الكارت على ٣٩٠
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  s=0
+  while [ $s -lt 6 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then break; fi
+    adb shell input swipe 540 1500 540 800 300 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "defects533: كارت الصلوات على ٣٩٠ بعد $s سحب"
+  adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2; dump
+  raw_shot "d533-prayer-tracker-390"
+  { echo "== صلوات ٣٩٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533.txt" 2>&1
+  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
+  log "defects533: done"
+}
+
+# (main، ٢٧ ديسمبر ١٢:٢٠) vault533: الفراغ الميت في الخزنة. الشاشة اللي بتفتح هي شاشة التعيين،
+# فالفراغ بيبان بعد الإنشاء (قايمة مستندات فاضية). بنعمل رقم + سؤال أمان + إجابة، وبنصوّر اللي بعده.
+vault533_phase() {
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== vault533"; } > "$OUT/vault533.txt" 2>&1
+  navtab home >/dev/null 2>&1 || log "vault533: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if ! tapscroll "الخزنة"; then log "vault533: كارت الخزنة مش اتلقى"; raw_shot "v533-NOT-FOUND"; return 0; fi
+  sleep 5; clear_overlays || true; dump
+  { echo "== شاشة الخزنة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+
+  # الرقم السري + تأكيده
+  if tap "6 أرقام على الأقل"; then
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+  else
+    log "vault533: خانة الرقم مش اتلقت"
+  fi
+  dump
+  { echo "== بعد الرقم"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+  if tap "تأكيد الرقم"; then
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+  else
+    log "vault533: خانة التأكيد مش اتلقت"
+  fi
+  # سؤال الأمان
+  tap "اسم أول مدرسة دخلتها؟" >/dev/null 2>&1 || log "vault533: سؤال الأمان مش اتلقى"
+  sleep 3; clear_overlays || true; dump
+  { echo "== بعد اختيار السؤال"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+  local a=0
+  for q in "إجابتك" "الإجابة" "اكتب إجابتك" "إجابة السؤال"; do
+    if tap "$q"; then a=1; break; fi
+  done
+  if [ "$a" = 1 ]; then
+    sleep 2; adb shell input text "giza" >/dev/null 2>&1; sleep 2
+    adb shell input keyevent 111 >/dev/null 2>&1; sleep 2
+  else
+    log "vault533: خانة الإجابة مش اتلقت"
+  fi
+  dump
+  { echo "== بعد الإجابة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+  # زر الإنشاء
+  local s=0 done=0
+  while [ $s -lt 5 ]; do
+    dump
+    for b in "أنشئ الخزنة" "إنشاء الخزنة" "افتح الخزنة" "تأكيد" "تم"; do
+      if tap "$b"; then done=1; break; fi
+    done
+    [ "$done" = 1 ] && break
+    adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "vault533: زر الإنشاء done=$done بعد $s سحب"
+  sleep 6; clear_overlays || true; dump
+  { echo "== بعد الإنشاء"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+  raw_shot "v533-after-create"
+  adb shell input swipe 540 1600 540 800 400 >/dev/null 2>&1; sleep 3; dump
+  raw_shot "v533-after-create-scrolled"
+  { echo "== بعد الإنشاء (سحب)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/vault533.txt" 2>&1
+  log "vault533: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9555,6 +9770,9 @@ case "${PHASE:-all}" in
   store7) store7_phase ;;
   store7b) store7b_phase ;;
   review533) review533_phase ;;
+  store7c) store7c_phase ;;
+  defects533) defects533_phase ;;
+  vault533) vault533_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
