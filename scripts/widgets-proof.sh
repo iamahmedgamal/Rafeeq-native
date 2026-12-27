@@ -9167,6 +9167,60 @@ PYLAST
   log "final535: done"
 }
 
+# (main، ٢٧ ديسمبر ٢:٥١) tracker535: كارت «متابعة صلوات اليوم» على ٣٢٠ و٣٩٠ على الهيد الجديد.
+# الرن اللي فات سحب ١٢ مرة عدّى الكارت ووصل الأذكار، فبنعمل سحب صغير (٣٠٠px) وبنسأل الشجرة بعد كل سحب،
+# وأول ما «من 5 صلوات» تبان بنصوّر على طول من غير أي سحب زيادة.
+tracker535_phase() {
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== tracker535"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)"; } > "$OUT/tracker535.txt" 2>&1
+
+  navtab prayer >/dev/null 2>&1 || log "tracker535: تاب صلاتك مش اتفتح"
+  sleep 5; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 16 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 360 1100 360 800 250 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "tracker535: ٣٢٠ found=$found بعد $s سحب"
+  dump
+  { echo "== ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/tracker535.txt" 2>&1
+  raw_shot "d535b-tracker-320"
+
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 5; clear_overlays || true; dump
+  s=0; found=0
+  while [ $s -lt 16 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 540 1600 540 1200 250 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  log "tracker535: ٣٩٠ found=$found بعد $s سحب"
+  dump
+  { echo "== ٣٩٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/tracker535.txt" 2>&1
+  raw_shot "d535b-tracker-390"
+  log "tracker535: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11027,6 +11081,7 @@ case "${PHASE:-all}" in
   final533d) final533d_phase ;;
   store7z) store7z_phase ;;
   final535) final535_phase ;;
+  tracker535) tracker535_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
