@@ -9239,6 +9239,89 @@ tracker535_phase() {
 #   (١) مفيش صف مقصوص عند حدّ أعلى الفريم (مفيش عقدة نص بتعدّي خط ١١٦).
 #   (٢) زرار «اسأل رفيق» العايم مش فوق أي نص ظاهر (فوق فراغ أو حشو الكارت مقبول).
 # بنجرّب المواضع ٠، ٦٠، ١٢٠، ١٨٠، ٢٤٠، ٣٠٠ بالترتيب وأول موضع بيعدّي الاتنين هو اللي بيتصوّر.
+# expensesave (main، ٢٧ ديسمبر ١١:٤٨): المصروف مش بيتحفظ. المرحلة دي بتعيد الحفظ عمدًا وبتحيط اللحظة
+# بـlogcat، وبعدين بتقرا الشجرة تاني: هل المبلغ اتحوّل لصف في اللستة، ولا لسه في خانة الإدخال؟
+# مش بنحكم من شكل الزرار — بنحكم من الشجرة + اللوج.
+expensesave_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme dark
+  measured_sheet_clean
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme dark
+  measured_sheet_clean
+  dump
+  { echo "== expensesave"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; } > "$OUT/expensesave.txt" 2>&1
+  tree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/expensesave.txt" 2>&1; }
+
+  navtab home >/dev/null 2>&1 || log "expensesave: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  tapscroll "مصروفات" >/dev/null 2>&1 || log "expensesave: كارت المصروفات مش اتلقى"
+  sleep 5; clear_overlays || true; dump; tree "قبل أي حاجة"
+  tap "فهمت" >/dev/null 2>&1 || true; sleep 1; clear_overlays || true; dump
+
+  tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "expensesave: خانة المبلغ مش اتلقت"
+  sleep 2; adb shell input text "125" >/dev/null 2>&1; sleep 2; dump; tree "بعد كتابة 125"
+
+  python3 - /tmp/ui.xml <<'PYCHIP' > /tmp/chipxy.txt 2>/dev/null
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != 'تسوق': continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    best = ((x1 + x2) // 2, (y1 + y2) // 2)
+print('%d %d' % best if best else '')
+PYCHIP
+  read -r CX CY < /tmp/chipxy.txt 2>/dev/null || true
+  if [ -n "${CX:-}" ]; then adb shell input tap "$CX" "$CY"; log "expensesave: تصنيف تسوق @ $CX,$CY"; else log "expensesave: تصنيف تسوق مش في الشجرة"; fi
+  sleep 3; dump; tree "بعد اختيار التصنيف"
+  { echo "== اختيار التصنيف من الشجرة:"; python3 - /tmp/ui.xml <<'PYSEL' 2>/dev/null
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if t in ('تسوق','أكل وشرب','مواصلات','البيت','صحة','الأولاد','خروج وترفيه','أخرى'):
+        print('%s selected=%s checked=%s bounds=%s' % (t, n.get('selected'), n.get('checked'), n.get('bounds')))
+PYSEL
+  } >> "$OUT/expensesave.txt" 2>&1
+
+  adb logcat -c >/dev/null 2>&1 || true
+  python3 - /tmp/ui.xml <<'PYBTN' > /tmp/btnxy.txt 2>/dev/null
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+cands = []
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != 'سجّل المصروف': continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cands.append((y1, (x1 + x2) // 2, (y1 + y2) // 2, n.get('clickable')))
+for c in sorted(cands, reverse=True):
+    print('%d %d clickable=%s' % (c[1], c[2], c[3]))
+PYBTN
+  cat /tmp/btnxy.txt >> "$OUT/expensesave.txt" 2>&1
+  read -r BX BY REST < /tmp/btnxy.txt 2>/dev/null || true
+  if [ -n "${BX:-}" ]; then adb shell input tap "$BX" "$BY"; log "expensesave: سجّل المصروف @ $BX,$BY $REST"; else log "expensesave: زرار الحفظ مش في الشجرة"; fi
+  sleep 6
+  dump; tree "بعد الحفظ (١)"
+  adb logcat -d 2>/dev/null | tr -d '\r' | grep -iE "rafeeq|expense|sqlite|exception|firestore|validation" | tail -80 > "$OUT/save-logcat.txt" 2>/dev/null || true
+  { echo "== عدد سطور اللوج: $(wc -l < "$OUT/save-logcat.txt" 2>/dev/null)"; } >> "$OUT/expensesave.txt" 2>&1
+
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; dump; tree "بعد إغلاق الكيبورد"
+  read -r BX2 BY2 REST2 < /tmp/btnxy.txt 2>/dev/null || true
+  if [ -n "${BX2:-}" ]; then adb shell input tap "$BX2" "$BY2"; log "expensesave: محاولة حفظ تانية @ $BX2,$BY2"; fi
+  sleep 6; dump; tree "بعد الحفظ (٢)"
+  adb logcat -d 2>/dev/null | tr -d '\r' | grep -iE "rafeeq|expense|sqlite|exception" | tail -80 > "$OUT/save-logcat2.txt" 2>/dev/null || true
+  clean_shot "expensesave-after"
+  log "expensesave: done"
+}
 storeset541_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12008,6 +12091,7 @@ case "${PHASE:-all}" in
   tracker535) tracker535_phase ;;
   storeFinal) storeFinal_phase ;;
   storeset541) storeset541_phase ;;
+  expensesave) expensesave_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
