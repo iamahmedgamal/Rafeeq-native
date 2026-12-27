@@ -7345,7 +7345,7 @@ storemushaf_phase() {
   # (main، ٢٧ ديسمبر ٣:٢٣) القارئ ليه ورق خاص بيه (rafeeq_mushaf_mode، الافتراضي night) — عشان كده الفريم
   # طلع غامق والتطبيق فاتح. وبيقدّم rfq_wird_last_read على rafeeq_last_mushaf_page، فبنكتب الاتنين.
   local now_ms; now_ms=$(($(date +%s) * 1000))
-  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string><string name="rafeeq_mushaf_mode">day</string><string name="rfq_wird_last_read">{"page":1,"surahNum":0,"surahName":"","at":'"$now_ms"'}</string></map>' > /tmp/store_prefs.xml
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">'"${STORE_PAGE:-1}"'</string><string name="rafeeq_mushaf_mode">day</string><string name="rfq_wird_last_read">{"page":'"${STORE_PAGE:-1}"',"surahNum":0,"surahName":"","at":'"$now_ms"'}</string></map>' > /tmp/store_prefs.xml
   adb push /tmp/store_prefs.xml /data/local/tmp/store_prefs.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/store_prefs.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -7380,7 +7380,7 @@ storemushaf_phase() {
   local i onpage=0
   for i in 1 2 3 4 5 6; do
     dump
-    if grep -q 'صفحة 1 من المصحف' /tmp/ui.xml; then onpage=1; break; fi
+    if grep -q "صفحة ${STORE_PAGE:-1} من المصحف" /tmp/ui.xml; then onpage=1; break; fi
     tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
     tap "المصحف" >/dev/null 2>&1 || true; sleep 6
     tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
@@ -9250,6 +9250,7 @@ case "${PHASE:-all}" in
   qamatrix15) QA_FONT=1.5 qamatrix_phase ;;
   storemushaf) storemushaf_phase ;;
   storemushafdebug) STORE_DEBUG=1 storemushaf_phase ;;
+  storemushafp2) STORE_DEBUG=1 STORE_PAGE=2 storemushaf_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
