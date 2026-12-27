@@ -28,6 +28,19 @@ PY
 tapkind() { local xy; xy=$(center "$1" "$2"); if [ -n "${xy:-}" ]; then log "tap $1 «$2» at $xy"; adb shell input tap $xy; return 0; fi; return 1; }
 # dump_until <needle> <tries>: بياخد dump لحد ما النص يبان (الـdump بيفشل والتطبيق بيتحرك).
 dump_until() { local i; for i in $(seq 1 "${2:-5}"); do dump; has "$1" && return 0; sleep 2; done; return 1; }
+# أي حوار نظام (إشعارات/موقع) بيتقفل: الرن 52183395574 طلع الرئيسية وحوار «Allow رفيق to send you notifications?»
+# فوقها، فالـdump ماكانش فيه الكارت ولا أي نص — والإطار اللي طلع بيوري الحوار مش الرئيسية.
+clear_dialog() {
+  local i
+  for i in 1 2 3; do
+    dump
+    tapkind text 'ALLOW' >/dev/null 2>&1 && { sleep 1; continue; }
+    tapkind text "DON'T ALLOW" >/dev/null 2>&1 && { sleep 1; continue; }
+    tapkind text 'أثناء استخدام التطبيق' >/dev/null 2>&1 && { sleep 1; continue; }
+    tapkind text 'السماح' >/dev/null 2>&1 && { sleep 1; continue; }
+    break
+  done
+}
 launch_home() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">light</string></map>' > /tmp/rafeeq_local.xml
@@ -45,13 +58,19 @@ adb shell wm size "${PX}x2167" 2>&1 | tee "$OUT/expenses-size.txt"
 adb shell wm density 440 2>&1 | tee -a "$OUT/expenses-size.txt"
 adb shell pm clear "$PKG" >/dev/null 2>&1
 sleep 1
+# pm clear بيرجّع الصلاحيات، فبنمنحها تاني قبل التشغيل عشان حوار الإشعارات مايظهرش أصلاً.
+for perm in android.permission.POST_NOTIFICATIONS android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
+  adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+done
 launch_home
+clear_dialog
 # الرئيسية الأول: لو التطبيق مش في المقدمة، الـdump هتلاقي اللانشر — بنعيد التشغيل مرة واحدة بدل BACK.
 if ! dump_until 'رفيق' 5 && ! dump_until 'الرئيسية' 3; then
   log "التطبيق مش في المقدمة بعد التشغيل — بعيد التشغيل"
   launch_home
   dump_until 'الرئيسية' 5 || log "لسه مش لاقي الرئيسية"
 fi
+clear_dialog
 shot expenses-00-home
 # كارت المصروفات على الرئيسية بيتفتح بالـcontent-desc بتاعه (HomeScreen:321).
 if ! tapkind desc 'المصروفات'; then
