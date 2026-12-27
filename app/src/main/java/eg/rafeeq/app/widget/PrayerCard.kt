@@ -70,7 +70,11 @@ internal object PrayerCard {
             SHOW_RAMADAN && !large -> ramadan
             else -> ""
         }
-        views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 100f, 32f, 2)
+        // One line, 160dp (Claude, 27 Dec 2026): 100dp wrapped «متبقي 43 يوم على / رمضان» into two lines that
+            // landed on top of the countdown digits in a 63.8dp cell (frame wmat-prayer-light-286x249 on
+            // 98561d06). WidgetText shrinks a single line instead of wrapping, so 1.3x/1.5x fonts still fit;
+            // 22dp of height + 6dp margin keeps «رمضان» above the horizon line at 143dp.
+            views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 160f, 22f, 1)
 
         val remaining = ready.nextAtMillis - now
         // A countdown that cannot be kept exact must not show a stale number (Claude, 27 Dec 2026): with no exact

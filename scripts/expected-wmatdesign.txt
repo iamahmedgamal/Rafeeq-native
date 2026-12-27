@@ -31,3 +31,9 @@ wmat-prayer-dark-250x250-f1.0
 wmat-prayer-dark-110x110-f1.0
 wmat-prayer-amoled-250x250-f1.0
 wmat-prayer-amoled-110x110-f1.0
+wmat-prayer-light-250x110-f1.0
+wmat-prayer-light-250x40-f1.0
+wmat-prayer-dark-250x110-f1.0
+wmat-prayer-dark-250x40-f1.0
+wmat-prayer-amoled-250x110-f1.0
+wmat-prayer-amoled-250x40-f1.0

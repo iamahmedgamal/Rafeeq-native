@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/widget_outline_24" android:clipToOutline="true">
-<ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:src="@drawable/bg_widget_prayer_dark" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/bg_widget_prayer_dark" android:contentDescription="@null"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_content">
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="22">
@@ -27,7 +27,7 @@
 <!-- The Ramadan line was the only line in the card not aligned to the right column, and in RTL `end` put it on
      the LEFT of its cell (Claude, 27 Dec 2026). It sits under the countdown now, 100dp wide, `start` = the same
      right edge as «باقي على …» and the countdown. -->
-<ImageView android:id="@+id/widget_ramadan" android:layout_width="100dp" android:layout_height="wrap_content" android:layout_gravity="start|bottom" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_ramadan" android:layout_width="160dp" android:layout_height="wrap_content" android:layout_gravity="start|bottom" android:layout_marginBottom="6dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </FrameLayout>
 </LinearLayout>
 <FrameLayout android:id="@+id/widget_horizon" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" android:paddingStart="16dp" android:paddingEnd="16dp">
