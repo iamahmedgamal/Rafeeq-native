@@ -36,19 +36,23 @@ class ExpensesSaveActionTest {
 
     @Test fun noSaveLabeledButtonSitsOutsideTheSharedDecision() {
         val src = screenSource()
-        // A raw RfButton carrying the save label is exactly the shape that broke: it decides for itself.
-        assertTrue(
-            "the card's «سجّل المصروف» must go through ExpensesSaveButton, not its own RfButton",
-            !src.contains("RfButton(ExpensesChrome.tr(\"سجّل المصروف\")"),
+        // The property, not the formatting: a button that carries the save label has to be the shared one. The shape
+        // that broke was a raw RfButton with its own onClick under that label, so its absence is what is guarded -
+        // written whitespace-tolerant so a reformat cannot fail it, and a formatting-only failure cannot teach anyone
+        // to delete the guard (main, 28 Dec 2026).
+        val rawButtonWithSaveLabel = Regex(
+            """RfButton\(\s*(?:text\s*=\s*)?ExpensesChrome\.tr\([^)]{0,80}سجّل المصروف""",
         )
         assertTrue(
-            "the form's save button must go through ExpensesSaveButton too",
-            !src.contains("RfButton(\n                ExpensesChrome.tr(if (editingId"),
+            "a save-labelled RfButton must go through ExpensesSaveButton, not decide for itself",
+            !rawButtonWithSaveLabel.containsMatchIn(src),
         )
+        // And the two places that offer the save - the empty-month card and the form - must both be that button.
+        val sharedCall = Regex("""ExpensesSaveButton\(\s*(?:text\s*=\s*)?ExpensesChrome\.tr\(""")
         assertEquals(
-            "both call sites (card and form) use the shared button",
+            "the card and the form must both use the shared button",
             2,
-            Regex(Regex.escape("ExpensesSaveButton(ExpensesChrome.tr(")).findAll(src).count(),
+            sharedCall.findAll(src).count(),
         )
     }
 }
