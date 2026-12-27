@@ -9639,6 +9639,13 @@ PYLAST
 
   # ---------- إنجليزي ----------
   set_lang dark en; sleep 2; clear_overlays || true
+  local j
+  for j in 1 2 3 4; do
+    dump
+    if grep -qE 'تخطّي|Skip' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || tap "Skip" >/dev/null 2>&1 || true; sleep 2
+    elif grep -qE 'إغلاق|Close' /tmp/ui.xml 2>/dev/null; then tap "إغلاق" >/dev/null 2>&1 || tap "Close" >/dev/null 2>&1 || true; sleep 2
+    else break; fi
+  done
   navtab home >/dev/null 2>&1 || log "measured3: تاب الرئيسية (إنجليزي) مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "m3-en-home"
   navtab prayer >/dev/null 2>&1 || true
@@ -9648,6 +9655,42 @@ PYLAST
   else clean_shot "m3-en-expenses-NOT-FOUND"; fi
   { echo "== إنجليزي"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
   log "measured3: done"
+}
+
+# (main، ٢٧ ديسمبر ٤:٢٩) measured4: النسخة الإنجليزي لوحدها — set_lang بيرجّع شيت الترحيب، فالتنظيف هنا
+# بعد كل ريستارت مش قبله (رن 52119112850 أخد الشيت بدل الشاشات).
+measured4_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== measured4"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
+    echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/measured4.txt" 2>&1
+  set_lang dark en; sleep 2; clear_overlays || true
+  local i
+  for i in 1 2 3 4; do
+    dump
+    if grep -q 'Skip' /tmp/ui.xml 2>/dev/null; then tap "Skip" >/dev/null 2>&1 || true; sleep 2
+    elif grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    elif grep -q 'Close' /tmp/ui.xml 2>/dev/null; then tap "Close" >/dev/null 2>&1 || true; sleep 2
+    else break; fi
+  done
+  { echo "== بعد تنظيف الشيت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured4.txt" 2>&1
+  navtab home >/dev/null 2>&1 || log "measured4: Home tab not opened"
+  sleep 4; clear_overlays || true; dump; clean_shot "m4-en-home"
+  navtab prayer >/dev/null 2>&1 || log "measured4: Prayer tab not opened"
+  sleep 4; clear_overlays || true; dump; clean_shot "m4-en-prayer"
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tapscroll "Expenses"; then sleep 5; clear_overlays || true; dump; clean_shot "m4-en-expenses"
+  else clean_shot "m4-en-expenses-NOT-FOUND"; fi
+  navtab account >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump; clean_shot "m4-en-account"
+  { echo "== آخر شاشة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured4.txt" 2>&1
+  log "measured4: done"
 }
 
 pinsys_phase() {
@@ -11515,6 +11558,7 @@ case "${PHASE:-all}" in
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
+  measured4) measured4_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
