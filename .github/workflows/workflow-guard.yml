@@ -1,0 +1,103 @@
+# main, 27 Dec 2026: the nightly price sync had been disabled in the repository and nobody noticed - the only
+# symptom was a price snapshot three days old, found by accident. A scheduled workflow that is off is silent: no
+# red run, no email, nothing. This runs once a day, asks GitHub which workflows are scheduled, and says so out loud
+# when one of them is not active.
+name: Rafeeq — the scheduled workflows are still on
+on:
+  schedule:
+    # 04:00 UTC = 06:00 Africa/Cairo, before the day's builds and after the price sync's 03:30Z run.
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  issues: write
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: every scheduled workflow is active
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+
+          TOKEN = os.environ["GH_TOKEN"]
+          REPO = os.environ["REPO"]
+          RUN_URL = os.environ.get("RUN_URL", "")
+          TITLE = "حارس الووركفلوز: في ووركفلو مجدول متعطّل"
+          # The one this guard exists for: the nightly price sync, whose silence cost a three-day-old snapshot.
+          MUST_BE_ACTIVE = {".github/workflows/prices-sync.yml"}
+
+          def api(url, data=None):
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(url, data=body, headers={
+                  "Authorization": f"Bearer {TOKEN}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "rafeeq-workflow-guard",
+                  "Content-Type": "application/json",
+              })
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+
+          workflows = api(f"https://api.github.com/repos/{REPO}/actions/workflows?per_page=100")["workflows"]
+          scheduled, off = [], []
+          for w in workflows:
+              # Two ways to know a workflow is meant to run on its own: its file on the default branch still
+              # declares a cron, or GitHub has actually fired it on a schedule. The file alone is not enough - a
+              # workflow that lives only on another branch cannot be read from here (404) and is still listed.
+              cron = []
+              try:
+                  blob = api(f"https://api.github.com/repos/{REPO}/contents/{w['path']}")
+                  text = base64.b64decode(blob["content"]).decode("utf-8", "replace")
+                  cron = [line.strip() for line in text.splitlines() if "cron:" in line][:3]
+              except Exception:                                          # noqa: BLE001
+                  pass
+              fired = []
+              try:
+                  runs = api(f"https://api.github.com/repos/{REPO}/actions/workflows/{w['id']}/runs?per_page=30")["workflow_runs"]
+                  fired = [r["created_at"][:10] for r in runs if r.get("event") == "schedule"][:1]
+              except Exception:                                          # noqa: BLE001
+                  pass
+              if not cron and not fired:
+                  continue
+              scheduled.append((w["path"], w["state"], "; ".join(cron) or "fired on schedule"))
+              if w["state"] != "active":
+                  off.append(f"{w['path']} is {w['state']} ({'; '.join(cron) or 'fired on schedule ' + fired[0]})")
+
+          by_path = {w["path"]: w["state"] for w in workflows}
+          print(f"guard: {len(workflows)} workflows, {len(scheduled)} scheduled")
+          for path, state, why in scheduled:
+              print(f"guard:   {path} {state} - {why}")
+
+          problems = list(off)
+          for path in sorted(MUST_BE_ACTIVE):
+              if path not in by_path:
+                  problems.append(f"{path} is gone from the repository")
+              elif by_path[path] != "active":
+                  problems.append(f"{path} is {by_path[path]} - it must stay active")
+          if not scheduled:
+              problems.append("no workflow declares or has ever fired on a schedule")
+
+          if problems:
+              body = "\n".join(f"- {p}" for p in problems)
+              text = ("الحارس اليومي لقى ووركفلو مجدول مش شغال:\n\n" + body +
+                      "\n\nرن الحارس: " + RUN_URL)
+              existing = [i for i in api(f"https://api.github.com/repos/{REPO}/issues?state=open&per_page=100")
+                          if i.get("title") == TITLE]
+              if existing:
+                  api(f"https://api.github.com/repos/{REPO}/issues/{existing[0]['number']}/comments", {"body": text})
+                  print(f"guard: commented on issue #{existing[0]['number']}")
+              else:
+                  issue = api(f"https://api.github.com/repos/{REPO}/issues", {"title": TITLE, "body": text})
+                  print(f"guard: opened issue #{issue['number']}")
+              for p in problems:
+                  print(f"::error::{p}")
+              raise SystemExit(1)
+          print("guard: every scheduled workflow is active")
+
+          PY

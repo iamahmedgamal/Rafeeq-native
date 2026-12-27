@@ -54,11 +54,10 @@
             android:id="@+id/widget_place"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp" />
+            android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
 
         <!-- Spacer above the hero as well as below it: the content used to
              hug the top and leave ~130dp of dead middle on a tall cell. -->
@@ -75,10 +74,9 @@
             android:layout_marginTop="2dp"
             android:includeFontPadding="false"
             android:gravity="center"
-            android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/widget_text_primary"
-            android:textSize="15sp" />
+            android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
 
         <TextView
             style="@style/RafeeqWidgetTextBold"
@@ -146,11 +144,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:includeFontPadding="false"
-            android:ellipsize="end"
             android:maxLines="1"
             android:gravity="center"
             android:textColor="@color/widget_text_muted"
-            android:textSize="11sp" />
+            android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
 
         <TextView
             style="@style/RafeeqWidgetText"
@@ -159,9 +156,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
-            android:ellipsize="end"
             android:textColor="@color/widget_accent"
             android:textSize="9sp"
-            android:visibility="gone" />
+            android:visibility="gone" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
 </FrameLayout>

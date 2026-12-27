@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = pathlib.Path(__file__).with_name('sync-prices-files.py')
@@ -38,6 +39,47 @@ class PricesFileGate(unittest.TestCase):
             [sys.executable, str(SCRIPT), '--check', '--from', str(root / 'index.json')],
             cwd=root, check=False, capture_output=True, text=True)
 
+    def check_offline(self, root, *extra, check=True, from_index=True):
+        """The same `--check`, in-process, with every network call refused by a stub.
+
+        27 December 2026: the runner and a laptop disagreed on the same commit. `_publish_new_bus_day` names a chunk
+        the bundle has not got, so the gate went to the host for it - and once a real file carried that name, one
+        machine downloaded it and called the day a MISMATCH while the other saw a refused connection and called it
+        unverifiable. A test that reaches the network is a test that answers differently tomorrow. The stub raises
+        ConnectionRefusedError for every request, so the only question left is how the gate classifies what it
+        cannot read.
+        """
+        cwd = os.getcwd()
+        real_urlopen = urllib.request.urlopen
+        try:
+            os.chdir(root)
+            spec = importlib.util.spec_from_file_location('syncprices_offline', SCRIPT)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def refuse(*args, **kwargs):
+                raise ConnectionRefusedError('offline stub: this test must not reach the network')
+
+            urllib.request.urlopen = refuse
+            out = io.StringIO()
+            argv = sys.argv
+            args = ['sync-prices-files.py']
+            if check:
+                args.append('--check')
+            if from_index:
+                args += ['--from', str(root / 'index.json')]
+            args += list(extra)
+            sys.argv = args
+            try:
+                with contextlib.redirect_stdout(out):
+                    code = module.main()
+            finally:
+                sys.argv = argv
+            return code, out.getvalue()
+        finally:
+            urllib.request.urlopen = real_urlopen
+            os.chdir(cwd)
+
     def test_a_clean_bundle_passes(self):
         root = self.fixture()
         try:
@@ -51,30 +93,15 @@ class PricesFileGate(unittest.TestCase):
         `MISMATCH <file>: download failed` and exited 1 - the same sentence and the same code as a chunk whose bytes
         really disagree with the published digest. A network wobble was indistinguishable from a bad bundle."""
         root = self.fixture()
-        cwd = os.getcwd()
         try:
             # A day whose chunk is not in the bundle, so this run tries to fetch it, and a host that cannot answer.
             victim = sorted((root / 'app/src/main/assets/data/transportPrices/bus').glob('bus-*.json'))[0]
             victim.unlink()
-            os.chdir(root)
-            spec = importlib.util.spec_from_file_location('syncprices_under_test', SCRIPT)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            module.BUS_URL = 'http://127.0.0.1:9/bus/'
-            out = io.StringIO()
-            argv = sys.argv
-            sys.argv = ['sync-prices-files.py', '--from', str(root / 'index.json')]
-            try:
-                with contextlib.redirect_stdout(out):
-                    code = module.main()
-            finally:
-                sys.argv = argv
-            printed = out.getvalue()
+            code, printed = self.check_offline(root, check=False)
             self.assertEqual(code, 3, printed)
             self.assertIn('COULD NOT VERIFY', printed)
             self.assertNotIn('MISMATCH', printed)
         finally:
-            os.chdir(cwd)
             shutil.rmtree(root, ignore_errors=True)
 
     def _next_bus_day(self, index):
@@ -157,11 +184,8 @@ class PricesFileGate(unittest.TestCase):
         apart from a real disagreement."""
         root = self.fixture()
         try:
-            result = subprocess.run(
-                [sys.executable, str(SCRIPT), '--check', '--url', 'http://127.0.0.1:9/index.json'],
-                cwd=root, check=False, capture_output=True, text=True, timeout=120)
-            output = result.stdout + result.stderr
-            self.assertEqual(result.returncode, 3, output)
+            code, output = self.check_offline(root, '--url', 'https://stub.invalid/index.json', from_index=False)
+            self.assertEqual(code, 3, output)
             self.assertIn('could not read the published index', output)
             self.assertNotIn('Traceback', output)
         finally:

@@ -16,8 +16,9 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_weight="1"
+        android:gravity="center_vertical"
         android:layout_marginEnd="8dp"
         android:orientation="vertical">
 
@@ -44,7 +45,7 @@
                 android:layout_width="6dp"
                 android:layout_height="6dp"
                 android:contentDescription="@null"
-                android:src="@drawable/rafeeq_widget_live_dot" />
+                android:id="@+id/widget_radio_live_dot" android:src="@drawable/rafeeq_widget_live_dot" />
 
             <TextView
                 style="@style/RafeeqWidgetTextBold"
@@ -71,30 +72,29 @@
             style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_radio_main"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_primary"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="14sp"
-            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeMinTextSize="12dp"
+            android:autoSizeMaxTextSize="24sp"
             android:autoSizeStepGranularity="1sp"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:maxLines="2"
             android:textStyle="bold" />
 
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_radio_sub"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
+            android:layout_height="36dp"
+            android:includeFontPadding="true"
             android:gravity="start|center_vertical"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
         <ProgressBar
             android:id="@+id/widget_radio_progress"
@@ -118,5 +118,5 @@
         android:text="▶"
         android:textColor="@color/widget_action_ink"
         android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>

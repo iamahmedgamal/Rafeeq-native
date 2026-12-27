@@ -8,6 +8,9 @@ interface KeyValueStore {
     fun set(key: String, value: String)
     fun remove(key: String)
 
+    /** One durable batch for crash-sensitive vault metadata. Unsupported stores fail closed. */
+    fun writeDurably(changes: Map<String, String?>): Boolean = false
+
     /**
      * Every key this store holds. The default is none, so a store that cannot enumerate stays compilable; the two real
      * stores and the lane wrappers override it. A wipe reads this, so a store that cannot list itself cannot be
@@ -22,6 +25,10 @@ class MemoryStore(init: Map<String, String> = emptyMap()) : KeyValueStore {
     override fun set(key: String, value: String) { map[key] = value }
     override fun remove(key: String) { map.remove(key) }
     override fun keys(): Set<String> = map.keys.toSet()
+    override fun writeDurably(changes: Map<String, String?>): Boolean {
+        for ((key, value) in changes) if (value == null) remove(key) else set(key, value)
+        return true
+    }
 }
 
 /** Whether the home already taught the long-press-to-arrange gesture. One line in the same store

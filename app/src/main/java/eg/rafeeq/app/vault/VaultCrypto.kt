@@ -108,19 +108,41 @@ object VaultCrypto {
     fun sealDoc(key: SecretKey, doc: Map<String, Any?>): Map<String, Any?> {
         if (doc["enc"] != null) return doc
         val secret = LinkedHashMap<String, Any?>()
-        for (field in SECRET_FIELDS) if (doc.containsKey(field)) secret[field] = doc[field]
+        // Every non-envelope field belongs inside the ciphertext, including future fields.
+        // A whitelist silently drops fields written by a newer web or mobile app.
+        for ((field, value) in doc) if (field != "id" && field != "createdAt" && field != "enc") secret[field] = value
         val box = encryptText(key, Json.write(secret))
         return linkedMapOf("id" to doc["id"], "createdAt" to doc["createdAt"], "enc" to box.toMap())
     }
 
     fun unsealDoc(key: SecretKey, doc: Map<String, Any?>): Map<String, Any?> {
         val enc = doc["enc"] ?: return doc
-        val box = VaultBox.from(enc) ?: return doc
-        val secret = Json.asObject(Json.parse(decryptText(key, box))) ?: emptyMap()
+        val box = requireNotNull(VaultBox.from(enc)) { "Invalid encrypted document" }
+        val secret = requireNotNull(Json.asObject(Json.parseComplete(decryptText(key, box)))) { "Invalid encrypted document" }
+        require("id" !in secret && "createdAt" !in secret && "enc" !in secret) { "Invalid encrypted document envelope" }
         val out = linkedMapOf<String, Any?>("id" to doc["id"], "createdAt" to doc["createdAt"])
+        // Unknown outer metadata from a future envelope remains recoverable, and will be encrypted on reseal.
+        for ((field, value) in doc) if (field != "id" && field != "createdAt" && field != "enc") out[field] = value
         out.putAll(secret)
         return out
     }
+
+    /** Legacy web backups can carry two photos outside the newer images array. */
+    fun documentImages(doc: Map<String, Any?>): List<String> {
+        val current = Json.asArray(doc["images"]).orEmpty().mapNotNull { it as? String }.filter { it.isNotBlank() }
+        val legacy = listOfNotNull(doc["front"] as? String, doc["back"] as? String)
+            .filter { it.isNotBlank() && it !in current }.distinct()
+        return current + legacy
+    }
+
+    /** Edit only the fields the editor owns; all other document data and identity survive. */
+    fun editedDoc(original: Map<String, Any?>, cat: String, title: String, expiry: String?, images: List<String>): Map<String, Any?> =
+        LinkedHashMap(original).apply {
+            require(this["enc"] == null && Json.string(this["id"]) != null)
+            put("cat", cat); put("title", title); put("expiry", expiry)
+            // Do not add an empty modern array that could mask legacy front/back in an older web reader.
+            if (images.isNotEmpty() || containsKey("images")) put("images", images)
+        }
 
     /** Wrong-PIN throttling: 5 free tries, then 30s, 60s, 120s... capped at an hour. */
     fun lockoutRemainingMs(fails: Int, lastFailMs: Long, nowMs: Long): Long {

@@ -2,6 +2,7 @@ package eg.rafeeq.app.debug
 
 import android.app.Activity
 import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
@@ -10,16 +11,26 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.util.SizeF
+import android.util.Log
+import android.view.View
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RemoteViews
 import android.widget.ScrollView
 import android.widget.TextView
+import eg.rafeeq.app.R
 import eg.rafeeq.app.widget.ExpensesWidgetProvider
 import eg.rafeeq.app.widget.PrayerWidgetProvider
 import eg.rafeeq.app.widget.RadioWidgetProvider
+import eg.rafeeq.app.widget.RadioWidgetFrame
+import eg.rafeeq.app.widget.RadioWidgetAction
+import eg.rafeeq.app.widget.RadioWidgetIndicator
+import eg.rafeeq.app.widget.WidgetBounds
 import kotlin.math.roundToInt
 
 /**
@@ -27,8 +38,8 @@ import kotlin.math.roundToInt
  *
  * Two jobs, and they answer different questions:
  *
- *  - The hosted view ([AppWidgetHost]) is the widget the provider builds, hosted by this app, sized by
- *    [android.appwidget.AppWidgetHostView.updateAppWidgetSize] to the exact dp footprint of 2x2, 4x2, 4x1 (and 4x3
+ *  - The hosted view ([AppWidgetHost]) is the widget the provider builds, hosted by this app, given explicit content-size options
+ *    with zero host inset to match the synthetic dp footprint of 2x2, 4x2, 4x1 (and 4x3
  *    for the prayer widget). That is what lets a reviewer see a size without a launcher, without a resize handle,
  *    and without a second phone.
  *  - The pin button asks the launcher to place the provider's own widget through
@@ -48,6 +59,7 @@ class WidgetGalleryActivity : Activity() {
     private lateinit var status: TextView
     private val slots = mutableListOf<Slot>()
     private var pendingBind: Triple<Slot, WidgetSize, Int>? = null
+    private var qaMatrix = false
 
     private class Slot(
         val key: String,
@@ -60,16 +72,25 @@ class WidgetGalleryActivity : Activity() {
         var size: WidgetSize? = null
     }
 
-    private data class WidgetSize(val cols: Int, val rows: Int) {
+    private data class WidgetSize(val cols: Int, val rows: Int, val explicitWidth: Int? = null, val explicitHeight: Int? = null) {
         val label: String get() = "$cols×$rows"
-        val widthDp: Int get() = (70 * cols - 30).coerceAtLeast(40)
-        val heightDp: Int get() = (70 * rows - 30).coerceAtLeast(40)
+        val widthDp: Int get() = explicitWidth ?: (70 * cols - 30).coerceAtLeast(40)
+        val heightDp: Int get() = explicitHeight ?: (70 * rows - 30).coerceAtLeast(40)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         manager = AppWidgetManager.getInstance(this)
-        host = AppWidgetHost(this, HOST_ID)
+        host = object : AppWidgetHost(this, HOST_ID) {
+            override fun onCreateView(context: android.content.Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo): AppWidgetHostView =
+                GalleryHostView(context)
+        }
+        val qaWidth = intent.getIntExtra("qa_width_dp", 0)
+        val qaHeight = intent.getIntExtra("qa_height_dp", 0)
+        if (qaWidth in 60..480 && qaHeight in 40..380) {
+            showQaMatrix(qaWidth, qaHeight)
+            return
+        }
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -112,6 +133,88 @@ class WidgetGalleryActivity : Activity() {
         report()
     }
 
+    /** Exact measured bounds on each of the three real providers, in one resource/theme session.
+     * Debug-only screenshot harness, no launcher proof or mocked RemoteViews. Grant host binding on isolated AVD only. */
+    private fun showQaMatrix(widthDp: Int, heightDp: Int) {
+        qaMatrix = true
+        actionBar?.hide()
+        val size = WidgetSize(4, 2, widthDp, heightDp)
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, 32.dp(), 0, 2.dp())
+            setBackgroundColor(Color.rgb(238, 241, 240))
+        }
+        status = TextView(this).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
+            setTextColor(Color.BLACK)
+            text = (if (intent.getStringExtra("qa_fixture") == "long") "QA long fixture / same provider builders • " else "QA AppWidgetHost • ") + " ${widthDp}×${heightDp}dp • font ${resources.configuration.fontScale} • uiMode ${resources.configuration.uiMode}"
+            gravity = Gravity.CENTER
+        }
+        column.addView(status)
+        val selected = intent.getStringExtra("qa_provider") ?: "all"
+        for ((key, title, provider) in listOf(
+            Triple("prayer", "الصلاة", PrayerWidgetProvider::class.java),
+            Triple("radio", "التلاوة", RadioWidgetProvider::class.java),
+            Triple("expenses", "المصروفات", ExpensesWidgetProvider::class.java),
+        )) {
+            if (selected != "all" && selected != key) continue
+            column.addView(TextView(this).apply {
+                text = "$title · ${widthDp}×${heightDp}dp"
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f); setTextColor(Color.BLACK)
+                gravity = Gravity.CENTER
+            })
+            val container = FrameLayout(this)
+            column.addView(container, LinearLayout.LayoutParams(widthDp.dp(), heightDp.dp()).apply { bottomMargin = 3.dp() })
+            slots += Slot(key, title, provider, container, listOf(size))
+        }
+        setContentView(ScrollView(this).apply { addView(column) })
+        column.post { slots.forEach { slot -> show(slot, size) } }
+    }
+
+    /** The incoming layout id is conclusive for a single RemoteViews. With a map it is only
+     * the default id; also record actual inflated label structure separately. */
+    private class GalleryHostView(context: android.content.Context) : AppWidgetHostView(context) {
+        var receivedLayoutId: Int? = null
+            private set
+        override fun updateAppWidget(remoteViews: RemoteViews?) {
+            receivedLayoutId = remoteViews?.layoutId
+            super.updateAppWidget(remoteViews)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun logQaGeometry(slot: Slot, view: View, size: WidgetSize) {
+        if (view is GalleryHostView) {
+            val o = manager.getAppWidgetOptions(slot.widgetId)
+            val sizes = if (Build.VERSION.SDK_INT >= 31)
+                o.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES) else null
+            val layout = view.receivedLayoutId?.let { runCatching { resources.getResourceEntryName(it) }.getOrDefault(it.toString()) }
+            val root = view.findViewById<View>(R.id.widget_root)
+            val label = view.findViewById<TextView>(R.id.widget_next_label)
+            Log.i("RafeeqWidgetQA", "${slot.key} id=${slot.widgetId} options=${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)}x${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)}..${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)}x${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)} sizes=$sizes receivedLayout=$layout rootPx=${root?.width}x${root?.height} hostPaddingPx=${view.paddingLeft},${view.paddingTop},${view.paddingRight},${view.paddingBottom} labelMaxLines=${label?.maxLines}")
+        }
+        val density = resources.displayMetrics.density
+        Log.i("RafeeqWidgetQA", "${slot.key} expected=${size.widthDp}x${size.heightDp}dp actual=${view.width / density}x${view.height / density}dp uiMode=${resources.configuration.uiMode} font=${resources.configuration.fontScale}")
+        fun walk(child: View) {
+            if (child.visibility != View.VISIBLE) return
+            if (child is TextView && child.id != View.NO_ID && child.text.isNotBlank()) {
+                val visible = Rect()
+                val drawn = child.getGlobalVisibleRect(visible)
+                val ellipsis = child.layout?.let { l -> (0 until l.lineCount).sumOf { l.getEllipsisCount(it) } } ?: -1
+                val name = runCatching { resources.getResourceEntryName(child.id) }.getOrDefault("unknown")
+                val layout = child.layout
+                val lastEnd = layout?.takeIf { it.lineCount > 0 }?.let { it.getLineEnd(it.lineCount - 1) } ?: -1
+                val textHeight = layout?.height ?: -1
+                val internalClip = textHeight > child.height - child.totalPaddingTop - child.totalPaddingBottom || lastEnd in 0 until child.text.length
+                val loc = IntArray(2).also { child.getLocationOnScreen(it) }
+                Log.i("RafeeqWidgetQA", "${slot.key} $name text=${child.text} sizeDp=${child.textSize / density} lines=${child.lineCount} ellipsis=$ellipsis textEnd=$lastEnd/${child.text.length} internalClip=$internalClip at=${loc[0]/density},${loc[1]/density} baseline=${child.baseline/density} measured=${child.width / density}x${child.height / density} visible=${if (drawn) "${visible.width() / density}x${visible.height() / density}" else "none"}")
+            }
+            if (child is ViewGroup) for (i in 0 until child.childCount) walk(child.getChildAt(i))
+        }
+        walk(view)
+    }
+
     private fun addSection(parent: LinearLayout, key: String, title: String, provider: Class<*>, sizes: List<WidgetSize>) {
         parent.addView(TextView(this).apply {
             text = title
@@ -144,6 +247,33 @@ class WidgetGalleryActivity : Activity() {
     /** Bind once per widget, then every size change is instant: the same id is re-rendered at a new footprint. */
     @Suppress("DEPRECATION")
     private fun show(slot: Slot, size: WidgetSize) {
+        if (qaMatrix && intent.getStringExtra("qa_fixture") == "long" && slot.key != "prayer") {
+            // Debug-only, in-memory originals; no app-store writes, network, or fabricated launcher result.
+            // Exercise the exact same RemoteViews builders with a long stress case.
+            val bounds = WidgetBounds(size.widthDp, size.heightDp)
+            val remote = if (slot.key == "radio") RadioWidgetProvider.buildViews(
+                this,
+                RadioWidgetFrame(
+                    title = "التلاوة",
+                    name = "سورة البقرة — تلاوة مرتلة كاملة",
+                    sub = "الشيخ محمد صديق المنشاوي — تلاوة مرتلة",
+                    glyph = "▶", action = RadioWidgetAction.RESUME,
+                    indicator = RadioWidgetIndicator.PROGRESS, progress = 450
+                ), false, bounds
+            ) else ExpensesWidgetProvider.buildViews(
+                this,
+                mapOf(
+                    "expTodayNum" to "9999999999.99", "expMain" to "12,345,678,901.00",
+                    "expBudget" to "من ميزانية الشهر 20,000,000,000.00 ج.م",
+                    "expSub" to "إجمالي المصروفات من بداية الشهر"
+                ), bounds
+            )
+            val view = remote.apply(this, slot.container)
+            slot.container.removeAllViews()
+            slot.container.addView(view, FrameLayout.LayoutParams(size.widthDp.dp(), size.heightDp.dp()))
+            view.postDelayed({ logQaGeometry(slot, view, size) }, 1800)
+            return
+        }
         if (slot.widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             val id = host.allocateAppWidgetId()
             val component = ComponentName(this, slot.provider)
@@ -177,10 +307,25 @@ class WidgetGalleryActivity : Activity() {
         val view = host.createView(this, slot.widgetId, info)
         // The footprint the provider is told about, and the same footprint on screen: the widget lays itself out
         // from the first, and the frame around it must agree or a screenshot measures the wrong thing.
-        view.updateAppWidgetSize(null, size.widthDp, size.heightDp, size.widthDp, size.heightDp)
+        // This is a synthetic content-size gallery, not a launcher cell-size simulation.
+        // updateAppWidgetSize subtracts default provider padding even when the outer frame is exact.
+        // Give both gallery modes the same zero-inset host and explicit content dimensions.
+        view.setPadding(0, 0, 0, 0)
+        val exact = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, size.widthDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, size.widthDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, size.heightDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, size.heightDp)
+            if (Build.VERSION.SDK_INT >= 31) putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(size.widthDp.toFloat(), size.heightDp.toFloat())))
+        }
+        manager.updateAppWidgetOptions(slot.widgetId, exact)
+        view.postDelayed({
+            if (slot.size == size && view.parent === slot.container) logQaGeometry(slot, view, size)
+        }, 1800)
         slot.container.addView(view, FrameLayout.LayoutParams(size.widthDp.dp(), size.heightDp.dp()))
         slot.size = size
-        status.text = slots.joinToString("\n") { s ->
+        if (!qaMatrix) status.text = slots.joinToString("\n") { s ->
             "${s.title}: ${s.size?.label ?: "—"} (${s.size?.let { "${it.widthDp}×${it.heightDp}dp" } ?: "not shown"})"
         }
     }

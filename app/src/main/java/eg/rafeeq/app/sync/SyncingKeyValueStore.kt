@@ -23,33 +23,40 @@ class SyncingKeyValueStore(private val inner: KeyValueStore) : KeyValueStore {
 
     /** Set by [SyncBootstrap] once the engine exists; no-op until then. */
     /** (docId, key, deleted) — key-level stamps feed SyncMerge. */
-    var onDirty: (String, String, Boolean) -> Unit = { _, _, _ -> }
+    @Volatile var onDirty: (String, String, Boolean) -> Unit = { _, _, _ -> }
 
-    @Volatile
-    private var silenced = false
+    private val silenced = ThreadLocal<Boolean>()
 
     override fun get(key: String): String? = inner.get(key)
 
     override fun set(key: String, value: String) {
         inner.set(key, value)
-        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, false) }
+        if (silenced.get() != true) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, false) }
     }
 
     override fun remove(key: String) {
         inner.remove(key)
-        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, true) }
+        if (silenced.get() != true) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, true) }
     }
 
     override fun keys(): Set<String> = inner.keys()
 
+    override fun writeDurably(changes: Map<String, String?>): Boolean {
+        if (!inner.writeDurably(changes)) return false
+        if (silenced.get() != true) for ((key, value) in changes) {
+            SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, value == null) }
+        }
+        return true
+    }
+
     /** Runs [block] with dirty-marking off, restoring the previous state afterwards. */
     fun <T> runSilenced(block: () -> T): T {
-        val was = silenced
-        silenced = true
+        val was = silenced.get()
+        silenced.set(true)
         try {
             return block()
         } finally {
-            silenced = was
+            if (was == null) silenced.remove() else silenced.set(was)
         }
     }
 }

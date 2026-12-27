@@ -9,8 +9,11 @@ script takes the one field the app needs and leaves the rest alone.
 The reader must survive a missing field either way (TransportPrices.setDates / trainSets), but shipping two
 shapes of the same file means offline and online disagree - which is how a bug hides from everyone.
 
-Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
+Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check] [--in-flight-hours N] [--report-only]
   --check  exit 1 if the bundled file would change, without writing it
+  --report-only  print which published day the bundled snapshot carries, and exit 0
+  --in-flight-hours N  how long an unmarked published day may count as "being published" (default 12; the release
+                       path passes 3, because a build that ships prices must not ride on a half-written day)
 Exit codes: 0 matched, 1 really differs, 3 could not verify (the index or a chunk could not be read - nothing was
 compared, and that is not a disagreement).
 """
@@ -32,6 +35,43 @@ UNVERIFIED = "could not be verified"
 # progress. The nightly read writes a day before it marks it complete, so a run that lands inside that window must
 # not go red; a day that is still unmarked a half-day later means nobody is coming.
 IN_FLIGHT_HOURS = 12
+
+# The release path narrows that window (main, 27 Dec 2026): 12 hours is the nightly sync's allowance for a publisher
+# that is still writing, but a build that puts prices in people's hands must not ride on a snapshot that has been
+# half-written for most of a day. `--in-flight-hours 3` is what android-release.yml passes; the daily sync keeps 12.
+def in_flight_hours() -> float:
+    args = sys.argv[1:]
+    for i, arg in enumerate(args):
+        if arg == "--in-flight-hours" and i + 1 < len(args):
+            try:
+                return float(args[i + 1])
+            except ValueError:
+                return IN_FLIGHT_HOURS
+        if arg.startswith("--in-flight-hours="):
+            try:
+                return float(arg.split("=", 1)[1])
+            except ValueError:
+                return IN_FLIGHT_HOURS
+    return IN_FLIGHT_HOURS
+
+
+def report_snapshot(index: dict, label: str) -> None:
+    """Say out loud which published day this snapshot carries, and when that day was written.
+
+    The release path is allowed to continue on a snapshot it could not verify (a warning, not a red build), so the
+    log has to show the snapshot's age - otherwise "the build used a stale price file" is unanswerable after the
+    fact (main, 27 Dec 2026)."""
+    by_kind = (index.get("meta") or {}).get("sets") or {}
+    bits = []
+    for kind, key in (("bus", "busesByDate"), ("train", "trainsByDate")):
+        days = by_kind.get(key) or {}
+        if not days:
+            continue
+        newest = max(days)
+        entry = days[newest] if isinstance(days[newest], dict) else {}
+        when = entry.get("readFinishedAt") or entry.get("fetchedAtIso") or "no publish time"
+        bits.append(f"{kind} up to {newest} (complete={entry.get('complete')}, published {when})")
+    print("sync: snapshot", label, "-", "; ".join(bits) if bits else "carries no published day")
 
 
 def _now() -> float:
@@ -214,6 +254,7 @@ def _sync() -> int:
             print(f"sync: could not read the published index ({e}) - nothing was compared")
             return 3
     local = json.loads(LOCAL.read_text(encoding="utf-8"))
+    report_snapshot(local, "in the tree")
 
     live_sets = (((live.get("meta") or {}).get("sets") or {}).get("trainsByDate") or {})
     local_sets = (((local.get("meta") or {}).get("sets") or {}).get("trainsByDate") or {})
@@ -514,17 +555,22 @@ def _sync() -> int:
         by_date = ((live.get("meta") or {}).get("sets") or {}).get(key + "ByDate") or {}
         if not by_date:
             continue
-        newest = max(by_date)
-        entry = by_date[newest]
-        if not isinstance(entry, dict) or entry.get("complete") is True:
-            continue
-        # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness - a
-        # publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
-        # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck and
-        # that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
-        published = _published_at(entry) or _published_at(live.get("meta") or {})
-        if published is not None and (_now() - published) < IN_FLIGHT_HOURS * 3600:
-            in_flight.add(f"{kind} {newest}")
+        # Every unmarked day is judged, not only the newest (main, 27 Dec 2026, from the web agent's finding). The
+        # nightly publisher writes a day before it marks it complete, and the next day's publish can land while the
+        # older one is still unmarked - so an allowance that only forgave `max(by_date)` turned the unmarked day
+        # below it into a MISMATCH for as long as the newer day sat above it, and the gate went red over a tree with
+        # nothing wrong in it. The same deadline bounds every day: past IN_FLIGHT_HOURS the publisher is stuck and
+        # that day keeps its 1, so this widens what counts as "in progress" without softening a real difference.
+        for day, entry in by_date.items():
+            if not isinstance(entry, dict) or entry.get("complete") is True:
+                continue
+            # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness -
+            # a publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
+            # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck
+            # and that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
+            published = _published_at(entry) or _published_at(live.get("meta") or {})
+            if published is not None and (_now() - published) < in_flight_hours() * 3600:
+                in_flight.add(f"{kind} {day}")
 
     def _in_flight(problem: str) -> bool:
         m = re.match(r"^(train|bus) (\d{4}-\d{2}-\d{2}):", problem)
@@ -535,7 +581,7 @@ def _sync() -> int:
     for p in differing:
         print("sync: MISMATCH", p)
     for p in flying:
-        print("sync: IN FLIGHT", p, "- the newest published day is not marked complete yet")
+        print("sync: IN FLIGHT", p, "- a published day is not marked complete yet")
     for p in unverified:
         print("sync: COULD NOT VERIFY", p)
     for n in notes:
@@ -565,6 +611,11 @@ def main() -> int:
     # Only a verified complete transaction (return 0) is promoted. The Gradle
     # runner is single-writer: no concurrent asset readers are supported here.
     global LOCAL, BUS_DIR, TRAIN_DIR
+    if "--report-only" in sys.argv[1:]:
+        # One line, always, in the release log: which published day this build's price file carries and when that
+        # day was written. It runs even when the sync step above fell back to the committed snapshot.
+        report_snapshot(json.loads(LOCAL.read_text(encoding="utf-8")), "the build carries")
+        return 0
     if "--check" in sys.argv[1:]:
         return _sync()
     old_local, old_bus, old_train = LOCAL, BUS_DIR, TRAIN_DIR
@@ -603,6 +654,7 @@ def main() -> int:
             for original, prior in reversed(moved):
                 os.replace(prior, original)
             raise
+    report_snapshot(json.loads(old_local.read_text(encoding="utf-8")), "promoted")
     print("sync: verified price snapshot promoted")
     return 0
 

@@ -80,6 +80,20 @@ class SealedKeyValueStore(
 
     override fun remove(key: String) = inner.remove(key)
 
+    override fun writeDurably(changes: Map<String, String?>): Boolean {
+        val seal = sealOf()
+        val encoded = LinkedHashMap<String, String?>()
+        for ((key, value) in changes) {
+            if (value == null) {
+                encoded[key] = null
+            } else {
+                if (seal == null) keepSealedWithoutKey(key) else keepWhatCannotBeOpened(key, seal)
+                encoded[key] = seal?.sealText(value) ?: value
+            }
+        }
+        return inner.writeDurably(encoded)
+    }
+
     override fun keys(): Set<String> = inner.keys()
 
     /**

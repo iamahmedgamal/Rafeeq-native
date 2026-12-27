@@ -3,6 +3,8 @@ package eg.rafeeq.app.sync
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultBox
+import eg.rafeeq.app.vault.VaultCrypto
+import eg.rafeeq.app.vault.VaultRecoveryFlow
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultDocumentsUnreadableException
 import eg.rafeeq.app.vault.VaultLock
@@ -17,11 +19,8 @@ import eg.rafeeq.app.vault.VaultRestore
  *   `{id, createdAt, enc: {iv, ct}}` — packed in the same `{v, meta, docs}` shape
  *   [VaultRestore.validateVaultBackup] reads. The PIN and the derived AES key are
  *   never in the payload, never in a log, never in a field.
- * - What is NOT uploaded: a document stored in plain text (a row without `enc`).
- *   It stays on this device only, is counted in [VaultSnapshot.skippedPlain], and
- *   syncs once the vault screen seals it (sealing needs the unlocked key, which
- *   sync never holds). Uploading it as-is would put readable personal documents
- *   in the cloud, which is exactly what the vault exists to prevent.
+ * - If any document is plain or invalid, the whole backup is refused. Uploading a
+ *   filtered subset would overwrite the person's last good backup with missing documents.
  * - What is downloaded: meta + sealed rows, applied without decrypting anything.
  *   The user unlocks with their PIN afterwards, through the existing
  *   [eg.rafeeq.app.vault.VaultCrypto.open] path — the PIN that opens the restored
@@ -43,32 +42,28 @@ object VaultSync {
      * (no meta and no documents). A vault with meta but zero documents still
      * snapshots: the lock itself is data worth restoring.
      */
+    @Synchronized
     fun snapshotPayload(store: KeyValueStore, docs: VaultDocuments): VaultSnapshot? {
-        val lock = VaultLock(store)
-        val meta = lock.meta()
+        if (hasPendingJournal(store)) throw VaultDocumentsUnreadableException()
+        val meta = VaultLock(store).meta()
         val rows = docs.list()
         if (meta == null && rows.isEmpty()) return null
-        val sealed = ArrayList<Map<String, Any?>>(rows.size)
-        var skippedPlain = 0
-        for (row in rows) {
-            if (row["enc"] == null) {
-                skippedPlain++
-                continue
-            }
-            sealed.add(row)
-        }
-        // No lock and nothing sealed: there is no vault here, only plain rows that
-        // must never leave the device. Syncing an empty payload would, on another
-        // device, look like "the vault was deleted" — so there is nothing to send.
-        if (meta == null && sealed.isEmpty()) return null
-        val payload = Json.write(
-            linkedMapOf<String, Any?>(
-                "v" to 2,
-                "meta" to meta?.toMap(),
-                "docs" to sealed
-            )
+        if (meta == null || !metaOK(meta) || rows.any { row ->
+                row["enc"] == null || !VaultRestore.boxOK(VaultBox.from(row["enc"])) ||
+                    Json.string(row["id"]).isNullOrEmpty() || Json.number(row["createdAt"]) == null ||
+                    row.keys.any { it !in setOf("id", "createdAt", "enc") }
+            } || rows.map { it["id"] }.toSet().size != rows.size) throw VaultDocumentsUnreadableException()
+        return VaultSnapshot(
+            Json.write(linkedMapOf("v" to 2, "meta" to meta.toMap(), "docs" to rows)),
+            rows.size, 0
         )
-        return VaultSnapshot(payload = payload, docs = sealed.size, skippedPlain = skippedPlain)
+    }
+
+    private fun metaOK(meta: VaultMeta): Boolean {
+        val iterations = meta.iterations
+        return meta.v == 2 && meta.salt.length == 24 &&
+            meta.salt.all { it.isLetterOrDigit() || it == '+' || it == '/' || it == '=' } &&
+            (iterations == null || iterations in 1000..1000000) && VaultRestore.boxOK(meta.verifier)
     }
 
     /**
@@ -82,61 +77,94 @@ object VaultSync {
      */
     const val JOURNAL_KEY = "rfq_vault_restore_journal_v1"
 
-    private fun writeJournal(store: KeyValueStore, meta: VaultMeta?, rows: List<Map<String, Any?>>) {
-        store.set(JOURNAL_KEY, Json.write(linkedMapOf<String, Any?>("v" to 1, "meta" to meta?.toMap(), "docs" to rows)))
-    }
-
-    private fun clearJournal(store: KeyValueStore) = store.remove(JOURNAL_KEY)
-
     const val JOURNAL_BAD_KEY = JOURNAL_KEY + "_bad"
 
-    /**
-     * Whether a journal that [recoverInterruptedRestore] refused can never be rolled back, as opposed to failing for
-     * a reason that might clear (the documents file was busy, a write threw).
-     *
-     * The shape checks here are exactly the ones recovery makes: a journal that is not an object, has no docs array,
-     * carries a row that is not an object, or carries a meta the reader cannot parse is permanently unreadable. Such
-     * a journal used to block every cloud restore for the life of the install, because nothing cleared it (review,
-     * 22 Dec). It is moved aside to [JOURNAL_BAD_KEY] instead of deleted, so the old bytes are still there to look at.
-     */
-    fun journalIsPermanentlyUnreadable(raw: String?): Boolean {
-        if (raw == null) return false
-        val root = Json.asObject(Json.parse(raw)) ?: return true
-        val rows = Json.asArray(root["docs"]) ?: return true
-        if (rows.mapNotNull { Json.asObject(it) }.size != rows.size) return true
-        return root["meta"] != null && VaultMeta.from(root["meta"]) == null
+    // Only these exact local lock/recovery keys may be restored from a journal.
+    private val STATE_KEYS = setOf(
+        VaultCrypto.VAULT_META_KEY, VaultCrypto.LEGACY_PIN_KEY, VaultCrypto.ATTEMPTS_KEY,
+        VaultRecoveryFlow.KEY_WRAP, VaultRecoveryFlow.KEY_ON
+    )
+
+    private data class Prior(val rows: List<Map<String, Any?>>, val state: Map<String, String?>)
+
+    fun hasPendingJournal(store: KeyValueStore): Boolean =
+        store.get(JOURNAL_KEY) != null || JOURNAL_KEY in store.keys()
+
+    private fun parsePrior(raw: String?): Prior? {
+        val root = raw?.let { runCatching { Json.asObject(Json.parseComplete(it)) }.getOrNull() } ?: return null
+        val rawRows = Json.asArray(root["docs"]) ?: return null
+        val rows = rawRows.mapNotNull { Json.asObject(it) }
+        if (rows.size != rawRows.size) return null
+        val version = Json.number(root["v"])?.toInt()
+        if (version == 2) {
+            val state = Json.asObject(root["state"]) ?: return null
+            if (state.keys != STATE_KEYS || state.values.any { it != null && it !is String }) return null
+            return Prior(rows, state.mapValues { it.value as String? })
+        }
+        // Keep compatibility with the existing v1 restore journal, not unknown formats.
+        if (version != 1) return null
+        val meta = root["meta"]?.let { VaultMeta.from(it) }
+        if (root["meta"] != null && meta == null) return null
+        val state = if (meta == null) mapOf(
+            VaultCrypto.VAULT_META_KEY to null, VaultCrypto.LEGACY_PIN_KEY to null, VaultCrypto.ATTEMPTS_KEY to null
+        ) else mapOf(VaultCrypto.VAULT_META_KEY to Json.write(meta.toMap()))
+        return Prior(rows, state)
     }
 
-    /**
-     * Puts back the vault a killed restore was replacing, and answers whether it did. Runs before anything reads
-     * the documents on the vault screen, and at the start of [applyPayload] so a second attempt starts from the
-     * vault that existed rather than from the half-written one.
-     *
-     * Nothing is touched when the journal is absent, unreadable, or when the documents file cannot be read at all:
-     * an unreadable file is not an empty vault to write into.
-     */
+    fun journalIsPermanentlyUnreadable(raw: String?): Boolean = raw != null && parsePrior(raw) == null
+
+    private fun restorePrior(store: KeyValueStore, docs: VaultDocuments, prior: Prior): Boolean = try {
+        docs.clear()
+        for (row in prior.rows.asReversed()) docs.put(row)
+        store.writeDurably(prior.state + (JOURNAL_KEY to null))
+    } catch (_: Exception) { false }
+
+    /** A journal survives a process kill and is removed only after all old rows and metadata are durable. */
+    @Synchronized
     fun recoverInterruptedRestore(store: KeyValueStore, docs: VaultDocuments): Boolean {
         val raw = store.get(JOURNAL_KEY) ?: return false
-        val root = Json.asObject(Json.parse(raw)) ?: return false
-        val rows = Json.asArray(root["docs"]) ?: return false
-        val restored = rows.mapNotNull { Json.asObject(it) }
-        if (restored.size != rows.size) return false
-        val meta = root["meta"]?.let { VaultMeta.from(it) }
-        // A journal that HAS a meta the reader cannot parse is not a journal without one: answering null for it
-        // deleted the lock (salt and verifier) after putting the rows back, which leaves a vault nobody can open.
-        if (root["meta"] != null && meta == null) return false
-        val lock = VaultLock(store)
-        return try {
+        val prior = parsePrior(raw) ?: return false
+        val restored = restorePrior(store, docs, prior)
+        if (!restored) runCatching { store.writeDurably(mapOf(JOURNAL_KEY to raw)) }
+        return restored
+    }
+
+    /** No pending journal means ready; unreadable/failed recovery must not expose half-rekeyed rows. */
+    @Synchronized
+    fun ready(store: KeyValueStore, docs: VaultDocuments): Boolean =
+        !hasPendingJournal(store) || recoverInterruptedRestore(store, docs)
+
+    /**
+     * Durable rollback journal is written BEFORE any document mutation. Metadata + wrap + journal
+     * removal are a single synchronous preference batch after all documents have been stored.
+     * A process kill anywhere before that final batch leaves the complete previous state recoverable.
+     * Caller holds this object's monitor while preparing the replacement.
+     */
+    @Synchronized
+    internal fun journaledReplace(
+        store: KeyValueStore, docs: VaultDocuments, oldRows: List<Map<String, Any?>>,
+        rows: List<Map<String, Any?>>, newState: Map<String, String?>
+    ): VaultApplyResult {
+        if (hasPendingJournal(store) || !STATE_KEYS.containsAll(newState.keys))
+            return VaultApplyResult(false, 0, "restore_incomplete")
+        val old = Prior(oldRows, STATE_KEYS.associateWith { store.get(it) })
+        // A sealed preference that failed to open is not equivalent to a missing value.
+        if (old.state.any { (key, value) -> value == null && key in store.keys() })
+            return VaultApplyResult(false, 0, "restore_incomplete")
+        val raw = Json.write(linkedMapOf("v" to 2, "docs" to old.rows, "state" to old.state))
+        try {
+            if (!store.writeDurably(mapOf(JOURNAL_KEY to raw))) return VaultApplyResult(false, 0, "restore_failed")
+        } catch (_: Exception) { return VaultApplyResult(false, 0, "restore_failed") }
+        try {
             docs.clear()
-            for (row in restored) docs.put(row)
-            if (meta != null) lock.saveMeta(meta) else lock.removeMeta()
-            clearJournal(store)
-            true
-        } catch (_: VaultDocumentsUnreadableException) {
-            false
-        } catch (_: Exception) {
-            false
-        }
+            for (row in rows.asReversed()) docs.put(row)
+            if (store.writeDurably(newState + (JOURNAL_KEY to null))) return VaultApplyResult(true, rows.size)
+        } catch (_: Exception) { /* keep rollback protection */ }
+        // Even if the final preferences commit failed after updating its in-memory map, retain the old journal.
+        runCatching { store.writeDurably(mapOf(JOURNAL_KEY to raw)) }
+        val restored = restorePrior(store, docs, old)
+        if (!restored) runCatching { store.writeDurably(mapOf(JOURNAL_KEY to raw)) }
+        return VaultApplyResult(false, 0, if (restored) "restore_failed" else "restore_incomplete")
     }
 
     /**
@@ -146,19 +174,15 @@ object VaultSync {
      * the whole payload — a half-restored vault is worse than no restore.
      * On success the local meta and documents are replaced wholesale.
      */
+    @Synchronized
     fun applyPayload(payload: String, store: KeyValueStore, docs: VaultDocuments): VaultApplyResult {
-        val root = Json.asObject(Json.parse(payload))
+        val root = runCatching { Json.asObject(Json.parseComplete(payload)) }.getOrNull()
             ?: return VaultApplyResult(false, 0, "bad_payload")
         val version = Json.number(root["v"])?.toInt()
         if (version != 1 && version != 2) return VaultApplyResult(false, 0, "bad_version")
         val meta = root["meta"]?.let { VaultMeta.from(it) }
         if (root["meta"] != null && meta == null) return VaultApplyResult(false, 0, "bad_meta")
-        if (meta != null) {
-            val iterations = meta.iterations
-            val saltOk = meta.salt.length == 24 && meta.salt.all { it.isLetterOrDigit() || it == '+' || it == '/' || it == '=' }
-            if (meta.v != 2 || !saltOk || (iterations != null && (iterations < 1000 || iterations > 1000000)) ||
-                !VaultRestore.boxOK(meta.verifier)) return VaultApplyResult(false, 0, "bad_meta")
-        }
+        if (meta != null && !metaOK(meta)) return VaultApplyResult(false, 0, "bad_meta")
         val rawDocs = Json.asArray(root["docs"]) ?: return VaultApplyResult(false, 0, "bad_docs")
         val checked = ArrayList<Map<String, Any?>>(rawDocs.size)
         val ids = LinkedHashSet<String>()
@@ -172,7 +196,8 @@ object VaultSync {
             // import path is where a plain legacy backup belongs, with the
             // person's PIN asked for and the rows sealed on the way in.
             val enc = row["enc"] ?: return VaultApplyResult(false, 0, "plain_doc_refused")
-            if (meta == null || !VaultRestore.boxOK(VaultBox.from(enc))) {
+            if (meta == null || !VaultRestore.boxOK(VaultBox.from(enc)) ||
+                row.keys.any { it !in setOf("id", "createdAt", "enc") }) {
                 return VaultApplyResult(false, 0, "sealed_without_lock")
             }
             checked.add(row)
@@ -180,56 +205,20 @@ object VaultSync {
         // An empty payload (no lock, no documents) is not a vault: refusing it
         // keeps a download from wiping the vault this device already has.
         if (meta == null && checked.isEmpty()) return VaultApplyResult(false, 0, "empty_vault")
-        val lock = VaultLock(store)
-        // Wholesale replace, but never half of one: the old lock and rows are
-        // kept until every new row is stored, and a failure puts them back.
-        // The new lock is saved last, so it never points at documents that
-        // are not there yet.
-        // A restore killed by a previous crash is undone before this one starts, so the vault being replaced is
-        // the one that existed, not the half-written remains of the last attempt. If that undo FAILS the original
-        // journal is still the only copy of the vault, so this restore must not run: writing over it would leave
-        // nothing to roll back to.
-        if (!recoverInterruptedRestore(store, docs)) {
+        // Never replace the only copy while a previous mutation still needs rollback.
+        if (!ready(store, docs)) {
             val raw = store.get(JOURNAL_KEY)
-            if (raw != null) {
-                // A journal that can never be rolled back is set aside, not left to block every restore from now on
-                // (review, 22 Dec): a restore that failed once used to answer restore_incomplete forever, because
-                // nothing ever cleared the journal. A journal that might still roll back still blocks, as before.
-                if (!journalIsPermanentlyUnreadable(raw)) {
-                    return VaultApplyResult(false, 0, "restore_incomplete")
-                }
-                runCatching { store.set(JOURNAL_BAD_KEY, raw) }
-                clearJournal(store)
-            }
+            if (raw == null || !journalIsPermanentlyUnreadable(raw))
+                return VaultApplyResult(false, 0, "restore_incomplete")
+            // Preserve unreadable legacy journal bytes. Do not silently overwrite them.
+            if (!store.writeDurably(mapOf(JOURNAL_BAD_KEY to raw, JOURNAL_KEY to null)))
+                return VaultApplyResult(false, 0, "restore_incomplete")
         }
-        val oldMeta = lock.meta()
-        // A corrupt local file is not an empty vault to replace. Fail before
-        // clear() so the only local copy remains exactly as it was.
         val oldRows = try {
             docs.list()
         } catch (_: VaultDocumentsUnreadableException) {
             return VaultApplyResult(false, 0, "local_vault_unreadable")
         }
-        // On disk before the first destructive step: a process killed between clear() and the writes leaves an
-        // empty vault, and this is the only thing that can put it back.
-        writeJournal(store, oldMeta, oldRows)
-        try {
-            docs.clear()
-            for (row in checked) docs.put(row)
-            if (meta != null) lock.saveMeta(meta)
-        } catch (e: Exception) {
-            try {
-                docs.clear()
-                for (row in oldRows) docs.put(row)
-                if (oldMeta != null) lock.saveMeta(oldMeta) else lock.removeMeta()
-            } catch (_: Exception) {
-                return VaultApplyResult(false, 0, "restore_incomplete")
-            }
-            clearJournal(store)
-            return VaultApplyResult(false, 0, "restore_failed")
-        }
-        // Every new row is stored and the lock is saved: the journal has nothing left to protect.
-        clearJournal(store)
-        return VaultApplyResult(true, checked.size)
+        return journaledReplace(store, docs, oldRows, checked, mapOf(VaultCrypto.VAULT_META_KEY to Json.write(meta!!.toMap())))
     }
 }

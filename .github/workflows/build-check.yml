@@ -1,11 +1,13 @@
 name: build-check
 
-# Two ways in, both deliberate: a push to a build-check or finish review branch, so one push buys exactly one build, and the manual
-# button, so a run can be repeated without another commit. Nothing else fires it - no push to main, no pull request,
-# no schedule - because the minutes are the user's.
+# Three ways in. A push to a build-check or finish review branch, one push = one build; a push to main, because
+# commits land there with no other judgement and "no gate on main" is a hole, not a saving (main, 27 Dec 2026 - the
+# repository is public, so these minutes are free and a unit-test run is not a release build); and the manual button,
+# so a run can be repeated without another commit. No pull request, no schedule.
 on:
   push:
     branches:
+      - "main"
       - "build-check/**"
       - "finish-2026-12-21"
       - "review/**"

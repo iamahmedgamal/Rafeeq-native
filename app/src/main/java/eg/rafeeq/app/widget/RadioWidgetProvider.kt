@@ -9,8 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
-import android.os.Build
-import android.util.SizeF
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
@@ -134,13 +132,12 @@ class RadioWidgetProvider : AppWidgetProvider() {
             applySavedLang(context)
             val state = widgetState(context)
             val frame = RadioWidgetLogic.frame(state)
-            val views = if (Build.VERSION.SDK_INT >= 31) {
-                RemoteViews(mapOf(
-                    SizeF(146f, 60f) to buildViews(context, frame, state.live && state.radio, compact = true),
-                    SizeF(146f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
-                    SizeF(250f, 110f) to buildViews(context, frame, state.live && state.radio, compact = false),
-                ))
-            } else buildViews(context, frame, state.live && state.radio, compactWidgetForLegacy(context, manager, widgetId) && !tallNarrowWidgetForLegacy(context, manager, widgetId))
+            val placed = widgetPlacedBounds(context, manager.getAppWidgetOptions(widgetId))
+            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110),
+                WidgetBounds(250, 110), WidgetBounds(250, 160))
+            val views = responsiveWidgetViews(placed, fallback, WidgetBounds(146, 60)) { bounds ->
+                buildViews(context, frame, state.live && state.radio, bounds)
+            }
             manager.updateAppWidget(widgetId, views)
             // There is no periodic launcher refresh; repaint a pending start until it resolves or expires.
             scheduleTick(context, state.loading || (state.live && !state.radio))
@@ -157,16 +154,33 @@ class RadioWidgetProvider : AppWidgetProvider() {
             eg.rafeeq.app.worship.WorshipData.RECITERS.firstOrNull { it.id == id }?.name.orEmpty()
         }.getOrDefault("")
 
-        private fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, compact: Boolean): RemoteViews {
-            val short = compact || context.resources.configuration.fontScale >= 1.5f
-            val layout = if (short) R.layout.rafeeq_widget_radio else R.layout.rafeeq_widget_radio_tall
+        internal fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, bounds: WidgetBounds): RemoteViews {
+            val fontScale = context.resources.configuration.fontScale
+            val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.5f)
+            val shallow = bounds.heightDp < 52
+            val layout = when {
+                shallow -> R.layout.rafeeq_widget_radio_shallow
+                bounds.short || (!bounds.narrow && bounds.heightDp < 220) -> R.layout.rafeeq_widget_radio
+                !bounds.narrow -> R.layout.rafeeq_widget_radio_wide_tall
+                else -> R.layout.rafeeq_widget_radio_tall
+            }
             val views = RemoteViews(context.packageName, layout)
+            val palette = WidgetPalette.of(context)
+            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.radioSurface)
+            views.setInt(R.id.widget_radio_btn, "setBackgroundResource", palette.action)
+            views.setInt(R.id.widget_radio_live, "setBackgroundResource", palette.livePill)
+            views.setImageViewResource(R.id.widget_radio_live_dot, palette.liveDot)
+            palette.ink(views, R.color.widget_text_primary, R.id.widget_radio_main)
+            palette.ink(views, R.color.widget_text_secondary, R.id.widget_radio_title, R.id.widget_radio_sub)
+            palette.ink(views, R.color.widget_accent, R.id.widget_radio_live_label)
+            palette.ink(views, R.color.widget_action_ink, R.id.widget_radio_btn)
+            palette.progress(views, R.id.widget_radio_progress)
             views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
             val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
             val main = if (cairoRadio) frame.title else frame.name
             val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
                 .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
-            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio || fontScale >= 1.5f) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
             views.setTextViewText(R.id.widget_radio_main, main)
             // A playing surah names its reciter under the surah (the approved design's second line).
@@ -185,12 +199,12 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 else -> sub
             }
             views.setTextViewText(R.id.widget_radio_sub, subText)
-            views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty()) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty() || shallow) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(
                 R.id.widget_radio_root,
-                listOf(frame.title, frame.name, frame.sub).filter { it.isNotBlank() }.joinToString("، ")
+                listOf(frame.title, frame.name, subText, frame.sub).filter { it.isNotBlank() }.distinct().joinToString("، ")
             )
 
             // «مباشر» says what the stream is doing right now, so it shows exactly while the bar does.
@@ -202,7 +216,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             when (frame.indicator) {
                 RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
                 RadioWidgetIndicator.PROGRESS -> {
-                    views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
                     views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)
                 }
             }
