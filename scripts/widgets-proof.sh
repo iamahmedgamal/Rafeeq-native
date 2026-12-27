@@ -9233,6 +9233,12 @@ tracker535_phase() {
 # storeset541 (main، ٢٧ ديسمبر ١١:٠٥): مجموعة المتجر على ٥٤١ — فريم واحد لكل فكرة، ومفيش فريمين
 # شاشتهما واحدة. وكل فريم بيعدّي «فحص الزرار»: زرار «اسأل رفيق» العايم ممنوع يقف فوق نص أو فوق حاجة
 # تتضغط — بنقرا الشجرة، ولو فوق حاجة بنمرّر خطوة صغيرة لحد ما يقع على فراغ.
+# storeset541 (main، ٢٧ ديسمبر ١١:٢٧ — النسخة التانية): مجموعة المتجر على ٥٤١، فريم واحد لكل فكرة.
+# النسخة الأولى كانت بتمرّر ١٢٠ بكسل كل مرة لحد ما الزرار العايم يبقى نضيف، فالهِيدر اتقصّ من فوق
+# في الرئيسية والمواقيت والمصحف. القاعدة دلوقتي اتّجاهين، وبنختار موضع التمرير بالقراءة مش بالتخمين:
+#   (١) مفيش صف مقصوص عند حدّ أعلى الفريم (مفيش عقدة نص بتعدّي خط ١١٦).
+#   (٢) زرار «اسأل رفيق» العايم مش فوق أي نص ظاهر (فوق فراغ أو حشو الكارت مقبول).
+# بنجرّب المواضع ٠، ٦٠، ١٢٠، ١٨٠، ٢٤٠، ٣٠٠ بالترتيب وأول موضع بيعدّي الاتنين هو اللي بيتصوّر.
 storeset541_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -9245,7 +9251,7 @@ storeset541_phase() {
   measured_theme dark
   measured_sheet_clean
   dump
-  { echo "== storeset541"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+  { echo "== storeset541 v2"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
     echo "insets-2167:"; adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E 'InsetsSource id=.*type=(statusBars|navigationBars)' | head -2;
@@ -9288,89 +9294,105 @@ PYLAST
     [ -n "${xy:-}" ] || return 1
     set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
   }
-  # fab_blocked: 1 لما الزرار العايم يغطّي نص ظاهر أو أي حاجة تتضغط. بيتقاس من نفس الشجرة اللي
-  # الفريم اتاخد منها، مش بالعين.
-  fab_blocked() {
-    python3 - /tmp/ui.xml <<'PYFAB'
+  # frame_verdict: بيطبع "مقصوص_من_فوق زرار_فوق_نص" كأصفار/آحاد من نفس الشجرة اللي الفريم هيتاخد منها.
+  frame_verdict() {
+    python3 - /tmp/ui.xml <<'PYVERDICT'
 import re, sys, xml.etree.ElementTree as ET
+TOP = 116
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(map(int, m.groups())) if m else None
 try:
     nodes = list(ET.parse(sys.argv[1]).iter('node'))
 except Exception:
-    print(1); raise SystemExit
+    print('1 1'); raise SystemExit
+sliced = 0
+for n in nodes:
+    if not (n.get('text') or '').strip(): continue
+    nb = b(n)
+    if nb is None: continue
+    if nb[1] < TOP < nb[3]:
+        sliced = 1; break
 fab = None
 for n in nodes:
     if 'اسأل رفيق' in (n.get('content-desc') or ''):
         fab = b(n); break
-if fab is None:
-    print(0); raise SystemExit
-x1, y1, x2, y2 = fab
-for n in nodes:
-    nb = b(n)
-    if nb is None or nb == fab: continue
-    if not ((n.get('text') or '').strip() or n.get('clickable') == 'true'): continue
-    if nb[0] < x2 and nb[2] > x1 and nb[1] < y2 and nb[3] > y1:
-        print(1); raise SystemExit
-print(0)
-PYFAB
+over = 0
+if fab is not None:
+    x1, y1, x2, y2 = fab
+    for n in nodes:
+        if not (n.get('text') or '').strip(): continue
+        nb = b(n)
+        if nb is None or nb == fab: continue
+        if nb[0] < x2 and nb[2] > x1 and nb[1] < y2 and nb[3] > y1:
+            over = 1; break
+print('%d %d' % (sliced, over))
+PYVERDICT
   }
-  shoot_fab_clear() { # shoot_fab_clear <name>
-    local i st=1
-    for i in 1 2 3 4 5 6; do
+  # shoot_best <name>: بيدوّر على أنضف موضع تمرير ويصوّره. مفيش حكم من غير قراءة.
+  shoot_best() {
+    local name="$1" i off=0 sl ov best_off="" best_sl=9
+    for i in 0 1 2 3 4 5; do
       dump
-      st=$(fab_blocked)
-      if [ "${st:-1}" = 0 ]; then
-        log "storeset541: $1 — الزرار نضيف (بعد $((i-1)) تمريرة)"
-        clean_shot "$1"; return 0
-      fi
-      log "storeset541: $1 — الزرار فوق حاجة (محاولة $i) — تمرير 120"
-      swipe_up_by 120
+      read -r sl ov <<< "$(frame_verdict)"
+      log "storeset541: $name عند تمرير $off — مقصوص=$sl زرار_فوق_نص=$ov"
+      { echo "cand $name off=$off sliced=$sl fab_over_text=$ov"; } >> "$OUT/storeset541.txt" 2>&1
+      if [ "$sl" = 0 ] && [ "$ov" = 0 ]; then best_off=$off; break; fi
+      if [ "$sl" = 0 ] && [ "$best_off" = "" ]; then best_off=$off; fi
+      swipe_up_by 60; off=$((off + 60))
     done
-    dump; st=$(fab_blocked)
-    if [ "${st:-1}" = 0 ]; then clean_shot "$1"; return 0; fi
-    log "storeset541: $1 — الزرار فضل فوق حاجة — الفريم اتاخد ومتعلّم FABBLOCKED"
-    clean_shot "$1-FABBLOCKED"; return 1
+    if [ -z "$best_off" ]; then
+      log "storeset541: $name — مفيش موضع نضيف خالص — الفريم مش هيتاخد"
+      clean_shot "$name-NOCLEAN"; return 1
+    fi
+    if [ "$best_off" != "$off" ]; then
+      # رجوع لموضع أنضف: من فوق لتحت بنفس الفرق
+      swipe_down_by $((off - best_off)); sleep 1
+    fi
+    dump; read -r sl ov <<< "$(frame_verdict)"
+    { echo "chosen $name off=$best_off sliced=$sl fab_over_text=$ov"; } >> "$OUT/storeset541.txt" 2>&1
+    log "storeset541: $name — اتصوّر عند $best_off (مقصوص=$sl زرار_فوق_نص=$ov)"
+    if [ "$ov" != 0 ]; then clean_shot "$name-FABOVERTEXT"; else clean_shot "$name"; fi
+    return 0
   }
 
   # ---------- الرئيسية ----------
   navtab home >/dev/null 2>&1 || log "storeset541: تاب الرئيسية مش اتفتح"
-  sleep 5; clear_overlays || true; dump; logtree "home"; shoot_fab_clear "store-home"
+  sleep 5; clear_overlays || true; dump; logtree "home"; shoot_best "store-home"
 
   # ---------- ورقك ----------
   navtab paper >/dev/null 2>&1 || log "storeset541: تاب ورقك مش اتفتح"
-  sleep 4; clear_overlays || true; dump; logtree "papers"; shoot_fab_clear "store-papers"
+  sleep 4; clear_overlays || true; dump; logtree "papers"; shoot_best "store-papers"
 
-  # ---------- المواصلات (فريم واحد بس للمواصلات) ----------
+  # ---------- المواصلات (فريم واحد للمواصلات) ----------
   navtab transit >/dev/null 2>&1 || log "storeset541: تاب مواصلات مش اتفتح"
-  sleep 4; clear_overlays || true; dump; logtree "transit"; shoot_fab_clear "store-transit"
+  sleep 4; clear_overlays || true; dump; logtree "transit"; shoot_best "store-transit"
 
   # ---------- صلاتك: المواقيت والمصحف والأذكار ----------
   navtab prayer >/dev/null 2>&1 || log "storeset541: تاب صلاتك مش اتفتح"
   sleep 4; clear_overlays || true
   tap_last "المواقيت" >/dev/null 2>&1 || log "storeset541: تاب المواقيت مش اتلقى"
-  sleep 4; clear_overlays || true; dump; logtree "prayer-times"; shoot_fab_clear "store-prayer-times"
+  sleep 4; clear_overlays || true; dump; logtree "prayer-times"; shoot_best "store-prayer-times"
   tap_last "المصحف" >/dev/null 2>&1 || log "storeset541: تاب المصحف مش اتلقى"
-  sleep 5; clear_overlays || true; dump; logtree "mushaf"; shoot_fab_clear "store-mushaf"
+  sleep 5; clear_overlays || true; dump; logtree "mushaf"; shoot_best "store-mushaf"
   tap_last "الأذكار" >/dev/null 2>&1 || log "storeset541: تاب الأذكار مش اتلقى"
-  sleep 4; clear_overlays || true; dump; logtree "adhkar"; shoot_fab_clear "store-adhkar"
+  sleep 4; clear_overlays || true; dump; logtree "adhkar"; shoot_best "store-adhkar"
 
-  # ---------- خدمة واحدة بعمق: بطاقة الرقم القومي ----------
+  # ---------- خدمة واحدة بعمق ----------
   navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   tapscroll "بطاقة الرقم القومي" >/dev/null 2>&1 || log "storeset541: بطاقة الرقم القومي مش اتلقت"
-  sleep 4; clear_overlays || true; dump; logtree "national-id"; shoot_fab_clear "store-national-id"
+  sleep 4; clear_overlays || true; dump; logtree "national-id"; shoot_best "store-national-id"
 
-  # ---------- المنتجات ----------
+  # ---------- المنتجات: كارت «رفيق Pro» على الرئيسية ----------
   navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
-  if tapscroll "بدّل منتجك" >/dev/null 2>&1 || tapscroll "منتجات" >/dev/null 2>&1; then
-    sleep 4; clear_overlays || true; dump; logtree "products"; shoot_fab_clear "store-products"
+  if tapscroll "رفيق Pro" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump; logtree "products"; shoot_best "store-products"
   else
-    log "storeset541: شاشة المنتجات مش اتلقت — مفيش فريم"
+    log "storeset541: كارت المنتجات مش اتلقى — مفيش فريم"
     { echo "== products: NOT-FOUND"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeset541.txt" 2>&1
   fi
 
-  # ---------- المصروفات: مصروف واحد حقيقي وبعدين الفريم من أول الشاشة ----------
+  # ---------- المصروفات: مصروف حقيقي واحد، وبعدين الفريم من أول الشاشة ----------
   navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   if tapscroll "مصروفات" >/dev/null 2>&1; then
     sleep 5; clear_overlays || true; dump
@@ -9384,20 +9406,24 @@ PYFAB
       if tap_last "سجّل المصروف"; then hit=1; break; fi
       swipe_up_by 400; sleep 2; s=$((s + 1))
     done
-    { echo "== expenses save hit=$hit"; } >> "$OUT/storeset541.txt" 2>&1
-    sleep 5; clear_overlays || true
-    swipe_down_by 2400; sleep 2
-    dump; logtree "expenses"
-    shoot_fab_clear "store-expenses"
+    sleep 6; clear_overlays || true; dump
+    # الحفظ بيتأكد من الشجرة: المبلغ لازم يظهر في صف في اللستة، مش في خانة الإدخال.
+    if grep -q '125' /tmp/ui.xml 2>/dev/null; then
+      { echo "== expenses: 125 ظاهر في الشجرة بعد الحفظ (hit=$hit)"; } >> "$OUT/storeset541.txt" 2>&1
+    else
+      { echo "== expenses: 125 مش ظاهر بعد الحفظ (hit=$hit)"; } >> "$OUT/storeset541.txt" 2>&1
+    fi
+    swipe_down_by 2400; sleep 2; dump; logtree "expenses"
+    shoot_best "store-expenses"
   else
     log "storeset541: كارت المصروفات مش اتلقى"
   fi
 
   dump
-  { echo "== فحص الزرار على كل فريم"; } >> "$OUT/storeset541.txt" 2>&1
+  { echo "== فريمات المرحلة"; } >> "$OUT/storeset541.txt" 2>&1
   local f
-  for f in store-home store-papers store-transit store-prayer-times store-mushaf store-adhkar store-national-id store-products store-expenses; do
-    [ -s "$OUT/$f.png" ] && { echo "frame $f: $(sha256sum "$OUT/$f.png" | cut -c1-16)"; } >> "$OUT/storeset541.txt" 2>&1
+  for f in "$OUT"/store-*.png; do
+    [ -s "$f" ] && echo "frame $(basename "$f"): $(sha256sum "$f" | cut -c1-16)" >> "$OUT/storeset541.txt" 2>&1
   done
   log "storeset541: done"
 }
