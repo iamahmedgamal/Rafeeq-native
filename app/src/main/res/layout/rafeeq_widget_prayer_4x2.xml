@@ -42,7 +42,7 @@
 <!-- The progress bar and its knob are in the same row (main, 27 Dec 2026): the bar used to be a path inside
      the stretched background at a share of the height, so at a phone's card it sat 7dp above the knob it belongs
      to and crossed the Ramadan line's ink. Same row, same centre, and the colour comes from the palette. -->
-<View android:id="@+id/widget_horizon_line" android:layout_width="match_parent" android:layout_height="2dp" android:layout_gravity="center_vertical" android:background="#00000000"/>
+<ImageView android:id="@+id/widget_horizon_line" android:layout_width="match_parent" android:layout_height="2dp" android:layout_gravity="center_vertical" android:background="#00000000" android:contentDescription="@null"/>
 <ImageView android:id="@+id/widget_sun" android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="start|center_vertical" android:src="@drawable/widget_sun" android:contentDescription="@null"/>
 </FrameLayout>
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"/>
