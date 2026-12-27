@@ -63,6 +63,21 @@ class AssistantChatTest {
         assertEquals("[]", original.get(AssistantChat.STORE_KEY))
     }
 
+    @Test fun ordinarySaveRequiresReadbackAndCanRetryWithoutAskingAgain() {
+        val actual = MemoryStore()
+        val chats = listOf(SavedChat("one", "A", 1L, listOf(ChatMsg("user", "hello"))))
+        val blocked = object : eg.rafeeq.app.storage.KeyValueStore by actual {
+            override fun set(key: String, value: String) {}
+        }
+        val throwing = object : eg.rafeeq.app.storage.KeyValueStore by actual {
+            override fun set(key: String, value: String) { error("full") }
+        }
+        assertFalse(AssistantChat.save(blocked, chats))
+        assertFalse(AssistantChat.save(throwing, chats))
+        assertTrue(AssistantChat.save(actual, chats))
+        assertEquals(chats, AssistantChat.load(actual))
+    }
+
     @Test fun storeRoundTripAndGarbage() {
         val s = MemoryStore()
         val chats = listOf(SavedChat("a", "عنوان", 7, listOf(ChatMsg("user", "q"), ChatMsg("assistant", "e", error = true, retryText = "q"), ChatMsg("assistant", "r", "local", "n"))))
