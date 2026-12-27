@@ -8955,6 +8955,218 @@ PYLAST
   log "store7z: done"
 }
 
+# (main، ٢٧ ديسمبر ١:٥٦) final535: كل حاجة على الهيد الجديد في رن واحد.
+# (أ) السبع صور بتاعة المتجر على 1080×2167 عشان بعد قص البارات يطلعوا 1080×1920.
+# (ب) العيوب التلاتة على الهيد الجديد: كارت متابعة الصلوات ٣٢٠ و٣٩٠، وكارت جواز السفر في الدليل ٣٢٠.
+# (ج) الخزنة بعد الإنشاء (خانة «إجابتك» تحت الطيّة: نسحب قبل ما نضغطها).
+final535_phase() {
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== final535"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "insets-2167:"; adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E 'InsetsSource id=.*type=(statusBars|navigationBars)' | head -2;
+  } > "$OUT/final535.txt" 2>&1
+
+  tap_last() {
+    local want="$1" xy
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYLAST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != want: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if best is None or cy > best[1]: best = ((x1 + x2) // 2, cy)
+if best: print(*best)
+PYLAST
+)
+    [ -n "${xy:-}" ] || return 1
+    set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
+  }
+
+  # ---------- (أ) صور المتجر ----------
+  navtab paper >/dev/null 2>&1 || log "final535: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-01-papers"
+  navtab transit >/dev/null 2>&1 || log "final535: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-02-transit"
+  if chip_tap 'المترو|Metro'; then
+    sleep 3; adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    chip_tap 'مسار الخطوط|Route' >/dev/null 2>&1 || log "final535: شيب مسار الخطوط مش اتلقى"
+    sleep 4; adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-03-metro-route"
+  else
+    clean_shot "store-03-metro-route-NOT-FOUND"
+  fi
+  navtab prayer >/dev/null 2>&1 || log "final535: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "final535: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-04-adhkar"
+
+  add_one() {
+    local amt="$1" cat="$2" tag="$3" s=0 hit=0
+    navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    tapscroll "مصروفات" >/dev/null 2>&1 || log "final535: كارت المصروفات مش اتلقى ($tag)"
+    sleep 5; clear_overlays || true; dump
+    tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "final535: خانة المبلغ مش اتلقت ($tag)"
+    sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+    chip_tap "$cat" >/dev/null 2>&1 || log "final535: تصنيف $cat مش اتلقى ($tag)"
+    sleep 2
+    adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+    while [ "$hit" = 0 ] && [ $s -lt 4 ]; do
+      if tap_last "سجّل المصروف"; then hit=1; break; fi
+      adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+      s=$((s+1))
+    done
+    sleep 5; clear_overlays || true; dump
+    { echo "== 05 بعد الحفظ ($tag) hit=$hit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+    return 0
+  }
+  add_one 125 "تسوق" "أول"
+  add_one 40 "مواصلات" "تاني"
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  tapscroll "مصروفات" >/dev/null 2>&1 || log "final535: الشاشة مش اتفتحت للقطة"
+  sleep 5; clear_overlays || true; dump
+  local u
+  for u in 1 2 3; do adb shell input swipe 540 1000 540 1900 300 >/dev/null 2>&1; sleep 1; done
+  sleep 2; dump
+  { echo "== 05 اللقطة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+  if grep -q 'لسه مفيش مصروفات' /tmp/ui.xml 2>/dev/null; then
+    clean_shot "store-05-expenses-NOT-FOUND-EMPTY"
+    log "final535: المصروفات لسه فاضية — الفريم اترفض"
+  else
+    clean_shot "store-05-expenses"
+  fi
+
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  local q=0 f6=0
+  while [ $q -lt 6 ]; do
+    dump
+    if tapscroll "بطاقة الرقم القومي"; then f6=1; break; fi
+    if tapscroll "الرقم القومي"; then f6=1; break; fi
+    adb shell input swipe 540 1700 540 900 400 >/dev/null 2>&1; sleep 2
+    q=$((q+1))
+  done
+  if [ "$f6" = 1 ]; then
+    sleep 4; clear_overlays || true; dump; clean_shot "store-06-national-id"
+  else
+    clean_shot "store-06-national-id-NOT-FOUND"
+  fi
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if chip_tap 'المترو|Metro'; then
+    local m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      m=$((m+1)); [ "$m" -lt 3 ] || break
+      adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    done
+    sleep 4
+    adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3
+    adb shell input swipe 540 1800 540 1100 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-07-metro-map"
+  else
+    clean_shot "store-07-metro-map-NOT-FOUND"
+  fi
+
+  # ---------- (ب) العيوب على ٣٢٠ ----------
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || log "final535: تاب صلاتك مش اتفتح (٣٢٠)"
+  sleep 4; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 12 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    case $((s % 3)) in
+      0) adb shell input swipe 360 1200 360 400 300 >/dev/null 2>&1 ;;
+      1) adb shell input swipe 360 1000 360 700 150 >/dev/null 2>&1 ;;
+      2) adb shell input swipe 360 900 360 300 600 >/dev/null 2>&1 ;;
+    esac
+    sleep 3; s=$((s+1))
+  done
+  log "final535: كارت الصلوات ٣٢٠ found=$found بعد $s سحب"
+  sleep 2; dump
+  { echo "== كارت ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+  raw_shot "d535-tracker-320"
+
+  navtab paper >/dev/null 2>&1 || log "final535: تاب ورقك مش اتفتح (٣٢٠)"
+  sleep 4; clear_overlays || true; dump
+  local p=0 fp=0
+  while [ $p -lt 10 ]; do
+    dump
+    if grep -q 'text="جواز السفر"' /tmp/ui.xml 2>/dev/null; then fp=1; break; fi
+    adb shell input swipe 360 1200 360 500 300 >/dev/null 2>&1; sleep 3
+    p=$((p+1))
+  done
+  log "final535: كارت الجواز ٣٢٠ fp=$fp بعد $p سحب"
+  sleep 2; dump
+  { echo "== دليل ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+  raw_shot "d535-papers-passport-card-320"
+
+  # ---------- (ب٢) الكارت على ٣٩٠ ----------
+  adb shell wm size 1080x2167 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  s=0; found=0
+  while [ $s -lt 10 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 540 1800 540 800 800 >/dev/null 2>&1; sleep 3
+    s=$((s+1))
+  done
+  log "final535: كارت الصلوات ٣٩٠ found=$found بعد $s سحب"
+  sleep 2; dump
+  { echo "== كارت ٣٩٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+  raw_shot "d535-tracker-390"
+
+  # ---------- (ج) الخزنة ----------
+  navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if tapscroll "الخزنة"; then
+    sleep 5; clear_overlays || true; dump
+    tap "6 أرقام على الأقل" >/dev/null 2>&1 || log "final535: خانة الرقم مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "تأكيد الرقم" >/dev/null 2>&1 || log "final535: خانة التأكيد مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "اسم أول مدرسة دخلتها؟" >/dev/null 2>&1 || log "final535: سؤال الأمان مش اتلقى"
+    sleep 3
+    adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 3; dump
+    tap "إجابتك" >/dev/null 2>&1 || log "final535: خانة الإجابة مش اتلقت"
+    sleep 2; adb shell input text "giza" >/dev/null 2>&1; sleep 3; dump
+    { echo "== بعد الإجابة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+    local c=0 hit=0
+    while [ "$hit" = 0 ] && [ $c -lt 4 ]; do
+      if tap "فعّل القفل"; then hit=1; break; fi
+      adb shell input swipe 540 1700 540 1000 400 >/dev/null 2>&1; sleep 2
+      c=$((c+1))
+    done
+    sleep 6; clear_overlays || true; dump
+    { echo "== بعد فعّل القفل hit=$hit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final535.txt" 2>&1
+    raw_shot "v535-vault-open"
+    adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump
+    raw_shot "v535-vault-open-scrolled"
+  else
+    log "final535: كارت الخزنة مش اتلقى"
+  fi
+  log "final535: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -10814,6 +11026,7 @@ case "${PHASE:-all}" in
   store7y) store7y_phase ;;
   final533d) final533d_phase ;;
   store7z) store7z_phase ;;
+  final535) final535_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
