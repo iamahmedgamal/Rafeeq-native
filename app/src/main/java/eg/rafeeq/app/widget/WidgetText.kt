@@ -56,6 +56,11 @@ internal object WidgetText {
                 if (end <= start) continue
                 val line = Rect()
                 paint.getTextBounds(text, start, end, line)
+                // getTextBounds measures against a baseline at y=0, so a line's box has to be moved onto its own
+                // baseline before the union means anything. Without this a two-line label looked fine (the union
+                // was one line's overshoot, and ink.bottom - built.height came out negative) while its last line
+                // still lost its tail (build review, 27 Dec 2026).
+                line.offset(0, built.getLineBaseline(i))
                 ink.union(line)
             }
         }

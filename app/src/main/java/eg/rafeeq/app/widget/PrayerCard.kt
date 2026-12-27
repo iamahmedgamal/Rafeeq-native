@@ -31,8 +31,6 @@ internal object PrayerCard {
         if (photo != null && !palette.amoled) {
             views.setImageViewBitmap(R.id.widget_bg, photo)
             views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_photo_scrim)
-            // The photo carries its own scrim; a second veil over a picture the user chose would just dim it.
-            views.setViewVisibility(R.id.widget_scrim, android.view.View.GONE)
         } else {
             val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
             views.setImageViewResource(R.id.widget_bg, when (ink.theme) {
@@ -45,12 +43,6 @@ internal object PrayerCard {
                     else -> R.drawable.bg_widget_prayer_night
                 }
             })
-            // A veil between the artwork and the text (main, 27 Dec 2026): the mosque is the card's whole background,
-            // so the Ramadan line and the Hijri date sat on its minarets. Neutral white on the light card and black on
-            // every dark one, so the four dark backgrounds keep their own colour and only the art recedes.
-            views.setViewVisibility(R.id.widget_scrim, android.view.View.VISIBLE)
-            views.setImageViewResource(R.id.widget_scrim,
-                if (ink.theme == "light") R.drawable.widget_scrim_light else R.drawable.widget_scrim_dark)
         }
         val large = context.resources.configuration.fontScale >= 1.5f
         val half = (bounds.widthDp - 32) / 2f
@@ -73,7 +65,7 @@ internal object PrayerCard {
             SHOW_RAMADAN && !large -> ramadan
             else -> ""
         }
-        views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, half, 32f, 2)
+        views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 100f, 32f, 2)
 
         val remaining = ready.nextAtMillis - now
         if (LIVE_SECONDS && remaining > 60_000L) {
