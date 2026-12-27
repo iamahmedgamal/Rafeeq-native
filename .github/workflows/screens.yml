@@ -423,6 +423,7 @@ jobs:
             store7z) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             final535) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             tracker535) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storeFinal) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
           esac
           # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
           # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
