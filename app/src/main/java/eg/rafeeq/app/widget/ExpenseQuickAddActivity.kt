@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,7 +74,10 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 val amountFocus = androidx.compose.runtime.remember { FocusRequester() }
                 LaunchedEffect(Unit) { amountFocus.requestFocus() }
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.card)) {
-                    Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
+                    // Insets constrain the viewport; a compact window or a large font can then scroll
+                    // through all categories and the Save action without dismissing the keyboard.
+                    Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
+                        .verticalScroll(rememberScrollState()).padding(20.dp)) {
                         Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
@@ -90,7 +94,8 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.height(12.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (cat in ExpensesLog.EXPENSE_CATS) {
                                 eg.rafeeq.app.ui.kit.RfAction(
                                     text = ExpensesChrome.tr(cat.label),
@@ -100,14 +105,16 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("النهارده"), onClick = { dayOffset = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == 0, enabled = !saving)
                             eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("امبارح"), onClick = { dayOffset = -1 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == -1, enabled = !saving)
                         }
                         Spacer(Modifier.height(16.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             RfTextAction(ExpensesChrome.tr("إلغاء"), { finish() }, enabled = !saving)
-                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), enabled = !saving, onClick = {
                                 if (saving) return@RfAction
                                 saving = true
                                 val now = Instant.now()
