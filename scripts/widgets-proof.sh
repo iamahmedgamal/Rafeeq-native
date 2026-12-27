@@ -9549,6 +9549,14 @@ measured_add_expense() { # عشان المصروفات تبان ببيانات �
     sleep 4; tries=$((tries+1))
   done
   dump
+  # (main، ٧:٥٦) سبب فشل الإضافة طول الوقت: شيت تعليمي «سجّل مصروفك / فهمت» بيغطي الفورم أول مرة.
+  # الفريم w539-expenses-added بيوري الشيت نفسه، فالمشكلة في الخطوة مش في التطبيق.
+  local cm=0
+  while [ $cm -lt 3 ]; do
+    dump
+    if tap "فهمت" >/dev/null 2>&1 || tap "تمام" >/dev/null 2>&1; then sleep 2; cm=$((cm+1)); else break; fi
+  done
+  dump
   if ! grep -q 'صرفت كام' /tmp/ui.xml 2>/dev/null; then
     log "measured: شاشة المصروفات ما اتفتحتش — مفيش إضافة مصروف (الهارنس)"
     return 1
