@@ -8432,6 +8432,105 @@ PYLAST
   log "store7x: done"
 }
 
+# (main، ٢٧ ديسمبر ١:١٤) review533c: اللي فاضل من المراجعة.
+# ٣٢٠: كارت «متابعة صلوات اليوم» (صف الخمس صلوات: «المغرب» بيتكسر ولا لأ) + جواز السفر (القص).
+# ٣٩٠: الخزنة بعد إنشائها — «فعّل القفل» بعد رقم + سؤال أمان + إجابة، والشاشة اللي بعدها فيها «مفيش مستندات».
+review533c_phase() {
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== review533c"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$OUT/review533c.txt" 2>&1
+
+  # ---- ٣٢٠: كارت متابعة صلوات اليوم
+  navtab prayer >/dev/null 2>&1 || log "review533c: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 12 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    case $((s % 3)) in
+      0) adb shell input swipe 360 1200 360 400 300 >/dev/null 2>&1 ;;
+      1) adb shell input swipe 360 1000 360 700 150 >/dev/null 2>&1 ;;
+      2) adb shell input swipe 360 900 360 300 600 >/dev/null 2>&1 ;;
+    esac
+    sleep 3
+    s=$((s+1))
+  done
+  log "review533c: كارت ٣٢٠ found=$found بعد $s سحب"
+  sleep 2; dump
+  { echo "== كارت ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+  raw_shot "d533c-tracker-320"
+
+  # ---- ٣٢٠: جواز السفر
+  navtab paper >/dev/null 2>&1 || log "review533c: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local p=0 f=0
+  while [ $p -lt 10 ]; do
+    dump
+    if tapscroll "جواز السفر"; then f=1; break; fi
+    adb shell input swipe 360 1200 360 400 300 >/dev/null 2>&1; sleep 3
+    p=$((p+1))
+  done
+  log "review533c: جواز ٣٢٠ f=$f بعد $p سحب"
+  if [ "$f" = 1 ]; then
+    sleep 5; clear_overlays || true; dump
+    raw_shot "d533c-passport-320"
+    { echo "== جواز ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+  else
+    raw_shot "d533c-passport-320-NOT-FOUND"
+  fi
+
+  # ---- ٣٩٠: الخزنة بعد الإنشاء
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab home >/dev/null 2>&1 || log "review533c: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if tapscroll "الخزنة"; then
+    sleep 5; clear_overlays || true; dump
+    { echo "== شاشة الخزنة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+    tap "6 أرقام على الأقل" >/dev/null 2>&1 || log "review533c: خانة الرقم مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "تأكيد الرقم" >/dev/null 2>&1 || log "review533c: خانة التأكيد مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "اسم أول مدرسة دخلتها؟" >/dev/null 2>&1 || log "review533c: سؤال الأمان مش اتلقى"
+    sleep 3; dump
+    { echo "== بعد السؤال"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+    tap "إجابتك" >/dev/null 2>&1 || log "review533c: خانة الإجابة مش اتلقت"
+    sleep 2; adb shell input text "giza" >/dev/null 2>&1; sleep 2
+    dump
+    { echo "== بعد الإجابة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+    local c=0 hit=0
+    while [ "$hit" = 0 ] && [ $c -lt 4 ]; do
+      if tap "فعّل القفل"; then hit=1; break; fi
+      adb shell input swipe 540 1500 540 900 400 >/dev/null 2>&1; sleep 2
+      c=$((c+1))
+    done
+    log "review533c: فعّل القفل hit=$hit بعد $c سحب"
+    sleep 6; clear_overlays || true; dump
+    { echo "== بعد فعّل القفل"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/review533c.txt" 2>&1
+    raw_shot "v533c-vault-open"
+    adb shell input swipe 540 1600 540 900 400 >/dev/null 2>&1; sleep 3; dump
+    raw_shot "v533c-vault-open-scrolled"
+  else
+    log "review533c: كارت الخزنة مش اتلقى"
+    raw_shot "v533c-NOT-FOUND"
+  fi
+  log "review533c: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -10287,6 +10386,7 @@ case "${PHASE:-all}" in
   store7final) store7final_phase ;;
   defects533b) defects533b_phase ;;
   store7x) store7x_phase ;;
+  review533c) review533c_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
