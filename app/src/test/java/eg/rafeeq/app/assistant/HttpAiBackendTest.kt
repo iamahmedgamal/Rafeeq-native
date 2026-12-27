@@ -77,6 +77,29 @@ class HttpAiBackendTest {
         assertFalse(HttpAiBackend(Capture(JSONObject().put("ok", false))) { "t" }.reportAnswer("wrong", "a"))
     }
 
+    @Test fun deletionNeedsAnExplicitFinalPageAndUsesOneCredential() = runBlocking {
+        val http = Capture()
+        var reads = 0
+        val backend = HttpAiBackend(http, signedIn = { true }) { reads++; "value-$reads" }
+        http.response = JSONObject().put("ok", true).put("hasMore", false).put("failed", 0)
+        assertTrue(backend.deleteConversations())
+        assertEquals(1, reads)
+        assertEquals("Bearer value-1", http.headers["Authorization"])
+        for (response in listOf(JSONObject(), JSONObject().put("ok", true),
+            JSONObject().put("ok", true).put("hasMore", true).put("failed", 0),
+            JSONObject().put("ok", false).put("hasMore", false).put("failed", 1))) {
+            http.response = response
+            assertFalse(backend.deleteConversations())
+        }
+    }
+
+    @Test fun failedTokenRefreshIsNotAGuestDeletion() = runBlocking {
+        val http = Capture()
+        assertFalse(HttpAiBackend(http, signedIn = { true }) { null }.deleteConversations())
+        assertTrue(HttpAiBackend(http) { null }.deleteConversations())
+        assertNull(http.path)
+    }
+
     @Test fun deleteConversationsNeedsATokenAndSaysNothingWhenSignedOut() = runBlocking {
         val signedOut = Capture(JSONObject().put("ok", true))
         HttpAiBackend(signedOut) { null }.deleteConversations()

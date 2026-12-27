@@ -78,8 +78,9 @@ object VaultLane : LaneEntry {
                     val failed = eg.rafeeq.app.i18n.VaultChrome.tr("مقدرناش نسجّل الدخول — جرّب تاني.")
                     try {
                         val token = services.googlePicker.idToken()
-                        if (token != null) services.auth.signInWithGoogle(token)
-                        else android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_LONG).show()
+                        if (token == null || !services.auth.signInWithGoogle(token)) {
+                            android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_LONG).show()
+                        }
                     } catch (e: Exception) {
                         android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_LONG).show()
                     }

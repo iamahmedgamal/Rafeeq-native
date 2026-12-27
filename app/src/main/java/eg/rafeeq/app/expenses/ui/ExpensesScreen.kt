@@ -140,7 +140,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             error = ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
             return false
         }
-        if (ExpensesLog.saveExpenses(next, kv)) { rows = next; return true }
+        saved = ""
+        when (ExpensesLog.saveIfCurrent(next, kv, rows)) {
+            ExpensesLog.SaveResult.SAVED -> { rows = next; return true }
+            ExpensesLog.SaveResult.CHANGED -> {
+                error = ExpensesChrome.tr("المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ.")
+                return false
+            }
+            ExpensesLog.SaveResult.FAILED -> Unit
+        }
         // The list on screen must not claim a save the device refused.
         error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
         return false
@@ -150,7 +158,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
      *  behind that deletes the row on the next load anyway. */
     fun deleteRow(id: String) {
         if (persist(rows.filter { it.id != id })) {
-            ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())
+            error = if (ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())) "" else
+                ExpensesChrome.tr("المصروف اتمسح من الجهاز، بس ممكن يرجع مع المزامنة.")
         }
     }
 

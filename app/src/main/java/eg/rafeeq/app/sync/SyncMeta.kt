@@ -83,7 +83,7 @@ object SyncMeta {
 /**
  * Which account the sync bookkeeping belongs to. On account switch the meta
  * resets (first-sync rule re-runs) so one account's sync state never drives
- * writes into another account. Local user data itself is never touched here.
+ * writes into another account. The account-specific home layout is cleared on a direct switch.
  */
 object SyncOwner {
     const val OWNER_KEY = "rfq_sync_owner_uid_v1"
@@ -94,6 +94,12 @@ object SyncOwner {
         if (uid.isNullOrBlank()) return false
         val previous = store.get(OWNER_KEY)
         if (previous == uid) return false
+        // A direct account switch can bypass the normal logout wipe. Never offer
+        // the previous owner's section order as this account's first local edit.
+        if (previous != null && store.get(eg.rafeeq.app.storage.HomeOrderStore.KEY) != null) {
+            val clear = { eg.rafeeq.app.storage.HomeOrderStore.save(store, null) }
+            if (store is SyncingKeyValueStore) store.runSilenced(clear) else clear()
+        }
         store.set(OWNER_KEY, uid)
         if (previous != null) {
             store.remove(SyncMeta.META_KEY)

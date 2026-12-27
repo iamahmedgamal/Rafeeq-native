@@ -17,7 +17,11 @@ import org.json.JSONObject
  * A null body from the seam means the server said something that is not JSON: the reply comes back empty, so the
  * sheet answers from the guide and says so, rather than dressing a local answer up as the model's.
  */
-class HttpAiBackend(private val http: Http, private val token: suspend () -> String? = { null }) : AiBackend {
+class HttpAiBackend(
+    private val http: Http,
+    private val signedIn: () -> Boolean = { false },
+    private val token: suspend () -> String? = { null },
+) : AiBackend {
 
     private suspend fun call(body: JSONObject): JSONObject? {
         val t = token()
@@ -45,9 +49,14 @@ class HttpAiBackend(private val http: Http, private val token: suspend () -> Str
 
     /** Legacy clears the stored conversations only when there is a token; a guest has nothing stored server-side. */
     override suspend fun deleteConversations(): Boolean {
-        if (token().isNullOrBlank()) return true // a guest has nothing stored server-side
-        val j = call(JSONObject().put("action", "delete_conversations")) ?: return false
-        return j.optBoolean("ok", true)
+        val account = signedIn()
+        val credential = token()
+        if (credential.isNullOrBlank()) return !account && !signedIn()
+        // api/ai.js removes at most 30 per call. Let the user retry a partial page
+        // explicitly rather than looping on Firestore or claiming an unconfirmed wipe.
+        val j = http.postJson(PATH, JSONObject().put("action", "delete_conversations"),
+            mapOf("Authorization" to "Bearer $credential")) ?: return false
+        return j.opt("ok") == true && j.opt("hasMore") == false && j.optInt("failed", -1) == 0
     }
 
     override suspend fun reportAnswer(reason: String, answer: String): Boolean {
