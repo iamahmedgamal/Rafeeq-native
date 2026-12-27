@@ -9869,90 +9869,33 @@ adhan_deep_phase() {
 # (main، ٦:٥٠) crashprobe: ٥٣٧ بيموت بعد set_lang في رنّين متتاليين. بنجيب الـstack بدل التخمين:
 # logcat -b crash، وقائمة العمليات، ومسار الحزمة، وفريم واحد.
 crashprobe_phase() {
+  # (main، ٨:١٣) نسخة مطابقة لمسار storeFinal بالظبط: 1080x2167 @440، install، measured_theme،
+  # measured_sheet_clean، وبعدها navtab paper — مع logcat في كل خطوة عشان نعرف مين بيقتل العملية.
   adb shell wm size 1080x2167 >/dev/null 2>&1
   adb shell wm density 440 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
   install_release_apk
-  { echo "== crashprobe"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
-    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
-    echo "pm path: $(adb shell pm path "$PKG" 2>/dev/null | tr -d '\r')";
-  } > "$OUT/crashprobe.txt" 2>&1
-  adb shell logcat -b crash -c >/dev/null 2>&1 || true
-  adb shell logcat -c >/dev/null 2>&1 || true
-  echo "-- قبل set_lang: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
-  set_lang dark ar
-  sleep 5
-  echo "-- بعد set_lang: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
-  echo "-- pidof raw: $(adb shell pidof "$PKG" 2>&1 | tr -d '\r')" >> "$OUT/crashprobe.txt"
-  { echo "== logcat crash"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -80; } >> "$OUT/crashprobe.txt" 2>&1
-  { echo "== logcat main (آخر 60 سطر فيها rafeeq أو FATAL)"; adb shell logcat -d 2>/dev/null | tr -d '\r' | grep -iE 'rafeeq|FATAL|AndroidRuntime|ANR' | tail -60; } >> "$OUT/crashprobe.txt" 2>&1
-  { echo "== dropbox"; adb shell dumpsys dropbox --print 2>/dev/null | tr -d '\r' | grep -iA 25 'rafeeq' | tail -80; } >> "$OUT/crashprobe.txt" 2>&1
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
-  echo "-- بعد إعادة التشغيل: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
-  raw_shot "probe-after-relaunch"
-  log "crashprobe: done"
-}
-
-# (main، ٧:١٩) w539: أولوية أحمد على ٥٣٩ — المصروفات (من الشاشة + من الويدجت)، ودجت الصلاة 4X2
-# على ٣٥٠×١٩٠dp (1050×570px @480)، الخزنة بعد القفل اليدوي، والأهداف.
-w539_phase() {
-  adb shell wm size 1080x2400 >/dev/null 2>&1
-  adb shell wm density 480 >/dev/null 2>&1
-  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
-  install_release_apk
-  { echo "== w539"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+  { echo "== crashprobe"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
     echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
     echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
     echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
-  } > "$OUT/w539.txt" 2>&1
-  measured_theme dark; measured_sheet_clean
-
-  # ---------- ١) المصروفات: إضافة من الشاشة ----------
-  navtab home >/dev/null 2>&1 || log "w539: تاب الرئيسية مش اتفتح"
-  sleep 4; clear_overlays || true; dump
-  measured_add_expense 125 "تسوق"
-  dump; clean_shot "w539-expenses-added"
-  { echo "== المصروفات بعد الإضافة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-  navtab home >/dev/null 2>&1 || true; sleep 4; dump; clean_shot "w539-home-after-expense"
-  { echo "== الرئيسية بعد المصروف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-
-  # ---------- ٣) الخزنة: القفل اليدوي بيفضّي المعروض ----------
-  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
-  if tap_control "الخزنة"; then
-    sleep 5; clear_overlays || true; dump; clean_shot "w539-vault-open"
-    { echo "== الخزنة مفتوحة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-    if tap_control "قفل" || tap_control "اقفل" || tap_control "إغلاق"; then
-      sleep 4; dump; clean_shot "w539-vault-locked"
-      { echo "== الخزنة بعد القفل"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-    else clean_shot "w539-vault-lock-NOT-FOUND"; log "w539: زرار القفل مش اتلقى"; fi
-  else clean_shot "w539-vault-NOT-FOUND"; log "w539: كارت الخزنة مش اتلقى"; fi
-
-  # ---------- ٤) الأهداف ----------
-  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
-  if tap_control "الأهداف" || tap_control "أهداف"; then
-    sleep 5; clear_overlays || true; dump; clean_shot "w539-goals"
-    { echo "== الأهداف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-  else clean_shot "w539-goals-NOT-FOUND"; log "w539: كارت الأهداف مش اتلقى"; fi
-
-  # ---------- ٢) ودجت الصلاة 4X2 على ٣٥٠×١٩٠dp ----------
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
-  if pinsys_place "مواقيت الصلاة|فاضل 44 يوم|الفجر" "الفجر"; then
-    sleep 3; dump
-    local BOX; BOX=$(widget_box)
-    log "w539: صندوق الودجت ${BOX:-none}"
-    echo "widget box: ${BOX:-none}" >> "$OUT/w539.txt"
-    if [ -n "${BOX:-}" ]; then
-      set -- $BOX
-      local w=$(( $3 - $1 )) h=$(( $4 - $2 ))
-      echo "widget px: ${w}x${h}  (dp: $(( w * 160 / 480 ))x$(( h * 160 / 480 )))" >> "$OUT/w539.txt"
-      log "w539: ودجت ${w}x${h}px"
-    fi
-    clean_shot "w539-widget-prayer-4x2"
-    { echo "== الودجت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/w539.txt" 2>&1
-  else clean_shot "w539-widget-NOT-FOUND"; log "w539: الودجت ماتحطّش"; fi
-  log "w539: done"
+    echo "-- قبل أي حاجة: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')";
+  } > "$OUT/crashprobe.txt" 2>&1
+  adb shell logcat -b crash -c >/dev/null 2>&1 || true
+  adb shell logcat -c >/dev/null 2>&1 || true
+  measured_theme dark
+  echo "-- بعد measured_theme: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  measured_sheet_clean
+  echo "-- بعد measured_sheet_clean: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  { echo "== logcat crash (بعد التنظيف)"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -60; } >> "$OUT/crashprobe.txt" 2>&1
+  { echo "== main log: آخر ٤٠ سطر فيها rafeeq/FATAL/ANR/kill"; adb shell logcat -d 2>/dev/null | tr -d '\r' | grep -iE 'rafeeq|FATAL|AndroidRuntime|ANR|lowmemory|Killing' | tail -40; } >> "$OUT/crashprobe.txt" 2>&1
+  navtab paper >/dev/null 2>&1 || true
+  echo "-- بعد navtab paper: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe.txt"
+  { echo "== logcat crash (بعد navtab)"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | tail -80; } >> "$OUT/crashprobe.txt" 2>&1
+  { echo "== dropbox"; adb shell dumpsys dropbox --print 2>/dev/null | tr -d '\r' | grep -iB2 -A 20 'rafeeq' | tail -60; } >> "$OUT/crashprobe.txt" 2>&1
+  raw_shot "probe-store-path"
+  log "crashprobe: done"
 }
 
 pinsys_phase() {
