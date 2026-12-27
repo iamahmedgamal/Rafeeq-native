@@ -228,7 +228,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(painterResource(if (picked == c.id) R.drawable.rf_check else R.drawable.rf_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(14.dp))
+                            Icon(painterResource(if (picked == c.id) R.drawable.rf_check else R.drawable.rf_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

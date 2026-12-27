@@ -236,7 +236,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     if (userOrder != null) Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"),
                         fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = brandText,
                         modifier = Modifier.heightIn(min = FusionTokens.minTarget)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSaveOrder(null); edit = false }
                             .wrapContentHeight().padding(horizontal = 8.dp))
                     EditGrid(gridCards, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() })
