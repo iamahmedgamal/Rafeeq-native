@@ -61,7 +61,7 @@ fun rememberFittedLabelSize(
                 ).hasVisualOverflow
             }
             if (fits) break
-            size -= 0.25f
+            size = (size - 0.25f).coerceAtLeast(floor)
         }
         size
     }
