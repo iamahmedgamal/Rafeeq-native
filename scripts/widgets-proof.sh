@@ -9477,6 +9477,78 @@ PYLAST
   log "storeFinal: done"
 }
 
+# (main، ٢٧ ديسمبر ٣:٥٥) measured1/measured2: الست شاشات مقاسة ٣٦٠×٨٠٠dp (1080×2400px @480) —
+# فاتح وغامق على خط ١٫٠، وبعدين خط ١٫٥ و٢٫٠. الفريم كامل بالبارات لأن القياس هو المطلوب مش صورة متجر.
+measured_shots() { # measured_shots <tag> <lang>
+  local tag="$1" lang="$2"
+  navtab home >/dev/null 2>&1 || log "$tag: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "$tag-home"
+  navtab prayer >/dev/null 2>&1 || log "$tag: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "$tag-prayer"
+  if tapscroll "إذاعة القرآن"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
+  elif tapscroll "القرآن"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
+  elif tapscroll "التلاوة"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
+  else dump; clean_shot "$tag-quran-NOT-FOUND"; log "$tag: شاشة القرآن/الإذاعة مش اتلقت"; fi
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tapscroll "مصروفات"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-expenses"
+  else dump; clean_shot "$tag-expenses-NOT-FOUND"; log "$tag: المصروفات مش اتلقت"; fi
+  navtab account >/dev/null 2>&1 || log "$tag: تاب حسابي مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if tapscroll "الإعدادات"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-settings"
+  else clean_shot "$tag-settings-NOT-FOUND"; log "$tag: الإعدادات مش اتلقت"; fi
+  if tapscroll "الأذان"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
+  else
+    navtab prayer >/dev/null 2>&1 || true; sleep 3; dump
+    if tapscroll "الأذان"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
+    else dump; clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: شاشة الأذان مش اتلقت"; fi
+  fi
+  { echo "== $tag"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/$tag.txt" 2>&1
+}
+
+measured1_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== measured1"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
+    echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/measured1.txt" 2>&1
+  set_lang light ar; sleep 2; clear_overlays || true
+  measured_shots "m1-light-1.0" ar
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang dark ar; sleep 2; clear_overlays || true
+  measured_shots "m1-dark-1.0" ar
+  log "measured1: done"
+}
+
+measured2_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== measured2"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/measured2.txt" 2>&1
+  adb shell settings put system font_scale 1.5 >/dev/null 2>&1
+  set_lang dark ar; sleep 2; clear_overlays || true
+  { echo "font now: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } >> "$OUT/measured2.txt" 2>&1
+  measured_shots "m2-dark-1.5" ar
+  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
+  set_lang dark ar; sleep 2; clear_overlays || true
+  { echo "font now: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } >> "$OUT/measured2.txt" 2>&1
+  measured_shots "m2-dark-2.0" ar
+  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
+  set_lang light ar; sleep 2; clear_overlays || true
+  measured_shots "m2-light-2.0" ar
+  log "measured2: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11339,6 +11411,8 @@ case "${PHASE:-all}" in
   final535) final535_phase ;;
   tracker535) tracker535_phase ;;
   storeFinal) storeFinal_phase ;;
+  measured1) measured1_phase ;;
+  measured2) measured2_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
