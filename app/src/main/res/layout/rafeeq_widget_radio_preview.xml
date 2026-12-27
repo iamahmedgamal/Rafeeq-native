@@ -6,7 +6,7 @@
      sample values a person could read as their own listening state. A preview shows the shape. -->
 <!-- Pinned dark (27 Dec): the launcher draws this with its own theme, so the surface and every ink are fixed
      here instead of following the theme palette - see res/values/colors_widget_preview.xml. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_radio" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_radio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/rf_preview_radio" android:layoutDirection="rtl" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
 
     <LinearLayout
@@ -32,7 +32,7 @@
             android:autoSizeMaxTextSize="20sp"
             android:autoSizeStepGranularity="1sp"
             android:maxLines="2"
-            android:textStyle="bold" />
+            android:textStyle="normal" />
 
         <TextView
             style="@style/RafeeqWidgetText"
@@ -60,13 +60,13 @@
         android:id="@+id/widget_radio_btn"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/rafeeq_widget_add_bg"
+        android:background="@drawable/rafeeq_widget_action_circle_explicit_dark"
         android:contentDescription="@string/widget_radio_play"
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="▶"
-        android:textColor="@color/preview_text_primary"
+        android:textColor="@color/preview_action_ink"
         android:textSize="20sp"
-        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
+        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>
 </FrameLayout>

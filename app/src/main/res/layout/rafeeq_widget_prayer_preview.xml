@@ -15,7 +15,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="locale"
+    android:layoutDirection="rtl"
     android:background="@drawable/rf_preview_prayer">
 
     <LinearLayout
@@ -117,22 +117,8 @@
                 android:maxLines="2"
                 android:textColor="@color/preview_text_secondary"
                 android:textSize="12sp" />
-
-            <TextView
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_next_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/rafeeq_widget_time_capsule"
-                android:maxLines="1"
-                android:paddingStart="9dp"
-                android:paddingEnd="9dp"
-                android:paddingTop="1dp"
-                android:paddingBottom="1dp"
-                android:textColor="@color/preview_capsule_text"
-                android:textSize="16sp"
-                android:textDirection="ltr" />
+            <!-- The gold capsule had no time in it, so it drew an empty yellow blob (review, 27 Dec): a
+                 preview shows the shape, and an empty pill is not part of the shape. -->
         </LinearLayout>
 
         <!-- The day's progress: the gap already gone, in the accent colour. -->

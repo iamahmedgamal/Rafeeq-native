@@ -11,4 +11,5 @@
     <color name="preview_strip_text">#E5EFE9</color>
     <color name="preview_accent">#F7CE6E</color>
     <color name="preview_capsule_text">#123F46</color>
+    <color name="preview_action_ink">#123F46</color>
 </resources>

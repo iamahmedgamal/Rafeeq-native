@@ -150,9 +150,10 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val showDetail = !short && !narrow && detail.isNotEmpty() && fontScale < 1.5f &&
                 (bounds.heightDp >= 160 || detail.length <= 32)
             views.setViewVisibility(R.id.widget_exp_sub, if (showDetail) View.VISIBLE else View.GONE)
-            // An empty account says so on the day line, the way the design draws it, instead of
-            // dropping the line and leaving the card with a bare total.
-            val todayLine = if (empty) (if (eg.rafeeq.app.i18n.Strings.lang == "en") "No expenses today yet" else "لسه مفيش مصروفات النهاردة") else if (dailyAmount == null) "" else if (eg.rafeeq.app.i18n.Strings.lang == "en") "Period: ${data["expMain"].orEmpty()}" else "إجمالي الفترة: ${data["expMain"].orEmpty()}"
+            // One line in the empty state (review, 27 Dec): the card said the same thing twice - "tap + and log
+            // your first expense" above "no expenses today yet" - so the day line stands down while the card is
+            // empty and the line that tells the person what to do keeps the space.
+            val todayLine = if (empty) "" else if (dailyAmount == null) "" else if (eg.rafeeq.app.i18n.Strings.lang == "en") "Period: ${data["expMain"].orEmpty()}" else "إجمالي الفترة: ${data["expMain"].orEmpty()}"
             views.setTextViewText(R.id.widget_exp_today, todayLine)
             val showTodayLine = !short && todayLine.isNotEmpty()
             views.setViewVisibility(R.id.widget_exp_today, if (showTodayLine) View.VISIBLE else View.GONE)

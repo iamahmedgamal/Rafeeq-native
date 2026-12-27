@@ -63,8 +63,12 @@ class WidgetPreviewContrastTest {
                 val inkName = Regex("android:textColor=\"@color/([a-z_]+)\"").find(body)?.groupValues?.get(1)
                     ?: error("$layout: «$text» carries no colour")
                 val ink = inks[inkName] ?: error("$layout: $inkName is not a preview colour")
-                // The + and the play glyph sit on their own button, not on the card.
-                val behind = if (body.contains("rafeeq_widget_add_bg")) "#0F766E" else ground
+                // The + and the play glyph sit on the widget's own action circle, not on the card.
+                val behind = when {
+                    body.contains("rafeeq_widget_action_circle_explicit_dark") -> "#BDE5D9"
+                    body.contains("rafeeq_widget_add_bg") -> "#0F766E"
+                    else -> ground
+                }
                 val ratio = contrast(ink, behind)
                 assertTrue(
                     "$layout «$text»: $inkName $ink on $behind is " + "%.2f".format(ratio) + ":1, under 4.5",
@@ -84,6 +88,12 @@ class WidgetPreviewContrastTest {
             assertFalse("$layout must not read a theme colour", xml.contains("@color/widget_"))
             assertFalse("$layout must not read a theme card", xml.contains("@drawable/rf_card_"))
             assertFalse("$layout must not read the theme progress", xml.contains("@drawable/rafeeq_widget_progress"))
+            // The widget's real action is a circle; the preview drew a rounded square (review, 27 Dec).
+            assertTrue("$layout draws the widget's own action circle",
+                xml.contains("@drawable/rafeeq_widget_action_circle_explicit_dark"))
+            assertFalse("$layout must not draw the rounded square", xml.contains("@drawable/rafeeq_widget_add_bg"))
+            // The prayer strip read Fajr on the left and Isha on the right: the launcher decided the direction.
+            assertTrue("$layout states its direction", xml.contains("android:layoutDirection=\"rtl\""))
         }
     }
 }

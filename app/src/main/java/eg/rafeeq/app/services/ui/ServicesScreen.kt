@@ -501,13 +501,34 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         SectionTitle(TransitServicesChrome.tr("اختار حالتك"))
                         if (service.id == "id-card") MutedText(TransitServicesChrome.tr(eg.rafeeq.app.services.ServiceEligibility.ID_NOTICE))
                     ArabicSourceLabel("تفاصيل الحالة")
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                        flow.cases.forEach { c ->
-                            RfChip(TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label), selected = c.id == caseId, onClick = {
-                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
-                                if (v?.goto != null) nav.push("service:${v.goto}")
-                                else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
-                            })
+                    // Two equal columns, filled down the right one first (main, 27 Dec): a FlowRow sized every chip
+                    // to its own text, so four cases came out as three ragged lines, the last one half empty with the
+                    // hint stranded under it. RTL column-major: 1 top-right, 2 under it, 3 top-left, 4 under it. Both
+                    // cells of a row share one width and one height, so the card is only as tall as its content. The
+                    // template is shared, so every service page gets the grid.
+                    if (flow.cases.isNotEmpty()) {
+                        val caseColumns = flow.cases.chunked((flow.cases.size + 1) / 2)
+                        Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                            for (row in caseColumns[0].indices) {
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                                    for (column in 0..1) {
+                                        val c = caseColumns.getOrNull(column)?.getOrNull(row)
+                                        if (c == null) {
+                                            Spacer(Modifier.weight(1f))
+                                        } else {
+                                            RfChip(
+                                                TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label),
+                                                selected = c.id == caseId,
+                                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                            ) {
+                                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
+                                                if (v?.goto != null) nav.push("service:${v.goto}")
+                                                else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                     if (pickedCase == null) {

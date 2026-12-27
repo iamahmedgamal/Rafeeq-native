@@ -68,7 +68,7 @@
             android:autoSizeMaxTextSize="28sp"
             android:autoSizeStepGranularity="1sp"
             android:maxLines="2"
-            android:textStyle="bold" />
+            android:textStyle="normal" />
         <TextView
         style="@style/RafeeqWidgetTextBold"
         android:id="@+id/widget_radio_btn"
@@ -81,7 +81,7 @@
         android:text="▶"
         android:textColor="@color/widget_action_ink"
         android:textSize="20sp"
-        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
+        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
     <TextView
             style="@style/RafeeqWidgetText"

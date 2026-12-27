@@ -189,9 +189,10 @@ class RadioWidgetProvider : AppWidgetProvider() {
             // The card names the reciter that will actually play: under the surah name while it plays, and on the
             // waiting card too (the preview promises it, and the name is real data from the Listen screen's store).
             // With nothing chosen it asks for a reciter instead of inventing one.
+            // A reciter belongs to a recitation, not to the idle card (review, 27 Dec): a name chosen inside the
+            // app was showing under a radio that was not playing. The waiting card says what the stream is.
             val reciterName = when {
                 frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
-                frame.idle -> listenReciterName(context)
                 else -> ""
             }
             val subText = when {

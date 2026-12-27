@@ -34,7 +34,7 @@
             android:autoSizeMaxTextSize="20sp"
             android:autoSizeStepGranularity="1sp"
             android:maxLines="2"
-            android:textStyle="bold"
+            android:textStyle="normal"
             android:layout_weight="1" />
 
         <TextView
@@ -73,7 +73,7 @@
         android:text="+"
         android:textColor="@color/widget_action_ink"
         android:textSize="22sp"
-        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
+        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" />
 
 </LinearLayout>
 </FrameLayout>
