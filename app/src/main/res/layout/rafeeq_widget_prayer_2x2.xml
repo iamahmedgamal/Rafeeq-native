@@ -50,6 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/widget_text_secondary"
             android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />

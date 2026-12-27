@@ -479,7 +479,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             palette.ink(views, R.color.widget_capsule_text, R.id.widget_next_time)
             palette.ink(views, if (size == WidgetSize.SMALL) R.color.widget_text_secondary else R.color.widget_accent,
                 R.id.widget_countdown, R.id.widget_countdown_tick)
-            palette.ink(views, R.color.widget_accent, R.id.widget_note)
+            palette.ink(views, R.color.widget_text_secondary, R.id.widget_note)
             palette.progress(views, R.id.widget_progress)
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
             views.setImageViewResource(R.id.widget_logo,
@@ -548,6 +548,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     hideSecondary(views, size)
                 }
                 is WidgetState.NoTimes -> {
+                    // The smallest card at enlarged text shows the prayer and its time only; the
+                    // place line is the one that stands down so the time keeps the card (review 27 Dec).
+                    views.setViewVisibility(R.id.widget_place,
+                        if (WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
@@ -642,7 +646,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.widget_countdown, if (size == WidgetSize.ROW || size.isStrip() || size.isTall()) PrayerCountdown.numericLabel(remaining) else PrayerCountdown.label(remaining))
                     }
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
-                    views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
+                    // No progress line on the 110dp card at all: the review read it as a thin gold
+                    // strip stuck under the capsule rather than a bar (27 Dec).
+                    views.setViewVisibility(R.id.widget_progress,
+                        if (size == WidgetSize.SMALL) View.GONE else View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
                     if (state.polar) {
                         views.setViewVisibility(R.id.widget_note, View.VISIBLE)
