@@ -70,9 +70,11 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                     .positiveEditableAmount(kv.get("rfq_monthly_budget_limit"))
                 // Show a budget only when there is a real positive limit; do not add a no-budget row.
                 val budgetLine = if (limit != null) {
+                    // Whole pounds on the card (Claude, 27 Dec 2026): «من 25,000 ج.م», not «25,000.00». The
+                    // decimals belong to a ledger line, not to a one-line hint on a widget.
                     eg.rafeeq.app.i18n.ExpensesChrome.tr(
                         "من ميزانية الشهر {limit} ج.م",
-                        mapOf("limit" to ExpensesLog.fmtMoney(limit))
+                        mapOf("limit" to String.format(java.util.Locale.US, "%,.0f", limit))
                     )
                 } else ""
                 ExpensesLog.expensesWidgetData(kv, Instant.now()) + mapOf("expBudget" to budgetLine)
