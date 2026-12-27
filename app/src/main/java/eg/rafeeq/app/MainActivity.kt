@@ -129,7 +129,21 @@ class MainActivity : ComponentActivity() {
         try {
           if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
             val fb = com.google.firebase.auth.FirebaseAuth.getInstance()
-            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID)
+            eg.rafeeq.app.core.FirebaseAuthState(
+              fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID,
+              // A deleted account's sealed documents are unreachable for ever, so they go instead of riding into
+              // whatever account signs in next. Told first, then removed; the toast is the telling.
+              onDeadAccount = {
+                val docs = eg.rafeeq.app.vault.FileVaultDocuments(
+                  java.io.File(applicationContext.filesDir, "vault_docs.json"),
+                  eg.rafeeq.app.storage.seal.LocalSealProvider.of(applicationContext),
+                )
+                eg.rafeeq.app.sync.DeadAccount.handle(syncStore, docs) { message ->
+                  runOnUiThread { android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show() }
+                }
+                Unit
+              },
+            )
           } else eg.rafeeq.app.core.SignedOut
         } catch (e: Exception) { eg.rafeeq.app.core.SignedOut }
       },
