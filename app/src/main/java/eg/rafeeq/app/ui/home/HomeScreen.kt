@@ -1,6 +1,8 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.annotation.DrawableRes
@@ -71,6 +73,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val brandText = if (dark) p.mint else p.brand
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
+    var viewport by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
     androidx.activity.compose.BackHandler(enabled = edit) { edit = false }
     val askPillHere = "ask" !in disabledTabs && !edit
@@ -110,7 +113,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
-        Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
+        Column(Modifier.padding(pad).onGloballyPositioned { viewport = it.boundsInRoot() }.verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
             // Bottom clearance inside the scroll from the one formula
             // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
             // height Scaffold's padding already applied = 102dp, so the last
@@ -239,7 +242,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                             .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSaveOrder(null); edit = false }
                             .wrapContentHeight().padding(horizontal = 8.dp))
-                    EditGrid(gridCards, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() })
+                    EditGrid(gridCards, scroll = scroll, viewport = viewport, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() })
                 } else HomeCardGrid(gridCards, onOpen = onOpen)
             }
 

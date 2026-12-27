@@ -21,7 +21,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.core.*
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -54,7 +61,6 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     val g = HomeModel.HomeGrid
-    val columns = gridColumns()
     val labelSize = rememberGridLabelSize(cards, columns)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
         cards.chunked(columns).forEach { row ->
@@ -148,16 +154,46 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
  * Long press then drag; drop at the nearest card centre (OrderEditor).
  */
 @Composable
-fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDragId: String? = null) {
+fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDragId: String? = null,
+    scroll: ScrollState? = null, viewport: Rect = Rect.Zero) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val haptic = LocalHapticFeedback.current
     val ids = cards.map { it.id }
     var picked by remember(ids) { mutableStateOf<String?>(null) }
+    val columns = gridColumns()
     val centers = remember(ids) { mutableStateMapOf<String, Offset>() }
-    var dragId by remember(ids) { mutableStateOf(previewDragId) }
+    var dragId by remember(ids, columns) { mutableStateOf(previewDragId) }
     var to by remember(ids) { mutableStateOf<Int?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
+    var grab by remember { mutableStateOf(Offset.Zero) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    var width by remember { mutableFloatStateOf(0f) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val save by rememberUpdatedState(onReorder)
+    val wobble = rememberInfiniteTransition(label = "edit sections")
+    val tilt = wobble.animateFloat(-.85f, .85f, infiniteRepeatable(
+        tween(185, easing = FastOutSlowInEasing), RepeatMode.Reverse
+    ), label = "lift")
+    fun target() {
+        to = OrderEditor.nearest(ids.map { centers[it]?.let { o -> o.x to o.y } }, pointer.x, pointer.y, to ?: 0)
+    }
+    // Root coordinates remain stable as the parent scrolls. Offscreen centres must
+    // not be clipped to the viewport or several rows would share the same target.
+    LaunchedEffect(dragId, scroll, viewport, ids, columns) {
+        if (dragId == null || scroll == null || viewport.height <= 0f || previewDragId != null) return@LaunchedEffect
+        val band = with(density) { 64.dp.toPx() }
+        val speed = with(density) { 540.dp.toPx() }
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val dt = (now - last).coerceAtMost(40_000_000L) / 1_000_000_000f
+            last = now
+            val direction = HomeLayoutRules.edgeSpeed(pointer.y - viewport.top, viewport.height, band)
+            if (direction != 0f) scroll.scrollBy(direction * speed * dt)
+            target()
+        }
+    }
     val g = HomeModel.HomeGrid
     val columns = gridColumns()
     val labelSize = rememberGridLabelSize(cards, columns)
@@ -167,16 +203,59 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         color = if (dark) p.mint else p.nile,
     )
+    Box(Modifier.fillMaxWidth().onGloballyPositioned { origin = it.positionInRoot() }) {
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
         cards.chunked(columns).forEachIndexed { rowIdx, row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEachIndexed { colIdx, c ->
                     val idx = rowIdx * columns + colIdx
+                    var handle by remember { mutableStateOf(Offset.Zero) }
+                    var sizePx by remember { mutableStateOf(Offset.Zero) }
+                    fun Modifier.dragSection(immediate: Boolean) = pointerInput(ids, columns, immediate) {
+                        var ownsDrag = false
+                        val start: (Offset) -> Unit = { off ->
+                            ownsDrag = true
+                            picked = null
+                            dragId = c.id
+                            to = idx
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            val top = (centers[c.id] ?: Offset.Zero) - sizePx / 2f
+                            pointer = (if (immediate) handle else top) + off
+                            grab = pointer - top
+                            width = sizePx.x
+                        }
+                        val move: (androidx.compose.ui.input.pointer.PointerInputChange, Offset) -> Unit = { change, delta ->
+                            change.consume()
+                            pointer += delta
+                            target()
+                        }
+                        val finish: () -> Unit = {
+                            if (ownsDrag && dragId == c.id) {
+                                ownsDrag = false
+                                OrderEditor.drop(ids, c.id, to)?.let(save)
+                                dragId = null
+                                to = null
+                            }
+                        }
+                        val cancel: () -> Unit = {
+                            if (ownsDrag && dragId == c.id) {
+                                ownsDrag = false; dragId = null; to = null }
+                        }
+                        if (immediate) detectDragGestures(onDragStart = start, onDragEnd = finish, onDragCancel = cancel, onDrag = move)
+                        else detectDragGesturesAfterLongPress(onDragStart = start, onDragEnd = finish, onDragCancel = cancel, onDrag = move)
+                    }
                     val isTarget = (dragId != null && to == idx && dragId != c.id) || picked == c.id
                     val shape = RoundedCornerShape(g.radius)
                     Box(
                         Modifier.weight(1f).fillMaxHeight()
-                            .onGloballyPositioned { val b = it.boundsInRoot(); centers[c.id] = Offset((b.left + b.right) / 2, (b.top + b.bottom) / 2) }
+                            .onGloballyPositioned {
+                                sizePx = Offset(it.size.width.toFloat(), it.size.height.toFloat())
+                                centers[c.id] = it.positionInRoot() + sizePx / 2f
+                            }
+                            .graphicsLayer {
+                                rotationZ = if (dragId != null || picked != null) 0f
+                                    else if (idx % 2 == 0) tilt.value else -tilt.value
+                            }
                             .alpha(if (dragId == c.id) .4f else 1f)
                             .clip(shape).background(if (isTarget) {
                                 if (dark) p.brand.copy(alpha = .32f) else p.mintWash
@@ -200,30 +279,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                     })
                                 }
                             }
-                            .pointerInput(ids, columns) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = { off ->
-                                        picked = null; dragId = c.id; to = idx
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        // The centre is recorded on layout; if a drag somehow starts
-                                        // before that, fall back to the tile's own centre instead
-                                        // of crashing on a missing map entry.
-                                        val centre = centers[c.id] ?: Offset(size.width / 2f, size.height / 2f)
-                                        pointer = centre + off - Offset(size.width / 2f, size.height / 2f)
-                                    },
-                                    onDrag = { change, delta ->
-                                        change.consume(); pointer += delta
-                                        to = OrderEditor.nearest(ids.map { centers[it]?.let { o -> o.x to o.y } }, pointer.x, pointer.y, to ?: idx)
-                                    },
-                                    onDragEnd = { OrderEditor.drop(ids, c.id, to)?.let(onReorder); dragId = null; to = null },
-                                    onDragCancel = { dragId = null; to = null },
-                                )
-                            }
+                            .dragSection(false)
                     ) {
                         HomeGridTileContent(c, showCheck = false, labelSize = labelSize)
                         // Visible drag handle: long-press alone was undiscoverable.
                         Box(
-                            Modifier.align(Alignment.TopStart).padding(3.dp).size(18.dp)
+                            Modifier.align(Alignment.TopStart).size(48.dp)
+                                .onGloballyPositioned { handle = it.positionInRoot() }
+                                .dragSection(true)
+                                .padding(start = 3.dp, top = 3.dp, end = 25.dp, bottom = 25.dp)
                                 .clip(CircleShape).background(if (dark) p.nightLine else p.mintWash)
                                 .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
                             contentAlignment = Alignment.Center
@@ -234,6 +298,26 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                 }
             }
         }
+    }
+    // Paint above all rows without moving the touch receiver under the finger.
+    val lifted = cards.firstOrNull { it.id == dragId }
+    if (lifted != null && width > 0f && previewDragId == null) {
+        Box(Modifier.width(with(density) { width.toDp() })
+            .align(androidx.compose.ui.AbsoluteAlignment.TopLeft)
+            .graphicsLayer {
+                val delta = pointer - grab - origin
+                translationX = delta.x
+                translationY = delta.y - 8.dp.toPx()
+                shadowElevation = 8.dp.toPx()
+                shape = RoundedCornerShape(g.radius)
+            }
+            .clearAndSetSemantics { }
+            .clip(RoundedCornerShape(g.radius))
+            .background(eg.rafeeq.app.ui.theme.rafeeqCard())
+            .border(2.dp, if (dark) p.mint else p.brand, RoundedCornerShape(g.radius))) {
+            HomeGridTileContent(lifted, showCheck = false, labelSize = labelSize)
+        }
+    }
     }
 }
 

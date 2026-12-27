@@ -2,6 +2,7 @@ package eg.rafeeq.app.sync
 
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.storage.HomeOrderStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -504,5 +505,58 @@ class SyncEngineFixesTest {
         const val LIMIT = "rfq_monthly_budget_limit"
         const val CATEGORIES = "rfq_budget_categories"
         const val TRIP_LOG = "rfq_trip_logs"
+    }
+
+    @Test fun homeOrderSurvivesRestoreResetAndAnotherInstall() = runBlocking {
+        val backend = FakeBackend(docUnderTest = SyncDocs.HOME_ORDER)
+        val phone = Store()
+        val order = listOf("trains", "schools", "services")
+        HomeOrderStore.choose(phone, order)
+        engine(phone, backend).syncNow()
+        val fresh = Store()
+        val restored = engine(fresh, backend)
+        val revision = HomeOrderStore.revision.value
+        restored.syncNow()
+        assertTrue(HomeOrderStore.revision.value > revision)
+        assertEquals(order, HomeOrderStore.visible(fresh))
+        val writes = backend.writes
+        restored.syncNow()
+        assertEquals(writes, backend.writes)
+        HomeOrderStore.choose(fresh, null)
+        SyncMeta.update(fresh, SyncDocs.HOME_ORDER) { it.copy(localUpdatedAt = 12_000L) }
+        restored.syncNow()
+        assertEquals("""{"order":[]}""", backend.stored?.payload)
+        val reinstall = Store()
+        engine(reinstall, backend).syncNow()
+        assertEquals("[]", reinstall.get(HomeOrderStore.KEY))
+        assertEquals(null, HomeOrderStore.visible(reinstall))
+    }
+
+    @Test fun accountOrderBeatsStaleInstallWithoutEcho() = runBlocking {
+        val phone = Store()
+        HomeOrderStore.choose(phone, listOf("a","b"))
+        val backend = FakeBackend(docUnderTest = SyncDocs.HOME_ORDER,
+            stored = SyncEnvelope(updatedAt = 8_000L, payload = """{"order":["b","a"]}"""))
+        val sync = engine(phone, backend)
+        sync.syncNow()
+        assertEquals(listOf("b","a"), HomeOrderStore.visible(phone))
+        assertEquals(0, backend.writes)
+        HomeOrderStore.choose(phone, listOf("a","b"))
+        SyncMeta.update(phone, SyncDocs.HOME_ORDER) { it.copy(localUpdatedAt = 10_000L) }
+        sync.syncNow()
+        assertEquals("""{"order":["a","b"]}""", backend.lastEnvelope?.payload)
+    }
+
+    @Test fun switchingHomeOwnerDoesNotQueuePreviousLayout() {
+        val store = SyncingKeyValueStore(Store())
+        SyncOwner.bind(store, "first")
+        HomeOrderStore.choose(store, listOf("a","b"))
+        var dirty = 0
+        store.onDirty = { _, _, _ -> dirty++ }
+        SyncOwner.bind(store, "first")
+        assertEquals(listOf("a","b"), HomeOrderStore.visible(store))
+        SyncOwner.bind(store, "second")
+        assertEquals(null, store.get(HomeOrderStore.KEY))
+        assertEquals(0, dirty)
     }
 }

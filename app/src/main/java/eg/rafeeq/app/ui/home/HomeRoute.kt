@@ -23,7 +23,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // card is drawn as a share poster and carries the app's own mark, so the one place a person sees it every day
     // had no way to send it. Same renderer and same file as the lane - one implementation, two doors.
     val shareScope = androidx.compose.runtime.rememberCoroutineScope()
-    var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
+    val account = services.auth.user?.uid
+    val revision = HomeOrderStore.revision.collectAsState().value
+    val order = remember(services.store, account, revision) { HomeOrderStore.visible(services.store) }
     var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
     // First session on this install, captured before the effect below marks
     // the hint seen. `isNewUser` was never passed to HomeScreen, so the
@@ -257,7 +259,6 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         if (amount == 0.0) "" else eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م",
             mapOf("amount" to ExpensesLog.fmtMoney(amount)))
     }
-    val account = services.auth.user?.uid
     val entitlement = services.entitlements
     var showPro by remember(account, entitlement) { mutableStateOf(entitlement.resolved && entitlement.pro) }
     LaunchedEffect(account, entitlement) {
@@ -333,7 +334,15 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         isPro = showPro && entitlement.pro,
         hijriText = DateText.hijriApiToWords(hijri),
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
-        onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
+        onSaveOrder = { next ->
+            synchronized(eg.rafeeq.app.sync.SyncOwner) {
+                // A restore or account switch during a gesture invalidates its starting layout.
+                if (account == services.auth.user?.uid && revision == HomeOrderStore.revision.value &&
+                    order == HomeOrderStore.visible(services.store)) {
+                    HomeOrderStore.choose(services.store, next?.let { HomeLayoutRules.keepHidden(order, it) })
+                }
+            }
+        },
         updateBanner = { eg.rafeeq.app.profile.UpdateBanner(services) },
         onOpen = onOpen, onTab = onTab, onAsk = { AskPill.request() }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
         onShareCard = { card ->

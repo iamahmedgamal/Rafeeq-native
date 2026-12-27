@@ -17,6 +17,24 @@ internal object HomeLayoutRules {
         }
     }
 
+    // A temporarily disabled service keeps its saved slot.
+    fun keepHidden(previous: List<String>?, visible: List<String>): List<String> {
+        val remaining = visible.iterator()
+        return buildList {
+            previous.orEmpty().distinct().forEach { old ->
+                if (old !in visible) add(old) else if (remaining.hasNext()) add(remaining.next())
+            }
+            while (remaining.hasNext()) add(remaining.next())
+        }
+    }
+
+    fun edgeSpeed(y: Float, height: Float, band: Float): Float {
+        if (height <= 0f || band <= 0f) return 0f
+        val edge = minOf(band, height / 2f)
+        return ((y - height + edge).coerceAtLeast(0f) + (y - edge).coerceAtMost(0f))
+            .div(edge).coerceIn(-1f, 1f)
+    }
+
     fun tap(ids: List<String>, selected: String?, target: String): Pair<String?, List<String>?> {
         if (target !in ids || selected == target) return null to null
         if (selected == null || selected !in ids) return target to null

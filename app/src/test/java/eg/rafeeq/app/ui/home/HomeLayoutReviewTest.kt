@@ -49,4 +49,16 @@ class HomeLayoutReviewTest {
         assertEquals("99", HomeLayoutRules.badge(99))
         assertEquals("\u200E99+", HomeLayoutRules.badge(100))
     }
+
+    @Test fun hiddenServicesKeepTheirSlots() {
+        assertEquals(listOf("b","hidden","a","new"),
+            HomeLayoutRules.keepHidden(listOf("a","hidden","b"), listOf("b","a","new")))
+    }
+
+    @Test fun edgeScrollingIsBoundedAndStopsInTheMiddle() {
+        assertEquals(-1f, HomeLayoutRules.edgeSpeed(-20f, 400f, 64f), .001f)
+        assertEquals(0f, HomeLayoutRules.edgeSpeed(200f, 400f, 64f), .001f)
+        assertEquals(.5f, HomeLayoutRules.edgeSpeed(368f, 400f, 64f), .001f)
+        assertEquals(1f, HomeLayoutRules.edgeSpeed(420f, 400f, 64f), .001f)
+    }
 }

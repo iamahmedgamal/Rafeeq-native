@@ -41,10 +41,21 @@ object HomeHintStore {
 
 /** HomeHub.jsx:79-81 rfq_home_order. */
 object HomeOrderStore {
+    // Signal local edits and remote applies without keeping any account data in memory.
+    private val changes = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    val revision: kotlinx.coroutines.flow.StateFlow<Long> = changes
+    fun visible(s: KeyValueStore) = load(s)?.takeIf { it.isNotEmpty() }
+
+    // [] is the explicit default synced to other devices. Absence means a fresh install.
+    fun choose(s: KeyValueStore, order: List<String>?) = save(s, order.orEmpty())
+
     const val KEY = "rfq_home_order"
     fun load(s: KeyValueStore): List<String>? = try {
         val a = JSONArray(s.get(KEY) ?: "null")
         (0 until a.length()).mapNotNull { a.opt(it) as? String }
     } catch (e: Exception) { null }
-    fun save(s: KeyValueStore, next: List<String>?) { if (next != null) s.set(KEY, JSONArray(next).toString()) else s.remove(KEY) }
+    fun save(s: KeyValueStore, next: List<String>?) {
+        if (next != null) s.set(KEY, JSONArray(next).toString()) else s.remove(KEY)
+        synchronized(changes) { changes.value += 1L }
+    }
 }
