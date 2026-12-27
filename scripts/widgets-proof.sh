@@ -9898,6 +9898,45 @@ crashprobe_phase() {
   log "crashprobe: done"
 }
 
+# (main، ٨:٢٥) crashprobe2: الـstack اللي طلع من crashprobe كان measure/layout في Compose، بس الـtail
+# قطع رأس الاستثناء. هنا بنطبع أول ٤٠ سطر من -b crash، وبنكرر نفس المسار على مقاسين:
+# 1080x2167@440 (مقاس صور المتجر) و1080x2400@480 — عشان نعرف الكريش متعلق بالمقاس ولا لأ.
+crashprobe2_phase() {
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  { echo "== crashprobe2"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; } > "$OUT/crashprobe2.txt" 2>&1
+  local size dens tag
+  for combo in "1080x2167 440 store" "1080x2400 480 normal"; do
+    set -- $combo; size=$1; dens=$2; tag=$3
+    adb shell wm size "$size" >/dev/null 2>&1
+    adb shell wm density "$dens" >/dev/null 2>&1
+    adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+    sleep 2
+    { echo "== $tag ($size @$dens)"; } >> "$OUT/crashprobe2.txt" 2>&1
+    adb shell am force-stop "$PKG" >/dev/null 2>&1
+    adb shell logcat -b crash -c >/dev/null 2>&1 || true
+    adb shell logcat -c >/dev/null 2>&1 || true
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
+    echo "-- بعد الإقلاع: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe2.txt"
+    local step
+    for step in 1 2 3; do
+      dump
+      if tap "تخطّي" >/dev/null 2>&1 || tap "Skip" >/dev/null 2>&1; then
+        sleep 3
+        echo "-- بعد دوس تخطّي $step: pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" >> "$OUT/crashprobe2.txt"
+        if [ -z "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; then
+          { echo "== رأس الاستثناء ($tag بعد تخطّي $step)"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | head -40; } >> "$OUT/crashprobe2.txt" 2>&1
+          break
+        fi
+      else break; fi
+    done
+    raw_shot "probe2-$tag"
+    { echo "-- بعد الخطوات ($tag): pidof=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')";
+      echo "== رأس -b crash ($tag)"; adb shell logcat -b crash -d 2>/dev/null | tr -d '\r' | head -40; } >> "$OUT/crashprobe2.txt" 2>&1
+  done
+  log "crashprobe2: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11769,6 +11808,7 @@ case "${PHASE:-all}" in
   adhan_deep) adhan_deep_phase ;;
   crashprobe) crashprobe_phase ;;
   w539) w539_phase ;;
+  crashprobe2) crashprobe2_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
