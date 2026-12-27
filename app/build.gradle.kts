@@ -43,7 +43,11 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // line at every card height), the countdown's cap following its row, and the picker preview regenerated from a
 // real 4x2 frame - the shipped 574x498 raster was a 4x2 drawn at 191x166 and fitXY squashed it into the cell.
 // Site 539, Play flavour 540.
-val playVersionCode = 541
+// 541 (27 Dec 2026): 540 was handed over the same evening, so this round takes 541 on the site and 542 on Play.
+// The round: the first-run crash - a BoxWithConstraints inside the home expenses card sat under a Row measured
+// with IntrinsicSize.Min, so the intrinsic pass threw at 393dp where the two cards go side by side. The card
+// takes its width from the parent now. Site 540, Play flavour 541.
+val playVersionCode = 542
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -203,7 +207,7 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 540
+      versionCode = rafeeqVersionCodeOverride ?: 541
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
