@@ -39,6 +39,9 @@ class PrayerWidgetResizeTest {
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.3f))
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.5f))
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 2.0f))
+        // One dp taller than the designed card must not lose the strip (Claude, 27 Dec 2026).
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(287, 250), 1.5f))
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(287, 320), 1.5f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 180), 2.0f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 110), 2.0f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 40), 2.0f))

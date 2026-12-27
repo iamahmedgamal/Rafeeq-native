@@ -11,8 +11,11 @@ internal data class WidgetBounds(val widthDp: Int, val heightDp: Int) {
 
 internal object WidgetLayoutPolicy {
     /** Full six-time grid at enlarged fonts only when the measured card has room for two rows. */
+    // No upper bound (Claude, 27 Dec 2026): `heightDp < 250` made a 287x250 card drop the six times while a
+    // 287x249 card kept them - one dp decided whether a taller card showed less, and the launcher hands us the
+    // real measurement, not the designed 249. A taller card never has less room for the strip.
     fun prayerAccessibleGrid(bounds: WidgetBounds, fontScale: Float): Boolean =
-        fontScale >= 1.3f && bounds.widthDp >= 280 && bounds.heightDp >= 220 && bounds.heightDp < 250
+        fontScale >= 1.3f && bounds.widthDp >= 280 && bounds.heightDp >= 220
 
     /** Compact 110–144dp or other non-grid short card at enlarged text. Preserve time with bounded hero. */
     fun prayerAccessibleCompact(bounds: WidgetBounds, fontScale: Float): Boolean =
