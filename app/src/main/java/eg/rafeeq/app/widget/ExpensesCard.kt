@@ -48,7 +48,10 @@ internal object ExpensesCard {
         // 164dp card. The view is shifted back by half the unit's width, measured from the painter that draws it.
         if (amount != null) {
             val unitPx = WidgetText.bitmap(context, if (english) "EGP" else "ج.م", 40f * 0.4f, true, main, width, 44f, 1).width
-            val shiftPx = (unitPx / 2f).toInt().coerceAtLeast(0)
+            // Measured on the frame (m-wmat-expenses-light-164x168 on 17951cad): the figure's ink ran 143..281 and the
+            // title's 99..391, so the figure sat 33px (11dp) short of the axis with a half-unit shift. The padding
+            // moves the bitmap by half of itself, so the shift that lands on the axis is the unit's full width.
+            val shiftPx = unitPx.toFloat().toInt().coerceAtLeast(0)
             views.setViewPadding(R.id.widget_exp_main, shiftPx, 0, 0, 0)
         }
         val month = java.text.SimpleDateFormat("LLLL", java.util.Locale(if (english) "en" else "ar")).format(java.util.Date())
