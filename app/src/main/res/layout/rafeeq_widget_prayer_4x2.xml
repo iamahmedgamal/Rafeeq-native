@@ -6,8 +6,9 @@
      48..67dp. Fixed 42dp at the bottom, behind the content, and hidden below 160dp (see PrayerCard). -->
 <ImageView android:id="@+id/widget_mosque" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_gravity="bottom|left" android:layout_marginBottom="54dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/widget_mosque_dark" android:contentDescription="@null"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_content">
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_logo" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center_vertical" android:layout_marginEnd="6dp" android:src="@drawable/ic_rafeeq_logo" android:contentDescription="@null"/>
 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
 <ImageView android:id="@+id/widget_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </FrameLayout>
@@ -16,12 +17,18 @@
 </FrameLayout>
 </LinearLayout>
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4"/>
+<!-- «باقي على …» takes the whole row, and the date has its own line under it (main, 28 Dec 2026): sharing the
+     row at weights 150/162 put the date right against the countdown's label, and at a phone's card the two read
+     as one run of text. The date row's 12 units come out of the countdown row (48 -> 36), and PrayerCard's
+     countdown cap follows the same weight. -->
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="24">
-<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="150">
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
 <ImageView android:id="@+id/widget_next_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </FrameLayout>
-<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="162">
-<ImageView android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="12">
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </FrameLayout>
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="48">
@@ -96,6 +103,6 @@
 </FrameLayout>
 </LinearLayout>
 </LinearLayout>
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
 </LinearLayout>
 </FrameLayout>

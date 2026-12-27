@@ -87,6 +87,11 @@ internal object PrayerCard {
         val large = context.resources.configuration.fontScale >= 1.5f
         val half = (bounds.widthDp - 32) / 2f
         views.text(context, R.id.widget_place, place, 14f, true, ink.main, half, 22f)
+        // The mark belongs in the header (main, 28 Dec 2026): the card carried the city and the clock but nothing
+        // that said whose card it is. The drawable was in the tree already (ic_rafeeq_logo_widget_light) and no
+        // layout used it. Light gets the pale tile, the dark themes the dark one.
+        views.setImageViewResource(R.id.widget_logo,
+            if (ink.theme == "light") R.drawable.ic_rafeeq_logo_widget_light else R.drawable.ic_rafeeq_logo)
         views.text(context, R.id.widget_clock, if (SHOW_CLOCK) clock.toString() else "", 14f, true, ink.main, half, 22f)
 
         val ready = state as? WidgetState.Ready
