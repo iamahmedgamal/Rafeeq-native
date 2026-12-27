@@ -83,7 +83,7 @@ object SyncMeta {
 /**
  * Which account the sync bookkeeping belongs to. On account switch the meta
  * resets (first-sync rule re-runs) so one account's sync state never drives
- * writes into another account. Local user data itself is never touched here.
+ * writes into another account. The account-specific home layout is cleared on a direct switch.
  */
 object SyncOwner {
     const val OWNER_KEY = "rfq_sync_owner_uid_v1"

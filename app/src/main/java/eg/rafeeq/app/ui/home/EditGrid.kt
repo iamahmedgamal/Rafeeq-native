@@ -61,6 +61,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     val g = HomeModel.HomeGrid
+    val columns = gridColumns()
     val labelSize = rememberGridLabelSize(cards, columns)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
         cards.chunked(columns).forEach { row ->
@@ -195,7 +196,6 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
         }
     }
     val g = HomeModel.HomeGrid
-    val columns = gridColumns()
     val labelSize = rememberGridLabelSize(cards, columns)
     Text(
         if (picked == null) HomeProfileChrome.tr("اختار قسم، وبعدها اضغط على مكانه الجديد. أو اضغط مطوّل واسحبه.")
@@ -239,7 +239,10 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                         }
                         val cancel: () -> Unit = {
                             if (ownsDrag && dragId == c.id) {
-                                ownsDrag = false; dragId = null; to = null }
+                                ownsDrag = false
+                                dragId = null
+                                to = null
+                            }
                         }
                         if (immediate) detectDragGestures(onDragStart = start, onDragEnd = finish, onDragCancel = cancel, onDrag = move)
                         else detectDragGesturesAfterLongPress(onDragStart = start, onDragEnd = finish, onDragCancel = cancel, onDrag = move)

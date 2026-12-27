@@ -422,8 +422,8 @@ class SyncEngine(
                 } else {
                     localPayload
                 }
-                return val at = if (docId == SyncDocs.HOME_ORDER && state.localUpdatedAt > 0L) state.localUpdatedAt else -1L
-                if (upload(docId, toSend, uid, stamps, at = at)) {
+                val at = if (docId == SyncDocs.HOME_ORDER && state.localUpdatedAt > 0L) state.localUpdatedAt else -1L
+                return if (upload(docId, toSend, uid, stamps, at = at)) {
                     markUploaded(docId, localHash, uid, at = at)
                     SyncAction.UPLOADED
                 } else {
