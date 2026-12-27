@@ -428,6 +428,7 @@ jobs:
             storeset541) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             expensesave) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storetop) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storelight) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured1) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
