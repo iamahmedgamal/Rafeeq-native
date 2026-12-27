@@ -30,7 +30,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // 536 (main, 27 Dec): 533 is the site build on Ahmed's phone, so the next release takes 535 on the site and the
 // Play flavour stays one ahead at 536. Bumping only this line left the site literal at 533 (main caught it), which
 // would have shipped an APK with the same number as the one already installed - no update offered.
-val playVersionCode = 536
+// 537 (27 Dec 2026): 535 is the build handed over, so the next release takes 536 on the site and the Play
+// flavour stays one ahead at 537. Both literals move together - bumping one left a duplicate number twice tonight.
+val playVersionCode = 537
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -186,7 +188,9 @@ android {
       // Site 533, Play flavour 534 (playVersionCode 534).
       // 535 (27 Dec): the 320dp fixes (the five tabs wrap 3+2 instead of splitting a word, the place line reads
       // complete) and the widget guard retargeted to the shipped 4x2. Site 535, Play flavour 536 (playVersionCode 536).
-      versionCode = rafeeqVersionCodeOverride ?: 535
+      // 536 (27 Dec 2026): the widget round - the mosque at 85%, the date line at 11sp without the year, the countdown
+      // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
+      versionCode = rafeeqVersionCodeOverride ?: 536
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
