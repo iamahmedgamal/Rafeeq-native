@@ -7326,7 +7326,15 @@ storemushaf_phase() {
   adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
-  install_release_apk
+  # (main، ٢٧ ديسمبر ٢:٥٨) STORE_DEBUG=1: نفس اللقطة على بناء الـdebug لنفس الهاش. الـrelease مش debuggable
+  # فـrun-as بيفشل والثيم والصفحة مابيتكتبوش؛ والصور الأصلية للستور نفسها كانت من debug.
+  if [ "${STORE_DEBUG:-0}" = 1 ]; then
+    adb uninstall "$PKG" >/dev/null 2>&1 || true
+    adb install /tmp/prebuilt.apk 2>&1 | tail -2 | tee -a "$OUT/storemushaf.txt"
+    sha256sum /tmp/prebuilt.apk | tee -a "$OUT/storemushaf.txt"
+  else
+    install_release_apk
+  fi
   { echo "== storemushaf"; echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"; echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"; } > "$OUT/storemushaf.txt" 2>&1
   # ضيف + فاتح + عربي + الصفحة ١ (الفاتحة). الصفحة بتتقرأ من الـprefs فمفيش داعي نلف في الفهرس.
   printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string></map>' > /tmp/store_prefs.xml
@@ -7350,10 +7358,12 @@ storemushaf_phase() {
   # (main، ٢٧ ديسمبر ٢:٤٦) الثيم من الشاشة نفسها: الـrelease مش debuggable فـrun-as بيفشل وprefs
   # مابتوصلش، والتطبيق بيفضل على الغامق/الأسود مهما عملنا cmd uimode night no (رن 52032208620: النظام
   # «Night mode: no» والسطوع ٣١). الطريق اللي بيشتغل: حسابي → صف المظهر → «فاتح».
-  navtab account >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-  if tap_on_screen "فاتح"; then log "storemushaf: الثيم اتغيّر لفاتح من الشاشة"; else log "storemushaf: «فاتح» مش اتلقى"; fi
-  sleep 5; clear_overlays || true; dump
-  { echo "== بعد اختيار فاتح"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'فاتح|غامق|أسود|تلقائي|المظهر' | head -6; } >> "$OUT/storemushaf.txt" 2>&1
+  if [ "${STORE_DEBUG:-0}" != 1 ]; then
+    navtab account >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+    if tap_on_screen "فاتح"; then log "storemushaf: الثيم اتغيّر لفاتح من الشاشة"; else log "storemushaf: «فاتح» مش اتلقى"; fi
+    sleep 5; clear_overlays || true; dump
+    { echo "== بعد اختيار فاتح"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'فاتح|غامق|أسود|تلقائي|المظهر' | head -6; } >> "$OUT/storemushaf.txt" 2>&1
+  fi
   navtab prayer >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   tap "المصحف" >/dev/null 2>&1 || true; sleep 10; clear_overlays || true; dump
   { echo "== بعد المصحف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
@@ -9230,6 +9240,7 @@ case "${PHASE:-all}" in
   pinsys) pinsys_phase ;;
   qamatrix15) QA_FONT=1.5 qamatrix_phase ;;
   storemushaf) storemushaf_phase ;;
+  storemushafdebug) STORE_DEBUG=1 storemushaf_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
