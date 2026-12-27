@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same sun on the light card, with a ring that reads: #D9A441 measured 1.6:1 on the cream. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#F5E4B8"/>
+    <stroke android:width="3dp" android:color="#7A5209"/>
+</shape>

@@ -18,6 +18,7 @@ object WorshipChrome {
         "آخر محاولة لبناء منبهات الصلاة فشلت — التطبيق هيجرّب تاني لما تفتحه. لو المنبهات مش شغالة، اتأكد من إذن المنبهات الدقيقة." to "The last attempt to build the prayer alarms failed - the app will try again when you open it. If the alarms are not working, check the exact-alarm permission.",
         "إذاعة القرآن الكريم" to "Quran Radio",
         "باقي على {label}" to "Remaining until {label}",
+        "حان وقت {label}" to "It is time for {label}",
         "اختار قارئ" to "Choose a reciter",
         "بث مباشر" to "Live broadcast",
         "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",

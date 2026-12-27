@@ -39,6 +39,9 @@ internal object RadioCard {
         val playing = frame.action == RadioWidgetAction.STOP
         views.setViewVisibility(R.id.widget_eq_live, if (playing) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.widget_eq_idle, if (playing) View.GONE else View.VISIBLE)
+        // The idle bars read as a live level meter: at full opacity they look like sound is moving (Claude, 27 Dec
+        // 2026). Dimmed to 45%, they read as "not playing" without a second drawing.
+        if (!playing) views.setInt(R.id.widget_eq_idle, "setImageAlpha", 115)
         if (frame.indicator == RadioWidgetIndicator.PROGRESS) {
             views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
             views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)

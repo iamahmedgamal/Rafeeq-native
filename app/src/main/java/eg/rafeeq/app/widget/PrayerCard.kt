@@ -58,8 +58,13 @@ internal object PrayerCard {
         }
         val label = if (ready.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to ready.nextLabel)) else ready.nextLabel
         views.text(context, R.id.widget_next_label, WorshipChrome.tr("باقي على {label}", mapOf("label" to label)), 14f, false, ink.sub, half, 24f)
-        val date = listOf(ready.hijri, ready.gregorian).filter { it.isNotBlank() }.joinToString(" · ")
-        views.text(context, R.id.widget_date, if (large) "" else date, 12f, false, ink.sub, half + 6, 24f)
+        // 11sp, and the Gregorian year is dropped (main's call, from Claude's review, 27 Dec 2026): «2026» in a line
+        // this small was the least readable thing on the card and the least useful. The line enters 6dp under
+        // «باقي على …» so the two do not read as one block.
+        val date = listOf(ready.hijri, ready.gregorian.replace(Regex("\\s*\\b\\d{4}\\b\\s*$"), "").trim())
+            .filter { it.isNotBlank() }.joinToString(" · ")
+        views.setViewPadding(R.id.widget_date, 0, (6 * context.resources.displayMetrics.density).toInt(), 0, 0)
+        views.text(context, R.id.widget_date, if (large) "" else date, 11f, false, ink.sub, half + 6, 24f)
         val note = when {
             ready.polar -> WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده")
             SHOW_RAMADAN && !large -> ramadan
@@ -68,7 +73,18 @@ internal object PrayerCard {
         views.text(context, R.id.widget_ramadan, note, 12f, false, ink.sub, 100f, 32f, 2)
 
         val remaining = ready.nextAtMillis - now
-        if (LIVE_SECONDS && remaining > 60_000L) {
+        // A countdown that cannot be kept exact must not show a stale number (Claude, 27 Dec 2026): with no exact
+        // alarm granted the widget can wake late, so it ticks itself instead and the drawn clock is hidden rather
+        // than left showing a time that stopped being true.
+        val exactAlarm = runCatching { eg.rafeeq.app.core.ExactAlarms.granted(context) }.getOrDefault(false)
+        val ticking = LIVE_SECONDS || !exactAlarm
+        if (ticking) views.setViewVisibility(R.id.widget_clock, View.GONE)
+        if (remaining <= 0L) {
+            // The number is gone at zero: «حان وقت العصر» says what is happening instead of a countdown stuck at 0:00.
+            views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+            views.text(context, R.id.widget_countdown,
+                WorshipChrome.tr("حان وقت {label}", mapOf("label" to ready.nextLabel)), 16f, true, ink.accent, half, 40f)
+        } else if (ticking && remaining > 60_000L) {
             views.setViewVisibility(R.id.widget_countdown, View.GONE)
             views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
             views.setTextColor(R.id.widget_countdown_tick, ink.accent)
@@ -85,6 +101,10 @@ internal object PrayerCard {
         val travel = (fraction * (bounds.widthDp - 44) * density).toInt()
         val rtl = widgetLayoutDirection() == View.LAYOUT_DIRECTION_RTL
         views.setViewVisibility(R.id.widget_sun, View.VISIBLE)
+        // On the light card the sun's #D9A441 ring measured 1.6:1 against the cream (Claude, 27 Dec 2026): the same
+        // sun, a darker ring, so it reads without changing what the drawing is.
+        views.setImageViewResource(R.id.widget_sun,
+            if (ink.theme == "light") R.drawable.widget_sun_light else R.drawable.widget_sun)
         views.setViewPadding(R.id.widget_horizon, if (rtl) side else side + travel, 0, if (rtl) side + travel else side, 0)
 
         views.setViewVisibility(R.id.widget_strip_group, if (large) View.GONE else View.VISIBLE)

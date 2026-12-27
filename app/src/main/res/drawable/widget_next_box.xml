@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="10dp"/><stroke android:width="1.5dp" android:color="#C9922E"/></shape>
+<!-- The frame around the next prayer: the 6dp padding is the room the number gets inside it (Claude measured
+     «2:44» touching the frame, 27 Dec 2026). As a background, a shape's padding insets the view's children. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="10dp"/>
+    <stroke android:width="1.5dp" android:color="#C9922E"/>
+    <padding android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp"/>
+</shape>
