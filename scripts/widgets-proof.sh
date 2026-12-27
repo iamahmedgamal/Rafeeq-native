@@ -6976,6 +6976,9 @@ playshots_phase() {
   adb shell wm size 1080x2400 >/dev/null 2>&1
   adb shell wm density 440 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  # (main، ٢٧ ديسمبر ٢:٠٧) ثيم فاتح من النظام: الـrelease مش debuggable فـrun-as بيفشل وكتابة الـprefs
+  # مابتوصلهوش (رن 52027792560 طلع غامق). اللي بيشتغل هو cmd uimode night no.
+  adb shell cmd uimode night no >/dev/null 2>&1 || true
   adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
@@ -7354,10 +7357,15 @@ storemushaf_phase() {
     log "storemushaf: القارئ مافتحش على صفحة ١ — مفيش لقطة"
     return 0
   fi
-  # إخفاء الأدوات: لمسة في نص الصفحة بتقلب الشريط، وبعدها لازم عنوان «صفحة ١ من المصحف» يختفي.
-  local cx=540 cy=1200
-  adb shell input tap "$cx" "$cy"; sleep 3; dump
-  { echo "== after chrome tap"; grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null | head -1; } >> "$OUT/storemushaf.txt" 2>&1
+  # إخفاء الأدوات: لمسة في نص الصفحة بتقلب الشريط (تظهر/تختفي)، فبنلفم لحد ما العنوان يختفي —
+  # رن 52027792560: لمسة واحدة ماخفّتش الشريط، فالفريم طلع فيه «رجوع/ليلي» و«تفسير/استماع/التالي».
+  local cx=540 cy=1200 k
+  for k in 1 2 3 4; do
+    adb shell input tap "$cx" "$cy"; sleep 3; dump
+    if ! grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null; then break; fi
+  done
+  { echo "== after chrome taps ($k)"; grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null | head -1;
+    echo "-- شريط سفلي؟"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'تفسير|استماع|التالي|السابق|المزيد|رجوع' | head -5; } >> "$OUT/storemushaf.txt" 2>&1
   clean_shot "store-04-mushaf-raw"
   { echo "shot: store-04-mushaf-raw.png $(stat -c %s "$OUT/store-04-mushaf-raw.png" 2>/dev/null || echo missing)"; } >> "$OUT/storemushaf.txt"
   adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
