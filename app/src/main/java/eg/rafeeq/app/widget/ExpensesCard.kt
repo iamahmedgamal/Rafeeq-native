@@ -28,9 +28,14 @@ internal object ExpensesCard {
         val title = if (english) "Today's expenses" else "مصروفات اليوم"
         views.text(context, R.id.widget_exp_title, title, 13f, true, sub, width, 24f)
         val figure: CharSequence = if (amount == null) fallback else {
-            // ASCII digits whatever the device locale, and always the two decimals the app and the web show
-            // («0.00», main, 27 Dec): a widget that disagrees with the app on money is worse than a wider number.
-            val number = java.text.DecimalFormat("#,##0.00", java.text.DecimalFormatSymbols(java.util.Locale.US)).format(amount)
+            // ASCII digits whatever the device locale. The small card drops the cents when the amount is whole
+            // (main, 27 Dec 2026): «0.00» on a 164dp card spends a quarter of the line on two zeros that are not
+            // there - 0 is «0», 1250 is «1,250», 1234.56 keeps «1,234.56». No rounding: the number shown is the
+            // number in the data. The large card keeps its two decimals, where there is room for them.
+            val smallCard = bounds.widthDp <= 170f
+            val whole = amount == kotlin.math.floor(amount)
+            val pattern = if (smallCard && whole) "#,##0" else "#,##0.00"
+            val number = java.text.DecimalFormat(pattern, java.text.DecimalFormatSymbols(java.util.Locale.US)).format(amount)
             val unit = if (english) "EGP" else "ج.م"
             SpannableString("$number $unit").apply {
                 setSpan(RelativeSizeSpan(0.4f), number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -38,6 +43,14 @@ internal object ExpensesCard {
         }
         views.text(context, R.id.widget_exp_main, figure, if (amount == null) 13f else 40f, true, main, width, 44f,
             if (amount == null) 2 else 1)
+        // One axis for the two lines (main, 27 Dec 2026): the unit rides inside the figure's own bitmap, so a
+        // centred bitmap puts the digits half a unit to the start of the title's centre - measured 15dp on the
+        // 164dp card. The view is shifted back by half the unit's width, measured from the painter that draws it.
+        if (amount != null) {
+            val unitPx = WidgetText.bitmap(context, if (english) "EGP" else "ج.م", 40f * 0.4f, true, main, width, 44f, 1).width
+            val shiftPx = (unitPx / 2f).toInt().coerceAtLeast(0)
+            views.setViewPadding(R.id.widget_exp_main, 0, 0, shiftPx, 0)
+        }
         val month = java.text.SimpleDateFormat("LLLL", java.util.Locale(if (english) "en" else "ar")).format(java.util.Date())
         val line = budget.ifEmpty { if (context.resources.configuration.fontScale >= 1.5f) "" else month }
         views.text(context, R.id.widget_exp_sub, line, 11f, false, sub, width, 18f)

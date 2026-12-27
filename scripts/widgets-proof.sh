@@ -3388,6 +3388,31 @@ case "${PHASE:-all}" in
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
+# ============ ٤٦) الكيبورد على شاشة المواصلات الموحّدة (٢٧ ديسمبر) ============
+# الفراغ اللي فوق الكيبورد شافه أحمد في فيديو. الخطوة دي بتصوّره كدليل قبل أي إصلاح: بتفتح
+# البحث الموحّد، بتلمس خانة البحث، وبتتحقق إن الكيبورد مفتوح فعلًا قبل ما تاخد اللقطة — عشان
+# لقطة بخانة ملموسة وكيبورد مقفول تبان زي نفس الشاشة وما تثبتش حاجة.
+if [ "${PHASE:-all}" = "transportime" ]; then
+  restart_home
+  navtab transit >/dev/null 2>&1 || hard_fail "transportime" "تاب مواصلات مش اتفتح"
+  sleep 2
+  chip_tap 'مواصلات|Transit' >/dev/null 2>&1 || true
+  sleep 3
+  scroll_top; dump
+  if tap 'اسم المدينة|اسم المحطة|من مكان لمكان' 'City name|Station name'; then
+    log "transportime: خانة البحث اتلمست"
+  else
+    log "transportime: خانة البحث مش في الشجرة — اللقطة هتوريك الشاشة اللي وصلناها"
+  fi
+  sleep 3
+  dump; keep 40k-transport-ime
+  adb shell dumpsys input_method 2>/dev/null | grep -m2 -E 'mInputShown|mShowRequested' > "$OUT/40k-ime-state.txt" || true
+  log "transportime: IME $(tr '\n' ' ' < "$OUT/40k-ime-state.txt" 2>/dev/null)"
+  shot 40k-transport-ime
+  report_remaining scripts/expected-transportime.txt
+  log "transportime done"
+fi
+
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
 adb logcat -d -b crash 2>&1 | tail -120 > "$OUT/logcat-crash.txt" || true
 adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL|am_proc|ActivityManager" | tail -200 > "$OUT/logcat-app.txt" || true
