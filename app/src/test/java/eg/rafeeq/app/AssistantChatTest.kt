@@ -43,6 +43,26 @@ class AssistantChatTest {
         list = AssistantChat.persist(list, "c10", listOf(ChatMsg("user", "again")), 99); assertEquals("c10", list[0].id); assertEquals(15, list.size)
         assertEquals(40, AssistantChat.persist(emptyList(), "z", (1..60).map { ChatMsg("user", "m$it") }, 1)[0].messages.size)
     }
+    @Test fun staleReplyCannotReplaceAnotherConversationOrRepopulateDeletedHistory() {
+        val existing = listOf(SavedChat("other", "B", 4L, listOf(ChatMsg("user", "B"))))
+        val reply = listOf(ChatMsg("user", "A"), ChatMsg("assistant", "answer", "ai"))
+        assertNull(AssistantChat.persistReply(existing, "first", "other", reply, 5L))
+        assertNull(AssistantChat.persistReply(emptyList(), "first", "fresh", reply, 5L))
+        val saved = AssistantChat.persistReply(existing, "first", "first", reply, 5L)!!
+        assertEquals(existing.single(), saved.last())
+        assertEquals(reply, saved.first().messages)
+    }
+
+    @Test fun localClearRequiresAnActualEmptyWrite() {
+        val original = MemoryStore(mapOf(AssistantChat.STORE_KEY to "[{}]"))
+        val blocked = object : eg.rafeeq.app.storage.KeyValueStore by original {
+            override fun set(key: String, value: String) {}
+        }
+        assertFalse(AssistantChat.clearLocal(blocked))
+        assertTrue(AssistantChat.clearLocal(original))
+        assertEquals("[]", original.get(AssistantChat.STORE_KEY))
+    }
+
     @Test fun storeRoundTripAndGarbage() {
         val s = MemoryStore()
         val chats = listOf(SavedChat("a", "عنوان", 7, listOf(ChatMsg("user", "q"), ChatMsg("assistant", "e", error = true, retryText = "q"), ChatMsg("assistant", "r", "local", "n"))))

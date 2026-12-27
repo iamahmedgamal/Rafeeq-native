@@ -54,6 +54,15 @@ object AssistantChat {
         } catch (_: Exception) {}
     }
 
+    /** Check the stored result too: some key-value stores fail silently. */
+    fun clearLocal(store: KeyValueStore): Boolean = try {
+        store.set(STORE_KEY, "[]")
+        store.get(STORE_KEY) == "[]"
+    } catch (_: Exception) { false }
+
+    fun persistReply(prev: List<SavedChat>, requestId: String, activeId: String, msgs: List<ChatMsg>, nowMs: Long): List<SavedChat>? =
+        if (requestId == activeId) persist(prev, requestId, msgs, nowMs) else null
+
     /** persist(): title = first user message cut to 60, last 40 non-welcome messages, newest chat first, no-op when only the welcome exists. */
     fun persist(prev: List<SavedChat>, id: String, msgs: List<ChatMsg>, nowMs: Long): List<SavedChat> {
         val real = msgs.filter { !it.welcome }
