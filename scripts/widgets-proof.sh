@@ -9658,6 +9658,68 @@ storelight_phase() {
   log "storelight: done"
 }
 
+# storegaps (main، ٢٨ ديسمبر ١٢:٤٧): ورقك والأذكار في الوضع الفاتح، بس المطلوب إن الزرار العائم
+# يقف في الفراغ بين الكروت مش على نص. فبنصوّر سلم مواضع تمرير (٠ لـ٨٤٠ بخطوة ١٢٠) لكل شاشة،
+# وكل فريم باسم موضعه، وبعد الرن نختار بالعين من منطقة الزرار نفسها.
+storegaps_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme light
+  measured_sheet_clean
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme light
+  measured_sheet_clean
+  dump
+  { echo "== storegaps"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storegaps.txt" 2>&1
+
+  swipe_up_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 1750 540 $((1750 - s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  swipe_down_by() {
+    local d=${1:-0}
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 900 ] && s=900
+      adb shell input swipe 540 800 540 $((800 + s)) 500 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storegaps.txt" 2>&1; }
+  ladder() { # ladder <name> — ٨ مواضع
+    local name="$1" off=0 i
+    for i in 1 2 3 4 5 6 7 8; do
+      dump; logtree "$name-off$off"
+      clean_shot "$name-off$off"
+      off=$((off + 120))
+      swipe_up_by 120
+    done
+  }
+
+  navtab paper >/dev/null 2>&1 || log "storegaps: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  ladder "storeG-papers"
+
+  navtab prayer >/dev/null 2>&1 || log "storegaps: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "الأذكار" >/dev/null 2>&1 || log "storegaps: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  swipe_down_by 2400; sleep 2
+  ladder "storeG-adhkar"
+  log "storegaps: done"
+}
+
 storeFinal_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
@@ -12241,6 +12303,7 @@ case "${PHASE:-all}" in
   expensesave) expensesave_phase ;;
   storetop) storetop_phase ;;
   storelight) storelight_phase ;;
+  storegaps) storegaps_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
