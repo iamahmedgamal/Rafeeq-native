@@ -7451,6 +7451,44 @@ passport_phase() {
     log "passport: جواز السفر مش موجود في تاب ورقك"
   fi
 }
+# (main، ٢٧ ديسمبر ١٠:٣٢) review531: الشاشات اللي العيوب المفتوحة عايشة فيها — تاب صلاتك (صف المغرب
+# وكارت 0/5) والرئيسية والخزنة (الفراغ الميت). كل فريم من الـAPK الموقّع.
+review531_phase() {
+  install_release_apk
+  set_lang light ar
+  restart_home; sleep 6; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  dump; raw_shot "r531-home-top"
+  adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r531-home-mid"
+  adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r531-home-bottom"
+  { echo "== الرئيسية (آخر شجرة)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -40; } > "$OUT/r531-tree.txt" 2>&1
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
+  navtab home >/dev/null 2>&1 || true; sleep 3; dump
+  if goto "الخزنة"; then
+    sleep 4; dump; raw_shot "r531-vault"
+    cp /tmp/ui.xml "$OUT/r531-vault.xml" 2>/dev/null || true
+    { echo "== الخزنة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -40; } >> "$OUT/r531-tree.txt" 2>&1
+    adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r531-vault-scrolled"
+  else
+    raw_shot "r531-vault-NOT-FOUND"
+    log "review531: كارت الخزنة مش اتلقى"
+  fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  navtab prayer >/dev/null 2>&1 || log "review531: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "r531-prayer-top"
+  cp /tmp/ui.xml "$OUT/r531-prayer.xml" 2>/dev/null || true
+  { echo "== تاب صلاتك"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -50; } >> "$OUT/r531-tree.txt" 2>&1
+  adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r531-prayer-scrolled"
+  { echo "== صلاتك بعد السحب"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -50; } >> "$OUT/r531-tree.txt" 2>&1
+  log "review531: done"
+}
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9295,6 +9333,7 @@ case "${PHASE:-all}" in
   storemushafdebug) STORE_DEBUG=1 storemushaf_phase ;;
   storemushafp2) STORE_DEBUG=1 STORE_PAGE=2 storemushaf_phase ;;
   passport) passport_phase ;;
+  review531) review531_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
