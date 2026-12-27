@@ -43,6 +43,11 @@ else
 fi
 sleep 6
 shot firstrun-02-home
+# الرئيسية أطول من الشاشة، وشبكة الأقسام تحت الطية: بنمرّر لتحت وبنصوّرها عشان لافتة «بدّل منتجك» تبان بالعين.
+for _i in 1 2; do adb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 2; done
+shot firstrun-03-home-grid
+adb shell uiautomator dump /sdcard/frg.xml >/dev/null 2>&1; adb pull /sdcard/frg.xml "$OUT/firstrun-home-ui.xml" >/dev/null 2>&1
+if grep -qF 'بدّل منتجك' "$OUT/firstrun-home-ui.xml" 2>/dev/null; then log "products tile «بدّل منتجك» in the home dump"; else log "products tile NOT in the home dump"; fi
 adb logcat -d -b crash > "$OUT/firstrun-crash.txt" 2>&1 || true
 pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
 log "pid=${pid:-none}"

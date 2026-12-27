@@ -50,7 +50,12 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // 542 (27 Dec 2026): 541 was never published - the mosque drew in #06191C on a card of the same darkness and
 // disappeared on the dark widget, so 541 is held and this round takes 542 on the site and 543 on Play. The
 // round: the mosque reads on dark, amoled and night (#2E6B66 / #12332F), and nothing else changed.
-val playVersionCode = 543
+// 543 (27 Dec 2026): 542 was built and went green (run 52172334976) but main superseded it before it was handed
+// over, so it was never published and never sent - the number is spent and not reused. This round takes 543 on
+// the site and 544 on Play. The round: the mosque is composited into the card bitmap and anchored to the strip's
+// measured top (50/168 of the card height), the products tile is called «بدّل منتجك» again and can no longer be
+// hidden by a dashboard flag, and the widget picker retries the app row.
+val playVersionCode = 544
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -210,7 +215,7 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 542
+      versionCode = rafeeqVersionCodeOverride ?: 543
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
