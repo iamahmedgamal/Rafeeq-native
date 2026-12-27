@@ -181,7 +181,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     HomeProfileChrome.tr("بكرة {it}", mapOf("it" to raw)) else raw
             }
             val name: @Composable () -> Unit = {
-                Text(next.label, fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+                // Through the dictionary (main, 28 Dec 2026): the name was drawn raw, so English mode showed
+                // «الفجر» while HomeProfileChrome.en had carried "Fajr" all along. A translation the code never
+                // asks for is the same defect as a missing one.
+                Text(HomeProfileChrome.tr(next.label), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                     fontWeight = FontWeight.Bold, color = Color.White)
             }
             // 13sp/600 (Muse, 24 Dec): the appointment is a label beside the prayer's name, not a second heading -

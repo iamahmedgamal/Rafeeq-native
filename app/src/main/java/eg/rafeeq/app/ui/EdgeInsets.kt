@@ -20,6 +20,16 @@ import eg.rafeeq.app.ui.theme.LocalHostActivity
 val LocalFabContentClearance = androidx.compose.runtime.compositionLocalOf { true }
 
 /**
+ * Whether this screen reserves the floating pill's band at all - the pill is a feature here, not whether it happens
+ * to be drawn right now (main, 28 Dec 2026). [LocalFabContentClearance] follows the pill's scroll visibility, and
+ * using it for the CONTENT padding made the reserve collapse from 80dp to 24dp the moment the user scrolled, which
+ * is exactly when a card slides under the pill. The content reserve reads this one and stays fixed; the visible band
+ * keeps reading the scroll-following value, so the «strip of nothing» under the content (Ahmed, 22 Dec) does not
+ * come back.
+ */
+val LocalFabBandReserved = androidx.compose.runtime.compositionLocalOf { true }
+
+/**
  * Edge-to-edge batch 1 (home / Mushaf / header / Ask FAB), prepared ahead
  * of the targetSdk 35/36 bump: insets padding is safe to land first —
  * while the decor still fits system windows the reported insets are zero,

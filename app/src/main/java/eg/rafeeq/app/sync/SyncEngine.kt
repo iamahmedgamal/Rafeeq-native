@@ -312,7 +312,7 @@ class SyncEngine(
         if (localPayload == null) {
             if (remote != null && remote.updatedAt > state.lastDownloadedAt) {
                 return if (applyRemote(docId, remote, uid)) {
-                    markApplied(docId, remote.updatedAt, uid)
+                    markApplied(docId, remote.updatedAt, uid, remote.payload)
                     SyncAction.DOWNLOADED
                 } else {
                     SyncAction.FAILED
@@ -350,7 +350,7 @@ class SyncEngine(
                 return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload), uid)) {
                     if (!mergedTooLarge.changedRemote && !SyncDocs.payloadTooLarge(mergedTooLarge.payload)) {
                         // Remote data fully covers the merged local keys, and the new payload actually fits.
-                        markApplied(docId, remote.updatedAt, uid)
+                        markApplied(docId, remote.updatedAt, uid, remote.payload)
                         SyncAction.DOWNLOADED
                     } else {
                         // A local merge with unsent data is not a cloud backup.
@@ -422,8 +422,11 @@ class SyncEngine(
                 } else {
                     localPayload
                 }
-                return if (upload(docId, toSend, uid, stamps)) {
-                    markUploaded(docId, localHash, uid)
+                // The edit timestamp first, then the return (review v4, fb57b22d): the merge left `return val at =`
+                // on one line, which does not parse. `at` is the local edit time for the home order and -1 otherwise.
+                val at = if (docId == SyncDocs.HOME_ORDER && state.localUpdatedAt > 0L) state.localUpdatedAt else -1L
+                return if (upload(docId, toSend, uid, stamps, at = at)) {
+                    markUploaded(docId, localHash, uid, at = at)
                     SyncAction.UPLOADED
                 } else {
                     SyncAction.FAILED
@@ -432,7 +435,13 @@ class SyncEngine(
             markFirstSyncDone(docId, uid)
             return SyncAction.UP_TO_DATE
         }
-        if (!state.firstSyncDone) {
+        // A restored install can have a stale local list. Use the normal edit-time
+        // comparison even on first contact. An identical list needs no write.
+        if (docId == SyncDocs.HOME_ORDER && sha256Hex(remote.payload) == localHash) {
+            markApplied(docId, remote.updatedAt, uid, remote.payload)
+            return SyncAction.UP_TO_DATE
+        }
+        if (!state.firstSyncDone && docId != SyncDocs.HOME_ORDER) {
             // Both sides hold pre-sync data: the merge decides per key. A key the user edited here carries its own
             // stamp and wins; a key with no stamp at all goes to the account, because "now" made this device win
             // every key the app itself wrote before the first sync (onboarding choices, toggles, a chosen city) and
@@ -464,7 +473,7 @@ class SyncEngine(
             sha256Hex(remote.payload) != localHash
         ) {
             return if (applyRemote(docId, remote, uid)) {
-                markApplied(docId, remote.updatedAt, uid)
+                markApplied(docId, remote.updatedAt, uid, remote.payload)
                 SyncAction.DOWNLOADED
             } else {
                 SyncAction.FAILED
@@ -621,10 +630,12 @@ class SyncEngine(
         return eg.rafeeq.app.expenses.Json.write(out)
     }
 
-    private fun markApplied(docId: String, remoteUpdatedAt: Long, uid: String) {
+    private fun markApplied(docId: String, remoteUpdatedAt: Long, uid: String, payload: String) {
         updateOwnedMeta(uid, docId) {
             it.copy(
                 lastDownloadedAt = remoteUpdatedAt,
+                // Do not echo a restored order, or suppress a subsequent move back to an older layout.
+                lastUploadedHash = if (docId == SyncDocs.HOME_ORDER) sha256Hex(payload) else it.lastUploadedHash,
                 localUpdatedAt = remoteUpdatedAt,
                 firstSyncDone = true,
                 tooLarge = false

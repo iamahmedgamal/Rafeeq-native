@@ -141,6 +141,10 @@ object HomeProfileChrome {
         "الأقسام الرئيسية" to "Main sections",
         "تم" to "Done",
         "رجّع الترتيب الأصلي" to "Restore the original order",
+        // The edit-mode instructions the v4 grid draws (main, 28 Dec 2026): both were passed to tr() with no entry,
+        // so English readers got Arabic - TranslationKeyCoverageTest caught it on build-check 52192354666.
+        "اختار قسم، وبعدها اضغط على مكانه الجديد. أو اضغط مطوّل واسحبه." to "Pick a section, then tap where it should go. Or press and hold to drag it.",
+        "اضغط على المكان الجديد، أو على نفس القسم عشان تلغي." to "Tap the new place, or tap the same section again to cancel.",
         "اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه." to "Long-press any section and drag it where you like.",
         "جولة سريعة" to "Quick tour",
         "اسأل مجرب، تجارب المجتمع" to "Ask someone who's tried it — community experiences",
@@ -778,7 +782,11 @@ object HomeProfileChrome {
         // strings at the render site, so an English app no longer opens a guide in Arabic.
         "مصروفاتك" to "Your expenses",
         "سجّل مصروفك" to "Log an expense",
-        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Tap Add, type the amount and pick a category.",
+        // The hint named a control that is not on the screen (main, 28 Dec 2026): there is no «إضافة» button in the
+        // expenses screen - the one that saves is «سجّل المصروف». An instruction that points at nothing is the same
+        // defect as a dead button.
+        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Type the amount, pick a category, then tap Save expense.",
+        "اكتب المبلغ، اختار التصنيف، وبعدها اضغط «سجّل المصروف»." to "Type the amount, pick a category, then tap «سجّل المصروف».",
         "اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة." to "Type the product name or scan the barcode, and you will see alternatives if any.",
         "الأوراق والرسوم قبل ما تنزل" to "Papers and fees before you go",
         "ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة." to "Find the service and pick your case; the required papers appear.",

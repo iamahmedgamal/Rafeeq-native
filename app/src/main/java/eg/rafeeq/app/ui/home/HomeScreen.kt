@@ -1,6 +1,8 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.annotation.DrawableRes
@@ -71,6 +73,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val brandText = if (dark) p.mint else p.brand
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
+    var viewport by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
     val askPillHere = "ask" !in disabledTabs && !edit
     Box(Modifier.fillMaxSize()) {
@@ -109,7 +112,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
-        Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
+        Column(Modifier.padding(pad).onGloballyPositioned { viewport = it.boundsInRoot() }.verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
             // Bottom clearance inside the scroll from the one formula
             // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
             // height Scaffold's padding already applied = 102dp, so the last
@@ -227,11 +230,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     if (edit) Box(pill.background(p.brand).clickable { edit = false }.padding(horizontal = RafeeqSpacing.lg), contentAlignment = Alignment.Center) {
                         Text(HomeProfileChrome.tr("تم"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                     }
-                    if (edit) Box(pill.alpha(if (userOrder == null) .65f else 1f).border(line, RoundedCornerShape(50))
-                        .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)
-                        .padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = nileText, maxLines = 1, softWrap = false)
-                    }
+                    // The reset control lives in the edit row below now, in the review's design (main, 28 Dec 2026):
+                    // their version replaces ours, so exactly one control for one action stays on the screen.
                 }
             }
             // The hint exists to be used once (Ahmed, 24 Dec, D4-16): `orderHintSeen` was passed in from HomeRoute
@@ -240,9 +240,21 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // is the moment HomeHintStore already records.
             if (!edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            if (edit) {
+                // Their reset row, not our pill (main, 28 Dec 2026): the review's version replaces what is there.
+                if (userOrder != null) Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"),
+                    fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = brandText,
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget)
+                        .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSaveOrder(null); edit = false }
+                        .wrapContentHeight().padding(horizontal = 8.dp))
+                if (!orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            }
 
-            if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
+            // The drag needs the scroll state and the viewport bounds to auto-scroll near the edges (review v4), and
+            // the restore control above already exists as the pill, so their second «رجّع الترتيب الأصلي» row is not
+            // added: two controls for one action on one screen is a defect, not a feature.
+            if (edit) EditGrid(gridCards, scroll = scroll, viewport = viewport, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
             }
 
             dailyCard?.let { card -> if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(card, onClick = { onOpen("cards") }, onShare = onShareCard?.let { share -> { share(card) } }) }

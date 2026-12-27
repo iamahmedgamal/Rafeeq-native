@@ -328,6 +328,14 @@ dependencies {
   androidTestImplementation("androidx.test.ext:junit:1.2.1")
   androidTestImplementation("androidx.test:runner:1.6.2")
   androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+  // The expenses-save judge (main, 28 Dec 2026): a Compose test drives the screen in the app process,
+  // so the answer to "did the save write anything" does not depend on an adb harness reaching the form.
+  // The BOM is declared for implementation only, so the test configurations need it of their own or the
+  // artifact resolves with no version at all (run 52187164635: "Could not find androidx.compose.ui:ui-test-junit4:.").
+  androidTestImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+  androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+  debugImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+  debugImplementation("androidx.compose.ui:ui-test-manifest")
   testImplementation("org.json:json:20240303")
   implementation(platform("androidx.compose:compose-bom:2024.06.00"))
   implementation("androidx.compose.material3:material3")
