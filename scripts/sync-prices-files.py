@@ -514,17 +514,22 @@ def _sync() -> int:
         by_date = ((live.get("meta") or {}).get("sets") or {}).get(key + "ByDate") or {}
         if not by_date:
             continue
-        newest = max(by_date)
-        entry = by_date[newest]
-        if not isinstance(entry, dict) or entry.get("complete") is True:
-            continue
-        # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness - a
-        # publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
-        # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck and
-        # that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
-        published = _published_at(entry) or _published_at(live.get("meta") or {})
-        if published is not None and (_now() - published) < IN_FLIGHT_HOURS * 3600:
-            in_flight.add(f"{kind} {newest}")
+        # Every unmarked day is judged, not only the newest (main, 27 Dec 2026, from the web agent's finding). The
+        # nightly publisher writes a day before it marks it complete, and the next day's publish can land while the
+        # older one is still unmarked - so an allowance that only forgave `max(by_date)` turned the unmarked day
+        # below it into a MISMATCH for as long as the newer day sat above it, and the gate went red over a tree with
+        # nothing wrong in it. The same deadline bounds every day: past IN_FLIGHT_HOURS the publisher is stuck and
+        # that day keeps its 1, so this widens what counts as "in progress" without softening a real difference.
+        for day, entry in by_date.items():
+            if not isinstance(entry, dict) or entry.get("complete") is True:
+                continue
+            # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness -
+            # a publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
+            # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck
+            # and that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
+            published = _published_at(entry) or _published_at(live.get("meta") or {})
+            if published is not None and (_now() - published) < IN_FLIGHT_HOURS * 3600:
+                in_flight.add(f"{kind} {day}")
 
     def _in_flight(problem: str) -> bool:
         m = re.match(r"^(train|bus) (\d{4}-\d{2}-\d{2}):", problem)
@@ -535,7 +540,7 @@ def _sync() -> int:
     for p in differing:
         print("sync: MISMATCH", p)
     for p in flying:
-        print("sync: IN FLIGHT", p, "- the newest published day is not marked complete yet")
+        print("sync: IN FLIGHT", p, "- a published day is not marked complete yet")
     for p in unverified:
         print("sync: COULD NOT VERIFY", p)
     for n in notes:
