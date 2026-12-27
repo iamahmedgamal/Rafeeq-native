@@ -80,6 +80,7 @@ object HomeProfileChrome {
         "المصروفات" to "Expenses",
         "سجّل مصروفك في ثواني" to "Log an expense in seconds",
         "دليل المنتجات" to "Products directory",
+        "بدّل منتجك" to "Swap your product",
         "ابحث بالاسم أو الباركود" to "Search by name or barcode",
         "خلّص ورقك" to "Get your paperwork done",
         "الأوراق والرسوم وأقرب مكتب" to "Documents, fees and the nearest office",

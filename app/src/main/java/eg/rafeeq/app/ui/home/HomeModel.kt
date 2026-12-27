@@ -22,7 +22,9 @@ object HomeModel {
         Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.rf_account_wallet),
         // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
         // point and opens the real CardsLane screen; a second tile would duplicate it.
-        Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
+        // «بدّل منتجك» is Ahmed's own name for this section (6 Dec, in the same breath as «اسأل مجرّب») and the
+        // home tile had drifted to «دليل المنتجات» (main, 27 Dec 2026). The name on Home is his.
+        Base("products", HomeProfileChrome.tr("بدّل منتجك"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
         Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.rf_services_landmark),
         Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_bus),
         Base("worship", HomeProfileChrome.tr("صلاتك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_moon),

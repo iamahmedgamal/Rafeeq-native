@@ -21,7 +21,7 @@ data class LiveConfig(val cards: List<LiveCardRow>, val banner: LiveBanner)
 private fun JSONObject.text(k: String, limit: Int) = (opt(k) as? String)?.trim()?.take(limit) ?: ""
 
 /** Ahmed 2026-12-17: one calm name per family; a dashboard title saved before the unification must not resurrect a retired label. */
-val BANNED_LABELS = setOf("بدّل منتجك", "دليل المنتجات والمقاطعة", "مقاطعة المنتجات", "دليل المنتجات والبدائل", "ورقك ومصالحك", "ورقك والمصالح")
+val BANNED_LABELS = setOf("دليل المنتجات والمقاطعة", "مقاطعة المنتجات", "دليل المنتجات والبدائل", "ورقك ومصالحك", "ورقك والمصالح")
 fun String?.isBannedLabel() = this?.trim() in BANNED_LABELS
 private fun JSONObject.label(k: String, limit: Int) = text(k, limit).takeUnless { it.isBannedLabel() } ?: ""
 
