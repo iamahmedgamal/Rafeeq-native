@@ -8686,6 +8686,102 @@ PYLAST
   log "store7y: done"
 }
 
+# (main، ٢٧ ديسمبر ١:٣٤) final533d: حاجتين فاضلين في المراجعة.
+# ١) كارت «جواز السفر» في دليل الخدمات على ٣٢٠ — القص اللي اتسجل زمان («بدل فاق..») مكانه في الكارت ده
+#    مش في صفحة الخدمة. الهارنس كان بيسحب بإحداثيات 1080x1920 على شاشة 720x1560، فمكانش بينزل خالص.
+# ٢) الخزنة بعد الإنشاء: خانة الإجابة بتتعمل بعد اختيار السؤال، وبنضغط آخر EditText فاضي (مش بالنص).
+final533d_phase() {
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== final533d"; } > "$OUT/final533d.txt" 2>&1
+
+  # ---- كارت جواز السفر في الدليل على ٣٢٠
+  navtab paper >/dev/null 2>&1 || log "final533d: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local p=0 found=0
+  while [ $p -lt 10 ]; do
+    dump
+    if grep -q 'text="جواز السفر"' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 360 1200 360 500 300 >/dev/null 2>&1; sleep 3
+    p=$((p+1))
+  done
+  log "final533d: كارت جواز السفر على ٣٢٠ found=$found بعد $p سحب"
+  sleep 2; dump
+  { echo "== الدليل ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final533d.txt" 2>&1
+  raw_shot "d533d-papers-passport-card-320"
+
+  # ---- الخزنة بعد الإنشاء على ٣٩٠
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab home >/dev/null 2>&1 || log "final533d: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if tapscroll "الخزنة"; then
+    sleep 5; clear_overlays || true; dump
+    tap "6 أرقام على الأقل" >/dev/null 2>&1 || log "final533d: خانة الرقم مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "تأكيد الرقم" >/dev/null 2>&1 || log "final533d: خانة التأكيد مش اتلقت"
+    sleep 2; adb shell input text "123456" >/dev/null 2>&1; sleep 2
+    tap "اسم أول مدرسة دخلتها؟" >/dev/null 2>&1 || log "final533d: سؤال الأمان مش اتلقى"
+    sleep 4; dump
+    { echo "== بعد السؤال"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final533d.txt" 2>&1
+    # آخر EditText فاضي = خانة الإجابة
+    local xy
+    xy=$(python3 - /tmp/ui.xml <<'PYEDIT'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+cands = []
+for n in root.iter('node'):
+    if 'EditText' not in (n.get('class') or ''): continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cands.append(((y1 + y2) // 2, (x1 + x2) // 2, (n.get('text') or '').strip()))
+cands.sort()
+if cands:
+    cy, cx, t = cands[-1]
+    print(cx, cy, len(cands), t.replace(' ', '_')[:12])
+PYEDIT
+)
+    log "final533d: آخر EditText = ${xy:-none}"
+    if [ -n "${xy:-}" ]; then
+      set -- $xy; adb shell input tap "$1" "$2"; sleep 2
+      adb shell input text "giza" >/dev/null 2>&1; sleep 3
+    fi
+    dump
+    { echo "== بعد الإجابة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final533d.txt" 2>&1
+    local c=0 hit=0
+    while [ "$hit" = 0 ] && [ $c -lt 4 ]; do
+      if tap "فعّل القفل"; then hit=1; break; fi
+      adb shell input swipe 540 1500 540 900 400 >/dev/null 2>&1; sleep 2
+      c=$((c+1))
+    done
+    log "final533d: فعّل القفل hit=$hit بعد $c سحب"
+    sleep 6; clear_overlays || true; dump
+    { echo "== بعد فعّل القفل"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/final533d.txt" 2>&1
+    raw_shot "v533d-vault-open"
+    adb shell input swipe 540 1600 540 900 400 >/dev/null 2>&1; sleep 3; dump
+    raw_shot "v533d-vault-open-scrolled"
+  else
+    log "final533d: كارت الخزنة مش اتلقى"
+    raw_shot "v533d-NOT-FOUND"
+  fi
+  log "final533d: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -10543,6 +10639,7 @@ case "${PHASE:-all}" in
   store7x) store7x_phase ;;
   review533c) review533c_phase ;;
   store7y) store7y_phase ;;
+  final533d) final533d_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
