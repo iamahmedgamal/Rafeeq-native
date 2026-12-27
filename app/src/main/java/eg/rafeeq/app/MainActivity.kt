@@ -12,6 +12,7 @@ import eg.rafeeq.app.sync.SyncBootstrap
 import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
   // A nonce rides with the route (21 Dec, Muse): a second widget press for the same section set an equal
   // string, so nothing recomposed and the LaunchedEffect never re-fired.
