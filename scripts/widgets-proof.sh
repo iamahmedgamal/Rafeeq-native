@@ -7653,6 +7653,60 @@ store7b_phase() {
   log "store7b: done"
 }
 
+# (main، ٢٧ ديسمبر ١٢:٠٣) review533: نفس فكرة review531 بس مع ضمان إن التطبيق في المقدمة قبل كل خطوة —
+# رن 52089880356 صوّر لانشر فاضي لأن ضغطة BACK طلّعت التطبيق والشجرة كانت سطح المكتب.
+review533_phase() {
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  sleep 2
+  ensure_app() {
+    dump
+    if ! grep -q 'package="eg.rafeeq.app"' /tmp/ui.xml 2>/dev/null; then
+      adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 7
+      clear_overlays || true
+      dump
+      log "review533: التطبيق كان في الخلفية — رجّعناه"
+    fi
+  }
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== review533"; echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"; } > "$OUT/review533.txt" 2>&1
+  # الرئيسية
+  ensure_app
+  navtab home >/dev/null 2>&1 || log "review533: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump; raw_shot "r533-home-top"
+  { echo "== الرئيسية"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -30; } >> "$OUT/review533.txt" 2>&1
+  adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r533-home-mid"
+  # الخزنة من كارت الرئيسية
+  ensure_app
+  adb shell input swipe 540 1000 540 1800 400 >/dev/null 2>&1; sleep 2; dump
+  if tapscroll "الخزنة"; then
+    sleep 5; clear_overlays || true; dump; raw_shot "r533-vault"
+    cp /tmp/ui.xml "$OUT/r533-vault.xml" 2>/dev/null || true
+    { echo "== الخزنة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -30; } >> "$OUT/review533.txt" 2>&1
+    adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r533-vault-scrolled"
+  else
+    raw_shot "r533-vault-NOT-FOUND"
+    log "review533: كارت الخزنة مش اتلقى"
+  fi
+  # تاب صلاتك — صف المغرب وكارت 0/5
+  ensure_app
+  navtab prayer >/dev/null 2>&1 || log "review533: تاب صلاتك مش اتفتح"
+  sleep 5; clear_overlays || true; dump; raw_shot "r533-prayer-top"
+  cp /tmp/ui.xml "$OUT/r533-prayer.xml" 2>/dev/null || true
+  { echo "== صلاتك"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -40; } >> "$OUT/review533.txt" 2>&1
+  adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump; raw_shot "r533-prayer-scrolled"
+  { echo "== صلاتك بعد السحب"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -40; } >> "$OUT/review533.txt" 2>&1
+  log "review533: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9500,6 +9554,7 @@ case "${PHASE:-all}" in
   review531) review531_phase ;;
   store7) store7_phase ;;
   store7b) store7b_phase ;;
+  review533) review533_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
