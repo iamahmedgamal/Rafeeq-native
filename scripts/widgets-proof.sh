@@ -8060,6 +8060,222 @@ store7clean_phase() {
   log "store7clean: done"
 }
 
+# (main، ٢٧ ديسمبر ١٢:٥٢) store7final: السبع صور، من غير بارات، ومصروفات حقيقية.
+# ١) البارات: policy_control immersive مش بيأثر على تطبيق targetSdk 30+، فبنعطّل SystemUI نفسه
+#    (مفيش شريط حالة ولا شريط تنقّل خالص) — وبنرجّعه في الآخر.
+# ٢) الكيبورد: بنعطّل الـIME قبل أي كتابة، و`input text` بيكتب من غير كيبورد يغطّي الشاشة.
+#    (ده اللي كان بيخلي الفورم ياخد أرقام غلط في store7c/store7clean/vault533.)
+store7final_phase() {
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  # البارات: نعطّل SystemUI
+  adb shell pm disable-user --user 0 com.android.systemui >/dev/null 2>&1 || log "store7final: تعطيل SystemUI فشل"
+  sleep 8
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+  { echo "== store7final"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "sysui: $(adb shell pm list packages -d 2>/dev/null | tr -d '\r' | grep systemui | tr '\n' ' ')";
+    echo "ime: $(adb shell ime list -s 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$OUT/store7final.txt" 2>&1
+  clear_overlays || true; dump; raw_shot "probe-no-systemui"
+  { echo "== probe"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+
+  # 01 خلّص ورقك
+  navtab paper >/dev/null 2>&1 || log "store7final: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-01-papers"
+  { echo "== 01"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -12 | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+
+  # 02 المواصلات
+  navtab transit >/dev/null 2>&1 || log "store7final: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-02-transit"
+  { echo "== 02"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -12 | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+
+  # 03 مسار المترو
+  if chip_tap 'المترو|Metro'; then
+    sleep 3; adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+    chip_tap 'مسار الخطوط|Route' >/dev/null 2>&1 || log "store7final: شيب مسار الخطوط مش اتلقى"
+    sleep 4
+    adb shell input swipe 540 1600 540 800 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-03-metro-route"
+  else
+    clean_shot "store-03-metro-route-NOT-FOUND"
+  fi
+
+  # 04 أذكار
+  navtab prayer >/dev/null 2>&1 || log "store7final: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "store7final: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-04-adhkar"
+
+  # 05 المصروفات — مصروفين حقيقيين، من غير كيبورد
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tapscroll "مصروفات"; then
+    sleep 5; clear_overlays || true; dump
+    { echo "== 05 شاشة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+    add_one() {
+      local amt="$1" cat="$2" tag="$3" s=0 hit=0
+      dump
+      if tap "صرفت كام"; then
+        sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+      else
+        log "store7final: خانة المبلغ مش اتلقت ($tag)"
+      fi
+      dump
+      { echo "== 05 المبلغ $amt ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+      chip_tap "$cat" >/dev/null 2>&1 || tap "$cat" >/dev/null 2>&1 || log "store7final: تصنيف $cat مش اتلقى ($tag)"
+      sleep 2; dump
+      if tap "سجّل المصروف"; then hit=1; fi
+      while [ "$hit" = 0 ] && [ $s -lt 4 ]; do
+        adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2; dump
+        for b in "سجّل المصروف" "سجل المصروف" "سجّل" "حفظ" "إضافة"; do
+          if tap "$b"; then hit=1; break; fi
+        done
+        s=$((s+1))
+      done
+      log "store7final: حفظ ($tag) hit=$hit بعد $s سحب"
+      sleep 4; clear_overlays || true; dump
+      { echo "== 05 بعد الحفظ ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+      return 0
+    }
+    add_one 125 "تسوق" "أول"
+    add_one 40 "مواصلات" "تاني"
+    local u
+    for u in 1 2 3 4; do adb shell input swipe 540 900 540 1700 300 >/dev/null 2>&1; sleep 1; done
+    sleep 3; clear_overlays || true; dump
+    { echo "== 05 آخر شجرة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+    if grep -q 'لسه مفيش مصروفات' /tmp/ui.xml 2>/dev/null; then
+      clean_shot "store-05-expenses-NOT-FOUND-EMPTY"
+      log "store7final: المصروفات لسه فاضية — الفريم اترفض"
+    else
+      clean_shot "store-05-expenses"
+    fi
+  else
+    clean_shot "store-05-expenses-NOT-FOUND"
+    log "store7final: كارت المصروفات مش اتلقى"
+  fi
+
+  # 06 خدمة الرقم القومي — بنمرّر لحد ما نلاقيها
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  local q=0 f6=0
+  while [ $q -lt 6 ]; do
+    dump
+    if tapscroll "بطاقة الرقم القومي"; then f6=1; break; fi
+    if tapscroll "الرقم القومي"; then f6=1; break; fi
+    adb shell input swipe 540 1500 540 800 400 >/dev/null 2>&1; sleep 2
+    q=$((q+1))
+  done
+  log "store7final: الرقم القومي f6=$f6 بعد $q سحب"
+  if [ "$f6" = 1 ]; then
+    sleep 4; clear_overlays || true; dump; clean_shot "store-06-national-id"
+    { echo "== 06"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -14 | tr '\n' '|'; echo; } >> "$OUT/store7final.txt" 2>&1
+  else
+    clean_shot "store-06-national-id-NOT-FOUND"
+  fi
+
+  # 07 خريطة المترو
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if chip_tap 'المترو|Metro'; then
+    local m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      m=$((m+1)); [ "$m" -lt 3 ] || break
+      adb shell input swipe 540 1500 540 1000 300 >/dev/null 2>&1; sleep 2
+    done
+    sleep 4
+    adb shell input swipe 540 1600 540 800 400 >/dev/null 2>&1; sleep 3
+    adb shell input swipe 540 1600 540 900 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-07-metro-map"
+  else
+    clean_shot "store-07-metro-map-NOT-FOUND"
+  fi
+  adb shell pm enable com.android.systemui >/dev/null 2>&1 || true
+  log "store7final: done"
+}
+
+# (main، ٢٧ ديسمبر ١٢:٥٣) defects533b: كارت «متابعة صلوات اليوم» (0/5 + صف الخمس صلوات) على ٣٢٠ و٣٩٠،
+# وجواز السفر على ٣٢٠. الكيبورد متعطّل عشان مفيش كتابة هنا، والسحب أطول وأبطأ عشان الصفحة تنزل فعلاً.
+defects533b_phase() {
+  adb shell wm size 720x1560 >/dev/null 2>&1
+  adb shell wm density 360 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== defects533b"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$OUT/defects533b.txt" 2>&1
+
+  # ---- كارت متابعة صلوات اليوم على ٣٢٠
+  navtab prayer >/dev/null 2>&1 || log "defects533b: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local s=0 found=0
+  while [ $s -lt 10 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 360 1300 360 500 800 >/dev/null 2>&1; sleep 3
+    s=$((s+1))
+  done
+  log "defects533b: كارت ٣٢٠ found=$found بعد $s سحب"
+  sleep 2; dump
+  { echo "== كارت ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533b.txt" 2>&1
+  raw_shot "d533b-tracker-320"
+
+  # ---- جواز السفر على ٣٢٠ (بسحب أطول)
+  navtab paper >/dev/null 2>&1 || log "defects533b: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  local p=0 f=0
+  while [ $p -lt 8 ]; do
+    dump
+    if tapscroll "جواز السفر"; then f=1; break; fi
+    adb shell input swipe 360 1300 360 500 800 >/dev/null 2>&1; sleep 3
+    p=$((p+1))
+  done
+  log "defects533b: جواز ٣٢٠ f=$f بعد $p سحب"
+  if [ "$f" = 1 ]; then
+    sleep 5; clear_overlays || true; dump
+    raw_shot "d533b-passport-320"
+    { echo "== جواز ٣٢٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533b.txt" 2>&1
+  else
+    raw_shot "d533b-passport-320-NOT-FOUND"
+  fi
+
+  # ---- نفس الكارت على ٣٩٠
+  adb shell wm size 1080x1920 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  s=0; found=0
+  while [ $s -lt 10 ]; do
+    dump
+    if grep -q 'من 5 صلوات' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+    adb shell input swipe 540 1600 540 700 800 >/dev/null 2>&1; sleep 3
+    s=$((s+1))
+  done
+  log "defects533b: كارت ٣٩٠ found=$found بعد $s سحب"
+  sleep 2; dump
+  { echo "== كارت ٣٩٠"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/defects533b.txt" 2>&1
+  raw_shot "d533b-tracker-390"
+  log "defects533b: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9912,6 +10128,8 @@ case "${PHASE:-all}" in
   defects533) defects533_phase ;;
   vault533) vault533_phase ;;
   store7clean) store7clean_phase ;;
+  store7final) store7final_phase ;;
+  defects533b) defects533b_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
