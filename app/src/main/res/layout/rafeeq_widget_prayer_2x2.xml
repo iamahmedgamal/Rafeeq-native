@@ -78,13 +78,21 @@
                 android:textColor="@color/widget_text_primary"
                 android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
 
+            <!-- A weighted TextView takes the whole share, so maxHeight never capped the
+                 capsule: at 1.3 it drew 72dp tall. The pill hugs its text now, up to 40dp,
+                 centred in the space the hero has left. -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_next_time"
                 android:textDirection="ltr"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:minHeight="26dp"
                 android:maxHeight="40dp"
                 android:gravity="center"
@@ -102,6 +110,7 @@
                 android:paddingBottom="1dp"
                 android:textColor="@color/widget_capsule_text"
                 android:textSize="26sp" />
+            </FrameLayout>
         </LinearLayout>
 
         <TextView
