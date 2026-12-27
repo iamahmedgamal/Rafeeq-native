@@ -9574,7 +9574,8 @@ measured_shots() { # measured_shots <tag>
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-account"
   before=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
   if tap_control "تنبيهات الصلاة" >/dev/null 2>&1 || tap_control "Prayer alerts" >/dev/null 2>&1; then
-    sleep 2; clear_overlays || true; dump
+    # clear_overlays بيدوس «إغلاق»، والشيت فيه «إغلاق» فكان بيقفل الشيت بعد ما فتحه (رن 52128669669).
+    sleep 2; dump
     after=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
     if [ "$before" = "$after" ]; then
       clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: الشيت مفتحش — نفس شجرة حسابي"
@@ -9780,7 +9781,7 @@ adhan_only_phase() {
     navtab account >/dev/null 2>&1 || log "adhan_only: تاب حسابي مش اتفتح ($theme)"
     sleep 4; clear_overlays || true; dump
     if tap_control "تنبيهات الصلاة" || tap_control "Prayer alerts"; then
-      sleep 2; clear_overlays || true; dump
+      sleep 2; dump
       clean_shot "m-adhan-$theme"
       { echo "== $theme"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/adhan_only.txt" 2>&1
     else
