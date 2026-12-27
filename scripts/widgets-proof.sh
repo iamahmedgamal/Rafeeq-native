@@ -7336,11 +7336,21 @@ storemushaf_phase() {
   echo "prefs: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r')" >> "$OUT/storemushaf.txt"
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
-  clear_overlays || true; dump
-  tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  # (main، ٢٧ ديسمبر ٢:٢١) رن 52029389822 وقف عند «القارئ مافتحش على صفحة ١». الشيت التعريفي بيرجع
+  # بعد تغيير وضع النظام (الـrelease مش debuggable فـrfq_perms_done مابيتكتبش)، فبنقفل الشيت في لوب
+  # وبنكتب الشجرة في اللوج عشان أي فشل يبان سببه.
+  local k2
+  for k2 in 1 2 3; do
+    clear_overlays || true; dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+    tap "فهمت" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== بعد قفل الشيت"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
   navtab prayer >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
-  tap "المصحف" >/dev/null 2>&1 || true; sleep 8; clear_overlays || true; dump
-  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 10; clear_overlays || true; dump
+  tap "المصحف" >/dev/null 2>&1 || true; sleep 10; clear_overlays || true; dump
+  { echo "== بعد المصحف"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -20; } >> "$OUT/storemushaf.txt" 2>&1
+  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 15; clear_overlays || true; dump
   local i onpage=0
   for i in 1 2 3 4 5 6; do
     dump
@@ -7353,7 +7363,8 @@ storemushaf_phase() {
     echo "-- سطور فيها الفاتحة/البسملة:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'الفاتحة|بسم الله|الحمد|رب العالمين' | head -6;
     echo "-- علامات تحميل:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'جارٍ|تحميل|بننزل|كمّل من هنا' | head -4; } >> "$OUT/storemushaf.txt" 2>&1
   if [ "$onpage" != 1 ]; then
-    { echo "STOPPED: reader did not open on page 1"; } >> "$OUT/storemushaf.txt"
+    { echo "STOPPED: reader did not open on page 1";
+      echo "-- الشجرة وقت الوقوف:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -30; } >> "$OUT/storemushaf.txt"
     log "storemushaf: القارئ مافتحش على صفحة ١ — مفيش لقطة"
     return 0
   fi
