@@ -9412,64 +9412,53 @@ if fab is not None:
 print('%d %d' % (sliced, over))
 PYVERDICT
   }
-  # shoot_best <name>: بيدوّر على أنضف موضع تمرير ويصوّره. مفيش حكم من غير قراءة.
-  shoot_best() {
-    local name="$1" i off=0 sl ov best_off="" best_sl=9
-    for i in 0 1 2 3 4 5; do
+  # shoot_ladder <name>: مبنختارش بالقراءة لوحدها — بنصوّر سلم من مواضع التمرير (٠/٦٠/١٢٠/١٨٠)
+  # وبنسمّي كل واحدة بموضعها، وبعد الرن بنختار بالعين من الفريمات نفسها. القراءة بتقول لنا فين
+  # نقصّ، والصورة هي اللي بتحكم.
+  shoot_ladder() {
+    local name="$1" off=0 i
+    for i in 0 1 2 3; do
       dump
       read -r sl ov <<< "$(frame_verdict)"
-      log "storeset541: $name عند تمرير $off — مقصوص=$sl زرار_فوق_نص=$ov"
       { echo "cand $name off=$off sliced=$sl fab_over_text=$ov"; } >> "$OUT/storeset541.txt" 2>&1
-      if [ "$sl" = 0 ] && [ "$ov" = 0 ]; then best_off=$off; break; fi
-      if [ "$sl" = 0 ] && [ "$best_off" = "" ]; then best_off=$off; fi
-      swipe_up_by 60; off=$((off + 60))
+      clean_shot "$name-off$off"
+      off=$((off + 60))
+      swipe_up_by 60
     done
-    if [ -z "$best_off" ]; then
-      log "storeset541: $name — مفيش موضع نضيف خالص — الفريم مش هيتاخد"
-      clean_shot "$name-NOCLEAN"; return 1
-    fi
-    if [ "$best_off" != "$off" ]; then
-      # رجوع لموضع أنضف: من فوق لتحت بنفس الفرق
-      swipe_down_by $((off - best_off)); sleep 1
-    fi
-    dump; read -r sl ov <<< "$(frame_verdict)"
-    { echo "chosen $name off=$best_off sliced=$sl fab_over_text=$ov"; } >> "$OUT/storeset541.txt" 2>&1
-    log "storeset541: $name — اتصوّر عند $best_off (مقصوص=$sl زرار_فوق_نص=$ov)"
-    if [ "$ov" != 0 ]; then clean_shot "$name-FABOVERTEXT"; else clean_shot "$name"; fi
     return 0
   }
 
   # ---------- الرئيسية ----------
   navtab home >/dev/null 2>&1 || log "storeset541: تاب الرئيسية مش اتفتح"
-  sleep 5; clear_overlays || true; dump; logtree "home"; shoot_best "store-home"
+  sleep 5; clear_overlays || true; dump; logtree "home"; shoot_ladder "store-home"
 
   # ---------- ورقك ----------
   navtab paper >/dev/null 2>&1 || log "storeset541: تاب ورقك مش اتفتح"
-  sleep 4; clear_overlays || true; dump; logtree "papers"; shoot_best "store-papers"
+  sleep 4; clear_overlays || true; dump; logtree "papers"; shoot_ladder "store-papers"
 
   # ---------- المواصلات (فريم واحد للمواصلات) ----------
   navtab transit >/dev/null 2>&1 || log "storeset541: تاب مواصلات مش اتفتح"
-  sleep 4; clear_overlays || true; dump; logtree "transit"; shoot_best "store-transit"
+  sleep 4; clear_overlays || true; dump; logtree "transit"; shoot_ladder "store-transit"
 
   # ---------- صلاتك: المواقيت والمصحف والأذكار ----------
   navtab prayer >/dev/null 2>&1 || log "storeset541: تاب صلاتك مش اتفتح"
   sleep 4; clear_overlays || true
   tap_last "المواقيت" >/dev/null 2>&1 || log "storeset541: تاب المواقيت مش اتلقى"
-  sleep 4; clear_overlays || true; dump; logtree "prayer-times"; shoot_best "store-prayer-times"
+  sleep 4; clear_overlays || true; dump; logtree "prayer-times"; shoot_ladder "store-prayer-times"
   tap_last "المصحف" >/dev/null 2>&1 || log "storeset541: تاب المصحف مش اتلقى"
-  sleep 5; clear_overlays || true; dump; logtree "mushaf"; shoot_best "store-mushaf"
+  sleep 5; clear_overlays || true; dump; logtree "mushaf"; shoot_ladder "store-mushaf"
   tap_last "الأذكار" >/dev/null 2>&1 || log "storeset541: تاب الأذكار مش اتلقى"
-  sleep 4; clear_overlays || true; dump; logtree "adhkar"; shoot_best "store-adhkar"
+  sleep 4; clear_overlays || true; dump; logtree "adhkar"; shoot_ladder "store-adhkar"
 
   # ---------- خدمة واحدة بعمق ----------
   navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   tapscroll "بطاقة الرقم القومي" >/dev/null 2>&1 || log "storeset541: بطاقة الرقم القومي مش اتلقت"
-  sleep 4; clear_overlays || true; dump; logtree "national-id"; shoot_best "store-national-id"
+  sleep 4; clear_overlays || true; dump; logtree "national-id"; shoot_ladder "store-national-id"
 
   # ---------- المنتجات: كارت «رفيق Pro» على الرئيسية ----------
   navtab home >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   if tapscroll "رفيق Pro" >/dev/null 2>&1; then
-    sleep 4; clear_overlays || true; dump; logtree "products"; shoot_best "store-products"
+    sleep 4; clear_overlays || true; dump; logtree "products"; shoot_ladder "store-products"
   else
     log "storeset541: كارت المنتجات مش اتلقى — مفيش فريم"
     { echo "== products: NOT-FOUND"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storeset541.txt" 2>&1
@@ -9497,7 +9486,7 @@ PYVERDICT
       { echo "== expenses: 125 مش ظاهر بعد الحفظ (hit=$hit)"; } >> "$OUT/storeset541.txt" 2>&1
     fi
     swipe_down_by 2400; sleep 2; dump; logtree "expenses"
-    shoot_best "store-expenses"
+    shoot_ladder "store-expenses"
   else
     log "storeset541: كارت المصروفات مش اتلقى"
   fi
