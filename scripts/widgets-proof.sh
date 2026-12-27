@@ -9549,6 +9549,98 @@ measured2_phase() {
   log "measured2: done"
 }
 
+# (main، ٢٧ ديسمبر ٣:٥٩) measured3: الحالات (فاضي، تحميل، خطأ، نص طويل) + نسخة إنجليزي، ٣٦٠×٨٠٠dp.
+measured3_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== measured3"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "density: $(adb shell wm density 2>/dev/null | tr -d '\r')";
+    echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/measured3.txt" 2>&1
+  tap_last() {
+    local want="$1" xy
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYLAST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != want: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if best is None or cy > best[1]: best = ((x1 + x2) // 2, cy)
+if best: print(*best)
+PYLAST
+)
+    [ -n "${xy:-}" ] || return 1
+    set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
+  }
+  set_lang dark ar; sleep 2; clear_overlays || true
+  local k
+  for k in 1 2 3; do dump; tap "تخطّي" >/dev/null 2>&1 || true; sleep 1; tap "إغلاق" >/dev/null 2>&1 || true; sleep 1; done
+
+  # ---------- فاضي: المصروفات قبل أي تسجيل ----------
+  navtab home >/dev/null 2>&1 || log "measured3: تاب الرئيسية مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  if tapscroll "مصروفات"; then
+    sleep 5; clear_overlays || true; dump; clean_shot "m3-empty-expenses"
+    { echo "== فاضي"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
+  else
+    clean_shot "m3-empty-expenses-NOT-FOUND"
+  fi
+
+  # ---------- نص طويل: مبلغ كبير ----------
+  dump
+  tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "measured3: خانة المبلغ مش اتلقت"
+  sleep 2; adb shell input text "1234567.89" >/dev/null 2>&1; sleep 2
+  chip_tap "تسوق" >/dev/null 2>&1 || log "measured3: تصنيف تسوق مش اتلقى"
+  sleep 2
+  adb shell input swipe 540 1900 540 1200 400 >/dev/null 2>&1; sleep 2
+  local s=0 hit=0
+  while [ "$hit" = 0 ] && [ $s -lt 5 ]; do
+    if tap_last "سجّل المصروف"; then hit=1; break; fi
+    adb shell input swipe 540 1900 540 1200 400 >/dev/null 2>&1; sleep 2
+    s=$((s+1))
+  done
+  sleep 5; clear_overlays || true; dump
+  { echo "== مبلغ كبير hit=$hit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
+  clean_shot "m3-long-amount-expenses"
+
+  # ---------- تحميل/خطأ: النت مقفول والمواقيت بتتحمّل ----------
+  adb shell svc wifi disable >/dev/null 2>&1 || true
+  adb shell svc data disable >/dev/null 2>&1 || true
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep 2; clear_overlays || true; dump; clean_shot "m3-net-off-2s"
+  { echo "== نت مقفول ٢ث"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump; clean_shot "m3-net-off-prayer-5s"
+  sleep 12; dump; clean_shot "m3-net-off-prayer-17s"
+  { echo "== نت مقفول صلاتك"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
+  adb shell svc wifi enable >/dev/null 2>&1 || true
+  adb shell svc data enable >/dev/null 2>&1 || true
+  sleep 8
+
+  # ---------- إنجليزي ----------
+  set_lang dark en; sleep 2; clear_overlays || true
+  navtab home >/dev/null 2>&1 || log "measured3: تاب الرئيسية (إنجليزي) مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "m3-en-home"
+  navtab prayer >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump; clean_shot "m3-en-prayer"
+  navtab home >/dev/null 2>&1 || true; sleep 3; dump
+  if tapscroll "Expenses"; then sleep 5; clear_overlays || true; dump; clean_shot "m3-en-expenses"
+  else clean_shot "m3-en-expenses-NOT-FOUND"; fi
+  { echo "== إنجليزي"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured3.txt" 2>&1
+  log "measured3: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -11413,6 +11505,7 @@ case "${PHASE:-all}" in
   storeFinal) storeFinal_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
+  measured3) measured3_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
