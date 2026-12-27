@@ -1,0 +1,107 @@
+[
+ {
+  "id": "gobus-146-9-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "اسيوط الهلالي",
+  "destination": "مكتب نادي السكة",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
+  "startFrom": 390,
+  "departureCount": 4,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-146-9-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "اسيوط الهلالي",
+  "destination": "مكتب نادي السكة",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "03:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-146-9-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "اسيوط الهلالي",
+  "destination": "مكتب نادي السكة",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "04:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
+  "startFrom": 440,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-146-76-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "اسيوط الهلالي",
+  "destination": "القللى",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "القللى",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "القللى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "08:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=76&tripDate=28/12/2026",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-146-1-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "اسيوط الهلالي",
+  "destination": "الغردقة",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "04:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=1&tripDate=28/12/2026",
+  "startFrom": 550,
+  "departureCount": 6,
+  "seatsAvailable": 11
+ }
+]

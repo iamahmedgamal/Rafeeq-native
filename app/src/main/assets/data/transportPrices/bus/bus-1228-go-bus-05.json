@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gobus-43-1-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "الغردقة",
+  "originAr": "مدينتي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينتي",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=1&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 7,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-43-3-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "الرويسات",
+  "originAr": "مدينتي",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "مدينتي",
+   "الرويسات"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=3&tripDate=28/12/2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-43-21-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "مكادى",
+  "originAr": "مدينتي",
+  "destinationAr": "مكادى",
+  "stopsAr": [
+   "مدينتي",
+   "مكادى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=21&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-43-197-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "مطارما باي_ راس سدر",
+  "originAr": "مدينتي",
+  "destinationAr": "مطارما باي_ راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "مطارما باي_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=197&tripDate=28/12/2026",
+  "startFrom": 455,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ }
+]

@@ -1,0 +1,149 @@
+[
+ {
+  "id": "gobus-98-40-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "دهب",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=40&tripDate=27/12/2026",
+  "startFrom": 710,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-98-40-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "دهب",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:20",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=40&tripDate=27/12/2026",
+  "startFrom": 700,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-98-40-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "دهب",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:50",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=40&tripDate=27/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-98-104-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "المنيا",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "المنيا"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=104&tripDate=27/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-98-104-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "المنيا",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "المنيا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:50",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=104&tripDate=27/12/2026",
+  "startFrom": 300,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-98-105-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "ملوي",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ملوي"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=105&tripDate=27/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-98-105-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "ملوي",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ملوي"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:50",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=105&tripDate=27/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ }
+]

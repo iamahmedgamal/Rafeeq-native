@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gobus-40-378-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "دهب",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "دهب",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=378&tripDate=28/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-40-47-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "راس سدر",
+  "originAr": "دهب",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "دهب",
+   "راس سدر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "07:31",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=47&tripDate=28/12/2026",
+  "startFrom": 495,
+  "departureCount": 2,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-40-106-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "نويبع",
+  "originAr": "دهب",
+  "destinationAr": "نويبع",
+  "stopsAr": [
+   "دهب",
+   "نويبع"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "07:55",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=106&tripDate=28/12/2026",
+  "startFrom": 190,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ },
+ {
+  "id": "gobus-40-129-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "طابا هايتس",
+  "originAr": "دهب",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "دهب",
+   "طابا هايتس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "07:55",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=129&tripDate=28/12/2026",
+  "startFrom": 270,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ }
+]
