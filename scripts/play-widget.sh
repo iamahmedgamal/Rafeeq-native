@@ -54,8 +54,16 @@ place_and_shoot() { # place_and_shoot <name>
   [ "$opened" = 1 ] || { log "$name: picker did not open"; return 1; }
   sleep 4; dump
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 2; done
-  tap_label "رفيق" || { log "$name: رفيق not in the picker"; return 1; }
-  for i in 1 2 3 4 5 6; do sleep 2; dump; grep -q 'مواقيت الصلاة' /tmp/ui.xml && break; done
+  tap_label "رفيق" || { cp /tmp/ui.xml "$OUT/$name-picker.xml" 2>/dev/null; log "$name: رفيق not in the picker"; return 1; }
+  cp /tmp/ui.xml "$OUT/$name-apps.xml" 2>/dev/null
+  # المعاينات تحتاج تمرير: البطاقات مش كلها على الشاشة، والقائمة بتفتح من فوق.
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 2; dump
+    grep -qE 'مواقيت الصلاة|الصلاة' /tmp/ui.xml && break
+    adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
+  done
+  cp /tmp/ui.xml "$OUT/$name-previews.xml" 2>/dev/null
+  log "$name: preview texts: $(texts | head -c 200 | tr '\n' ' ')"
   local PT
   PT=$(python3 - /tmp/ui.xml <<'PYA' 2>/dev/null || true
 import sys, re, xml.etree.ElementTree as ET
@@ -67,7 +75,7 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if 'مواقيت الصلاة' in hay and (y2-y1)>150 and (x2-x1)>300:
+    if ('مواقيت الصلاة' in hay or 'الصلاة' in hay) and (y2-y1)>150 and (x2-x1)>300:
         if best is None or (x2-x1)*(y2-y1)>(best[2]-best[0])*(best[3]-best[1]): best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
 PYA
