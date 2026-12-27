@@ -27,12 +27,12 @@ internal object WidgetLayoutPolicy {
      *  prayer time stays on screen. The compact 250dp card keeps its own weighted hero and its
      *  countdown, so this never reaches it (Ahmed, 27 Dec: the time wins over the counter). */
     fun prayerSmallTimeOnly(bounds: WidgetBounds, fontScale: Float): Boolean =
-        fontScale >= 1.5f && bounds.widthDp < 250
+        fontScale >= 1.3f && bounds.widthDp < 250
 
     /** The smallest card at enlarged text keeps the prayer, its time and the progress line.
      *  The Hijri date is the one line it can afford to lose. */
     fun prayerSmallDropsDate(bounds: WidgetBounds, fontScale: Float): Boolean =
-        fontScale >= 1.5f && bounds.widthDp < 250 && bounds.heightDp <= 160
+        fontScale >= 1.3f && bounds.widthDp < 250 && bounds.heightDp <= 160
 
     /** The next prayer and its time are drawn once: in the strip when the strip shows, else in the capsule.
      * A large font hides the strip, so the capsule must carry the time there - the two are never both off. */
