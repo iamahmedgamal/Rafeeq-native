@@ -8531,6 +8531,161 @@ review533c_phase() {
   log "review533c: done"
 }
 
+# (main، ٢٧ ديسمبر ١:٣١) store7y: السبع صور، وبارات النظام مقصوصة بدقة.
+# SystemUI مش بيتعطّل (بيتعاد تشغيله)، والبارات شفافة فوق التطبيق — فبنصوّر على 1080×(1920+102+132)=1080×2154
+# (الـinsets من dumpsys: statusBars 102px، navigationBars 132px) عشان مربّع محتوى التطبيق يبقى 1920 بالظبط،
+# وبعدين نقص الـ102 فوق والـ132 تحت → فريم 1080×1920 من محتوى التطبيق نفسه، من غير ساعة ولا بارات.
+store7y_phase() {
+  adb shell wm size 1080x2154 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  set_lang dark ar
+  adb shell cmd uimode night yes >/dev/null 2>&1 || true
+  restart_home; sleep 8; clear_overlays || true; dump
+  local k
+  for k in 1 2 3; do
+    dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    tap "ظبط الأذونات" >/dev/null 2>&1 || true; sleep 2
+    tap "إغلاق" >/dev/null 2>&1 || true; sleep 1
+  done
+  { echo "== store7y"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "insets:"; adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E 'InsetsSource id=.*(statusBars|navigationBars)' | head -4;
+  } > "$OUT/store7y.txt" 2>&1
+
+  tap_last() {
+    local want="$1" xy
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYLAST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() != want: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if best is None or cy > best[1]: best = ((x1 + x2) // 2, cy)
+if best: print(*best)
+PYLAST
+)
+    [ -n "${xy:-}" ] || return 1
+    set -- $xy; adb shell input tap "$1" "$2"; log "tap_last $want @ $1,$2"; return 0
+  }
+  # لو فتح منتقي تاريخ، نقفله
+  close_picker() {
+    if grep -q 'text="21"' /tmp/ui.xml 2>/dev/null; then
+      tap "إلغاء" >/dev/null 2>&1 || adb shell input keyevent 4 >/dev/null 2>&1
+      log "store7y: منتقي تاريخ اتقفل"
+      sleep 2; dump
+    fi
+  }
+
+  # 01 خلّص ورقك
+  navtab paper >/dev/null 2>&1 || log "store7y: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-01-papers"
+
+  # 02 المواصلات
+  navtab transit >/dev/null 2>&1 || log "store7y: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-02-transit"
+
+  # 03 مسار المترو
+  if chip_tap 'المترو|Metro'; then
+    sleep 3; adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    chip_tap 'مسار الخطوط|Route' >/dev/null 2>&1 || log "store7y: شيب مسار الخطوط مش اتلقى"
+    sleep 4; adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-03-metro-route"
+  else
+    clean_shot "store-03-metro-route-NOT-FOUND"
+  fi
+
+  # 04 أذكار
+  navtab prayer >/dev/null 2>&1 || log "store7y: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "store7y: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true; dump; clean_shot "store-04-adhkar"
+
+  # 05 المصروفات
+  navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  if tapscroll "مصروفات"; then
+    sleep 5; clear_overlays || true; dump
+    add_one() {
+      local amt="$1" cat="$2" tag="$3" s=0 hit=0
+      dump; close_picker
+      tap "صرفت كام" >/dev/null 2>&1 || tap "مثال: 150" >/dev/null 2>&1 || log "store7y: خانة المبلغ مش اتلقت ($tag)"
+      sleep 2; adb shell input text "$amt" >/dev/null 2>&1; sleep 2
+      dump
+      { echo "== 05 مبلغ $amt ($tag)"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7y.txt" 2>&1
+      chip_tap "$cat" >/dev/null 2>&1 || log "store7y: تصنيف $cat مش اتلقى ($tag)"
+      sleep 2
+      adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+      while [ "$hit" = 0 ] && [ $s -lt 4 ]; do
+        if tap_last "سجّل المصروف"; then hit=1; break; fi
+        adb shell input swipe 540 1700 540 1100 400 >/dev/null 2>&1; sleep 2
+        s=$((s+1))
+      done
+      sleep 4; clear_overlays || true; dump; close_picker
+      { echo "== 05 بعد الحفظ ($tag) hit=$hit"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7y.txt" 2>&1
+      # نرجع لأول الصفحة قبل المصروف التاني
+      local u
+      for u in 1 2 3; do adb shell input swipe 540 900 540 1800 300 >/dev/null 2>&1; sleep 1; done
+      dump
+      return 0
+    }
+    add_one 125 "تسوق" "أول"
+    add_one 40 "مواصلات" "تاني"
+    local u
+    for u in 1 2 3; do adb shell input swipe 540 900 540 1800 300 >/dev/null 2>&1; sleep 1; done
+    sleep 3; clear_overlays || true; dump; close_picker
+    { echo "== 05 آخر شجرة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/store7y.txt" 2>&1
+    if grep -q 'لسه مفيش مصروفات' /tmp/ui.xml 2>/dev/null; then
+      clean_shot "store-05-expenses-NOT-FOUND-EMPTY"
+      log "store7y: المصروفات لسه فاضية — الفريم اترفض"
+    else
+      clean_shot "store-05-expenses"
+    fi
+  else
+    clean_shot "store-05-expenses-NOT-FOUND"
+    log "store7y: كارت المصروفات مش اتلقى"
+  fi
+
+  # 06 خدمة الرقم القومي
+  navtab paper >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  local q=0 f6=0
+  while [ $q -lt 6 ]; do
+    dump
+    if tapscroll "بطاقة الرقم القومي"; then f6=1; break; fi
+    if tapscroll "الرقم القومي"; then f6=1; break; fi
+    adb shell input swipe 540 1700 540 900 400 >/dev/null 2>&1; sleep 2
+    q=$((q+1))
+  done
+  if [ "$f6" = 1 ]; then
+    sleep 4; clear_overlays || true; dump; clean_shot "store-06-national-id"
+  else
+    clean_shot "store-06-national-id-NOT-FOUND"
+  fi
+
+  # 07 خريطة المترو
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if chip_tap 'المترو|Metro'; then
+    local m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      m=$((m+1)); [ "$m" -lt 3 ] || break
+      adb shell input swipe 540 1600 540 1100 300 >/dev/null 2>&1; sleep 2
+    done
+    sleep 4
+    adb shell input swipe 540 1800 540 1000 400 >/dev/null 2>&1; sleep 3
+    adb shell input swipe 540 1800 540 1100 400 >/dev/null 2>&1; sleep 3; dump
+    clean_shot "store-07-metro-map"
+  else
+    clean_shot "store-07-metro-map-NOT-FOUND"
+  fi
+  log "store7y: done"
+}
+
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -10387,6 +10542,7 @@ case "${PHASE:-all}" in
   defects533b) defects533b_phase ;;
   store7x) store7x_phase ;;
   review533c) review533c_phase ;;
+  store7y) store7y_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
