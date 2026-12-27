@@ -9491,6 +9491,39 @@ measured_theme() { # measured_theme <light|dark> — التطبيق بيتبع �
   echo "uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')" >> "$OUT/theme-proof.txt"
 }
 
+tap_control() { # tap_control <regex> — يدوس على أقرب أب clickable للعقدة، مش على النص نفسه
+  local pat="$1" xy
+  dump
+  xy=$(python3 - /tmp/ui.xml "$pat" <<'PYCTL'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); pat = sys.argv[2]
+parent = {c: p for p in root.iter() for c in p}
+def box(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+target = None
+for n in root.iter('node'):
+    t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+    if re.search(pat, t) and box(n):
+        target = n; break
+if target is None:
+    print(''); raise SystemExit
+node = target
+for _ in range(6):
+    if node.get('clickable') == 'true':
+        b = box(node)
+        if b:
+            x1, y1, x2, y2 = b
+            print((x1 + x2) // 2, (y1 + y2) // 2); raise SystemExit
+    node = parent.get(node)
+b = box(target)
+print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+PYCTL
+)
+  [ -n "${xy:-}" ] || return 1
+  set -- $xy; adb shell input tap "$1" "$2"; log "tap_control $pat @ $1,$2"; return 0
+}
+
 measured_sheet_clean() {
   local i
   for i in 1 2 3 4; do
@@ -9540,8 +9573,8 @@ measured_shots() { # measured_shots <tag>
   navtab account >/dev/null 2>&1 || log "$tag: تاب حسابي مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-account"
   before=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
-  if tap "تنبيهات الصلاة" >/dev/null 2>&1 || tap "Prayer alerts" >/dev/null 2>&1; then
-    sleep 4; clear_overlays || true; dump
+  if tap_control "تنبيهات الصلاة" >/dev/null 2>&1 || tap_control "Prayer alerts" >/dev/null 2>&1; then
+    sleep 2; clear_overlays || true; dump
     after=$(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | md5sum | cut -c1-8)
     if [ "$before" = "$after" ]; then
       clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: الشيت مفتحش — نفس شجرة حسابي"
@@ -9729,6 +9762,32 @@ measured4_phase() {
   navtab account >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump; clean_shot "m4-en-account"
   { echo "== آخر شاشة"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/measured4.txt" 2>&1
   log "measured4: done"
+}
+
+# (main، ٥:١٤) adhan_only: شيت «تنبيهات الصلاة» لوحده، فاتح وغامق — الدوس على أقرب أب clickable،
+# واستنى الشيت يطلع لفوق قبل اللقطة.
+adhan_only_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  { echo "== adhan_only"; echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; } > "$OUT/adhan_only.txt" 2>&1
+  local theme
+  for theme in light dark; do
+    measured_theme "$theme"; measured_sheet_clean
+    navtab account >/dev/null 2>&1 || log "adhan_only: تاب حسابي مش اتفتح ($theme)"
+    sleep 4; clear_overlays || true; dump
+    if tap_control "تنبيهات الصلاة" || tap_control "Prayer alerts"; then
+      sleep 2; clear_overlays || true; dump
+      clean_shot "m-adhan-$theme"
+      { echo "== $theme"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/adhan_only.txt" 2>&1
+    else
+      clean_shot "m-adhan-$theme-NOT-FOUND"; log "adhan_only: الصف مش اتلقى ($theme)"
+    fi
+  done
+  log "adhan_only: done"
 }
 
 pinsys_phase() {
@@ -11597,6 +11656,7 @@ case "${PHASE:-all}" in
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
   measured4) measured4_phase ;;
+  adhan_only) adhan_only_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
