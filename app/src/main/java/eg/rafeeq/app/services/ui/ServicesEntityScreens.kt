@@ -105,6 +105,11 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                         )
                         val room = constraints.maxWidth.toFloat()
                         val parts = entity.summaryParts
+                        // The measurer has to be told the room it is measuring into. Without `constraints` it measures
+                        // an unbounded line, never reports overflow, and the drop-a-whole-choice loop below never
+                        // drops anything - so the Text then ellipsised mid-word on the card at 320dp («… · بدل
+                        // فاق…», review of build 533, 27 Dec). With the real width the loop does its job.
+                        val lineWidth = androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth)
                         val line = remember(parts, room, lineStyle) {
                             var shown = parts
                             while (shown.size > 1) {
@@ -112,6 +117,7 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                                     androidx.compose.ui.text.AnnotatedString(shown.joinToString(" · ")),
                                     style = lineStyle,
                                     maxLines = 2,
+                                    constraints = lineWidth,
                                 )
                                 if (!laid.hasVisualOverflow) break
                                 shown = shown.dropLast(1)

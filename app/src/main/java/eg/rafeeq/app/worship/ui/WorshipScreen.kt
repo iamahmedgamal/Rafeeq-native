@@ -998,38 +998,46 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // The template already says «من 5 صلوات», so x is the count alone: it read «0 / 5 من 5 صلوات»
             // (review of build 533, 27 Dec).
             Text(WorshipChrome.tr("{x} من 5 صلوات", mapOf("x" to ltr("$doneCount"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((key, label) in PrayerCalendar.PRAYER_LIST) {
-                val on = todayLog[key] == true
-                val line = if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line
-                val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
-                val tint = if (on) p.paper else onInk()
-                Column(
-                    // The unmarked fill is paper, which is the card surface itself
-                    // in the light theme (Roles.cardSurface): without the hairline
-                    // the five cells had no boundary and only the icon said where
-                    // one prayer ended. Selected is announced, not colour-only.
-                    Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
-                        .background(fill)
-                        .border(1.dp, if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
-                        .semantics { selected = on }
-                        .clickable(role = Role.Button) {
-                            val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
-                            day[key] = !on
-                            log = log + (state.todayKey to day)
-                            WorshipCache.savePrayerLog(store, log)
-                        }
-                        .padding(vertical = 8.dp, horizontal = 1.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        painterResource(if (on) R.drawable.rf_check_circle_2 else R.drawable.rf_expenses_circle),
-                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
-                    )
-                    // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
-                    // would otherwise lose a letter it used to fit at 11sp.
-                    Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
+        // Five cells share the row, and at 320dp a 12sp «المغرب» in a fifth of it broke between «المغر» and «ب»
+        // (review of build 533, 27 Dec). The gap and the label give way before the word does: under 56dp a cell the
+        // row closes up to 4dp and the label drops to 11sp, which is the size it last fitted at.
+        BoxWithConstraints {
+            val narrowCells = maxWidth / 5 < 56.dp
+            val cellGap = if (narrowCells) 4.dp else 8.dp
+            val cellLabel = if (narrowCells) 11.sp else RafeeqType.caption
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(cellGap)) {
+                for ((key, label) in PrayerCalendar.PRAYER_LIST) {
+                    val on = todayLog[key] == true
+                    val line = if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line
+                    val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
+                    val tint = if (on) p.paper else onInk()
+                    Column(
+                        // The unmarked fill is paper, which is the card surface itself
+                        // in the light theme (Roles.cardSurface): without the hairline
+                        // the five cells had no boundary and only the icon said where
+                        // one prayer ended. Selected is announced, not colour-only.
+                        Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
+                            .background(fill)
+                            .border(1.dp, if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
+                            .semantics { selected = on }
+                            .clickable(role = Role.Button) {
+                                val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
+                                day[key] = !on
+                                log = log + (state.todayKey to day)
+                                WorshipCache.savePrayerLog(store, log)
+                            }
+                            .padding(vertical = 8.dp, horizontal = 1.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            painterResource(if (on) R.drawable.rf_check_circle_2 else R.drawable.rf_expenses_circle),
+                            contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
+                        )
+                        // Two lines are allowed, but a word may never split: the size above is chosen so
+                        // «المغرب» fits its cell whole at 320dp (review of build 533, 27 Dec).
+                        Text(label, fontSize = cellLabel, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
