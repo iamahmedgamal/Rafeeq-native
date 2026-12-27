@@ -9479,38 +9479,34 @@ PYLAST
 
 # (main، ٢٧ ديسمبر ٣:٥٥) measured1/measured2: الست شاشات مقاسة ٣٦٠×٨٠٠dp (1080×2400px @480) —
 # فاتح وغامق على خط ١٫٠، وبعدين خط ١٫٥ و٢٫٠. الفريم كامل بالبارات لأن القياس هو المطلوب مش صورة متجر.
-measured_shots() { # measured_shots <tag> <lang>
+measured_shots() { # measured_shots <tag> <lang> — المسارات من الكود (main، ٢٧ ديسمبر ٤:٣٥)
+  # مفيش شاشة «الإعدادات» ولا «الأذان»: الإعدادات = تاب «حسابي» نفسه، والأذان = شيت «تنبيهات الصلاة»
+  # جوّه «حسابي». والقرآن/الإذاعة = «صلاتك» ← تاب فرعي «الاستماع». التابات الفرعية في صلاتك:
+  # «المواقيت» · «المصحف» · «الأذكار» · «الاستماع» · «المسبحة».
   local tag="$1" lang="$2" i
-  # set_lang بيعيد تشغيل التطبيق، وشيت الترحيب بيرجع يظهر تاني، فبيغطي التابات وكل تاب بيرجع فاشل
-  # (رن 52119112850: الفريم الوحيد اللي اتاخد كان شيت الترحيب نفسه). التنظيف لازم هنا بعد كل set_lang.
   for i in 1 2 3 4; do
     dump
     if grep -q 'تخطّي' /tmp/ui.xml 2>/dev/null; then tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    elif grep -q 'Skip' /tmp/ui.xml 2>/dev/null; then tap "Skip" >/dev/null 2>&1 || true; sleep 2
     elif grep -q 'إغلاق' /tmp/ui.xml 2>/dev/null; then tap "إغلاق" >/dev/null 2>&1 || true; sleep 2
     else break; fi
   done
-  log "$tag: بعد تنظيف الشيت — $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|' | cut -c1-120)"
+  log "$tag: بعد تنظيف الشيت"
   navtab home >/dev/null 2>&1 || log "$tag: تاب الرئيسية مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-home"
   navtab prayer >/dev/null 2>&1 || log "$tag: تاب صلاتك مش اتفتح"
   sleep 4; clear_overlays || true; dump; clean_shot "$tag-prayer"
-  if tapscroll "إذاعة القرآن"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
-  elif tapscroll "القرآن"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
-  elif tapscroll "التلاوة"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-quran"
-  else dump; clean_shot "$tag-quran-NOT-FOUND"; log "$tag: شاشة القرآن/الإذاعة مش اتلقت"; fi
+  if tap "الاستماع" >/dev/null 2>&1 || tap "Listen" >/dev/null 2>&1; then
+    sleep 5; clear_overlays || true; dump; clean_shot "$tag-listen"
+  else clean_shot "$tag-listen-NOT-FOUND"; log "$tag: تاب الاستماع مش اتلقى"; fi
   navtab home >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
-  if tapscroll "مصروفات"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-expenses"
-  else dump; clean_shot "$tag-expenses-NOT-FOUND"; log "$tag: المصروفات مش اتلقت"; fi
+  if tapscroll "مصروفات" || tapscroll "Expenses"; then sleep 5; clear_overlays || true; dump; clean_shot "$tag-expenses"
+  else clean_shot "$tag-expenses-NOT-FOUND"; log "$tag: المصروفات مش اتلقت"; fi
   navtab account >/dev/null 2>&1 || log "$tag: تاب حسابي مش اتفتح"
-  sleep 4; clear_overlays || true; dump
-  if tapscroll "الإعدادات"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-settings"
-  else clean_shot "$tag-settings-NOT-FOUND"; log "$tag: الإعدادات مش اتلقت"; fi
-  if tapscroll "الأذان"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
-  else
-    navtab prayer >/dev/null 2>&1 || true; sleep 3; dump
-    if tapscroll "الأذان"; then sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
-    else dump; clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: شاشة الأذان مش اتلقت"; fi
-  fi
+  sleep 4; clear_overlays || true; dump; clean_shot "$tag-account"
+  if tap "تنبيهات الصلاة" >/dev/null 2>&1 || tap "Prayer alerts" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump; clean_shot "$tag-adhan"
+  else clean_shot "$tag-adhan-NOT-FOUND"; log "$tag: شيت تنبيهات الصلاة مش اتلقى"; fi
   { echo "== $tag"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/$tag.txt" 2>&1
 }
 
