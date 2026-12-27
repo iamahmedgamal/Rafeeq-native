@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A veil between the card's artwork and its text (main, 27 Dec 2026): the mosque silhouette was drawn as the
+     card's whole background, so the Ramadan line and the Hijri date sat on top of its minarets. White on the light
+     card, black on the dark ones - neutral, so it washes the art without tinting any of the four dark backgrounds
+     (fajr, day, maghrib, night) that share this layout. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#73FFFFFF" />
+</shape>
