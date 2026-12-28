@@ -397,6 +397,7 @@ object WorshipChrome {
         "جارٍ تنزيل باقي المصحف… {n} من {total}" to "Downloading the rest of the Mushaf… {n} of {total}",
         "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى." to "Could not load the page. Check your connection and try again.",
         "تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً." to "Could not display the page. It will be retried automatically.",
+        "تعذّر عرض الصفحة. حاول تاني." to "Could not display this page. Try again.",
         "تحديد الآيات بالضغطة المطوّلة محتاج بيانات الآيات مرة واحدة من الإنترنت." to "Selecting ayahs by long-press needs the ayah data once from the internet.",
         "نزّلها" to "Download it",
         "إخفاء الإعدادات" to "Hide settings",

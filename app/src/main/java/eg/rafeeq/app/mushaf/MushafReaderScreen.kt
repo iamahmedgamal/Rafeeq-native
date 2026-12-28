@@ -1029,8 +1029,9 @@ fun MushafReaderScreen(
                             }
                         } else if (decodedPage.failed) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                    "تعذّر عرض الصفحة. حاول تاني." else "Could not display this page. Try again.",
+                                // The language decides, not the layout direction: an English screen with an Arabic
+                                // layout direction used to print the Arabic sentence (28 Dec).
+                                Text(WorshipChrome.tr("تعذّر عرض الصفحة. حاول تاني."),
                                     modifier = Modifier.padding(horizontal = 24.dp), fontSize = RafeeqType.body)
                                 Button(onClick = { decodeRetry++ }) {
                                     Text(WorshipChrome.tr("حاول تاني"))
@@ -1090,8 +1091,9 @@ fun MushafReaderScreen(
                             )
                         } else if (svgResult.failed) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                    "تعذّر عرض الصفحة. حاول تاني." else "Could not display this page. Try again.",
+                                // The language decides, not the layout direction: an English screen with an Arabic
+                                // layout direction used to print the Arabic sentence (28 Dec).
+                                Text(WorshipChrome.tr("تعذّر عرض الصفحة. حاول تاني."),
                                     modifier = Modifier.padding(horizontal = 24.dp), fontSize = RafeeqType.body)
                                 Button(onClick = { decodeRetry++ }) { Text(WorshipChrome.tr("حاول تاني")) }
                                 TextButton(onClick = { ayahsVisible = true }) { Text(WorshipChrome.tr("نص الآيات")) }
