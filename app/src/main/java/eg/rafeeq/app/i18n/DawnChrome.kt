@@ -10,6 +10,10 @@ object DawnChrome {
     private val en = mapOf(
         "الفجر" to "Fajr",
         "منبه الفجر" to "Fajr alarm",
+        "شغّال" to "On",
+        "متوقف" to "Off",
+        "المنبه هيرن قريب من الفجر مش في وقته بالظبط. اسمح بالتنبيهات الدقيقة." to
+            "The alarm will ring close to Fajr, not on it. Allow exact alarms.",
         "صوّر المكان" to "Photograph the place",
         "قرّب الموبايل من حاجة باينة" to "Bring the phone closer to something clear",
         "ده مش المكان المسجّل" to "This is not the registered place",
