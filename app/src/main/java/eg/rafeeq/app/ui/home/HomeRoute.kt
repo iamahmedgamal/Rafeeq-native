@@ -252,6 +252,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val group = remember(order, health, remote, english) {
         HomeModel.groups(health, live = remote.live, remoteLabels = remote.labels(english), disabledTabs = remote.disabledIds(health), userOrder = order, en = english).first()
     }
+    val disabledTabs = remember(remote, health) { remote.disabledIds(health) }
+    val hasLive = !remote.live?.cards.isNullOrEmpty()
+    val shownCards = remember(group, hasLive, disabledTabs, health) {
+        HomeModel.guarded(group.cards, hasLive = hasLive, disabledTabs = disabledTabs, health = health)
+    }
+    // One line, once (main, 28 Dec 2026): when a home comes up with no sections, this says which of the three inputs
+    // emptied it instead of leaving the next run to guess.
+    LaunchedEffect(Unit) {
+        android.util.Log.i(
+            "RafeeqHome",
+            "cards=${group.cards.size} tiles=${shownCards.size} disabled=${disabledTabs.size} hasLive=$hasLive layoutReadable=${savedLayout != null}",
+        )
+    }
     val expenseData = ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)
     val spent = expenseData["expSpentNum"]?.toDoubleOrNull()
     val brief = remember(services.store, now.epochSecond / 60, spent, account, layout, remote, english, health) {
@@ -336,7 +349,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var tourStep by remember { mutableStateOf(-1) }
     HomeScreen(
         prayer = prayerState, prayerPlace = prayerPlace, fastingTitle = fastingTitle, dailyCard = dailyCard,
-        cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
+        cards = shownCards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
         orderHintSeen = hintSeen, onOrderHintSeen = { hintSeen = true; HomeHintStore.mark(services.store) },
         liveBanner = eg.rafeeq.app.config.LiveControlBridge.banner(remote.live, english),
         disabledTabs = remote.disabledIds(health),
