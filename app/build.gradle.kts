@@ -409,6 +409,13 @@ dependencies {
     // what keeps the build tool where it is; raising AGP for one inference library was refused, and rightly.
     isTransitive = false
   }
+  // The API half lives in its own artifact: org.tensorflow.lite.Interpreter extends InterpreterApi, and without this
+  // the compiler stops on «Cannot access org.tensorflow.lite.InterpreterApi» (compile-check #425). Taken the same way
+  // - the AAR alone - because litert-api is what asks for lifecycle-runtime 2.10.0 and therefore Compose 1.9.0. This
+  // artifact is 632 KB of interfaces; the native library and the runtime come from the litert artifact above.
+  implementation("com.google.ai.edge.litert:litert-api:2.5.0") {
+    isTransitive = false
+  }
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
   // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this
