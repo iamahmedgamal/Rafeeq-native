@@ -498,12 +498,68 @@ fun MushafScreen(
         }
     }
 
-    // 2.6 bookmarks (Worship.jsx:1184-1191)
+    // 2.6 bookmarks (Worship.jsx:1184-1191) + local custom labels
     if (bookmarks.isNotEmpty()) {
+        var labels by remember(bookmarksVersion) { mutableStateOf(eg.rafeeq.app.worship.BookmarkLabelsStore.read(services.store)) }
+        var editingPage by remember { mutableStateOf<Int?>(null) }
+        var editText by remember { mutableStateOf("") }
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        MutedText(WorshipChrome.tr("علامات مرجعية:"))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { MutedText(WorshipChrome.tr("علامات مرجعية:")) }
+            RfButtonSecondary(
+                text = WorshipChrome.tr("تسمية علامة"),
+                onClick = {
+                    val first = bookmarks.first()
+                    editingPage = first
+                    editText = labels[first].orEmpty()
+                },
+            )
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            bookmarks.forEach { page -> RfChip(WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr("$page"))), selected = false, onClick = { openPage(page) }) }
+            bookmarks.forEach { page ->
+                val tag = labels[page]
+                val chipText = if (tag.isNullOrEmpty()) WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr("$page")))
+                else WorshipChrome.tr("{label} · ص {n}", mapOf("label" to tag, "n" to ltr("$page")))
+                RfChip(chipText, selected = false, onClick = { openPage(page) })
+            }
+        }
+        val targetPage = editingPage
+        if (targetPage != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { editingPage = null },
+                title = { Text(WorshipChrome.tr("تسمية علامة مرجعية")) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            bookmarks.forEach { pg ->
+                                RfChip(WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr("$pg"))), selected = pg == targetPage) {
+                                    editingPage = pg
+                                    editText = labels[pg].orEmpty()
+                                }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = editText,
+                            onValueChange = { if (it.length <= eg.rafeeq.app.worship.BookmarkLabelsStore.MAX_LABEL_LEN) editText = it },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(WorshipChrome.tr("اسم العلامة (مثل: ورد الفجر)")) },
+                            colors = rfFieldColors(),
+                        )
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        labels = eg.rafeeq.app.worship.BookmarkLabelsStore.setLabel(services.store, targetPage, editText)
+                        editingPage = null
+                    }) { Text(WorshipChrome.tr("حفظ")) }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { editingPage = null }) {
+                        Text(WorshipChrome.tr("إلغاء"))
+                    }
+                },
+            )
         }
     }
 
