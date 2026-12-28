@@ -20,6 +20,18 @@ class PlansTest {
         assertTrue(Khatma.rebalance(Khatma.TOTAL_PAGES, d, d).finished)
     }
 
+    @Test fun numbersThatAreNotNumbersHaveNoAnswer() {
+        val bad = SavingsPlan.projection(Double.NaN, 0.0, 100.0, d)
+        assertNull(bad.monthsToGo); assertNull(bad.remaining); assertNull(bad.arrival); assertFalse(bad.reached)
+        assertNull(SavingsPlan.projection(100.0, 0.0, Double.POSITIVE_INFINITY, d).monthsToGo)
+        assertNull(SavingsPlan.neededPerMonth(Double.NaN, 0.0, d.plusMonths(3), d))
+        assertNull(SavingsPlan.monthsSavedByExtra(12000.0, 2000.0, 1000.0, Double.NaN, d))
+    }
+
+    @Test fun aWithdrawalCostsMonthsAndIsNeverReportedAsASaving() {
+        assertEquals(-2, SavingsPlan.monthsSavedByExtra(12000.0, 2000.0, 1000.0, -2000.0, d))
+    }
+
     @Test fun savingsProjectionAndExtra() {
         val p = SavingsPlan.projection(12000.0, 2000.0, 1000.0, d)
         assertEquals(10, p.monthsToGo); assertEquals(d.plusMonths(10), p.arrival)

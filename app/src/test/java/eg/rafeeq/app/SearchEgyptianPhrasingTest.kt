@@ -12,6 +12,7 @@ class SearchEgyptianPhrasingTest {
         SearchItem("الخدمات", "جواز السفر", "استخراج وتجديد", "service:passport"),
         SearchItem("الخدمات", "بدل فاقد بطاقة الرقم القومي", "", "service:id-lost"),
         SearchItem("المواصلات", "محطة شبرا الخيمة", "", "transit:metro"),
+        SearchItem("المواصلات", "محطة شبين القناطر", "", "transit:shibin"),
     )
     private fun targets(q: String) = SearchIndex.search(q, items).groups.flatMap { it.items }.map { it.target }
 
@@ -21,8 +22,15 @@ class SearchEgyptianPhrasingTest {
     }
 
     @Test fun oneSlipOrLookalikeLetterStillFindsTheRow() {
-        assertTrue("service:passport" in targets("جوزا السفر").ifEmpty { targets("جواز السفار") })
+        assertTrue("service:passport" in targets("جوزا السفر"))
+        assertTrue("service:passport" in targets("جواز السفار"))
         assertTrue("transit:metro" in targets("محطه شبرى الخيمه"))
+    }
+
+    @Test fun aStationQueryNeverBorrowsTheOtherStationsRows() {
+        assertEquals(listOf("transit:metro"), targets("فين محطة شبرا"))
+        assertEquals(listOf("transit:shibin"), targets("فين محطة شبين"))
+        assertEquals(listOf("transit:shibin"), targets("محطه شبين القناطير"))
     }
 
     @Test fun anExactHitIsNeverReplacedByTheFallbacks() {
