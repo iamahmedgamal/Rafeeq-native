@@ -97,6 +97,7 @@ object NoVaultBackupIo : VaultBackupIo {
  * Lane E: الخزنة المحلية. Lock setup and unlock, on top of the parity-tested crypto.
  * The document list, the scan/add flow and backup import come next; this screen never claims them.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun VaultScreen(
     services: AppServices,
