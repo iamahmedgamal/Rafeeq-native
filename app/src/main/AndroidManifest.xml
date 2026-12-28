@@ -89,6 +89,11 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_radio_info"/>
     </receiver>
+    <!-- The Fajr alarm: the screen that has to be satisfied before the adhan stops. Locked-screen and
+         turn-screen-on so it is the thing a person sees when they pick the phone up, not a notification behind it. -->
+    <activity android:name=".dawn.DawnAlarmActivity" android:exported="false" android:excludeFromRecents="true"
+      android:launchMode="singleInstance" android:showWhenLocked="true" android:turnScreenOn="true"
+      android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
     <activity android:name=".widget.ExpenseQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

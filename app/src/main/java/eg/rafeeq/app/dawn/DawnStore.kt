@@ -113,6 +113,51 @@ object DawnCodec {
         return if (merged.size > MAX_REFERENCES) merged.subList(0, MAX_REFERENCES) else merged
     }
 
+    /** How many mornings are kept. A month is enough to see a pattern without the file growing forever. */
+    const val MAX_ATTEMPTS = 31
+
+    fun encodeAttempts(attempts: List<DawnAttempt>): String {
+        val array = JSONArray()
+        for (a in attempts) {
+            array.put(
+                JSONObject()
+                    .put("day", a.day)
+                    .put("proved", a.proved)
+                    .put("escaped", a.escaped)
+                    .put("at", a.atMs)
+                    .put("ring", a.ringingMs),
+            )
+        }
+        return array.toString()
+    }
+
+    /** Never throws: a damaged log is an empty log, and a ringing alarm is not the place to surface a parse error. */
+    fun decodeAttempts(raw: String?): List<DawnAttempt> {
+        if (raw.isNullOrBlank()) return emptyList()
+        val array = try {
+            JSONArray(raw)
+        } catch (e: Exception) {
+            return emptyList()
+        }
+        val out = ArrayList<DawnAttempt>(array.length())
+        for (i in 0 until array.length()) {
+            val a = try {
+                val o = array.getJSONObject(i)
+                DawnAttempt(
+                    day = o.getString("day"),
+                    proved = o.getBoolean("proved"),
+                    escaped = o.getBoolean("escaped"),
+                    atMs = o.getLong("at"),
+                    ringingMs = o.getLong("ring"),
+                )
+            } catch (e: Exception) {
+                null
+            }
+            if (a != null) out.add(a)
+        }
+        return if (out.size > MAX_ATTEMPTS) out.subList(out.size - MAX_ATTEMPTS, out.size) else out
+    }
+
     /**
      * Exact round-trip without Base64 (API 24 has no java.util.Base64): a Float widens to a Double and narrows
      * back to the same Float, so the stored fingerprint is bit-identical to the one that was taken.
@@ -166,8 +211,23 @@ class DawnStore(context: Context) {
     /** True when there is at least one usable reference, so the screen knows which morning it is in. */
     fun hasReference(): Boolean = references().isNotEmpty()
 
+    /**
+     * Records how a morning ended. A morning that ended without a photo has to leave a mark the person can see;
+     * a silent skip is the one outcome this feature cannot allow itself.
+     */
+    fun recordAttempt(attempt: DawnAttempt): Boolean = try {
+        val kept = DawnCodec.decodeAttempts(prefs.getStringOrNull(KEY_ATTEMPTS))
+        val next = (kept + attempt).takeLast(DawnCodec.MAX_ATTEMPTS)
+        prefs.putString(KEY_ATTEMPTS, DawnCodec.encodeAttempts(next), commit = true)
+    } catch (e: Exception) {
+        false
+    }
+
+    fun attempts(): List<DawnAttempt> = DawnCodec.decodeAttempts(prefs.getStringOrNull(KEY_ATTEMPTS))
+
     companion object {
         const val FILE = "rfq_dawn"
         private const val KEY_REFERENCES = "references"
+        private const val KEY_ATTEMPTS = "attempts"
     }
 }
