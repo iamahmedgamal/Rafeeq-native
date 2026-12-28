@@ -7132,9 +7132,9 @@ pinwidgets_phase() {
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 2
   raw_shot "pin-home-all-1"
   sleep 1
-  # (harness، ٢٨ ديسمبر ٥:٣٦) الهوم النهائي بيتصوّر نضيف من غير ختم: ده الفريم اللي بيروح المتجر.
-  # الاسم موجود في expected-pinwidgets.txt، فمفيش اسم جديد محتاج تسجيل.
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+  # (harness، ٢٨ ديسمبر ٥:٥٤) الهوم النهائي بيتصوّر نضيف من غير ختم: ده الفريم اللي بيروح المتجر.
+  # ممنوع ندوس HOME تاني قبلها — الضغطة التانية بترجّع اللانشر لأول صفحة والودجتس بتختفي
+  # (رن 52218183524: الفريم النضيف طلع هوم فاضي).
   clean_shot "pin-home-all-2"
   dump
   { echo "--- الهوم النهائي ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-all.txt" 2>&1 || true
