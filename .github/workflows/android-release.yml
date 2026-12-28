@@ -24,7 +24,11 @@ jobs:
     # job was skipped on a deliberate dispatch (28 Dec), which is the same trap the comment below describes. The
     # fix belongs in this condition, not in a twin branch at the same sha (main, 28 Dec).
     # `integration/` stays because integration/widgets-claude is built from it (release runs #79-#85).
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/integrate/chatgpt-v4' || startsWith(github.ref, 'refs/heads/integration/') || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
+    # build-check/** is allowed (main, 28 Dec 2026): the dawn screen sits behind a flag on a build-check branch, so
+    # the visual pass cannot photograph it without an installable build of that branch. Like every branch above this
+    # one, the run only uploads its artifacts - nothing is published to Rafeeq-eg and nothing goes to Play, which
+    # still needs Ahmed's «انشر».
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/build-check/') || github.ref == 'refs/heads/integrate/chatgpt-v4' || startsWith(github.ref, 'refs/heads/integration/') || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
