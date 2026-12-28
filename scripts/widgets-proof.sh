@@ -7132,11 +7132,10 @@ pinwidgets_phase() {
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 2
   raw_shot "pin-home-all-1"
   sleep 1
-  raw_shot "pin-home-all-2"
-  # (harness، ٢٨ ديسمبر ٥:٢٠) نسخة نضيفة من نفس الهوم لصور المتجر: الختم على الفريم مش مسموح،
-  # وclean_shot هي اللي بتاخد اللقطة من غير ختم.
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-  clean_shot "pin-home-clean"
+  # (harness، ٢٨ ديسمبر ٥:٣٦) الهوم النهائي بيتصوّر نضيف من غير ختم: ده الفريم اللي بيروح المتجر.
+  # الاسم موجود في expected-pinwidgets.txt، فمفيش اسم جديد محتاج تسجيل.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+  clean_shot "pin-home-all-2"
   dump
   { echo "--- الهوم النهائي ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-all.txt" 2>&1 || true
   { echo "== ودجتس مربوطة"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'provider|bound|eg.rafeeq' | head -30; } > "$OUT/pin-appwidget.txt" 2>&1 || true
