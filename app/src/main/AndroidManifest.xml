@@ -99,6 +99,13 @@
     <!-- The Fajr alarm's receiver. Nothing started the Fajr screen before 28 Dec; this is its only caller. -->
     <receiver android:name=".dawn.DawnAlarmReceiver" android:exported="false"/>
     <activity android:name=".widget.ExpenseQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <!-- Throwaway probe for the on-device Arabic speech question (28 Dec 2026). Deleted with its branch. -->
+    <activity android:name=".voiceprobe.VoiceProbeActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="eg.rafeeq.app.VOICE_PROBE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
