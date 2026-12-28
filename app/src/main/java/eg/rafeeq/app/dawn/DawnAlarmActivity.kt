@@ -130,7 +130,26 @@ private fun DawnAlarmScreen(
 
             if (proved) {
                 Text(DawnChrome.tr("صباح الخير"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold)
-            } else if (references.isNotEmpty()) {
+            } else if (references.isEmpty()) {
+                // First morning: no place to compare against, so this frame is what the next mornings are judged
+                // by. It goes through the same quality gate, and the screen says what it becomes before it is taken.
+                key(attempt) {
+                    DawnCapturePreview(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        torch = true,
+                        onDescriptor = { descriptor ->
+                            store.register(descriptor)
+                            proved = true
+                            line = DawnChrome.tr("صباح الخير")
+                            onProved()
+                        },
+                        onUnavailable = {
+                            line = DawnChrome.tr("قرّب الموبايل من حاجة باينة")
+                            attempt += 1
+                        },
+                    )
+                }
+            } else {
                 // A new instance per attempt: the composable settles a final outcome once, so restarting the check
                 // means a fresh surface rather than a reset flag inside the old one.
                 key(attempt) {
