@@ -2996,12 +2996,39 @@ probe 71-trains-design-stops 'توقف|قيام|المواعيد من جدول' 
 # الرجوع بسهم الشريط نفسه: زر الرجوع النظامي بيقفل التطبيق من هنا (الشاشة مش مسار في الـnav)
 tap "رجوع" >/dev/null 2>&1 || true
 sleep 6
+# Run 52277555605 lost the trains screen here: after the stops shot the «رجوع» tap landed on the transit hub
+# (the 72 dump read «الرئيسية | المواصلات | من الباب للباب»), so the «القاهرة» tap found no route card and the
+# sheet was never asked for. Re-enter the board before tapping the station name instead of assuming we are still
+# on it: the probe must fail for the sheet, not for a screen we left.
 dump
+if ! texts | grep -q "القطارات"; then
+  navtab transit >/dev/null 2>&1 || true
+  sleep 8
+  dump
+  tap "القطارات" || log "design: مفيش شيب «القطارات» عند إعادة الدخول"
+  sleep 12
+  dump
+  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true
+  sleep 15
+  dump
+fi
 tap "القاهرة" || log "design: مفيش «القاهرة» في كارت المسار"
 sleep 8
 probe 72-trains-design-station 'محطة القيام|أبوتشت' 40 || log "PROBE FAILED 72-trains-design-station: شيت المحطة مافتحش"
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
 dump
+# Same lesson as 72: prove we are on the board before asking it for its filter chip.
+if ! texts | grep -q "فلترة"; then
+  navtab transit >/dev/null 2>&1 || true
+  sleep 8
+  dump
+  tap "القطارات" >/dev/null 2>&1 || true
+  sleep 12
+  dump
+  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true
+  sleep 15
+  dump
+fi
 tap "فلترة" || log "design: مفيش شيب «فلترة»"
 sleep 8
 probe 73-trains-design-filter 'اعرض الرحلات|المتاح بس' 40 || log "PROBE FAILED 73-trains-design-filter: شيت الفلترة مافتحش"
