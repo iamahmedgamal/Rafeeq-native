@@ -52,6 +52,69 @@ object SearchIndex {
         perGroup: Int = 4,
         aliases: Map<String, List<String>> = emptyMap()
     ): SearchResult {
+        val first = searchExact(query, items, perGroup, aliases)
+        if (!first.isEmpty || norm(query).isEmpty()) return first
+        // Nothing matched literally. Two local fallbacks, in this order, neither one touching the network:
+        // 1) the way people phrase a request in Egyptian Arabic («عايز أطلع باسبور») carries filler words that are
+        //    in no title, so the filler is dropped and the content words are searched;
+        // 2) a word typed with one slip or a lookalike letter («باسبورت» for «باسبور», «ثاني» for «تاني»).
+        val content = stripFiller(norm(query))
+        if (content.isNotEmpty() && content != norm(query)) {
+            val r = searchExact(content, items, perGroup, aliases)
+            if (!r.isEmpty) return r.copy(query = query)
+        }
+        val fuzzy = fuzzyHits(content.ifEmpty { norm(query) }, items)
+        if (fuzzy.isEmpty()) return first
+        val groups = GROUP_ORDER.mapNotNull { name ->
+            val inGroup = fuzzy.filter { it.group == name }.take(perGroup)
+            if (inGroup.isEmpty()) null else SearchGroup(name, inGroup)
+        }
+        return if (groups.isEmpty()) first else SearchResult(query, groups, emptyList())
+    }
+
+    /** Egyptian request wording that no title contains. Normalized the same way as the query. */
+    private val FILLER: Set<String> = listOf(
+        "عايز", "عايزه", "عاوز", "عاوزه", "محتاج", "محتاجه", "ممكن", "لو", "سمحت", "ازاي", "كيف", "فين", "اعمل", "اعرف",
+        "اطلع", "اطلعي", "استخرج", "اطلب", "ابحث", "عن", "علي", "في", "من", "الي", "ال", "انا", "يعني", "ايه", "اي", "كام",
+        "نفسي", "عايزين", "اروح", "اسافر", "ضاعت", "ضاع",
+    ).map { norm(it) }.toSet()
+
+    internal fun stripFiller(q: String): String =
+        q.split(" ").filter { it.isNotEmpty() && it !in FILLER }.joinToString(" ")
+
+    /** Lookalike Arabic letters folded together, for the typo fallback only (never for the exact search). */
+    internal fun loose(value: String): String = value
+        .replace('ث', 'س').replace('ذ', 'ز').replace('ظ', 'ض').replace('ط', 'ت').replace('ص', 'س').replace('ق', 'ك')
+        .replace(Regex("(.)\\1+"), "$1")
+
+    internal fun withinOneEdit(a: String, b: String): Boolean {
+        if (a == b) return true
+        if (kotlin.math.abs(a.length - b.length) > 1) return false
+        var i = 0
+        while (i < a.length && i < b.length && a[i] == b[i]) i++
+        return when {
+            a.length == b.length -> a.substring(i + 1) == b.substring(i + 1) ||
+                (i + 1 < a.length && a[i] == b[i + 1] && a[i + 1] == b[i] && a.substring(i + 2) == b.substring(i + 2))
+            a.length > b.length -> a.substring(i + 1) == b.substring(i)
+            else -> b.substring(i + 1) == a.substring(i)
+        }
+    }
+
+    private fun fuzzyHits(q: String, items: List<SearchItem>): List<SearchItem> {
+        val words = q.split(" ").filter { it.length >= 3 }.map { loose(it) }
+        if (words.isEmpty()) return emptyList()
+        return items.filter { item ->
+            val tw = (item.normTitle + " " + item.normKeywords).split(" ").filter { it.isNotEmpty() }.map { loose(it) }
+            words.all { w -> tw.any { t -> t.startsWith(w) || (w.length >= 4 && withinOneEdit(w, t.take(w.length + 1)).let { it || withinOneEdit(w, t) }) } }
+        }.sortedBy { it.title.length }.distinctBy { Triple(it.title, it.subtitle, it.target) }
+    }
+
+    private fun searchExact(
+        query: String,
+        items: List<SearchItem>,
+        perGroup: Int,
+        aliases: Map<String, List<String>>
+    ): SearchResult {
         val q = norm(query)
         if (q.isEmpty()) return SearchResult(query, emptyList(), emptyList())
         val words = q.split(" ").filter { it.isNotEmpty() }
