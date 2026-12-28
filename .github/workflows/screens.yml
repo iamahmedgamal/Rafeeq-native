@@ -435,6 +435,7 @@ jobs:
             storeadh2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storealign) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             storealign2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storealign3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured1) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             measured3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
