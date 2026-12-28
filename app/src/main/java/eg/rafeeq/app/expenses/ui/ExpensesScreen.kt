@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import eg.rafeeq.app.product.Everyday
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -303,6 +304,14 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 90) p.danger else p.brand))
                 }
             }
+            if (!rowsUnreadable && period != null) {
+                limit?.let { Everyday.allowance(it - sum.spent, todayKey, period.end) }?.let {
+                    MutedText(Everyday.perDay(it))
+                }
+                remember(rows, period, todayKey) { Everyday.comparison(rows, period, todayKey) }?.let {
+                    MutedText(Everyday.changeText(catLabel(it.category, customCats), it.delta))
+                }
+            }
             if (daily.any { it.total > 0 }) {
                 Spacer(Modifier.height(12.dp))
                 MutedText(ExpensesChrome.tr("آخر 7 أيام"))
@@ -375,6 +384,18 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         Spacer(Modifier.height(12.dp))
 
         RfCard {
+            if (editingId.isEmpty() && amount.isBlank() && note.isBlank()) {
+                var quick by remember { mutableStateOf("") }
+                RfField(value = quick, onValueChange = { quick = it.take(110) }, label = Everyday.quick,
+                    placeholder = Everyday.example, singleLine = true, modifier = Modifier.fillMaxWidth())
+                remember(quick) { Everyday.draft(quick) }?.let { entry ->
+                    RfButton(Everyday.review + " · " + catLabel(entry.category, customCats), onClick = {
+                        amount = entry.amount; category = entry.category; note = entry.note
+                        quick = ""; error = ""; saved = ""
+                    })
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             if (editingId.isNotEmpty()) MutedText(ExpensesChrome.tr("بتعدّل مصروف مسجّل"))
             RfField(
                 value = amount,

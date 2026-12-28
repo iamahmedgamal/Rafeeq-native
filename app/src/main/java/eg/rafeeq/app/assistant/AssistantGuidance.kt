@@ -50,6 +50,14 @@ object AssistantGuidance {
     private val SCHOOL = Regex("مدرسه|مدارس|مصروفات|school")
     private val DOSE = Regex("جرعه|جرعات|وصفه طبي|dose|dosage|prescription|diagnos", RegexOption.IGNORE_CASE)
 
+    fun serviceFor(value: String, data: AssistantData): ServiceBrief? {
+        val q = normalize(value)
+        if (DOSE.containsMatchIn(q) || EMERGENCY.containsMatchIn(q)) return null
+        val ids = SERVICE_IDS.firstOrNull { it.second.containsMatchIn(q) }?.first ?: return null
+        if (ids.first() == "id-lost" && !Regex("بطاق|رقم قومي|national id|identity card").containsMatchIn(q)) return null
+        return ids.firstNotNullOfOrNull { id -> data.services.firstOrNull { it.id == id } }
+    }
+
     fun localSmartAnswer(value: String?, data: AssistantData, health: Boolean, lang: String = "ar"): String {
         val q = normalize(value)
         val en = lang == "en" || (Regex("[a-z]", RegexOption.IGNORE_CASE).containsMatchIn(q) && !Regex("[\u0600-\u06ff]").containsMatchIn(q))
