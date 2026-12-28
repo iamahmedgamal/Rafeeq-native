@@ -37,6 +37,7 @@ object DawnChrome {
         "الكاميرا مش متاحة — المنبه لسه رنّان" to "The camera is not available — the alarm is still ringing",
         "صباح الخير" to "Good morning",
         "مش متحقق" to "Not verified",
+        "مش واضحة، جرّب تاني" to "Not clear — try again",
         "بنجهّز التحقق…" to "Preparing the check…",
         "بيصوّر…" to "Taking the photo…",
         "بنتحقق…" to "Checking…",
