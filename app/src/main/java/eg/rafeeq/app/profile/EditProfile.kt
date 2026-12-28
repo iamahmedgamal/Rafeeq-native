@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -43,14 +46,6 @@ object EditProfileLogic {
     fun allowed(proOnly: Boolean, vipOnly: Boolean, owned: Boolean, isPro: Boolean) = !proOnly || owned || (isPro && !vipOnly)
 }
 
-data class ProNameColor(val id: String, val label: String, val hex: String)
-// lazy, not a stored val (main, 24 Dec): twelve tr() calls ran at class load, so every colour name froze in the
-// language the process started in.
-val PRO_NAME_COLORS: List<ProNameColor> by lazy { listOf(
-    ProNameColor("default", HomeProfileChrome.tr("افتراضي"), ""), ProNameColor("gold", HomeProfileChrome.tr("ذهبي ملكي"), "#D97706"), ProNameColor("emerald", HomeProfileChrome.tr("زمردي النيل"), "#0D9488"),
-    ProNameColor("sky", HomeProfileChrome.tr("ياقوتي سماوي"), "#0284C7"), ProNameColor("rose", HomeProfileChrome.tr("عنابي دافئ"), "#BE123C"), ProNameColor("violet", HomeProfileChrome.tr("بنفسجي ملكي"), "#7C3AED"),
-) }
-
 /** The fields the save call posts (action update_profile). */
 data class ProfileDraft(val displayName: String, val username: String, val avatarId: String, val frameId: String, val gender: String, val nameColor: String, val backgroundId: String = "")
 
@@ -77,12 +72,19 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 
 @Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
-@Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
+@Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, swatch: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.55f) else it }, contentAlignment = Alignment.Center) {
+    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).semantics { selected = sel }.clickable(role = if (locked) Role.Button else Role.RadioButton, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.55f) else it }, contentAlignment = Alignment.Center) {
         // A locked frame reads as locked instead of just faded, the same rule the avatar tiles follow.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // The chosen profile name color is an accent swatch, not the label ink. Gold/sky/
+            // emerald text on light paper previously failed readable text contrast; other
+            // colors failed in dark themes. Keep the existing theme text role for the label.
+            if (swatch != null) Box(
+                Modifier.size(14.dp).clip(RoundedCornerShape(50)).background(swatch)
+                    .border(1.dp, if (sel) Color.White else pfLine(), RoundedCornerShape(50))
+            )
+            Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else if (dark) p.subtle else p.muted, maxLines = if (swatch == null) 1 else 2, softWrap = swatch != null, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (locked) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(12.dp), tint = if (sel) Color.White else pfMuted())
         }
     }
@@ -248,7 +250,7 @@ fun EditProfileBody(
         if (isPro) Column {
             fieldLabel(HomeProfileChrome.tr("لون الاسم المتوهج"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
+                profileNameColorOptions().forEach { nc -> chip(nc.label, color == nc.hex, swatch = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
     }
