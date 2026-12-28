@@ -69,11 +69,11 @@ class HomeTimeTest {
             HomeTime.occasion("",true,"صيام الاثنين",tomorrowHijri="01-10-1448",tomorrowResolved=true))
         // Defensive unification with HomePrayerText.fastingLine: the old eve
         // title and the current one, raw or already composed, read the same.
-        assertEquals("صيام غدًا الاثنين · سُنة مستحبة",
+        assertEquals("صيام بكرة الاثنين · سُنة مستحبة",
             HomeTime.occasion("",false,"غداً الاثنين"))
-        assertEquals("صيام غدًا الخميس · سُنة مستحبة",
+        assertEquals("صيام بكرة الخميس · سُنة مستحبة",
             HomeTime.occasion("",false,"صيام غدًا الخميس"))
-        assertEquals("صيام غدًا الخميس · سُنة مستحبة",
+        assertEquals("صيام بكرة الخميس · سُنة مستحبة",
             HomeTime.occasion("",false,"صيام غدًا الخميس · سُنة مستحبة"))
         // A non-sunnah reminder is never rewritten.
         assertEquals("شهر رمضان المبارك",
