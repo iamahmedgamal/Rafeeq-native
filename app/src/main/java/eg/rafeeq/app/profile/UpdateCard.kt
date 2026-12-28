@@ -581,6 +581,11 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var blocking by remember { mutableStateOf(false) }
+    // Whether the wall is allowed to be the last word (main, 28 Dec 2026): a floor the dashboard published as
+    // `optional` must not become a one-way door. The wall still blocks the unsupported build, but the person keeps a
+    // way back into the app and the ordinary update banner carries the rest.
+    var policy by remember { mutableStateOf(UpdatePolicy.DEFAULT) }
+    var dismissed by remember { mutableStateOf(false) }
     var manifest by remember { mutableStateOf<UpdateManifest?>(null) }
     var pct by remember { mutableStateOf<Int?>(null) }
     var notice by remember { mutableStateOf("") }
@@ -591,19 +596,21 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
         // dashboard later lifted - or a retry whose policy call failed - left a full-screen wall with no message
         // until the process restarted.
         blocking = false
-        val policy = UpdateCheck.policy(services.http)
-        if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        dismissed = false
+        val asked = UpdateCheck.policy(services.http)
+        policy = asked
+        if (!asked.mandatory && !UpdateCheck.mustUpdate(asked, currentBuild)) return@LaunchedEffect
         // Nothing installable means no wall (review, 7.2): a policy published before its asset existed, a typo in
         // the manifest, or one flaky request used to lock every sideloaded user out of the app, prayer times
         // included - the opposite of the rule this file states in its own comments.
         val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
             ?: return@LaunchedEffect
-        if (!UpdateCheck.blocksApp(policy, currentBuild, true)) return@LaunchedEffect
+        if (!UpdateCheck.blocksApp(asked, currentBuild, true)) return@LaunchedEffect
         blocking = true
         manifest = found
     }
 
-    if (!blocking) return
+    if (!blocking || dismissed) return
     Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
         RfCard(Modifier.padding(24.dp)) {
             SectionTitle(HomeProfileChrome.tr("محتاج تحدّث رفيق"))
@@ -624,8 +631,12 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                                 UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                     HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")
                                 UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
-                                UpdateInstall.Outcome.REJECTED ->
+                                UpdateInstall.Outcome.REJECTED -> {
+                                    // A file this build cannot install will never install on retry: leave for the
+                                    // page that hands over the right build instead of looping the same download.
                                     HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. نزّلها من صفحة التثبيت.")
+                                        .also { openInstallPage(ctx) }
+                                }
                             }
                         }
                         r.onFailure { e ->
@@ -652,16 +663,32 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.mutedText,
                 modifier = Modifier
-                    .clickable {
-                        runCatching {
-                            ctx.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(INSTALL_PAGE))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        }
-                    }
+                    .clickable { openInstallPage(ctx) }
                     .padding(top = 10.dp, bottom = 4.dp),
             )
+            // The way back into the app, for a floor that is not mandatory. A published floor still blocks the
+            // unsupported build; it does not take the app away from someone whose dashboard never said «mandatory».
+            if (!policy.mandatory) {
+                Text(
+                    HomeProfileChrome.tr("بعدين"),
+                    fontSize = RafeeqType.caption,
+                    fontWeight = FontWeight.SemiBold,
+                    color = LocalRafeeq.current.mutedText,
+                    modifier = Modifier
+                        .clickable { dismissed = true }
+                        .padding(top = 4.dp, bottom = 10.dp),
+                )
+            }
         }
+    }
+}
+
+/** Leaves the app for the install page: the same build, handed over by hand. */
+private fun openInstallPage(ctx: Context) {
+    runCatching {
+        ctx.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(INSTALL_PAGE))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 }
