@@ -7,9 +7,16 @@ dependency is not the evidence; the bytes in the shipped file are.
 
 Usage:
     python3 scripts/check-16kb-alignment.py path/to/app-debug.apk
+    python3 scripts/check-16kb-alignment.py path/to/app-debug.apk --shipped-abi aarch64
     python3 scripts/check-16kb-alignment.py path/to/camera-core-1.4.2.aar
 
-Exit status 0 when every 64-bit library is aligned, 1 when one is not, 2 when nothing was found to check.
+`--shipped-abi` judges only the 64-bit ABI the release build actually ships, and prints the others as
+information (main, 28 Dec 2026). It exists because the debug APK carries every ABI so an x86_64 emulator can run it,
+while the release ABI filter keeps x86_64 out of what is published - a gate that fails on a library nobody will
+receive fails forever for a reason that is not real. The Play bundle is still checked with no filter: it is the
+shipped artefact.
+
+Exit status 0 when every judged 64-bit library is aligned, 1 when one is not, 2 when nothing was found to check.
 """
 
 import struct
@@ -53,10 +60,21 @@ def load_alignments(blob):
 
 
 def main(argv):
-    if len(argv) != 2:
+    rest = argv[1:]
+    shipped = None
+    positional = []
+    i = 0
+    while i < len(rest):
+        if rest[i] == "--shipped-abi" and i + 1 < len(rest):
+            shipped = rest[i + 1]
+            i += 2
+            continue
+        positional.append(rest[i])
+        i += 1
+    if len(positional) != 1:
         print(__doc__.strip().splitlines()[0])
         return 2
-    path = argv[1]
+    path = positional[0]
     checked = offending = malformed = 0
     with zipfile.ZipFile(path) as z:
         names = sorted(n for n in z.namelist() if n.endswith(".so") and ("lib/" in n or "jni/" in n))
@@ -77,6 +95,11 @@ def main(argv):
             # Play's rule is about the 64-bit ABIs; 32-bit pages stay 4 KB by design.
             if machine not in ("aarch64", "x86_64"):
                 print("%-60s %-8s 32-bit, not judged" % (name, machine))
+                continue
+            # With --shipped-abi, only the ABI the release ships is judged. The others are printed because a person
+            # reading the log should still see them, and skipped because nobody receives them.
+            if shipped is not None and machine != shipped:
+                print("%-60s %-8s not shipped (release filter), not judged" % (name, machine))
                 continue
             checked += 1
             lowest = min(aligns)
