@@ -4,15 +4,14 @@ name: compile-check
 # them cost a full build-check run that stopped at the first error. This compiles and does nothing else - no assemble,
 # no tests, no screenshots - so a red push costs a minute instead of fifteen.
 #
-# It runs on every push to a working branch, and the rule that follows it is: nothing lands on the head until this is
-# green. A red compile is fixed on a branch and pushed there, never on the head.
+# It runs on every push, on every branch (main, 29 Dec 2026). It used to list four prefixes, and a prefix whitelist is
+# how a branch ships with no verdict: a push to feat/** or claude/** compiled nothing and nobody saw it. The repo is
+# public, so the minutes are free. The rule that follows it: nothing lands on the head until this is green, and a red
+# compile is fixed on a branch and pushed there, never on the head.
 on:
   push:
     branches:
-      - "fix/**"
-      - "build-check/**"
-      - "screens/**"
-      - "ci/**"
+      - "**"
   workflow_dispatch:
 
 concurrency:
