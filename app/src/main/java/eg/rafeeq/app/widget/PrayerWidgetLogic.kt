@@ -401,6 +401,14 @@ object PrayerWidgetLogic {
             validZoneId(deviceZoneId) == "Africa/Cairo" -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
             )
+            // A Cairo zone with no stored place is the Cairo fallback, not the person's own city: it takes the
+            // labelled default and the flag, exactly like the device-zone branch above. Without this the same
+            // unknown place read «القاهرة» on one path and «القاهرة · افتراضي» on the other (28 Dec, screens
+            // #1346), which presents the fallback as a place the person chose (Ahmed, 17 Dec).
+            validZoneId(snapshot.timezone) == "Africa/Cairo" && daysPresent ->
+                snapshot.copy(
+                    place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+                )
             validZoneId(snapshot.timezone).isNotEmpty() && daysPresent ->
                 snapshot.copy(place = placeLabelForZone(snapshot.timezone))
             else -> snapshot.copy(

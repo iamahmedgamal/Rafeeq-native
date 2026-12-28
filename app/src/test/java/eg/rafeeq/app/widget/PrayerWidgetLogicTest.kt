@@ -175,6 +175,31 @@ class PrayerWidgetLogicTest {
     }
 
     @Test
+    fun `a blank place over Cairo days is labelled default, not the persons own city`() {
+        // The other path to the same unknown place (screens #1346, 28 Dec): no device zone to lean on, but the
+        // snapshot carries Africa/Cairo and computed days. It used to heal to plain «القاهرة», which presents the
+        // fallback as a city the person chose - the rule of 17 Dec.
+        val cairoDays = listOf(
+            day("2026-12-28", "05:19", "06:47", "11:55", "14:44", "17:02", "18:26"),
+        )
+        val healed = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "", zone = "Africa/Cairo"),
+            deviceZoneId = "",
+        )
+        assertEquals("القاهرة · افتراضي", healed.place)
+        assertTrue(healed.isDefaultPlace)
+        assertEquals("Africa/Cairo", healed.timezone)
+        // A zone that is not Cairo keeps naming its own city: the person's device zone is a real signal, and the
+        // Cairo fallback must not be pasted over it.
+        val riyadh = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "", zone = "Asia/Riyadh"),
+            deviceZoneId = "",
+        )
+        assertEquals("Riyadh", riyadh.place)
+        assertFalse(riyadh.isDefaultPlace)
+    }
+
+    @Test
     fun `a stale blank place on Los Angeles days heals to Cairo on a Cairo device`() {
         // Instinct's device proof: device Africa/Cairo, stored place "" + timezone
         // America/Los_Angeles over 62 days, clock drawing 2:42 PM American time.
