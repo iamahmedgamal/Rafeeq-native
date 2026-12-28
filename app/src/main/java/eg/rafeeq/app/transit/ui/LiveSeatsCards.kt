@@ -275,7 +275,7 @@ fun LiveSeatsBoardCard(
                 MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
             shown.isEmpty() -> eg.rafeeq.app.ui.kit.RfCard {
-                MutedText(TransitServicesChrome.tr(if (availableOnly) "مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة." else "مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
+                MutedText(TransitServicesChrome.tr(if (availableOnly) "نتيجة فاضية متحققة لليوم ده؛ بعض المصادر مش متاحة." else "مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
             }
             else -> shown.forEach { trip ->
                 val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }

@@ -1370,7 +1370,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     )
                     if (matches.isEmpty()) {
                         Text(
-                            TransitServicesChrome.tr("مفيش نتائج لـ«{query}»", mapOf("query" to query.trim())),
+                            TransitServicesChrome.tr("نتيجة فاضية لـ«{query}»", mapOf("query" to query.trim())),
                             fontSize = RafeeqType.body, color = p.mutedText,
                             modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                         )

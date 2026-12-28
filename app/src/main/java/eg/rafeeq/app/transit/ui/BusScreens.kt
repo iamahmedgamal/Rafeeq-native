@@ -845,7 +845,7 @@ private fun BusOperatorGroupSection(
                             // a filter that was not set.
                             BusMuted(
                                 if (availableOnly) {
-                                    TransitServicesChrome.tr("مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة.")
+                                    TransitServicesChrome.tr("نتيجة فاضية متحققة لليوم ده؛ بعض المصادر مش متاحة.")
                                 } else if (afterMinutes != null) {
                                     TransitServicesChrome.tr("مفيش رحلات بتقوم بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
                                         TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر.")
