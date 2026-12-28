@@ -119,6 +119,13 @@ val PORT_AHEAD_FAMILIES: Map<String, String> = mapOf(
     "wirdSurahLabel" to "the port derives the surah from the page; the web trusts the stored surahNum",
     "arTime" to "24:00 stays 12:00 ص, and an invalid or empty input is «—»; the web prints «24:00», «abc» and "" " +
         "onto the prayer-times card (main, 28 Dec: the port is right, the web has the bug)",
+    "fasting" to "the web's ramadan line says «بكرة أول يوم رمضان» (Ramadan starts tomorrow) under hMonth === 9, " +
+        "so it says that on every day of Ramadan; the port says «شهر رمضان المبارك», which is true every day. " +
+        "The web also drops «تاسوعاء» from the Ashura line. The remaining fasting differences are wording only " +
+        "(«(يوم 13 من الشهر الهجري)» vs «(13 هجرياً)», «صيام غدًا الاثنين» vs «غدًا الاثنين»)",
+    "surahAudioUrls" to "the port returns a primary URL AND its mirror so playback survives the first host " +
+        "failing; the web returns one (main, 28 Dec: the mirror is a fallback, not an extra)",
+    "ayahAudioUrls" to "same: primary plus mirror, where the web returns the primary alone",
 )
 
 /** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
