@@ -93,6 +93,29 @@ object HomeModel {
     /** Ids the config may not take off Home (main, 27 Dec 2026): «دليل المنتجات» is one of them. */
     private val NEVER_HIDDEN = setOf("emergency", "products")
 
+    /**
+     * The sections a home shows when nothing has told it otherwise: the same DEFAULT_ORDER the app has always drawn.
+     *
+     * This is the floor (main, 28 Dec 2026): the sections are static data and belong inside the APK. A phone that
+     * opened before the dashboard's config landed, or with no network at all, must still see a home, not a page of
+     * three cards and a tab bar.
+     */
+    fun defaultCards(health: Boolean): List<HomeCard> {
+        val byId = homeCardsBase(health).associateBy { it.id }
+        return DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { HomeCard(it.id, it.t, it.d, it.icon) } }
+    }
+
+    /**
+     * The cards the home actually draws.
+     *
+     * [guarded] returns the drawn list unchanged except in the one case where the home would be empty for a reason
+     * nobody chose: no cards, no published config, and nothing disabled. A user who turned every section off keeps
+     * their empty home - that is their choice, and «رتّب» is one tap away - and a published config that hides
+     * everything is respected the same way.
+     */
+    fun guarded(cards: List<HomeCard>, hasLive: Boolean, disabledTabs: Set<String>, health: Boolean): List<HomeCard> =
+        if (cards.isEmpty() && !hasLive && disabledTabs.isEmpty()) defaultCards(health) else cards
+
     fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null, en: Boolean = false): List<Group> {
         val base = homeCardsBase(health)
         val tx = i18n(health)
