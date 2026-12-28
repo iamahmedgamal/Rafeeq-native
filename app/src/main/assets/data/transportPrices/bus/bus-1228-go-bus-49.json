@@ -1,0 +1,149 @@
+[
+ {
+  "id": "gobus-378-9-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "مكتب نادي السكة",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:35",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=9&tripDate=28/12/2026",
+  "startFrom": 290,
+  "departureCount": 8,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-378-42-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "مدينة الرحاب",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=42&tripDate=28/12/2026",
+  "startFrom": 290,
+  "departureCount": 8,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-378-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "مدينتي",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=43&tripDate=28/12/2026",
+  "startFrom": 290,
+  "departureCount": 10,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-378-76-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "القللى",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "القللى",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "القللى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "19:45",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=76&tripDate=28/12/2026",
+  "startFrom": 290,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-378-98-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "السادس من اكتوبر",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=98&tripDate=28/12/2026",
+  "startFrom": 300,
+  "departureCount": 6,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-378-64-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=64&tripDate=28/12/2026",
+  "startFrom": 330,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-378-145-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "ميامى",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=145&tripDate=28/12/2026",
+  "startFrom": 330,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ }
+]

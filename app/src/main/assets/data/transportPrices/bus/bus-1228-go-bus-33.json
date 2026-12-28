@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-100-8-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "دمياط",
+  "destination": "عبد المنعم رياض",
+  "originAr": "دمياط",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دمياط",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "18:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=100&to=8&tripDate=28/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

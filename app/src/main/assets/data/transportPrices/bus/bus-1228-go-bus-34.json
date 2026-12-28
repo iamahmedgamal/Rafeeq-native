@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-21-8-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "عبد المنعم رياض",
+  "originAr": "مكادى",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "مكادى",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=8&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-21-8-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "عبد المنعم رياض",
+  "originAr": "مكادى",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "مكادى",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=8&tripDate=28/12/2026",
+  "startFrom": 660,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ }
+]

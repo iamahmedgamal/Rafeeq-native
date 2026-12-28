@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-366-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "تافيرا_ راس سدر",
+  "destination": "مدينتي",
+  "originAr": "تافيرا_ راس سدر",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "تافيرا_ راس سدر",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:05",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=366&to=43&tripDate=28/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ }
+]

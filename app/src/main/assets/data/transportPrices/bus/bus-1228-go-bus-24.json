@@ -1,107 +1,65 @@
 [
  {
-  "id": "gobus-146-9-2026-12-28-GoMini",
+  "id": "gobus-23-8-2026-12-28-SuperGoD",
   "operator": "Go Bus",
-  "origin": "اسيوط الهلالي",
-  "destination": "مكتب نادي السكة",
-  "originAr": "اسيوط الهلالي",
-  "destinationAr": "مكتب نادي السكة",
+  "origin": "مرسى علم",
+  "destination": "عبد المنعم رياض",
+  "originAr": "مرسى علم",
+  "destinationAr": "عبد المنعم رياض",
   "stopsAr": [
-   "اسيوط الهلالي",
-   "مكتب نادي السكة"
+   "مرسى علم",
+   "عبد المنعم رياض"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "01:30",
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:30",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
-  "startFrom": 390,
-  "departureCount": 4,
-  "seatsAvailable": 8
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=23&to=8&tripDate=28/12/2026",
+  "startFrom": 950,
+  "departureCount": 1,
+  "seatsAvailable": 57
  },
  {
-  "id": "gobus-146-9-2026-12-28-GoMini-Tawfeer",
+  "id": "gobus-23-8-2026-12-28-EliteBusinessClassM",
   "operator": "Go Bus",
-  "origin": "اسيوط الهلالي",
-  "destination": "مكتب نادي السكة",
-  "originAr": "اسيوط الهلالي",
-  "destinationAr": "مكتب نادي السكة",
+  "origin": "مرسى علم",
+  "destination": "عبد المنعم رياض",
+  "originAr": "مرسى علم",
+  "destinationAr": "عبد المنعم رياض",
   "stopsAr": [
-   "اسيوط الهلالي",
-   "مكتب نادي السكة"
+   "مرسى علم",
+   "عبد المنعم رياض"
   ],
-  "serviceClass": "gomini-tawfeer",
-  "earliestDeparture": "03:15",
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:15",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
-  "startFrom": 440,
-  "departureCount": 2,
-  "seatsAvailable": 12
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=23&to=8&tripDate=28/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 18
  },
  {
-  "id": "gobus-146-9-2026-12-28-GoMini",
+  "id": "gobus-23-10-2026-12-28-SuperGoD",
   "operator": "Go Bus",
-  "origin": "اسيوط الهلالي",
-  "destination": "مكتب نادي السكة",
-  "originAr": "اسيوط الهلالي",
-  "destinationAr": "مكتب نادي السكة",
+  "origin": "مرسى علم",
+  "destination": "سفاجا",
+  "originAr": "مرسى علم",
+  "destinationAr": "سفاجا",
   "stopsAr": [
-   "اسيوط الهلالي",
-   "مكتب نادي السكة"
+   "مرسى علم",
+   "سفاجا"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "04:15",
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:30",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=9&tripDate=28/12/2026",
-  "startFrom": 440,
-  "departureCount": 7,
-  "seatsAvailable": 9
- },
- {
-  "id": "gobus-146-76-2026-12-28-GoMini",
-  "operator": "Go Bus",
-  "origin": "اسيوط الهلالي",
-  "destination": "القللى",
-  "originAr": "اسيوط الهلالي",
-  "destinationAr": "القللى",
-  "stopsAr": [
-   "اسيوط الهلالي",
-   "القللى"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "08:30",
-  "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=76&tripDate=28/12/2026",
-  "startFrom": 440,
-  "departureCount": 2,
-  "seatsAvailable": 9
- },
- {
-  "id": "gobus-146-1-2026-12-28-GoMini",
-  "operator": "Go Bus",
-  "origin": "اسيوط الهلالي",
-  "destination": "الغردقة",
-  "originAr": "اسيوط الهلالي",
-  "destinationAr": "الغردقة",
-  "stopsAr": [
-   "اسيوط الهلالي",
-   "الغردقة"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "04:00",
-  "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=146&to=1&tripDate=28/12/2026",
-  "startFrom": 550,
-  "departureCount": 6,
-  "seatsAvailable": 11
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=23&to=10&tripDate=28/12/2026",
+  "startFrom": 285,
+  "departureCount": 1,
+  "seatsAvailable": 59
  }
 ]

@@ -1,23 +1,191 @@
 [
  {
-  "id": "gobus-59-378-2026-12-28-GoMini",
+  "id": "gobus-10-8-2026-12-28-SuperGoD",
   "operator": "Go Bus",
-  "origin": "عرب سات - نبق",
-  "destination": "بورسعيد وسط البلد",
-  "originAr": "عرب سات - نبق",
-  "destinationAr": "بورسعيد وسط البلد",
+  "origin": "سفاجا",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سفاجا",
+  "destinationAr": "عبد المنعم رياض",
   "stopsAr": [
-   "عرب سات - نبق",
-   "بورسعيد وسط البلد"
+   "سفاجا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=8&tripDate=28/12/2026",
+  "startFrom": 570,
+  "departureCount": 1,
+  "seatsAvailable": 57
+ },
+ {
+  "id": "gobus-10-8-2026-12-28-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سفاجا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سفاجا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "19:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=8&tripDate=28/12/2026",
+  "startFrom": 765,
+  "departureCount": 1,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-10-87-2026-12-28-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "التجمع الخامس",
+  "originAr": "سفاجا",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "سفاجا",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "19:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=87&tripDate=28/12/2026",
+  "startFrom": 765,
+  "departureCount": 1,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-10-27-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سفاجا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سفاجا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=27&tripDate=28/12/2026",
+  "startFrom": 570,
+  "departureCount": 1,
+  "seatsAvailable": 57
+ },
+ {
+  "id": "gobus-10-27-2026-12-28-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سفاجا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سفاجا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "19:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=27&tripDate=28/12/2026",
+  "startFrom": 765,
+  "departureCount": 1,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-10-63-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "قنا",
+  "originAr": "سفاجا",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "سفاجا",
+   "قنا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:05",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=63&tripDate=28/12/2026",
+  "startFrom": 330,
+  "departureCount": 5,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-10-57-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "الاقصر",
+  "originAr": "سفاجا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "سفاجا",
+   "الاقصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:05",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=57&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 5,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-10-36-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "اسيوط المعلمين",
+  "originAr": "سفاجا",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "سفاجا",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:02",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=36&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-10-146-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "اسيوط الهلالي",
+  "originAr": "سفاجا",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "سفاجا",
+   "اسيوط الهلالي"
   ],
   "serviceClass": "gomini",
-  "earliestDeparture": "14:30",
+  "earliestDeparture": "12:10",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=378&tripDate=28/12/2026",
-  "startFrom": 770,
-  "departureCount": 1,
-  "seatsAvailable": 14
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=146&tripDate=28/12/2026",
+  "startFrom": 550,
+  "departureCount": 3,
+  "seatsAvailable": 10
  }
 ]

@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-63-626-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "قنا",
+  "destination": "جسر السويس",
+  "originAr": "قنا",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "قنا",
+   "جسر السويس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:31",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=626&tripDate=28/12/2026",
+  "startFrom": 570,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-63-98-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "قنا",
+  "destination": "السادس من اكتوبر",
+  "originAr": "قنا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قنا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=98&tripDate=28/12/2026",
+  "startFrom": 570,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-63-1-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "قنا",
+  "destination": "الغردقة",
+  "originAr": "قنا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "قنا",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=1&tripDate=28/12/2026",
+  "startFrom": 400,
+  "departureCount": 5,
+  "seatsAvailable": 0
+ }
+]

@@ -1,23 +1,191 @@
 [
  {
-  "id": "gobus-21-43-2026-12-28-GoMini",
+  "id": "gobus-26-8-2026-12-28-GoMini",
   "operator": "Go Bus",
-  "origin": "مكادى",
-  "destination": "مدينتي",
-  "originAr": "مكادى",
-  "destinationAr": "مدينتي",
+  "origin": "بورتو السخنة",
+  "destination": "عبد المنعم رياض",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "عبد المنعم رياض",
   "stopsAr": [
-   "مكادى",
-   "مدينتي"
+   "بورتو السخنة",
+   "عبد المنعم رياض"
   ],
   "serviceClass": "gomini",
-  "earliestDeparture": "14:00",
+  "earliestDeparture": "14:09",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=43&tripDate=28/12/2026",
-  "startFrom": 770,
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=28/12/2026",
+  "startFrom": 420,
   "departureCount": 1,
   "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-26-8-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "عبد المنعم رياض",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو السخنة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 2,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-26-15-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "الجيزة",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:09",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=28/12/2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-26-15-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "الجيزة",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-26-87-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "التجمع الخامس",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو السخنة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=28/12/2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-26-87-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "التجمع الخامس",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو السخنة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-26-27-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=28/12/2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-26-27-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=28/12/2026",
+  "startFrom": 385,
+  "departureCount": 2,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-26-9-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=9&tripDate=28/12/2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 12
  }
 ]

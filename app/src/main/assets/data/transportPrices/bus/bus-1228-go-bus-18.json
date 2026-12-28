@@ -1,23 +1,254 @@
 [
  {
-  "id": "gobus-129-51-2026-12-28-SuperGoD",
+  "id": "gobus-64-8-2026-12-28-GoMini",
   "operator": "Go Bus",
-  "origin": "طابا هايتس",
-  "destination": "محطة جوباص شرم",
-  "originAr": "طابا هايتس",
-  "destinationAr": "محطة جوباص شرم",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "عبد المنعم رياض",
   "stopsAr": [
-   "طابا هايتس",
-   "محطة جوباص شرم"
+   "سيدي جابر _ سموحة",
+   "عبد المنعم رياض"
   ],
-  "serviceClass": "supergod",
-  "earliestDeparture": "16:00",
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:10",
   "priceTravelDate": "2026-12-28",
-  "priceFetchedAt": "2026-12-27",
-  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=51&tripDate=28/12/2026",
-  "startFrom": 310,
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=8&tripDate=28/12/2026",
+  "startFrom": 375,
+  "departureCount": 4,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-64-8-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:55",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=8&tripDate=28/12/2026",
+  "startFrom": 365,
+  "departureCount": 2,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-64-87-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "التجمع الخامس",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=87&tripDate=28/12/2026",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 4
+ },
+ {
+  "id": "gobus-64-87-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "التجمع الخامس",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=87&tripDate=28/12/2026",
+  "startFrom": 410,
+  "departureCount": 12,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-64-27-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=27&tripDate=28/12/2026",
+  "startFrom": 395,
+  "departureCount": 3,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-64-85-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "رمسيس",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "رمسيس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "19:40",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=85&tripDate=28/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-64-9-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:10",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=9&tripDate=28/12/2026",
+  "startFrom": 375,
+  "departureCount": 4,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-64-9-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:55",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=9&tripDate=28/12/2026",
+  "startFrom": 365,
+  "departureCount": 2,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-64-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "مدينتي",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=43&tripDate=28/12/2026",
+  "startFrom": 415,
   "departureCount": 1,
-  "seatsAvailable": 56
+  "seatsAvailable": 3
+ },
+ {
+  "id": "gobus-64-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "مدينتي",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=43&tripDate=28/12/2026",
+  "startFrom": 440,
+  "departureCount": 9,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-64-98-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=98&tripDate=28/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-64-98-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "سيدي جابر _ سموحة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "سيدي جابر _ سموحة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "سيدي جابر _ سموحة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "18:10",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=64&to=98&tripDate=28/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 14
  }
 ]

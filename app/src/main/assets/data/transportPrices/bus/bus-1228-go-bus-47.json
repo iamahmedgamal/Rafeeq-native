@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-202-8-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سوما باي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سوما باي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-202-8-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سوما باي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سوما باي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=28/12/2026",
+  "startFrom": 800,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-202-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "مدينتي",
+  "originAr": "سوما باي",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "سوما باي",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:25:40.256Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=43&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ }
+]
