@@ -15,7 +15,7 @@ object HomePrayerText {
 
     /**
      * The prayer card's live line for a voluntary-fast reminder. Tomorrow's fast reads
-     * «صيام غدًا الاثنين · سُنة مستحبة» — one short line, occasion first, reason after
+     * «صيام بكرة الاثنين · سُنة مستحبة» — one short line, occasion first, reason after
      * the dot. Today's fast reads «صيام الاثنين · سُنة مستحبة», never «غدًا».
      * Every other reminder keeps its own title.
      */
@@ -40,12 +40,12 @@ object HomePrayerText {
             else -> return null
         }
         return when (clean) {
-            // One spelling on the way out (reviewer, 20 Dec): the line this composes says «غدًا» — tanwin on the
-            // alef — and there is no second output form. The bare-alef spellings stay in the match only because
-            // reminders stored by an older build carry them as input; dropping that match would take the line off
-            // a reminder the person already has. Nothing new is ever composed with the bare-alef form.
+            // One spelling on the way out (web v3, 28 Dec): the line this composes says «بكرة». The «غدًا» and
+            // bare-alef «غداً» spellings stay in the match only because reminders stored by an older build carry
+            // them as input; dropping that match would take the line off a reminder the person already has.
+            // Nothing new is ever composed with either of those forms.
             "غدًا $dayName", "غداً $dayName", "صيام غدًا $dayName", "صيام غداً $dayName" ->
-                HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+                HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             "صيام $dayName" ->
                 HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> null
@@ -54,7 +54,7 @@ object HomePrayerText {
 
     /**
      * The same line checked against the actual weekday (Ahmed, 2026-12-14: on Monday
-     * the card must read «صيام الاثنين · سُنة مستحبة», not «غدًا»). The reminder title
+     * the card must read «صيام الاثنين · سُنة مستحبة», not «بكرة»). The reminder title
      * and the displayed day can disagree — a stale cache, a midnight rollover — so
      * the weekday decides: Monday/Thursday is today's fast, Sunday/Wednesday is
      * tomorrow's. Any other day, or a title naming neither, keeps [fastingLine].
@@ -72,7 +72,7 @@ object HomePrayerText {
             (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
         return when {
             isToday -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
-            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            isTomorrow -> HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> fastingLine(kind, title)
         }
     }
@@ -98,7 +98,7 @@ object HomePrayerText {
         val isTomorrow = (dayName == "الاثنين" && today == DayOfWeek.SUNDAY) ||
             (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
         return when {
-            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            isTomorrow -> HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             relevant -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> null
         }

@@ -125,7 +125,6 @@ object HomeProfileChrome {
         ")} · سُنة مستحبة" to ")} · a recommended Sunnah",
         "{title} · سُنة مستحبة" to "{title} · a recommended Sunnah",
         "صيام {dayName} · سُنة مستحبة" to "Fasting {dayName} · a recommended Sunnah",
-        "صيام غدًا {dayName} · سُنة مستحبة" to "Fasting tomorrow, {dayName} · a recommended Sunnah",
         "صيام بكرة {dayName} · سُنة مستحبة" to "Fasting tomorrow, {dayName} · a recommended Sunnah",
         "صيام" to "Fasting",
         "صيام {dayName}" to "Fasting {dayName}",

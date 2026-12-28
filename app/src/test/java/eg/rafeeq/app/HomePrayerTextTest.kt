@@ -14,13 +14,13 @@ class HomePrayerTextTest {
         assertEquals("حسب موقع الجهاز", HomePrayerText.place(true, false, false, null, null, null))
     }
     @Test fun fastingLine() {
-        assertEquals("صيام غدًا الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غداً الاثنين"))
-        assertEquals("صيام غدًا الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غداً الخميس"))
+        assertEquals("صيام بكرة الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غداً الاثنين"))
+        assertEquals("صيام بكرة الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غداً الخميس"))
         // The current WorshipHelpers eve title, and either tanwin spelling,
         // compose to the same line — never «صيام صيام غدًا…».
-        assertEquals("صيام غدًا الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام غدًا الاثنين"))
-        assertEquals("صيام غدًا الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام غداً الخميس"))
-        assertEquals("صيام غدًا الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غدًا الاثنين"))
+        assertEquals("صيام بكرة الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام غدًا الاثنين"))
+        assertEquals("صيام بكرة الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام غداً الخميس"))
+        assertEquals("صيام بكرة الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غدًا الاثنين"))
         assertEquals("صيام الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام الخميس"))
         assertEquals("صيام الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام الاثنين"))
         assertEquals("شهر رمضان المبارك", HomePrayerText.fastingLine("ramadan", "شهر رمضان المبارك"))
@@ -37,7 +37,7 @@ class HomePrayerTextTest {
             HomePrayerText.fastingLine("sunnah", "صيام الاثنين", DayOfWeek.MONDAY),
         )
         assertEquals(
-            "صيام غدًا الاثنين · سُنة مستحبة",
+            "صيام بكرة الاثنين · سُنة مستحبة",
             HomePrayerText.fastingLine("sunnah", "صيام الاثنين", DayOfWeek.SUNDAY),
         )
         assertEquals(
@@ -45,7 +45,7 @@ class HomePrayerTextTest {
             HomePrayerText.fastingLine("sunnah", "غداً الخميس", DayOfWeek.THURSDAY),
         )
         assertEquals(
-            "صيام غدًا الخميس · سُنة مستحبة",
+            "صيام بكرة الخميس · سُنة مستحبة",
             HomePrayerText.fastingLine("sunnah", "صيام الخميس", DayOfWeek.WEDNESDAY),
         )
     }
@@ -55,7 +55,7 @@ class HomePrayerTextTest {
             HomePrayerText.liveLine("صيام غدًا الاثنين · سُنة مستحبة", DayOfWeek.MONDAY),
         )
         assertEquals(
-            "صيام غدًا الاثنين · سُنة مستحبة",
+            "صيام بكرة الاثنين · سُنة مستحبة",
             HomePrayerText.liveLine("صيام الاثنين · سُنة مستحبة", DayOfWeek.SUNDAY),
         )
         // Stale: a Monday line on Tuesday drops so the date line can show.
