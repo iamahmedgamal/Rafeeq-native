@@ -1,133 +1,130 @@
 #!/usr/bin/env bash
-# الجولة المستهدفة: الشاشات الأربع اللي ميوز طلبت إثباتها، عربي وإنجليزي، على هاش واحد.
-# بتاخد كل الدوال من widgets-proof.sh زي ما هي، وبعدين بتنفّذ اللي مطلوب بس.
+# ٢٨ ديسمبر ١٩:٠٥ — dawn v3 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
+# الشاشة مش متصدَّرة (exported=false) فمفيش am start: بنشغّل المنبه من كارت «منبه الفجر» في تاب صلاتك،
+# وبعدين بنقدّم ساعة المحاكي لدقيقة قبل أذان الفجر عشان الـAlarmManager يفتحها زي ما بيفتحها للمستخدم.
+# الفريمات: العدّاد قبل أي محاولة (غامق) · ٥ محاولات + الفريم اللي بعدهم والكاميرا شغالة تحت (غامق) ·
+# نفس الشاشة في الفاتح (بعد ما النظام يقلب الثيم والـActivity تتعاد) · رقم التوقيت الخام من logcat (RafeeqDawn judge Nms).
 set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
+OUT=${OUT:-shots}; mkdir -p "$OUT"
+J="$OUT/dawn.txt"
+sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qE "تخطّي|Skip" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" "Skip" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
+cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; log "cap $1 $(stat -c %s "$OUT/$1.png" 2>/dev/null || echo 0)"; }
+judge_lines() { adb logcat -d 2>/dev/null | grep -i 'RafeeqDawn' > "$OUT/dawn-judge-$1.txt" 2>&1 || true; echo "--- [$1] RafeeqDawn: $(wc -l < "$OUT/dawn-judge-$1.txt" 2>/dev/null || echo 0) سطر" >> "$J"; cat "$OUT/dawn-judge-$1.txt" >> "$J" 2>/dev/null; }
+allow_dialogs() { local i; for i in 1 2 3; do dump
+    tapx "^السماح$" "^Allow$" "^اسمح$" "السماح" "Allow" >/dev/null 2>&1 || true
+    sleep 2
+  done; }
+on_dawn() { dump; grep -qE 'محاولة [0-9]+ من|صوّر سجادة|خمس محاولات|ولّع النور|قرّب الموبايل' /tmp/ui.xml 2>/dev/null; }
 
-restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8; clear_overlays || true; }
-set_lang() { # set_lang <theme> <lang>
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
-  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
-  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
-  clear_overlays || true
-  log "lang=$2 theme=$1"
-}
+adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+{ echo "== dawn v3 $(date -u +%H:%M:%SZ)"
+  echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"
+  echo "apk: $(basename "${RELAPK_PATH:-?}")"
+  echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+  echo "device time: $(adb shell date 2>/dev/null | tr -d '\r')"
+  echo "installed: $(adb shell dumpsys package eg.rafeeq.app 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+  echo "camera: $(adb shell dumpsys media.camera 2>/dev/null | grep -c 'Camera ID' || echo 0) كاميرا"; } > "$J" 2>&1
 
-# ٤٣ سوبر جيت: صف الشرايح ثم الشريحة ثم عنوان اللوحة.
-shot_superjet() { # shot_superjet <name> <title-regex>
-  restart_home; transit_home || true
-  if chip_tap 'سوبر جيت|SuperJet'; then
-    sleep 5
-    probe "$1" "$2" 20 'مواصلات|Transit' || true
+adb logcat -c >/dev/null 2>&1 || true
+adb shell cmd uimode night yes >/dev/null 2>&1
+restart_home; sleep 5; sheet_off || true
+
+# ===== ١) كارت «منبه الفجر» في تاب صلاتك =====
+navtab prayer >/dev/null 2>&1 || log "dawn: تاب صلاتك مش اتفتح"
+sleep 6; clear_overlays || true; allow_dialogs; dump
+{ echo "--- [D0] تاب صلاتك: $(texts | tr '\n' ' | ' | cut -c1-700)"; } >> "$J" 2>&1
+cap "D0-prayer-tab"
+# الكارت ممكن يكون تحت — نمرّر لحد ما يبان
+i=0; while [ "$i" -lt 6 ]; do dump; grep -qF 'منبه الفجر' /tmp/ui.xml 2>/dev/null && break
+  adb shell input swipe 585 1900 585 1200 300 >/dev/null 2>&1; sleep 2; i=$((i+1)); done
+if grep -qF 'منبه الفجر' /tmp/ui.xml 2>/dev/null; then
+  echo "--- [D0] كارت «منبه الفجر» ظاهر بعد $i تمريرة" >> "$J"
+else
+  echo "--- [D0] كارت «منبه الفجر» مش في الشجرة بعد $i تمريرة — الشاشة: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
+fi
+cap "D1-card"
+
+# ===== ٢) نشغّل المنبه وندّي الأذونات =====
+if tapx "^شغّال$" >/dev/null 2>&1 || tap "شغّال" >/dev/null 2>&1; then log "dawn: دوسنا «شغّال»"; else log "dawn: مفيش زرار «شغّال»"; fi
+sleep 4; allow_dialogs; dump
+{ echo "--- [D2] بعد التشغيل: $(texts | tr '\n' ' | ' | cut -c1-500)"; } >> "$J" 2>&1
+if grep -qF 'اسمح' /tmp/ui.xml 2>/dev/null; then
+  tapx "^اسمح$" >/dev/null 2>&1 || tap "اسمح" >/dev/null 2>&1 || true
+  sleep 5; dump
+  { echo "--- [D2] شاشة المنبهات الدقيقة: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
+  cap "D2-exact-alarm-screen"
+  # شاشة النظام: مفتاح «السماح بالمنبهات والإشعارات» أو «Allow alarms & reminders»
+  tapx "السماح بالمنبهات والإشعارات" "Allow alarms" "السماح" "Allow" >/dev/null 2>&1 || true
+  sleep 3
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  dump; { echo "--- [D2] بعد الرجوع: $(texts | tr '\n' ' | ' | cut -c1-300)" >> "$J"; } 2>/dev/null
+fi
+cap "D3-armed"
+
+# ===== ٣) نقدّم ساعة المحاكي لدقيقة قبل الفجر =====
+{ echo "--- [ARMED] AlarmManager قبل التقديم: $(adb shell dumpsys alarm 2>/dev/null | grep -i rafeeq | head -5 | tr '\n' ' ' | cut -c1-500)"; } >> "$J" 2>&1
+adb root >/dev/null 2>&1; sleep 4
+{ echo "--- [CLOCK] adb root: $(adb shell id 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
+adb shell settings put global auto_time 0 >/dev/null 2>&1
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
+TARGET="122906002026.00"   # ٢٩ ديسمبر ٠٦:٠٠ — بعد أذان الفجر في القاهرة بأي توقيت للمحاكي، فالمنبه اللي متظبّط لبكرة هيرن فورًا
+adb shell date "$TARGET" >/dev/null 2>&1
+{ echo "--- [CLOCK] بعد التقديم: $(adb shell date 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
+sleep 5
+
+# ===== ٤) نستنى شاشة المنبه =====
+fired=0; i=0
+while [ "$i" -lt 60 ]; do
+  if on_dawn; then fired=1; echo "--- [FIRE] الشاشة ظهرت بعد $((i*6)) ثانية" >> "$J"; break; fi
+  sleep 6; i=$((i+1))
+done
+if [ "$fired" = 0 ]; then
+  dump
+  { echo "--- [FIRE] المنبه مافتحش في ٦ دقايق. اللي على الشاشة: $(texts | tr '\n' ' | ' | cut -c1-500)"
+    echo "--- [FIRE] AlarmManager: $(adb shell dumpsys alarm 2>/dev/null | grep -i 'rafeeq' | head -6 | tr '\n' ' ' | cut -c1-600)"; } >> "$J" 2>&1
+  cap "D4-no-alarm"
+  judge_lines nofire
+  adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
+  log "dawn v3 done (no fire): $(date -u +%H:%M:%SZ)"
+  exit 0
+fi
+
+# ===== ٥) غامق: العدّاد قبل أي محاولة =====
+sleep 4; clear_overlays || true; dump
+{ echo "--- [C1] العدّاد قبل أي محاولة (غامق): $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
+cap "DAWN-dark-counter"
+judge_lines before
+
+# ===== ٦) خمس محاولات =====
+for n in 1 2 3 4 5; do
+  dump
+  if tapx "صوّر" "التقط" "تصوير" >/dev/null 2>&1 || tap "صوّر" "التقط" "تصوير" >/dev/null 2>&1; then
+    log "dawn: محاولة $n — دوسنا التصوير"
   else
-    log "PROBE FAILED $1: شريحة سوبر جيت مش ظاهرة"
+    log "dawn: محاولة $n — مفيش زرار تصوير في الشجرة"; break
   fi
-}
+  sleep 7; clear_overlays || true; dump
+  { echo "--- [A$n] بعد المحاولة $n: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
+  cap "DAWN-dark-attempt$n"
+  judge_lines "p$n"
+done
+sleep 3; dump
+{ echo "--- [C5] بعد خمس محاولات: $(texts | tr '\n' ' | ' | cut -c1-500)"; } >> "$J" 2>&1
+cap "DAWN-dark-after5"
+judge_lines after5
 
-# ٤٤ و٤٤ب: شيت المحطة وبحثها.
-shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result-regex>
-  restart_home; transit_home || true
-  chip_tap 'القطارات|Railways|Trains' || true; sleep 4; dump
-  for _i in 1 2 3; do
-    dump
-    grep -qE "$3" /tmp/ui.xml && break
-    tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$|^Cairo$' >/dev/null 2>&1 || true
-    sleep 3
-  done
-  probe "$1" "$3" 15 || true
-  # رن 50170814569: الخانة فضلت فاضية (الـplaceholder لسه ظاهر) رغم إن type_text قال "typed" —
-  # لأنه بيدوّر على النص في الشجرة، والنص كان في مكان تاني. الشرط بقى إن الـplaceholder يختفي.
-  local typed=0
-  for _t in 1 2 3; do
-    dump
-    tapclass EditText >/dev/null 2>&1 || true; sleep 1
-    # «القاهرة» مش «بنها»: بعد شريط المحافظات (19 Dec) قايمة المحطات بقت تفتح على محافظات، و«بنها» ما ظهرتش
-    # في آخر رن فالسطر ده بقى أحمر. القاهرة أول المحطات الـ٣٩ وبتحقق نفس الحاجة: لاتيني يطلّع عربي.
-    adb shell input text "cairo" >/dev/null 2>&1 || true
-    sleep 2; dump
-    if ! grep -qE 'اكتب اسم المحطة|Type the station name|Type a station name' /tmp/ui.xml; then typed=1; break; fi
-    log "$2: الخانة لسه فاضية بعد المحاولة $_t"
-    for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
-    sleep 1
-  done
-  [ "$typed" = 1 ] && log "$2: الخانة استلمت cairo" || log "$2: الكتابة ما ثبتتش"
-  sleep 3; dump
-  if ! tapfirst 'القاهرة|Cairo|QAHIRA' 0; then
-    for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
-    sleep 2; dump
-    for _i in 1 2 3 4; do if tapfirst 'القاهرة|Cairo|QAHIRA' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
-  fi
-  sleep 4
-  probe "$2" "$4" 15 || true
-}
+# ===== ٧) الفاتح: نقلب ثيم النظام والـActivity تتعاد =====
+adb shell cmd uimode night no >/dev/null 2>&1
+sleep 8; clear_overlays || true; dump
+if on_dawn; then
+  { echo "--- [C6] الشاشة في الفاتح: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
+  cap "DAWN-light"
+else
+  { echo "--- [C6] بعد قلب الثيم الشاشة اتقفلت أو اتغيرت: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
+  cap "DAWN-light-gone"
+fi
+judge_lines light
 
-# ٧٠ فورم المصروفات: زرار «أضف» بتاع التصنيف المخصص (عيب «أضف» المقطوع، ١٩ ديسمبر).
-shot_expenses_form() {
-  restart_home
-  # The expenses card is half the width inside the two-card row now, and its label is «مصروفات» (19 Dec): the tap
-  # goes to the card by its accessibility label, and the free-text fallback covers the English build.
-  tapdesc 'المصروفات|Expenses' >/dev/null 2>&1 || tapx 'المصروفات|Expenses' >/dev/null 2>&1 || tapfirst '^مصروفات$|^Expenses$' >/dev/null 2>&1 || true
-  sleep 4; dump
-  for _i in 1 2 3 4 5 6 7 8; do
-    grep -qE 'إضافة تصنيف مخصص|Add a custom category' /tmp/ui.xml && break
-    adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1; sleep 2; dump
-  done
-  probe 70-expenses-form 'إضافة تصنيف مخصص|Add a custom category' 15 || true
-}
-
-# ٧١ منتقي التاريخ: نصه بقى عربي بلغة التطبيق (قرار ١٩ ديسمبر).
-shot_date_picker() {
-  restart_home; transit_home || true
-  if chip_tap 'سوبر جيت|SuperJet'; then
-    sleep 5
-    # The chip's own text is the label, and after 19 Dec that label reads «النهارده» when the day is today. Both are
-    # tried, plus the chip's container, because the tap on the label alone did not open the dialog.
-    tapx 'يوم السفر|Travel date|النهارده|Today' >/dev/null 2>&1 || tapfirst 'يوم السفر|Travel date|النهارده|Today' >/dev/null 2>&1 || true
-    sleep 3
-    dump
-    if ! grep -qE 'اختر|تاريخ|Select date|December|ديسمبر' /tmp/ui.xml; then
-      log "71-date-picker: الديالوج مافتحش من أول ضغطة — بنجرب على سطر الشريحة كلها"
-      tapfirst 'يوم السفر|Travel date|النهارده|Today' 900 >/dev/null 2>&1 || true
-      sleep 3
-    fi
-    probe 71-date-picker 'تاريخ|ديسمبر|Select date|December' 15 || true
-  else
-    log "PROBE FAILED 71-date-picker: شريحة سوبر جيت مش ظاهرة"
-  fi
-}
-
-log "targeted run: $(date -u +%H:%M:%SZ)"
-
-# الرئيسية: عربي وإنجليزي (المصروفات + سطر الجو + ممر الفاب).
-set_lang dark ar
-restart_home; sleep 2
-probe 60-home 'الخزنة' 20 'الرئيسية|Home' || true
-fabcheck 60-home
-set_lang dark en
-restart_home; sleep 2
-probe 60b-home-en 'Main sections' 20 'Home' || true
-fabcheck 60b-home-en
-
-# المواصلات: سوبر جيت وشيت المحطة، بالعربي.
-set_lang dark ar
-shot_superjet 43-superjet 'سوبر جيت والشركات'
-shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'القاهرة|Cairo'
-# 44e: نفس الشيت بعد سحبة صغيرة لتحت. الصورة الساكنة بتوريك صف أول مقطوع عند حافة الشاشة، ومش باين
-# منها إذا كان القطع من حافة العرض ولا الصف نفسه. السحبة بتفرّق بينهم: لو الصف كامل بعد السحبة،
-# المشكلة في المسافة اللي تحت آخر صف مش في الصف.
-adb shell input swipe 585 1750 585 1250 300 >/dev/null 2>&1; sleep 2; dump
-probe 44e-station-sheet-scrolled 'ابو تشت|ABU TISHT|محطة' 10 || true
-
-# ونفس الاتنين بالإنجليزي.
-set_lang dark en
-shot_superjet 43b-superjet-en 'SuperJet and companies'
-shot_station 44c-station-sheet-en 44d-station-search-en 'Type the station name' 'Cairo|القاهرة'
-
-# المصروفات ومنتقي التاريخ — بنود دفعة ١.
-set_lang dark ar
-shot_expenses_form
-shot_date_picker
-
-log "targeted done: $(date -u +%H:%M:%SZ)"
+adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
+log "dawn v3 done: $(date -u +%H:%M:%SZ)"
