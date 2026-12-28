@@ -407,6 +407,7 @@ dependencies {
     // classes.jar and libLiteRt.so with p_align = 0x4000 on arm64-v8a, armeabi-v7a and x86_64 (read out of the ELF
     // program headers of this exact file) - and none of its Compose or lifecycle helpers. isTransitive = false is
     // what keeps the build tool where it is; raising AGP for one inference library was refused, and rightly.
+    isTransitive = false
   }
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
