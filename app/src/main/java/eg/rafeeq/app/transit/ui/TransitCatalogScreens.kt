@@ -279,7 +279,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) TransitServicesChrome.tr("راجع الجهة قبل التحرك للتشغيل الحالي.") else TransitServicesChrome.tr("مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي."))
             }
         }
-        if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر ({remaining} باقي)", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
+        if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر (المتبقي: {remaining})", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
         Spacer(Modifier.height(96.dp))
     }
     // Local val copy before the null check: delegated state cannot smart-cast.

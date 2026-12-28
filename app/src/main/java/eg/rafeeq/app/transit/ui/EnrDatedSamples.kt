@@ -56,7 +56,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
             }
         }
         SearchField(search, { search = it; visible = 15 }, TransitServicesChrome.tr("رقم القطار أو كود الدرجة، مثل 965 أو AC 2"), Modifier.semantics { contentDescription = TransitServicesChrome.tr("رقم القطار أو كود الدرجة في العينة") })
-        Muted(TransitServicesChrome.tr("عرض {shown} من {total} نتيجة لهذا الاتجاه والتاريخ.", mapOf("shown" to (minOf(visible, rows.size)), "total" to (rows.size))))
+        Muted(TransitServicesChrome.tr("المعروض {shown} من {total} نتيجة للاتجاه والتاريخ دول.", mapOf("shown" to (minOf(visible, rows.size)), "total" to (rows.size))))
         if (rows.isEmpty()) Amber(TransitServicesChrome.tr("مفيش تطابق في العينة دي. ده مش دليل إن القطار مش بيشتغل، راجع الحجز لتاريخ سفرك."))
         rows.take(visible).forEach { row -> key(row.s("no") + row.s("dep")) { Inner {
             Bold(TransitServicesChrome.tr("قطار {no} · {label}", mapOf("no" to row.s("no"), "label" to label(selected))), 12)

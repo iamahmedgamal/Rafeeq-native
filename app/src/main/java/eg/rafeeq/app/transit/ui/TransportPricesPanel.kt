@@ -199,7 +199,7 @@ fun TransportPricesView(
         TransportPrices.staleHours(System.currentTimeMillis(), index.readFinishedAtMs)?.let { hours ->
             Amber(
                 TransitServicesChrome.tr(
-                    "آخر قراية للأسعار دي كانت قبل {hours} ساعة، فالأرقام مش النهاردة. راجعها قبل ما تعتمد عليها.",
+                    "آخر مرة قرينا الأسعار دي كانت من {hours} ساعة، يعني الأرقام مش من النهارده. راجعها قبل ما تعتمد عليها.",
                     mapOf("hours" to hours),
                 )
             )

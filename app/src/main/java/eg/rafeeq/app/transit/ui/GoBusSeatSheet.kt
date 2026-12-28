@@ -183,7 +183,7 @@ fun GoBusSeatSheet(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (honest != null && map != null) {
                             Text(
-                                TransitServicesChrome.tr("متاح {free} من {total} مقعد", mapOf("free" to honest, "total" to map.total)),
+                                TransitServicesChrome.tr("المتاح: {free} من {total} مقعد", mapOf("free" to honest, "total" to map.total)),
                                 fontSize = RafeeqType.body,
                                 fontWeight = FontWeight.Bold,
                                 color = p.brandText,
@@ -232,7 +232,7 @@ fun GoBusSeatSheet(
                             )
                             !map.drawable -> Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                 if (honest != null) Text(
-                                    TransitServicesChrome.tr("متاح {free} من {total} مقعد", mapOf("free" to honest, "total" to map.total)),
+                                    TransitServicesChrome.tr("المتاح: {free} من {total} مقعد", mapOf("free" to honest, "total" to map.total)),
                                     fontSize = RafeeqType.body,
                                     fontWeight = FontWeight.Bold,
                                     color = p.brandText,

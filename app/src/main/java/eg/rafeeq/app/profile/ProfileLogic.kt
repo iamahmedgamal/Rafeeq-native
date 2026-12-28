@@ -32,7 +32,7 @@ object ProfileLogic {
      */
     fun shareBase(remote: String?, code: String, rewards: Boolean = false) =
         (if (!remote.isNullOrEmpty()) remote else if (rewards) DEFAULT_SHARE else DEFAULT_SHARE_NO_POINTS).replace("{CODE}", code)
-    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = HomeProfileChrome.tr("صاحبك ياخد {invitee} نقط وانت تاخد {inviter}", mapOf("invitee" to (invitee), "inviter" to (inviter)))
+    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = HomeProfileChrome.tr("صاحبك ياخد {invitee} نقط وإنت تاخد {inviter}", mapOf("invitee" to (invitee), "inviter" to (inviter)))
     fun tier(points: Int) = CommunityProfile.tierForPoints(points)
 
     /**

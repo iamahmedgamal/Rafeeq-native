@@ -92,7 +92,7 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
     SeatsState.STANDING_ONLY -> TransitServicesChrome.tr("مفيش مقاعد — فيه وقوف ({n})", mapOf("n" to (trip.standingLeft ?: 0)))
     SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
     SeatsState.UNCERTAIN -> TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
-    SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
+    SeatsState.KNOWN -> TransitServicesChrome.tr("فاضل {n} مقعد", mapOf("n" to (trip.seatsLeft)))
 }
 
 /**
@@ -116,7 +116,7 @@ fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     // hiding, because a hidden zero is indistinguishable from a row nobody could read.
     seats == 0 -> TransitServicesChrome.tr("نفدت")
     seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n}", mapOf("n" to seats))
-    else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
+    else -> TransitServicesChrome.tr("فاضل {n} مقعد", mapOf("n" to seats))
 }
 
 /**

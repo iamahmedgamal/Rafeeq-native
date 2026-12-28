@@ -780,7 +780,7 @@ fun TrainsScreen(
                     }
                     if (s.board.skippedUnreconciled > 0) {
                         item {
-                            TrainListNote(TransitServicesChrome.tr("{count} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.", mapOf("count" to ltr(s.board.skippedUnreconciled.toString()))))
+                            TrainListNote(TransitServicesChrome.tr("{count} قطار يومها ما قدرناش نقرأ حالة مقاعده من الرد، فمش ظاهر هنا.", mapOf("count" to ltr(s.board.skippedUnreconciled.toString()))))
                         }
                     }
                     item {
@@ -1370,7 +1370,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     )
                     if (matches.isEmpty()) {
                         Text(
-                            TransitServicesChrome.tr("نتيجة فاضية لـ«{query}»", mapOf("query" to query.trim())),
+                            TransitServicesChrome.tr("مفيش نتائج لـ«{query}»", mapOf("query" to query.trim())),
                             fontSize = RafeeqType.body, color = p.mutedText,
                             modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                         )
