@@ -397,6 +397,15 @@ object PrayerWidgetLogic {
             snapshot.isDefaultPlace ->
                 snapshot.copy(place = defaultPlaceLabel(), timezone = "Africa/Cairo")
             isEgyptPlace(place) -> snapshot.copy(place = place, timezone = "Africa/Cairo")
+            // A bare zone label that was written into the snapshot as if it were the person's place. The old
+            // healed() did exactly that, so the fact that it was the fallback is already gone from the data; it is
+            // recognised by equality with what the zone itself derives. A place the person picked carries the
+            // country prefix («مصر · القاهرة») or a governorate name, never this bare form (screens #1360, 28 Dec:
+            // the dark card said «القاهرة · افتراضي» and the light one said «القاهرة» in the same minute).
+            validZoneId(snapshot.timezone) == "Africa/Cairo" &&
+                place == placeLabelForZone("Africa/Cairo") -> snapshot.copy(
+                place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+            )
             place.isNotEmpty() -> snapshot.copy(place = place)
             validZoneId(deviceZoneId) == "Africa/Cairo" -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
