@@ -617,6 +617,13 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         SavingsGoalCard(services = services, todayKey = todayKey)
         }
 
+        // The two cards sit next to each other and do not touch: the savings goal is one number a person aims at,
+        // the recurring list is the bills they already owe (main, 29 Dec 2026).
+        if (!startAdd) {
+        Spacer(Modifier.height(12.dp))
+        RecurringExpensesCard(services = services, todayKey = todayKey, onLog = { entry -> persist(listOf(entry) + rows) })
+        }
+
         if (!startAdd) {
         Spacer(Modifier.height(12.dp))
         BudgetPanel(

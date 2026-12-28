@@ -92,6 +92,9 @@ object SyncPayloads {
         // The savings goal (main, 28 Dec 2026): an amount a person typed, not a device setting. It lives in the
         // settings group rather than a document of its own so the deployed Firestore rules do not change.
         eg.rafeeq.app.product.SavingsGoalStore.KEY,
+        // The recurring bills a person typed: rent, the internet, the installments. A record they wrote, like the
+        // savings goal beside it, so it travels with them to a new phone (main, 29 Dec 2026).
+        eg.rafeeq.app.expenses.RecurringExpensesStore.KEY,
         // The person's own choices and records that were only ever on one phone (main, 28 Dec 2026). Every one of
         // them is something a person set or wrote, and losing it on a new phone is losing their work, not a setting
         // the app can pick again: the prayer calculation they follow, the city they pray by, the reciter and tafsir
