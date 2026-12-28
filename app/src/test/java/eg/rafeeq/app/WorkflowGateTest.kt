@@ -8,7 +8,8 @@ import java.io.File
  * A branch nobody gates is a branch nobody checks, and the repository had one (main, 28 Dec 2026).
  *
  * The Fajr ladder was pushed three times to `feat/dawn-ladder` and no run started, because `compile-check` listed the
- * prefixes it knew - `fix/**`, `build-check/**`, `screens/**`, `ci/**` - and `feat/**` was not among them. Nothing
+ * prefixes it knew - fix, build-check, screens and ci, each with a trailing wildcard - and feat was not among
+ * them. Nothing
  * failed; the branch simply had no verdict, which is the worst shape a gap can take.
  *
  * The fix was to stop listing prefixes: a compile costs a minute, so the gate runs on every branch and the question
@@ -37,7 +38,7 @@ class WorkflowGateTest {
         val push = pushBlock(workflow("compile-check.yml"))
         assertTrue("compile-check must keep a push trigger", push.isNotEmpty())
         assertTrue(
-            "compile-check must not filter branches: a prefix whitelist is how feat/** shipped with no verdict",
+            "compile-check must not filter branches: a prefix whitelist is how feat shipped with no verdict",
             push.contains("\"**\"") || push.contains("'**'"),
         )
         assertTrue(
