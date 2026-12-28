@@ -242,7 +242,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Africa/Cairo
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -timezone Africa/Cairo
           script: |
             mkdir -p shots
             # الختم على اللقطة بيقول الكوميت اللي اتبنى فعلًا، من الشجرة، مش المدخل اللي اتقال (main، ٢٢ ديسمبر).
@@ -529,5 +529,4 @@ jobs:
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
           if-no-files-found: ignore
-
 
