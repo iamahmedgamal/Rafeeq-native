@@ -23,8 +23,18 @@ class DawnAlarmTest {
 
     private val cairo: ZoneId = ZoneId.of("Africa/Cairo")
 
+    /**
+     * A whole day, not just Fajr: HighLatitude.dayUsable reads the six times as a set and a day with one time in it
+     * is a day the app refuses to schedule. A test day missing its other five would be testing a state the app
+     * never has.
+     */
+    private fun timings(fajr: String) = linkedMapOf(
+        "Fajr" to fajr, "Sunrise" to "06:20", "Dhuhr" to "11:55",
+        "Asr" to "14:42", "Maghrib" to "17:03", "Isha" to "18:25",
+    )
+
     private fun day(key: String, fajr: String) =
-        PrayerDay(dateKey = key, timezone = "Africa/Cairo", timings = mapOf("fajr" to fajr))
+        PrayerDay(dateKey = key, timezone = "Africa/Cairo", timings = timings(fajr))
 
     private fun at(day: Int, hour: Int, minute: Int): Long =
         LocalDateTime.of(2026, 12, day, hour, minute).atZone(cairo).toInstant().toEpochMilli()
@@ -44,7 +54,7 @@ class DawnAlarmTest {
     @Test fun aDayTheHighLatitudeRuleCannotStandBehindIsSkipped() {
         val warned = PrayerDay(
             dateKey = "2026-12-29", timezone = "Africa/Cairo",
-            timings = mapOf("fajr" to "05:01"), timeWarning = "المواقيت مش مؤكدة",
+            timings = timings("05:01"), timeWarning = "المواقيت مش مؤكدة",
         )
         val days = listOf(warned, day("2026-12-30", "05:02"))
         assertEquals(at(30, 5, 2), PrayerScheduler.nextFajrMillis(days, at(28, 12, 0), cairo))

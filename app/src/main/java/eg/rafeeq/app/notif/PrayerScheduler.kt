@@ -116,7 +116,9 @@ object PrayerScheduler {
      * alarm and the prayer alarms can never be computed two different ways.
      *
      * Null when the cache holds no Fajr ahead of now: the caller schedules nothing rather than inventing a time.
-     * "fajr" is the key [eg.rafeeq.app.worship.Prayers] uses and the same key the plan and the widget read.
+     * The key is [FAJR_KEY] and not the literal "fajr": a day's timings are keyed "Fajr", the same key
+     * [plan] and the widget read, and the lowercase spelling found nothing — which is how this line
+     * first shipped, with a test that caught it.
      */
     fun nextFajrMillis(
         days: List<PrayerDay>, nowMillis: Long, zone: ZoneId = PrayerCalendar.EGYPT,
@@ -124,10 +126,13 @@ object PrayerScheduler {
         days.sortedBy { it.dateKey }
             .filter { eg.rafeeq.app.worship.HighLatitude.dayUsable(it) }
             .mapNotNull { day ->
-                PrayerCalendar.prayerInstant(day.dateKey, day.timings["fajr"], zoneOfDay(day, zone))
+                PrayerCalendar.prayerInstant(day.dateKey, day.timings[FAJR_KEY], zoneOfDay(day, zone))
                     ?.toEpochMilli()
             }
             .firstOrNull { it > nowMillis }
+
+    /** The timings key for Fajr, spelled exactly as a day's timings map spells it. */
+    private val FAJR_KEY: String = PRAYERS[0].first
 
     private fun zoneOfDay(day: PrayerDay, fallback: ZoneId): ZoneId =
         day.timezone?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallback
