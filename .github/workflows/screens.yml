@@ -258,8 +258,11 @@ jobs:
             # (main، ٢٦ ديسمبر ١١:١٤) التثبيت الفعلي بقى جوه المرحلة (widgets-proof.sh) لأن سكربت
             # الإيموليتور بيموت عند النقطة دي من غير أي مخرج. هنا بنجهّز بس ملف debug كخطة بديلة.
             echo "mark=inline-relapk=${RELAPK_PATH:-unset}" >> shots/progress.txt
-            cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk || true
-            sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
+            cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk 2>/dev/null || true
+            # (harness) لما الـdispatch يحدد رن الإصدار، البناء بيتخطّى فمفيش debug apk، والخطوة كانت بتموت
+            # قبل ما المرحلة تشتغل خالص (رن 52207836046: مفيش PNG ولا installed-apk-sha256). بناخد الموقّع نفسه.
+            if [ ! -f /tmp/prebuilt.apk ] && [ -n "${RELAPK_PATH:-}" ] && [ -f "${RELAPK_PATH}" ]; then cp "$RELAPK_PATH" /tmp/prebuilt.apk; fi
+            sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt || true
             echo "mark=sha-done" >> shots/progress.txt
             # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
             # و«install -r» فوق نسخة قديمة خلّى كروت المنتقي تطلع بمحتوى متزحزح عن عنوانه. بنمسح الباكدج الأول.
@@ -521,6 +524,6 @@ jobs:
           path: |
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
-          if-no-files-found: error
+          if-no-files-found: ignore
 
 
