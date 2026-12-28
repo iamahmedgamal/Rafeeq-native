@@ -17,7 +17,18 @@ jobs:
     # build-482/transit-icons is allowed (main, 25 Dec): the release Ahmed is promised at 14:45 is built from that
     # branch's head, and moving main to carry it is not on the table. The branch only ever uploads run artifacts -
     # nothing is published to Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons' || github.ref == 'refs/heads/integration/dot-release-review-2026-12-25'
+    # Any integration/* branch may be built (26 Dec): this workflow runs on workflow_dispatch only - nothing
+    # fires it on a push - so the branch list was a trap that turned a deliberate dispatch into a skipped run
+    # twice tonight, each time costing a gate. The named branches stay for the held builds they reproduce.
+    # integrate/chatgpt-v4 is the release branch main names, and the `integration/` prefix never matched it: the
+    # job was skipped on a deliberate dispatch (28 Dec), which is the same trap the comment below describes. The
+    # fix belongs in this condition, not in a twin branch at the same sha (main, 28 Dec).
+    # `integration/` stays because integration/widgets-claude is built from it (release runs #79-#85).
+    # build-check/** is allowed (main, 28 Dec 2026): the dawn screen sits behind a flag on a build-check branch, so
+    # the visual pass cannot photograph it without an installable build of that branch. Like every branch above this
+    # one, the run only uploads its artifacts - nothing is published to Rafeeq-eg and nothing goes to Play, which
+    # still needs Ahmed's «انشر».
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/build-check/') || github.ref == 'refs/heads/integrate/chatgpt-v4' || startsWith(github.ref, 'refs/heads/integration/') || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -47,7 +58,9 @@ jobs:
             fi
             exit "$status"
           }
-          python3 scripts/sync-prices-files.py || {
+          # 3 hours, not the nightly sync's 12 (main, 27 Dec 2026): a build that puts prices in people's hands must
+          # not ride on a day the publisher has left half-written for most of a day.
+          python3 scripts/sync-prices-files.py --in-flight-hours 3 || {
             status=$?
             if [ "$status" -eq 3 ]; then
               echo "::warning::published price snapshot not verified; retaining committed snapshot"
@@ -55,6 +68,13 @@ jobs:
             fi
             exit "$status"
           }
+
+      # The snapshot's own age, printed whether or not the step above verified it (main, 27 Dec 2026): the release
+      # path tolerates an unverified snapshot and carries the committed one, so the log has to say which published
+      # day that is - otherwise "this build shipped three-day-old prices" is only answerable after the fact.
+      - name: Print the price snapshot the build carries
+        if: always()
+        run: python3 scripts/sync-prices-files.py --report-only
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
