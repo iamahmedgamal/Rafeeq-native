@@ -17,8 +17,10 @@ object DawnChrome {
             "The alarm will ring close to Fajr, not on it. Allow exact alarms.",
         // The card's one line. It said «المنبه شغال لحد ما الصورة تتطابق» while the check was a stored reference
         // photo; the ladder replaced that (Ahmed, 28 Dec 2026), so the line says what actually happens now.
-        "المنبه مايقفش غير لما تصوّر سجادة الصلاة أو الحوض" to
-            "The alarm does not stop until you photograph the prayer rug or the washbasin",
+        // Ahmed's own words for the item, and true on both routes: the photo, and the puzzle that replaces it after
+        // five attempts. It does not explain the mechanism to someone who never asked.
+        "المنبه مايقفلش غير لما تثبت إنك قمت" to
+            "The alarm does not stop until you prove you got up",
         "صوّر سجادة الصلاة أو الحوض" to "Photograph the prayer rug or the washbasin",
         "صوّر" to "Take the photo",
         "ولّع النور" to "Turn a light on",

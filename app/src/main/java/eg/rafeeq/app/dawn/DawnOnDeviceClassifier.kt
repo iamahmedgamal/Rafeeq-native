@@ -75,12 +75,21 @@ class DawnOnDeviceClassifier(
     }
 
     override fun judge(bitmap: Bitmap): DawnVerdict {
+        // Timed on purpose (main, 28 Dec 2026): whether a first inference is 120ms or 600ms decides whether this
+        // reads as a camera or as a frozen screen, and only a phone can answer it. The line is one log entry per
+        // attempt, so the screenshot harness can read the real number off logcat.
+        val started = android.os.SystemClock.elapsedRealtime()
         val crop = run(cropPass(bitmap))
         val letterbox = run(letterboxPass(bitmap))
 
         val rug = DawnVerdictRule.best(crop[DawnThresholds.RUG_INDEX], letterbox[DawnThresholds.RUG_INDEX])
         val basin = DawnVerdictRule.best(crop[DawnThresholds.BASIN_INDEX], letterbox[DawnThresholds.BASIN_INDEX])
-        return DawnVerdictRule.decide(rug = rug, basin = basin)
+        val verdict = DawnVerdictRule.decide(rug = rug, basin = basin)
+        android.util.Log.i(
+            "RafeeqDawn",
+            "judge ${android.os.SystemClock.elapsedRealtime() - started}ms rug=$rug basin=$basin verdict=$verdict",
+        )
+        return verdict
     }
 
     /** Pass one: the square in the middle of the frame, scaled to the model's input. */
