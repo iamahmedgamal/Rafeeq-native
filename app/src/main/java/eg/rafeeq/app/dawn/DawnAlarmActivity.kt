@@ -284,7 +284,12 @@ private fun DawnAlarmScreen(
             DawnPhotoSurface(
                 shotRequest = shotRequest,
                 torch = torch,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                // The puzzle needs its whole keypad on screen. A camera holding the free space would push
+                // «تأكيد» off a 320dp screen at 2x text, so on the puzzle the camera keeps a fixed band and
+                // the puzzle takes the room it needs (main, 28 Dec 2026).
+                modifier = Modifier.fillMaxWidth().then(
+                    if (phaseShown == DawnLadder.Phase.PUZZLE) Modifier.height(120.dp) else Modifier.weight(1f),
+                ),
                 onFrame = { bitmap ->
                     if (bitmap == null) {
                         // A press that produced no frame is still a press: it says so instead of doing nothing.
@@ -442,7 +447,10 @@ private fun PuzzlePanel(
         color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(
                 "${problem.left} ${problem.op} ${problem.right} = ?",
                 fontSize = RafeeqType.title,
@@ -472,16 +480,22 @@ private fun PuzzlePanel(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
-            for (row in rows) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (digit in row) KeypadKey(digit, Modifier.weight(1f)) { onDigit(digit) }
+            // A number pad is LTR in every language, and Android's own puts 1 at the top-left whatever the
+            // app speaks. Under the app's RTL direction the rows read 3·2·1 and the hand goes to the wrong key
+            // at 4am, so the keypad alone is pinned to LTR: 1-2-3 / 4-5-6 / 7-8-9 / مسح-0-تأكيد
+            // (main, 28 Dec 2026).
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
+                for (row in rows) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (digit in row) KeypadKey(digit, Modifier.weight(1f)) { onDigit(digit) }
+                    }
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KeypadKey(DawnChrome.tr("مسح"), Modifier.weight(1f), onClear)
-                KeypadKey("0", Modifier.weight(1f)) { onDigit("0") }
-                KeypadKey(DawnChrome.tr("تأكيد"), Modifier.weight(1f), onSubmit)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KeypadKey(DawnChrome.tr("مسح"), Modifier.weight(1f), onClear)
+                    KeypadKey("0", Modifier.weight(1f)) { onDigit("0") }
+                    KeypadKey(DawnChrome.tr("تأكيد"), Modifier.weight(1f), onSubmit)
+                }
             }
         }
     }
@@ -492,7 +506,8 @@ private fun KeypadKey(label: String, modifier: Modifier = Modifier, onClick: () 
     Surface(
         shape = RoundedCornerShape(RafeeqRadius.card),
         color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-        modifier = modifier.height(52.dp).clickableNoRipple(onClick),
+        // A minimum, not a height: at 2x text a fixed 52dp key clipped its own label (main, 28 Dec 2026).
+        modifier = modifier.heightIn(min = 52.dp).clickableNoRipple(onClick),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
