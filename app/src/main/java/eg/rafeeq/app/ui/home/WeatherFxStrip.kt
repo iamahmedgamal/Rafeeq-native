@@ -20,8 +20,10 @@ import eg.rafeeq.app.fx.ExchangeDisplay
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.weather.WeatherLatin
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.mutedText
@@ -132,15 +134,20 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
 fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOpenAbroad: () -> Unit) {
     val p = LocalRafeeq.current
     val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = p.paper) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = sheet,
+        containerColor = p.cardSurface,
+        contentColor = p.onCardText,
+    ) {
         Column(
-            Modifier.fillMaxWidth().padding(RafeeqSpacing.xl),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(RafeeqSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
             Text(
                 HomeProfileChrome.tr("الدولار"),
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
-                fontWeight = FontWeight.Bold, color = p.ink,
+                fontWeight = FontWeight.Bold, color = p.onCardText,
             )
             val rate = ExchangeDisplay.rateLabel(usdRate)
             // No publication date, no number: the same rule the strip keeps.
@@ -149,7 +156,7 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
                 if (!showRate) HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
                 else HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
-                fontWeight = FontWeight.Bold, color = if (!showRate) p.mutedText else p.brand,
+                fontWeight = FontWeight.Bold, color = if (!showRate) p.mutedText else p.brandText,
             )
             if (showRate && updatedAt != null) {
                 val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.of("Africa/Cairo"))
