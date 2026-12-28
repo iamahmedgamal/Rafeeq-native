@@ -137,6 +137,18 @@ private fun DawnAlarmScreen(
         android.util.Log.i("RafeeqDawn", "ready for a shot")
     }
 
+    // No press may hang in silence: a capture that never comes back is a message and a live button again, not a
+    // screen that stays the same for the rest of the morning (main, 28 Dec 2026).
+    LaunchedEffect(tapAtMs) {
+        if (tapAtMs <= 0L) return@LaunchedEffect
+        delay(SHOT_TIMEOUT_MS)
+        if (busy) {
+            android.util.Log.i("RafeeqDawn", "capture timeout ${SHOT_TIMEOUT_MS}ms")
+            busy = false
+            line = DawnChrome.tr("مش قادر أشغّل الكاميرا — جرّب تاني")
+        }
+    }
+
     // The classification runs off the main thread: two forward passes plus two bitmap scalings are 60-150ms, and the
     // shutter has to feel like a shutter even at 4am.
     LaunchedEffect(pending) {
@@ -319,8 +331,12 @@ private fun DawnAlarmScreen(
                         },
                         onClick = {
                             if (!ready || busy) return@ShutterButton
-                            busy = true
+                            // The press answers on the spot and says so in the log: a screen that looks live and does
+                            // nothing is the defect this line exists to make impossible to miss (main, 28 Dec 2026).
                             tapAtMs = SystemClock.elapsedRealtime()
+                            android.util.Log.i("RafeeqDawn", "tap received attempt=${attemptsShown + 1} ready=$ready")
+                            line = DawnChrome.tr("بيصوّر…")
+                            busy = true
                             shotRequest++
                         },
                         modifier = Modifier.weight(1f),
@@ -456,6 +472,9 @@ private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
         indication = null,
         onClick = onClick,
     )
+
+/** How long a press waits for a frame before the screen says so instead of staying silent. */
+private const val SHOT_TIMEOUT_MS = 10_000L
 
 private fun attempt(proved: Boolean, via: String, startedAtMs: Long): DawnAttempt =
     DawnAttempt(
