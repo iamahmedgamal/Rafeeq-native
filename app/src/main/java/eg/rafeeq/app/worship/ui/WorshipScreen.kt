@@ -91,12 +91,23 @@ private val TABS get() = listOf(
 /** Lane A root: the sub-tab strip and the screen for the selected tab. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = null) {
-    var tab by rememberSaveable { mutableStateOf("prayers") }
+fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = null, startRoute: String? = null) {
+    var tab by rememberSaveable(startRoute) {
+        mutableStateOf(when (startRoute) {
+            "quran", "resume" -> "quran"
+            "adhkar" -> "adhkar"
+            "listen" -> "listen"
+            else -> "prayers"
+        })
+    }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     // Keep an open reader across activity recreation (e.g. a settings
     // round-trip); network changes never intentionally clear this state.
-    var readerPage by rememberSaveable { mutableStateOf<Int?>(null) }
+    var readerPage by rememberSaveable(startRoute) {
+        mutableStateOf<Int?>(if (startRoute == "resume") {
+            WirdResumeReader.wirdResumePage(KvWorship(services.store), services.clock()).takeIf { it in 1..604 }
+        } else null)
+    }
     // Bookmarks are written by the reader (a full-screen overlay over this tab) and read by the
     // mushaf home under it. The home's read is a plain value in composition, so without a key it
     // kept the list it had before the reader opened and a fresh mark never showed (2026-12-15).

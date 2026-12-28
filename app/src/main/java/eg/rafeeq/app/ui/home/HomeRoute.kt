@@ -8,6 +8,8 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.storage.HomeOrderStore
+import eg.rafeeq.app.storage.HomeLayout
+import eg.rafeeq.app.storage.HomeLayoutStore
 import eg.rafeeq.app.storage.HomeHintStore
 
 /** Home with its state read from AppServices.store (same legacy keys). The prayer hero reads the cached
@@ -26,6 +28,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val account = services.auth.user?.uid
     val revision = HomeOrderStore.revision.collectAsState().value
     val order = remember(services.store, account, revision) { HomeOrderStore.visible(services.store) }
+    val layoutVersion = HomeLayoutStore.revision.collectAsState().value
+    val savedLayout = remember(services.store, account, layoutVersion) { HomeLayoutStore.read(services.store) }
+    val layout = savedLayout ?: HomeLayout()
     var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
     // First session on this install, captured before the effect below marks
     // the hint seen. `isNewUser` was never passed to HomeScreen, so the
@@ -247,10 +252,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val group = remember(order, health, remote, english) {
         HomeModel.groups(health, live = remote.live, remoteLabels = remote.labels(english), disabledTabs = remote.disabledIds(health), userOrder = order, en = english).first()
     }
-    val rows = remember(now.epochSecond / 60) {
-        TodayRows(
-            trip = TodayData.nextTrip(services.store.get("rfq_trips")),
-        )
+    val expenseData = ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)
+    val spent = expenseData["expSpentNum"]?.toDoubleOrNull()
+    val brief = remember(services.store, now.epochSecond / 60, spent, account, layout, remote, english, health) {
+        HomeBrief.local(services.store, now, english, spent, layout, remote.disabledIds(health))
+    }
+    val rows = remember(services.store, now.epochSecond / 60, account, layout, remote, health) {
+        val trips = services.store.get("rfq_trips")
+        // Only undated legacy errands use the old paperwork row. Skip stale dated trips.
+        val legacy = if (layout.visible("services") && remote.isEnabled("services", health) &&
+            trips != null && !trips.contains("\"atMillis\"") && !trips.contains("\"date\"")) {
+            TodayData.nextTrip(trips)
+        } else null
+        TodayRows(trip = legacy)
     }
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.
@@ -336,10 +350,21 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         isPro = showPro && entitlement.pro,
         hijriText = DateText.hijriApiToWords(hijri),
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
+        layout = layout, english = english, brief = brief, layoutReadable = savedLayout != null,
+        onSaveLayout = { next ->
+            synchronized(eg.rafeeq.app.sync.SyncOwner) {
+                if (account == services.auth.user?.uid && layoutVersion == HomeLayoutStore.revision.value &&
+                    (savedLayout != null || next == HomeLayout()) &&
+                    savedLayout == HomeLayoutStore.read(services.store)) {
+                    HomeLayoutStore.save(services.store, next)
+                }
+            }
+        },
         onSaveOrder = { next ->
             synchronized(eg.rafeeq.app.sync.SyncOwner) {
                 // A restore or account switch during a gesture invalidates its starting layout.
                 if (account == services.auth.user?.uid && revision == HomeOrderStore.revision.value &&
+                    layoutVersion == HomeLayoutStore.revision.value &&
                     order == HomeOrderStore.visible(services.store)) {
                     HomeOrderStore.choose(services.store, next?.let { HomeLayoutRules.keepHidden(order, it) })
                 }
@@ -367,6 +392,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     )
     // The search box is a screen over the app's own data, opened from the field at the top of the home.
     if (searchOpen) eg.rafeeq.app.search.ui.SearchSheet(
+        spending = expenses, prayer = prayerState,
         context = ctx, disabled = remote.disabledIds(health), onOpen = { target -> searchOpen = false; onOpen(target) }, onClose = { searchOpen = false }
     )
     if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })

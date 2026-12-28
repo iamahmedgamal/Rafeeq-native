@@ -10,6 +10,6 @@ import eg.rafeeq.app.products.ui.ProductsScreen
 object ProductsLane : LaneEntry {
     override val tabId = "products"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        ProductsScreen(services, nav)
+        ProductsScreen(services, nav, startRoute = route)
     }
 }
