@@ -10061,6 +10061,114 @@ PYB
   log "storealign2: done"
 }
 
+# storealign4 (main، ٢٨ ديسمبر ٤:٤٠): على ٥٤٧ الحلقة المقفولة وصلت ٢٧px ووقفت زي ٥٤١، والمرحلة مش بتصوّر
+# غير لما تدخل التولّرانص، فمفيش فريم أشوفه. هنا بنصوّر عند أي عمق مهما كان الفرق، وبنطبع اللي واقف في
+# الشريط اللي تحت الهيدر (٢٠٠..٣٣٠) بأبعاده، عشان الحكم يبقى على الصورة مش على رقم.
+storealign4_phase() {
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for id in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$id" >/dev/null 2>&1; done
+  install_release_apk
+  measured_theme light
+  measured_sheet_clean
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 3
+  measured_theme light
+  measured_sheet_clean
+  dump
+  { echo "== storealign4"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  } > "$OUT/storealign4.txt" 2>&1
+  logtree() { { echo "== $1"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | tr '\n' '|'; echo; } >> "$OUT/storealign4.txt" 2>&1; }
+  band() {
+    python3 - /tmp/ui.xml >> "$OUT/storealign4.txt" 2>&1 <<'PYB'
+import re,sys,xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+for n in root.iter('node'):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if y2>200 and y1<330:
+        print('band', (n.get('class') or '').split('.')[-1], n.get('bounds'), repr((n.get('text') or '')[:30]), 'clk='+str(n.get('clickable')), 'id='+(n.get('resource-id') or '').split('/')[-1][:24])
+PYB
+  }
+  big() {
+    local d=$1
+    while [ "$d" -gt 0 ]; do
+      local s=$d; [ "$s" -gt 700 ] && s=700
+      adb shell input swipe 540 1750 540 $((1750 - s)) 400 >/dev/null 2>&1; sleep 1
+      d=$((d - s))
+    done
+  }
+  slow() {
+    local d=$1
+    if [ "$d" -gt 0 ]; then
+      adb shell input swipe 540 1400 540 $((1400 - d)) 3000 >/dev/null 2>&1
+    else
+      adb shell input swipe 540 1000 540 $((1000 - d)) 3000 >/dev/null 2>&1
+    fi
+    sleep 2
+  }
+  card_delta() {
+    python3 - /tmp/ui.xml <<'PYC'
+import re,sys,xml.etree.ElementTree as ET
+HB=252
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: print(''); raise SystemExit
+tops=[]
+for n in root.iter('node'):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 180<(y2-y1)<1000 and 900<(x2-x1)<1080 and not (n.get('text') or '').strip() and y1>=0:
+        tops.append(y1)
+if not tops: print(''); raise SystemExit
+tops.sort(); print(tops[0]-HB)
+PYC
+  }
+  align() {
+    local i d prev=""
+    for i in 1 2 3 4 5 6 7 8; do
+      dump
+      d=$(card_delta)
+      { echo "align try$i delta=$d prev=$prev"; } >> "$OUT/storealign4.txt" 2>&1
+      [ -z "$d" ] && return 1
+      if [ "$d" -le 40 ] && [ "$d" -ge -10 ]; then return 0; fi
+      local step=$d
+      [ "$d" = "$prev" ] && step=$((d * 2))
+      [ "$step" -gt 320 ] && step=320
+      [ "$step" -lt -320 ] && step=-320
+      slow "$step"
+      prev=$d
+    done
+    return 1
+  }
+  reset_list() { adb shell input swipe 540 400 540 2100 200 >/dev/null 2>&1; sleep 2; adb shell input swipe 540 400 540 2100 200 >/dev/null 2>&1; sleep 2; }
+
+  navtab prayer >/dev/null 2>&1 || log "storealign4: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap_control "الأذكار" >/dev/null 2>&1 || log "storealign4: تاب الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  local depth d
+  for depth in 400 700 1000; do
+    reset_list
+    big "$depth"; sleep 2
+    { echo "--- depth=$depth"; } >> "$OUT/storealign4.txt" 2>&1
+    align || true
+    dump
+    d=$(card_delta)
+    { echo "capture depth=$depth delta=$d"; } >> "$OUT/storealign4.txt" 2>&1
+    band
+    logtree "storeC-adhkar2-d$depth"
+    clean_shot "storeC-adhkar2-d$depth"
+    log "storealign4: captured depth=$depth delta=$d"
+  done
+  log "storealign4: done"
+}
+
 # storealign3 (main، ٢٨ ديسمبر ٢:١٥): الحلقة المقفولة اشتغلت صح بس على آخر الليستة، وهناك الليستة
 # مبتتحركش خلاص فبقى فيه ذيل ٢٧ بكسل من الكارت اللي قبلها تحت الهيدر ومش بيتشال بالتمرير. هنا بنجرب
 # ثلاث نقط بداية (٤٠٠/٧٠٠/١٠٠٠) — في النص الليستة لسه بتتحرك، فالحلقة تقدر توصل لحد الكارت على حد
@@ -12746,6 +12854,7 @@ case "${PHASE:-all}" in
   storealign) storealign_phase ;;
   storealign2) storealign2_phase ;;
   storealign3) storealign3_phase ;;
+  storealign4) storealign4_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
