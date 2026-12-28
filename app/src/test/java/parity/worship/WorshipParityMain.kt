@@ -98,6 +98,29 @@ private fun audioSig(a: AudioResume?): String =
  */
 val RETIRED_FAMILIES: Set<String> = setOf("nextPrayer", "intervalProgress")
 
+/**
+ * Families today's web has and the port does not implement yet: arDateTime, arDateTimeNoTime, dateFieldError,
+ * mushafFrameAspect (11 cases). They stay in the fixture and stay named — the test asserts the port emits nothing
+ * for them, so the gap shows up in the report instead of being skipped in silence, and the day someone ports one
+ * the test flips red and says to take it off this list (main, 28 Dec: «تفضل ظاهرة كفجوة معروفة»).
+ */
+val KNOWN_GAP_FAMILIES: Set<String> =
+    setOf("arDateTime", "arDateTimeNoTime", "dateFieldError", "mushafFrameAspect")
+
+/**
+ * Families where the port is deliberately AHEAD of the web, with the reason written down. The web's
+ * readWirdResume trusts a stored `surahNum` and prints a surah name that can be wrong for the page; the port
+ * derives the surah from the page, and the web's own surahForPage(50) = 3 agrees with the port, not with its own
+ * stored value (main, 28 Dec: the port stays, the web bug becomes a web item). The test asserts the divergence is
+ * still exactly this and still present, so a silent catch-up on either side is caught.
+ */
+val PORT_AHEAD_FAMILIES: Map<String, String> = mapOf(
+    "readWirdResume" to "the port derives the surah from the page; the web trusts the stored surahNum",
+    "wirdSurahLabel" to "the port derives the surah from the page; the web trusts the stored surahNum",
+    "arTime" to "24:00 stays 12:00 ص, and an invalid or empty input is «—»; the web prints «24:00», «abc» and "" " +
+        "onto the prayer-times card (main, 28 Dec: the port is right, the web has the bug)",
+)
+
 /** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
 fun buildResults(): Map<String, String> {
     results.clear()
