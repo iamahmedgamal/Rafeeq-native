@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ١٥:٠٦ — إعادة ٧٠ و٧٥ بحدّين نضيفين (فوق وتحت) + التحقق من كارت «دليل المنتجات»
-# (بيفتح دليل المنتجات ولا دليل المكاتب؟) بفريم للرئيسية مع حدود الكروت.
+# ٢٨ ديسمبر ١٨:٤٠ — v10:
+#  (١) الرئيسية لآخرها: هل كارت «دليل المنتجات» موجود أصلًا؟ (كل النصوص اللي بتظهر في التمرير كله)
+#  (٢) «حسابي» بحدّين نضيفين — CUT_T مابيتحسبش لو النص كله جوه الهيدر (y2<=300) عشان عنوان الهيدر نفسه مش صف مقصوص
+#  (٣) لين «بطاقة اليوم» (Lane H, tabId=cards): بنوصلها بدوسة كارت الدعاء في الرئيسية — DailyCardTile(onClick = onOpen("cards"))
 set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
 OUT=${OUT:-shots}; mkdir -p "$OUT"
-J="$OUT/store549.txt"
+J="$OUT/store549v10.txt"
 sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qF "تخطّي" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
 cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi; }
 theme_set() { adb shell cmd uimode night "$( [ "$1" = dark ] && echo yes || echo no )" >/dev/null 2>&1; }
-waitfor() { local i n=$(($2 / 3)); for i in $(seq 1 $n); do dump; grep -qE "$1" /tmp/ui.xml 2>/dev/null && return 0; sleep 3; done; return 1; }
-on_results() { dump; grep -qF "فلترة" /tmp/ui.xml 2>/dev/null && grep -qF "القطارات" /tmp/ui.xml 2>/dev/null; }
-probs() { python3 - /tmp/ui.xml <<'PYFAB'
+probs2() { python3 - /tmp/ui.xml <<'PYFAB'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 def rect(n):
@@ -41,35 +41,22 @@ for n in root.iter('node'):
     if not r: continue
     x1, y1, x2, y2 = r
     if y2 > 2140 and y1 < 2160: out.append('CUT_B:' + t[:20])
-    if y1 < 262 and y2 > 262: out.append('CUT_T:' + t[:20])
+    if y1 < 262 < y2 and y2 > 300: out.append('CUT_T:' + t[:20])
 print(len(out), ' | '.join(out[:6]))
 PYFAB
 }
-frame_clean() { # frame_clean <label> — حد فوق وحد تحت وزر مش فوق نص
-  local i s
+frame_clean2() { local i s
   for i in $(seq 1 12); do
-    dump; s=$(probs)
-    echo "[$1] محاولة $i: $s" >> "$J"
+    dump; s=$(probs2); echo "[$1] محاولة $i: $s" >> "$J"
     case "$s" in 0*) return 0 ;; esac
-    if [ "$i" -le 3 ]; then adb shell input swipe 585 1800 585 1350 300 >/dev/null 2>&1
-    else adb shell input swipe 585 1700 585 1630 300 >/dev/null 2>&1; fi
+    if [ "$i" -le 4 ]; then adb shell input swipe 585 1900 585 1100 300 >/dev/null 2>&1
+    elif [ "$i" -le 8 ]; then adb shell input swipe 585 1800 585 1500 300 >/dev/null 2>&1
+    else adb shell input swipe 585 1400 585 1380 300 >/dev/null 2>&1; fi
     sleep 3
   done
-  echo "[$1] لسه فيه مشاكل بعد ١٢ محاولة" >> "$J"
-  return 0
+  echo "[$1] لسه فيه مشاكل بعد ١٢ محاولة" >> "$J"; return 0
 }
-enter_board() {
-  restart_home; sleep 2; sheet_off || true
-  navtab transit >/dev/null 2>&1 || log "store: تاب مواصلات مش اتفتح"
-  clear_overlays || true; sleep 45; dump
-  tap "القطارات" || log "store: مفيش شيب القطارات"
-  sleep 20; clear_overlays || true; dump
-  tap "اعرض القطارات" "اعرض" || log "store: مفيش اعرض القطارات"
-  sleep 20
-  waitfor 'قطار [0-9]|مفيش قطار|في الجدول بس' 60 || log "store: النتائج ماجاتش"
-}
-tapcard() { # tapcard <نص الكارت> — بيدوس على الأب القابل للضغط بتاع الكارت مش على النص
-  python3 - /tmp/ui.xml "$1" <<'PYCARD'
+tapcard() { python3 - /tmp/ui.xml "$1" <<'PYCARD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 want = sys.argv[2]
@@ -80,7 +67,7 @@ def rect(n):
 for n in root.iter('node'):
     if (n.get('text') or '').strip() != want: continue
     p = n
-    for _ in range(4):
+    for _ in range(5):
         if p.get('clickable') == 'true': break
         p = parent.get(p)
         if p is None: break
@@ -91,94 +78,60 @@ for n in root.iter('node'):
 raise SystemExit(1)
 PYCARD
 }
+open_lane() { # open_lane <label> — رئيسية → تمرير لكارت الدعاء → دوسة الأب القابل للضغط → لين «بطاقة اليوم»
+  restart_home; sleep 3; sheet_off || true
+  navtab home >/dev/null 2>&1 || log "lane: تاب الرئيسية مش اتفتح"
+  sleep 3; clear_overlays || true
+  local i xy
+  for i in $(seq 1 8); do
+    dump
+    grep -qF 'دعاء من السنة' /tmp/ui.xml 2>/dev/null && break
+    adb shell input swipe 585 1800 585 1150 300 >/dev/null 2>&1; sleep 2
+  done
+  xy=$(tapcard 'دعاء من السنة')
+  if [ -z "${xy:-}" ]; then echo "[$1] كارت «دعاء من السنة» مش في الشجرة" >> "$J"; return 1; fi
+  echo "[$1] دوسة الكارت @ $(echo "$xy" | cut -d' ' -f1,2) clickable=$(echo "$xy" | cut -d' ' -f3)" >> "$J"
+  adb shell input tap "$(echo "$xy" | cut -d' ' -f1)" "$(echo "$xy" | cut -d' ' -f2)" >/dev/null 2>&1
+  sleep 9; clear_overlays || true; dump
+  if grep -qF 'بطاقة اليوم' /tmp/ui.xml 2>/dev/null; then echo "[$1] النتيجة: لين «بطاقة اليوم» اتفتح" >> "$J"; return 0; fi
+  echo "[$1] النتيجة: الشاشة اللي فتحت: $(texts | head -6 | tr '\n' ' | ')" >> "$J"; return 1
+}
 
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== store 549 $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$J" 2>&1
+{ echo "== store v10 $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; echo "apk: $(cat release-apk.txt 2>/dev/null)"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$J" 2>&1
 
-# ===== ١) كارت «دليل المنتجات»: بيفتح إيه؟ =====
-restart_home; sleep 3; sheet_off || true
-navtab home >/dev/null 2>&1 || log "home: تاب الرئيسية مش اتفتح"
-sleep 3; clear_overlays || true; dump
-{ echo "--- [H0] كروت الرئيسية (النص + الحدود + قابل للضغط):"; python3 - /tmp/ui.xml <<'PYH'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-for n in root.iter('node'):
-    t = (n.get('text') or '').strip()
-    if not t: continue
-    if any(k in t for k in ('دليل المنتجات','دليل المكاتب','الخزنة','ورقك','المصحف')):
-        print('   ', t[:30], n.get('bounds'), 'clickable=', n.get('clickable'))
-PYH
-} >> "$J" 2>&1
-cap "H0-home-cards"
-XY=$(tapcard "دليل المنتجات")
-if [ -n "${XY:-}" ]; then
-  echo "--- [H1] بنضغط كارت «دليل المنتجات» على الأب القابل للضغط @ $(echo "$XY" | cut -d' ' -f1,2) (clickable=$(echo "$XY" | cut -d' ' -f3))" >> "$J"
-  adb shell input tap "$(echo "$XY" | cut -d' ' -f1)" "$(echo "$XY" | cut -d' ' -f2)" >/dev/null 2>&1
-  sleep 9; clear_overlays || true; dump
-  { echo "--- [H1] الشاشة اللي فتحت: $(texts | head -6 | tr '\n' ' | ')"; } >> "$J" 2>&1
-  cap "H1-after-products-tap"
-  if grep -q 'دليل المكاتب' /tmp/ui.xml 2>/dev/null; then
-    echo "--- [H1] النتيجة: فتح «دليل المكاتب» — دوسة المنتجات بتفتح شاشة غلط" >> "$J"
-  elif grep -qE 'دليل المنتجات|ابحث بالاسم' /tmp/ui.xml 2>/dev/null; then
-    echo "--- [H1] النتيجة: فتح دليل المنتجات صح" >> "$J"
-  else
-    echo "--- [H1] النتيجة: شاشة تالتة — مش دليل المنتجات ولا دليل المكاتب" >> "$J"
-  fi
-else
-  echo "--- [H1] كارت «دليل المنتجات» مش في شجرة الرئيسية" >> "$J"
-fi
-
-# ===== ٢) ٧٠ و٧٥ بحدّين نضيفين =====
-theme_set dark
-enter_board
-frame_clean 70-trains-design-results
-cap "70-trains-design-results"
-theme_set light; sleep 6
-enter_board
-frame_clean 75-trains-design-light
-cap "75-trains-design-light"
-theme_set dark
-# ===== ٣) بطاقة اليوم: غامق من الرئيسية =====
+# ===== ١) الرئيسية لآخرها: هل «دليل المنتجات» موجود؟ =====
 theme_set dark; sleep 4
 restart_home; sleep 3; sheet_off || true
-navtab home >/dev/null 2>&1 || log "daily: تاب الرئيسية مش اتفتح"
+navtab home >/dev/null 2>&1 || log "home: تاب الرئيسية مش اتفتح"
 sleep 3; clear_overlays || true
-i=0
-while [ "$i" -lt 6 ]; do dump; grep -qF "بطاقة اليوم" /tmp/ui.xml 2>/dev/null && break; adb shell input swipe 585 1800 585 1200 300 >/dev/null 2>&1; sleep 2; i=$((i+1)); done
-{ echo "--- [DC1] نص الشاشة حوالين البطاقة:"; python3 - /tmp/ui.xml <<'PYDC'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-rows = []
-for n in root.iter('node'):
-    t = (n.get('text') or '').strip()
-    if not t: continue
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    if not m: continue
-    rows.append((int(m.group(2)), int(m.group(4)), t[:50]))
-rows.sort()
-for y1, y2, t in rows:
-    print(f'   y{y1}-{y2} {t}')
-PYDC
-} >> "$J" 2>&1
-cap "DC1-home-dark"
-# ===== ٤) بطاقة اليوم: فاتح من لين البطاقات =====
-theme_set light; sleep 6
-restart_home; sleep 3; sheet_off || true
-navtab home >/dev/null 2>&1 || log "daily: تاب الرئيسية مش اتفتح (فاتح)"
-sleep 3; clear_overlays || true
-i=0
-while [ "$i" -lt 6 ]; do dump; grep -qF "بطاقة اليوم" /tmp/ui.xml 2>/dev/null && break; adb shell input swipe 585 1800 585 1200 300 >/dev/null 2>&1; sleep 2; i=$((i+1)); done
-if tapx "^بطاقة اليوم$" >/dev/null 2>&1 || tap "بطاقة اليوم" >/dev/null 2>&1; then log "daily: دوسنا البطاقة"; else log "daily: البطاقة مش في الشجرة"; fi
-sleep 8; clear_overlays || true; dump
-{ echo "--- [DC2] لين البطاقات (فاتح): $(texts | head -8 | tr '\n' ' | ')"; } >> "$J" 2>&1
-cap "DC2-lane-light"
-theme_set dark
-# ===== ٥) «حسابي»: الزر العائم فوق آخر صف =====
+: > /tmp/seen.txt
+prev=""; i=0
+while [ "$i" -lt 12 ]; do
+  dump; texts >> /tmp/seen.txt 2>/dev/null
+  sig=$(texts 2>/dev/null | md5sum | cut -d' ' -f1)
+  echo "--- [END$i] sig=$sig" >> "$J"
+  if [ "$sig" = "$prev" ]; then echo "--- [END] وقفت: نفس النص في تمريرتين (i=$i)" >> "$J"; break; fi
+  prev=$sig
+  adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 3; i=$((i+1))
+done
+cap "END-home-end"
+{ echo "--- [END] نصوص الرئيسية كلها (فريدة):"; sort -u /tmp/seen.txt | tr '\n' '|'; echo
+  echo "--- [END] «دليل المنتجات»: $(grep -c 'دليل المنتجات' /tmp/seen.txt 2>/dev/null) سطر"
+  echo "--- [END] «دليل المكاتب»: $(grep -c 'دليل المكاتب' /tmp/seen.txt 2>/dev/null) سطر"; } >> "$J" 2>&1
+
+# ===== ٢) «حسابي» بحدّين نضيفين =====
 theme_set dark; sleep 4
 restart_home; sleep 3; sheet_off || true
 navtab account >/dev/null 2>&1 || log "account: تاب حسابي مش اتفتح"
-sleep 5; clear_overlays || true; dump
-{ echo "--- [AC] فحص الزر على حسابي: $(probs)"; } >> "$J" 2>&1
-cap "AC-fab-account"
-adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/AC-fab-account-full.png" >/dev/null 2>&1
-log "store v9 done: $(date -u +%H:%M:%SZ)"
+sleep 5; clear_overlays || true
+frame_clean2 AC-clean-account
+cap "AC-clean-account"
+
+# ===== ٣) لين «بطاقة اليوم» — غامق ثم فاتح =====
+theme_set dark; sleep 4
+if open_lane "LANE-dark"; then cap "LANE-dark"; fi
+theme_set light; sleep 6
+if open_lane "LANE-light"; then cap "LANE-light"; fi
+theme_set dark
+log "store v10 done: $(date -u +%H:%M:%SZ)"
