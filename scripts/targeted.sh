@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ٢٠:٠٠ — v14: التصوير على build الـdebug المبني من app_sha (f157d872)، مع
+# ٢٨ ديسمبر ٢٢:٣٠ — v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
+# v14: التصوير على build الـdebug المبني من app_sha (f157d872)، مع
 # (أ) set_lang خاص بالسكربت — نسخة الهارنس اللي في أول الملف مش موجودة في الجزء اللي بيتعمله eval،
 # (ب) حارس تشغيل: لو العملية مش موجودة بنفتح التطبيق بـam start ونسجّل crash buffer،
 # (ج) «حسابي» بشرط أعلى أشدّ (أي نص بيبدأ فوق ٢٩٦ وبيخلص تحت ٢٠٠ = صف مقطوع).
@@ -115,7 +116,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v18 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v19 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -137,49 +138,42 @@ sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [AR-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
 gate_off || true; cap "HOME-ar-${W}dp"
 
-# ===== ٢) وضع الترتيب — «رتّب» في قسم الأقسام تحت، فبنمرّر لحد ما يبان =====
+# ===== ٢) وضع الترتيب — الضغط المطوّل على عنوان «الأقسام الرئيسية» =====
+# الاسم القديم: زر «رتّب» كان موجود في f157d872 (HomeScreen.kt:238). عند هيد الهارنس d8e78a6a اتشال خالص،
+# والوحيد اللي بيدخّل وضع الترتيب هو ضغط مطوّل على عنوان «الأقسام الرئيسية» (HomeScreen.kt:216-218 combinedClickable).
+# وشيت «خصّص الرئيسية»/«تثبيت فوق» مش موجود عند الهيد ده — بنسجّل غيابه بدل ما نلفّ عليه.
 found=0; k=0
-while [ "$k" -lt 10 ]; do
+while [ "$k" -lt 12 ]; do
   dump
-  if grep -qF 'رتّب' /tmp/ui.xml 2>/dev/null; then found=1; echo "--- [REORDER-$W] «رتّب» ظهر بعد $k تمريرة" >> "$J"; break; fi
+  if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null; then found=1; echo "--- [REORDER-$W] عنوان «الأقسام الرئيسية» ظاهر بعد $k تمريرة" >> "$J"; break; fi
   adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2; k=$((k+1))
 done
-if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 || tap "رتّب" "Reorder" >/dev/null 2>&1; }; then
-  log "layout: دخلنا وضع الترتيب"
-  sleep 5; clear_overlays || true; dump
-  { echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)"
-    if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null && grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then
-      echo "--- [REORDER-$W] العنصرين موجودين ✔"
-    else echo "--- [REORDER-$W] ناقص واحد من العنصرين"; fi; } >> "$J" 2>&1
-  gate_off || true; cap "REORDER-ar-${W}dp"
-  # نثبّت قسم: «خصّص الرئيسية» → أول «تثبيت فوق» → نقفل الشيت
-  if tapx "خصّص الرئيسية" "Customize home" >/dev/null 2>&1; then
-    sleep 5; dump
-    { echo "--- [PIN-$W] شيت التخصيص: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"; } 2>/dev/null
-    gate_off || true; cap "CUSTOMIZE-${W}dp"
-    if tapx "تثبيت فوق" "Pin to top" >/dev/null 2>&1; then
-      echo "--- [PIN-$W] دوسنا «تثبيت فوق»" >> "$J"
-      sleep 3; dump
-      tapx "تم" "Done" "إغلاق" "Close" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-      sleep 4; dump
-      { echo "--- [PIN-$W] بعد التثبيت: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
-        if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «مثبّتة فوق» ظاهر ✔"; else echo "--- [PIN-$W] «مثبّتة فوق» لسه مش ظاهر"; fi
-        if grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «باقي الأقسام» ظاهر ✔"; else echo "--- [PIN-$W] «باقي الأقسام» لسه مش ظاهر"; fi; } >> "$J" 2>&1
-      gate_off || true; cap "REORDER-pinned-${W}dp"
-      # آخر الشاشة: التلميح كامل؟
-      k2=0; while [ "$k2" -lt 6 ]; do adb shell input swipe 585 1900 585 1100 300 >/dev/null 2>&1; sleep 2; k2=$((k2+1)); done
-      dump; { echo "--- [BOTTOM-$W] آخر الشاشة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"; } 2>/dev/null
-      cap "REORDER-pinned-bottom-${W}dp"
-    else
-      echo "--- [PIN-$W] مفيش «تثبيت فوق» في الشيت" >> "$J"
-    fi
+if [ "$found" = 1 ]; then
+  HXY=$(python3 - /tmp/ui.xml <<'PYH'
+import re,sys
+s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if 'الأقسام الرئيسية' in m.group(1):
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); break
+PYH
+)
+  echo "--- [REORDER-$W] ضغط مطوّل ٩٠٠ms على العنوان ($HXY)" >> "$J"
+  set -- ${HXY:-0 0}
+  adb shell input swipe "$1" "$2" "$1" "$2" 900 >/dev/null 2>&1
+  sleep 4; dump
+  if grep -qF 'رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then
+    echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ («رجّع الترتيب الأصلي» ظاهر)" >> "$J"
   else
-    echo "--- [PIN-$W] «خصّص الرئيسية» مش في الشجرة" >> "$J"
+    echo "--- [REORDER-$W] الضغط المطوّل مافتحش وضع الترتيب — «رجّع الترتيب الأصلي» مش في الشجرة" >> "$J"
   fi
-  tapx "تم" "حفظ" "خلصت" "Done" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-  sleep 3
+  echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
+  gate_off || true; cap "REORDER-ar-${W}dp"
+  tapx "^تم$" "تم" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 3; dump
+  echo "--- [REORDER-$W] بعد الخروج: $(texts | tr '\n' ' | ' | cut -c1-300)" >> "$J"
+  if grep -qF 'خصّص الرئيسية' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «خصّص الرئيسية» موجود" >> "$J"; else echo "--- [PIN-$W] «خصّص الرئيسية» مش في الشجرة عند الهيد ده (شيت التثبيت اتشال)" >> "$J"; fi
 else
-  echo "--- [REORDER-$W] «رتّب» مش في الشجرة بعد $k تمريرة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
+  echo "--- [REORDER-$W] «الأقسام الرئيسية» مش في الشجرة بعد $k تمريرة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
 fi
 
 # ===== ٣) إنجليزي فاتح =====
@@ -227,4 +221,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v18 done: $(date -u +%H:%M:%SZ)"
+log "layout v19 done: $(date -u +%H:%M:%SZ)"
