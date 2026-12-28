@@ -20,13 +20,10 @@ import eg.rafeeq.app.fx.ExchangeDisplay
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.weather.WeatherLatin
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
-import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class WeatherNow(val city: String, val tempC: Int, val label: String, val stale: Boolean = false)
@@ -122,63 +119,4 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
     // is the one exception — that is not a short chip, it is an answer we do not have.
     return if (hours < 96) HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
-}
-
-/**
- * What the dollar chip opens (Ahmed, 19 Dec): the rate, when it was published, where it came from, and the way into
- * «سفر وفلوس». The strip itself carries one short line and no explanations; the explanations are here, where he asked
- * for them. Gold is not duplicated on this sheet: it lives behind the button, in «سفر وفلوس», from Daleelak's feed.
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOpenAbroad: () -> Unit) {
-    val p = LocalRafeeq.current
-    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    androidx.compose.material3.ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = sheet,
-        containerColor = p.cardSurface,
-        contentColor = p.onCardText,
-    ) {
-        Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(RafeeqSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
-        ) {
-            Text(
-                HomeProfileChrome.tr("الدولار"),
-                fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
-                fontWeight = FontWeight.Bold, color = p.onCardText,
-            )
-            val rate = ExchangeDisplay.rateLabel(usdRate)
-            // No publication date, no number: the same rule the strip keeps.
-            val showRate = rate.isNotEmpty() && updatedAt != null
-            Text(
-                if (!showRate) HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي")
-                else HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to rate)),
-                fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
-                fontWeight = FontWeight.Bold, color = if (!showRate) p.mutedText else p.brandText,
-            )
-            if (showRate && updatedAt != null) {
-                val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.of("Africa/Cairo"))
-                Text(
-                    HomeProfileChrome.tr("آخر تحديث: {date}", mapOf(
-                        "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(at.toLocalDate()) +
-                            " · " + at.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.US))
-                    )),
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    color = p.mutedText,
-                )
-                Text(
-                    HomeProfileChrome.tr("جنيه، أسعار العملات") + " · geneh.app",
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    color = p.mutedText,
-                )
-            }
-            eg.rafeeq.app.ui.kit.RfButton(
-                text = HomeProfileChrome.tr("سفر وفلوس"),
-                onClick = { onClose(); onOpenAbroad() },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
 }
