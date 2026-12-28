@@ -103,6 +103,10 @@ private fun DawnAlarmScreen(
     var line by remember { mutableStateOf(DawnChrome.tr("صوّر سجادة الصلاة أو الحوض")) }
     var shotRequest by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Bitmap?>(null) }
+    // The judge effect is keyed on this, not on `pending`: keying it on the bitmap and then setting `pending = null`
+    // inside cancelled the effect the moment it started, so the verdict never reached the ladder and «بيصوّر…» stayed
+    // on screen for the rest of the morning (run #1422: judge 422ms, then nothing - main, 28 Dec 2026).
+    var shotSeq by remember { mutableIntStateOf(0) }
     var torch by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<DawnPuzzle.Problem?>(null) }
@@ -151,7 +155,7 @@ private fun DawnAlarmScreen(
 
     // The classification runs off the main thread: two forward passes plus two bitmap scalings are 60-150ms, and the
     // shutter has to feel like a shutter even at 4am.
-    LaunchedEffect(pending) {
+    LaunchedEffect(shotSeq) {
         val frame = pending ?: return@LaunchedEffect
         pending = null
         val shotAt = tapAtMs
@@ -190,6 +194,10 @@ private fun DawnAlarmScreen(
         }
         syncLadder()
         busy = false
+        android.util.Log.i(
+            "RafeeqDawn",
+            "attempt done attempts=${ladder.attempts} phase=${ladder.phase} busy=false line=${line}",
+        )
     }
 
     // The puzzle's five minutes. Only the puzzle reads the clock, and the tick stops with the phase.
@@ -274,6 +282,7 @@ private fun DawnAlarmScreen(
                     } else {
                         android.util.Log.i("RafeeqDawn", "shot->frame ${SystemClock.elapsedRealtime() - tapAtMs}ms")
                         pending = bitmap
+                        shotSeq++
                     }
                 },
                 onUnavailable = {
