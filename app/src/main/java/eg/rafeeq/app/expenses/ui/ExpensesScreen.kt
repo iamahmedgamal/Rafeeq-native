@@ -614,6 +614,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
         if (!startAdd) {
         Spacer(Modifier.height(12.dp))
+        RecurringExpensesCard(services = services, todayKey = todayKey, onLog = { entry -> persist(listOf(entry) + rows) })
+        }
+
+        if (!startAdd) {
+        Spacer(Modifier.height(12.dp))
         BudgetPanel(
             services = services,
             entries = rows,
