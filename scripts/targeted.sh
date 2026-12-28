@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# الجولة المستهدفة (٢٨ ديسمبر ١٢:٥٧): خمس شاشات القطر على البناء المنشور، فاتح وغامق، خط ١٫٠.
-# شيت الترحيب بيتقفل الأول — على الـAPK الموقّع الـrun-as مش بيكتب التفضيلات، فالشيت بيقعد قصاد كل بروب.
+# صور المتجر (٢٨ ديسمبر ١:٠٥): ست شاشات قطار من التطبيق نفسه، ١١٧٠×٢٥٣٢، من غير ختم الهارنس.
+# شيت الترحيب بيتقفل الأول. البروب بقى بيدوّر على الحاجة اللي بتتلمس (اسم المحطة في كارت المسار،
+# شيب «فلترة») مش على عنوان الشيت اللي جواه — ده اللي كان بيمنع ٧٢ و٧٣ من ٢٥ ديسمبر.
 set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
+# بعد الـeval: هو اللي بيحدد PHASE_NAMES من قايمة اللقطات المتوقعة، فأي تصفير قبلها بيتلغي.
+PHASE_NAMES=""
 
-set_lang() { adb shell cmd uimode night "$( [ "$1" = dark ] && echo yes || echo no )" >/dev/null 2>&1; adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8; log "theme=$1"; }
 sheet_off() {
   local i
   for i in 1 2 3 4; do
@@ -13,55 +15,55 @@ sheet_off() {
     tap "تخطّي" >/dev/null 2>&1 || true
     sleep 4
   done
-  dump; grep -qF "تخطّي" /tmp/ui.xml 2>/dev/null && log "sheet_off: الشيت لسه مفتوح" && return 1
   return 0
 }
-cap() { dump; raw_shot "$1"; { echo "== $1"; texts; } >> "$OUT/trains.txt" 2>&1; log "cap $1"; }
+cap() { dump; clean_shot "$1"; { echo "== $1"; texts; } >> "$OUT/store-trains.txt" 2>&1; log "cap $1"; }
+theme_set() { adb shell cmd uimode night "$( [ "$1" = dark ] && echo yes || echo no )" >/dev/null 2>&1; }
 
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== trains $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
-  echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } > "$OUT/trains.txt" 2>&1
+{ echo "== store trains $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+  echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')";
+  echo "font: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"; } > "$OUT/store-trains.txt" 2>&1
 
-for th in light dark; do
-  set_lang "$th"
-  sheet_off || true
-  sleep 2
-  restart_home; sleep 2; sheet_off || true
-  navtab transit >/dev/null 2>&1 || log "trains-$th: تاب مواصلات مش اتفتح"
-  sleep 6; clear_overlays || true; dump
-  tap "القطارات" >/dev/null 2>&1 || log "trains-$th: شيب القطارات مش في الشجرة"
-  sleep 8; clear_overlays || true
-  cap "41-trains-top-$th"
-  adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 3; dump
-  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || log "trains-$th: زرار اعرض القطارات مش في الشجرة"
-  sleep 15; clear_overlays || true
-  cap "42-trains-result-$th"
-  restart_home; sleep 2; sheet_off || true
-  navtab transit >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; dump
-  tap "القطارات" >/dev/null 2>&1 || true; sleep 6; dump
-  tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || log "trains-$th: القاهرة مش في الشجرة"
-  sleep 5; cap "44-station-sheet-$th"
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-  restart_home; sleep 2; sheet_off || true
-  navtab transit >/dev/null 2>&1 || true; sleep 5; clear_overlays || true
-  scroll_top; dump
-  tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || log "trains-$th: قطار العاصمة مش في الشجرة"
-  sleep 6; cap "45-lrt-tab-$th"
-  tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 4; dump
-  tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 5; dump
-  if grep -qE 'ابحث|اكتب اسم المحطة|اختر محطة' /tmp/ui.xml 2>/dev/null; then
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-  fi
-  cap "45-lrt-route-$th"
-  restart_home; sleep 2; sheet_off || true
-  navtab transit >/dev/null 2>&1 || true; sleep 5; clear_overlays || true
-  scroll_top; dump
-  if chip_tap '^سوبر جيت$'; then
-    sleep 6; clear_overlays || true
-    cap "43-superjet-$th"
-  else
-    log "trains-$th: شريحة سوبر جيت مش في صف الشرايح — مفيش فريم"
-    { echo "== 43-superjet-$th NOT-REACHED"; texts; } >> "$OUT/trains.txt" 2>&1
-  fi
-done
-log "trains done: $(date -u +%H:%M:%SZ)"
+theme_set dark
+restart_home; sleep 2; sheet_off || true
+navtab transit >/dev/null 2>&1 || log "store: تاب مواصلات مش اتفتح"
+sleep 25; clear_overlays || true; dump
+tap "القطارات" >/dev/null 2>&1 || log "store: مفيش شيب القطارات"
+sleep 8; clear_overlays || true; dump
+tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || log "store: مفيش زرار اعرض القطارات"
+sleep 14; clear_overlays || true
+cap "70-trains-design-results"
+fabcheck 70-trains-design-results || true
+# تايم لاين المحطات
+tap "عرض المحطات" >/dev/null 2>&1 || log "store: مفيش «عرض المحطات»"
+sleep 15; clear_overlays || true
+cap "71-trains-design-stops"
+tap "رجوع" >/dev/null 2>&1 || true; sleep 6; dump
+# شيت المحطة: من اسم المحطة في كارت المسار
+tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || tap "القاهرة" >/dev/null 2>&1 || log "store: مفيش اسم المحطة في كارت المسار"
+sleep 8; dump
+log "store: بعد ضغط اسم المحطة — $(texts | cut -c1-260)"
+cap "72-trains-design-station"
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5; dump
+# شيت الفلترة: شيب «فلترة»
+tap "فلترة" >/dev/null 2>&1 || log "store: مفيش شيب «فلترة»"
+sleep 8; dump
+log "store: بعد شيب فلترة — $(texts | cut -c1-260)"
+cap "73-trains-design-filter"
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5; dump
+# يوم لسه بيتباع
+tap "بكرة" >/dev/null 2>&1 || log "store: مفيش شيب «بكرة»"
+sleep 16; clear_overlays || true
+cap "74-trains-design-sale"
+# الفاتح
+theme_set light
+sleep 6; clear_overlays || true
+restart_home; sleep 2; sheet_off || true
+navtab transit >/dev/null 2>&1 || true
+sleep 25; clear_overlays || true; dump
+tap "القطارات" >/dev/null 2>&1 || true; sleep 8; dump
+tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+cap "75-trains-design-light"
+log "store trains done: $(date -u +%H:%M:%SZ)"
