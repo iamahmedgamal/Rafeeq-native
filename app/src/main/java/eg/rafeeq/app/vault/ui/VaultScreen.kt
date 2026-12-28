@@ -240,8 +240,9 @@ fun VaultScreen(
     }
 
     // The device export, in one place: the backup card's own button, and the step offered when a damaged
-    // row stops the Drive copy. Answers whether a file was prepared.
-    fun exportToDevice(): Boolean {
+    // row stops the Drive copy. Answers whether a file was prepared. Suspend because the picker and the
+    // writer are (VaultBackupIo.export), and every caller already runs inside a coroutine.
+    suspend fun exportToDevice(): Boolean {
         // "Encrypted" must be true of every row in the file: a legacy plain row is sealed with the key in
         // hand, and with a lock but no key the export refuses instead of writing readable documents under
         // an encrypted label.
