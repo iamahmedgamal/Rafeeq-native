@@ -88,7 +88,10 @@ object SyncPayloads {
         // The inbox the dashboard writes to, and the ids already seen (so a second phone does not re-badge
         // rows the person has read). Same reason for living here rather than in a document of its own.
         eg.rafeeq.app.inbox.InboxStore.KEY,
-        eg.rafeeq.app.inbox.InboxStore.SEEN_KEY
+        eg.rafeeq.app.inbox.InboxStore.SEEN_KEY,
+        // The savings goal (main, 28 Dec 2026): an amount a person typed, not a device setting. It lives in the
+        // settings group rather than a document of its own so the deployed Firestore rules do not change.
+        eg.rafeeq.app.product.SavingsGoalStore.KEY
     )
 
     /** The prayer log and the khatma progress. Both are what the streak is counted from. */
