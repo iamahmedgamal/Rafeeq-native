@@ -65,6 +65,7 @@ object SuggestionsChrome {
         // ---- The draft's own problems ----
         "اختار نوع الاقتراح الأول" to "Choose the kind of suggestion first",
         "اكتب الاقتراح في سطر واضح" to "Write the suggestion in one clear line",
+        "الاقتراح أطول من {max} حرف" to "Your suggestion is longer than {max} characters",
         "الاقتراح أطول من 1000 حرف" to "The suggestion is longer than 1000 characters",
         "حدّد الاقتراح عن إيه" to "Say what the suggestion is about",
         "اختار الحاجة اللي عايز تعدّلها" to "Choose what you want to correct",

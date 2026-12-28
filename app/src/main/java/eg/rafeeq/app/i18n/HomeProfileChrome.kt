@@ -654,6 +654,13 @@ object HomeProfileChrome {
         "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to "Some data is too large for cloud sync and is saved on your phone only right now.",
         "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to "The same data was edited on two phones, so we kept the newer one. Check your latest edits to be sure.",
         "الرقم السري ده هو اللي بيفتح خزنتك، ومحدش عندنا شايفه ولا محفوظ عنده. لو نسيته، الطريق الوحيد هو الاسترجاع بالحساب: كود بيوصلك على إيميلك وتعمل رقم سري جديد — وده بيشتغل بس لو انت فعّلته. من غيره الخزنة بتفضل مقفولة. احفظه في مكان آمن بره التليفون." to "This PIN is what opens your vault, and nobody here sees it or keeps a copy. If you forget it, the only way back is account recovery: a code reaches your email and you set a new PIN - and that works only if you turned it on. Without it the vault stays locked. Keep it somewhere safe outside the phone.",
+        // The support card is drawn from HomeProfileChrome but the sentence lived in ProductsSearchAssistantChrome
+        // only, so the reporting line stayed Arabic on an English screen (28 Dec, coverage tool).
+        "التبليغ مش متاح دلوقتي من التطبيق." to "Reporting isn't available from the app right now.",
+        // Support ticket kinds (28 Dec, batch 2): three of the five TicketRules.KINDS had no entry.
+        "مشكلة في التطبيق" to "App problem",
+        "استفسار" to "Question",
+        "أخرى" to "Other",
         "قبل ما تعمل الرقم السري" to "Before you set the PIN",
         "فهمت، هحفظ الرقم في مكان آمن" to "Got it, I will keep the number somewhere safe",
         // 18 Dec 2026: the quick tour and the inbox card (Tour, Inbox).

@@ -721,6 +721,35 @@ object TransitServicesChrome {
         "معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه." to "I don't know right now — we could not read this day's trains from the official booking, or the answer came back in an unexpected shape. We show no number.",
         "الموقع ما ردّش. جرّب تاني، أو احجز من موقع الشركة." to "The site did not respond. Try again, or book on the company site.",
         "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز." to "Read at {time} · seats can change after that, so confirm when booking.",
+        // The stale branch of the same sentence (28 Dec, coverage tool): the fresh one above was translated and this
+        // one was not, so the same line read English in one state and Arabic in the other.
+        "قراءة الساعة {time} — مش لحظي · المقاعد ممكن تكون اتغيّرت، فاتأكد وقت الحجز." to "Read at {time} — not live · seats may have changed, so confirm when booking.",
+        // Schools filters: seven labels the tool found called through this dictionary with no entry (28 Dec).
+        "الفلاتر ({count})" to "Filters ({count})",
+        "المحافظة أو المنطقة" to "Governorate or area",
+        "المنطقة أو الحي" to "Area or district",
+        "المرحلة الدراسية" to "School stage",
+        "نوع المدرسة" to "School type",
+        "اعرض النتائج" to "Show results",
+        "ابحث في الخيارات" to "Search options",
+        // Community transit: the button label travels as a constant, so the tool could not see it (28 Dec).
+        "أضف خط مواصلات" to "Add a transport line",
+        // Community transit report fields (28 Dec, batch 2): both labels travel as constants.
+        "الأجرة الصحيحة في رأيي" to "The fare I believe is correct",
+        "المحطات أو المسار الصحيح" to "The correct stops or route",
+        "اسم إضافي للخط أو الشركة (اختياري):" to "Extra line or company name (optional):",
+        // The reviewed-fare line as one template with placeholders, not a sentence glued from fragments (28 Dec).
+        "الأجرة: {fare} · اتراجعت {date} ({evidence})" to "Fare: {fare} · reviewed {date} ({evidence})",
+        // Community-transit validation messages (28 Dec, batch 2b): six of the eight MSG_* constants had no entry.
+        "اختر أو اكتب نقطة البداية ونقطة الوصول" to "Choose or type a start and an end point",
+        "وصل اقتراحك، وهيراجعه فريق رفيق والمجتمع قبل ما يظهر على الخريطة." to "Your suggestion arrived. The Rafeeq team and the community review it before it shows on the map.",
+        "تعذر حفظ الخط، تأكد من الاتصال بالإنترنت." to "The line could not be saved. Check your internet connection.",
+        "تم تسجيل تأكيدك للخط." to "Your confirmation was recorded.",
+        "تعذر الاتصال بالسيرفر، جرّب تاني." to "Could not reach the server. Try again.",
+        "تعذر الاتصال بالخادم لتسجيل التأكيد." to "Could not reach the server to record the confirmation.",
+        // The two ENR source names are drawn on the trains screen and in community transit (28 Dec, batch 2b).
+        "الحجز الرسمي — السكة الحديد" to "Official booking — Egyptian National Railways",
+        "جدول السكة الحديد الرسمي" to "Official ENR timetable",
         // A failed read names its own state instead of a bare «غير مؤكد» or an English reason code.
         "مش عارف دلوقتي — الحجز الرسمي مردّش. جرّب تاني بعد شوية، أو راجع الحجز الرسمي بنفسك. ({reason})" to "I don't know right now — the official booking did not answer. Try again shortly, or check the official booking yourself. ({reason})",
         "المكاتب والخدمات القريبة" to "Nearby offices and services",
