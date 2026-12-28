@@ -16,5 +16,5 @@ package eg.rafeeq.app.dawn
 object DawnFeature {
 
     /** The Fajr alarm's card on the worship screen. Off until the verification ladder is in the same tree. */
-    const val CARD_VISIBLE = false
+    const val CARD_VISIBLE = true
 }
