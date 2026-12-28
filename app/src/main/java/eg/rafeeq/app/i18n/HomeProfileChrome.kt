@@ -555,7 +555,6 @@ object HomeProfileChrome {
         "تعذر التحميل داخل التطبيق: " to "Couldn't download inside the app: ",
         "تم التحميل. أكمل التثبيت من نافذة أندرويد." to "Downloaded. Finish installation from the Android window.",
         "معرفناش نفحص التحديث. اتأكد من النت وجرّب تاني." to "Couldn't check for updates. Check your connection and try again.",
-        "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للخدمات الحكومية والمواصلات، وفيه مصحف بيحمّل الصفحات وقت القراءة! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقاط هدية فورًا:" to "I'm using Rafeeq — an all-in-one Egyptian app for government services, transit, a Mushaf that loads pages as you read! Get it here and use my invite code {CODE} to receive bonus points right away:",
         "تطبيق رفيق" to "Rafeeq app",
         "مشاركة تطبيق رفيق" to "Share the Rafeeq app",
         "تم نسخ رسالة المشاركة والرابط ✓" to "Share message and link copied ✓",
