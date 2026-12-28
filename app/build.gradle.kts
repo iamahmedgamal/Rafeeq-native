@@ -59,7 +59,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // «سجّل المصروف» buttons, the card's focusing the field and the form's saving, so a tap that matched by text saved
 // nothing and said nothing. 543 is dead, never sent. This round takes 545 on the site and 546 on Play, and both
 // buttons now go through one decision (empty amount focuses, anything typed saves). Site 545, Play flavour 546.
-val playVersionCode = 546
+val playVersionCode = 548
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -219,7 +219,9 @@ android {
       // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
       // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
       // flavour stays one ahead (playVersionCode 538).
-      versionCode = rafeeqVersionCodeOverride ?: 545
+      // 547 (28 Dec 2026): 545/546 were built from 6053458d; this head is different code, so it takes a fresh
+      // pair and skips 546 (already used as that build's Play flavour). Site 547, Play flavour 548.
+      versionCode = rafeeqVersionCodeOverride ?: 547
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())

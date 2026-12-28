@@ -786,7 +786,7 @@ object HomeProfileChrome {
         // expenses screen - the one that saves is «سجّل المصروف». An instruction that points at nothing is the same
         // defect as a dead button.
         "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Type the amount, pick a category, then tap Save expense.",
-        "اكتب المبلغ، اختار التصنيف، وبعدها اضغط «سجّل المصروف»." to "Type the amount, pick a category, then tap «سجّل المصروف».",
+        "اكتب المبلغ، اختار التصنيف، وبعدها اضغط «سجّل المصروف»." to "Type the amount, pick a category, then tap «Log expense».",
         "اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة." to "Type the product name or scan the barcode, and you will see alternatives if any.",
         "الأوراق والرسوم قبل ما تنزل" to "Papers and fees before you go",
         "ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة." to "Find the service and pick your case; the required papers appear.",
