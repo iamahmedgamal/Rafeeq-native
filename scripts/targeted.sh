@@ -8,7 +8,8 @@ J="$OUT/mushaf549.txt"
 sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qF "تخطّي" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
 cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; log "cap $1 $(stat -c %s "$OUT/$1.png" 2>/dev/null || echo 0)"; }
 snap() { adb logcat -b crash -d > "$OUT/$1-crash.log" 2>&1 || true; adb shell dumpsys dropbox --print data_app_crash > "$OUT/$1-dropbox.txt" 2>&1 || true; adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|AndroidRuntime" > "$OUT/$1-logcat.txt" 2>&1 || true; echo "--- [$1] pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r') crash=$(wc -l < "$OUT/$1-crash.log" 2>/dev/null || echo 0) dropbox=$(wc -l < "$OUT/$1-dropbox.txt" 2>/dev/null || echo 0) logcat=$(wc -l < "$OUT/$1-logcat.txt" 2>/dev/null || echo 0)" >> "$J"; }
-chrome_state() { if grep -qE 'نسخ|تفسير|استمع من هنا|صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then echo "ظاهر"; else echo "مخفي"; fi; }
+chrome_state() { if grep -qE 'السابق|التالي|تفسير|استماع|صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then echo "ظاهر"; else echo "مخفي"; fi; }
+tooltip_off() { local i; for i in 1 2 3; do dump; if tap "GOT IT" "فهمت" >/dev/null 2>&1; then sleep 3; else return 0; fi; done; return 0; }
 tabbar_state() { if grep -qE 'الرئيسية|حسابي|صلاتك' /tmp/ui.xml 2>/dev/null; then echo "شريط-تابات-ظاهر"; else echo "مفيش-شريط-تابات"; fi; }
 center_tap() { adb shell input tap 585 1164 >/dev/null 2>&1; }
 
@@ -28,7 +29,12 @@ set_theme_via_profile() { # <فاتح|غامق|أسود>
   { echo "--- [theme:$lbl] الشاشة فيها «المظهر»؟ $(grep -cF 'المظهر' /tmp/ui.xml 2>/dev/null) — النص: $(texts | grep -oE 'المظهر|فاتح|غامق|أسود|تلقائي|اللغة|قوة الاهتزاز' | tr '\n' ' ')"; } >> "$J" 2>&1
   if grep -qF "المظهر" /tmp/ui.xml 2>/dev/null; then
     tapx "^$lbl$" >/dev/null 2>&1 || tap "$lbl" >/dev/null 2>&1 || log "profile: خيار «$lbl» مش في الشجرة"
-    sleep 5; dump; snap "theme-$lbl"
+    sleep 4; dump
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+    clear_overlays || true; dump
+    { echo "--- [theme:$lbl] بعد إعادة الفتح: $(texts | head -3 | tr '\n' ' | ')"; } >> "$J" 2>&1
+    snap "theme-$lbl"
     return 0
   fi
   return 1
@@ -63,7 +69,7 @@ run_theme() { # <theme> <label>
   local TH=$1 LBL=$2
   if ! set_theme_via_profile "$LBL"; then log "mushaf($TH): «المظهر» مش موجود في حسابي — الثيم مش اتغيّر"; fi
   if ! enter_reader; then log "mushaf($TH): القارئ مافتحش"; echo "--- [$TH] القارئ مافتحش" >> "$J"; return 0; fi
-  sleep 4; dump
+  sleep 4; dump; tooltip_off; dump
   echo "--- [$TH] أول دخول: chrome=$(chrome_state) tabs=$(tabbar_state)" >> "$J"
   [ "$(chrome_state)" = "ظاهر" ] && { center_tap; sleep 4; dump; }
   echo "--- [$TH] M1 chrome=$(chrome_state) tabs=$(tabbar_state)" >> "$J"
@@ -78,6 +84,7 @@ run_theme() { # <theme> <label>
   adb shell input motionevent MOVE 640 1300 >/dev/null 2>&1; sleep 1; cap "M4b-$TH-swipe-2"
   adb shell input motionevent MOVE 330 1300 >/dev/null 2>&1; sleep 1; cap "M4c-$TH-swipe-3"
   adb shell input motionevent UP 330 1300 >/dev/null 2>&1; sleep 3; dump
+  echo "--- [$TH] بصمات السحب: $(md5sum "$OUT/M4-$TH-swipe-1.png" "$OUT/M4b-$TH-swipe-2.png" "$OUT/M4c-$TH-swipe-3.png" 2>/dev/null | awk '{print substr($1,1,8)}' | tr '\n' ' ')" >> "$J"
   echo "--- [$TH] بعد السحب: chrome=$(chrome_state)" >> "$J"
   cap "M5-$TH-after-swipe"
   snap "mushaf-$TH"
