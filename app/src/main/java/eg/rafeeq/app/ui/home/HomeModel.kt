@@ -22,7 +22,9 @@ object HomeModel {
         Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.rf_account_wallet),
         // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
         // point and opens the real CardsLane screen; a second tile would duplicate it.
-        Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
+        // «بدّل منتجك» is Ahmed's own name for this section (6 Dec, in the same breath as «اسأل مجرّب») and the
+        // home tile had drifted to «دليل المنتجات» (main, 27 Dec 2026). The name on Home is his.
+        Base("products", HomeProfileChrome.tr("بدّل منتجك"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
         Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.rf_services_landmark),
         Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_bus),
         Base("worship", HomeProfileChrome.tr("صلاتك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_moon),
@@ -88,6 +90,32 @@ object HomeModel {
      * @param disabledTabs ids hidden by the app config
      * @param userOrder rfq_home_order from storage, or null
      */
+    /** Ids the config may not take off Home (main, 27 Dec 2026): «دليل المنتجات» is one of them. */
+    private val NEVER_HIDDEN = setOf("emergency", "products")
+
+    /**
+     * The sections a home shows when nothing has told it otherwise: the same DEFAULT_ORDER the app has always drawn.
+     *
+     * This is the floor (main, 28 Dec 2026): the sections are static data and belong inside the APK. A phone that
+     * opened before the dashboard's config landed, or with no network at all, must still see a home, not a page of
+     * three cards and a tab bar.
+     */
+    fun defaultCards(health: Boolean): List<HomeCard> {
+        val byId = homeCardsBase(health).associateBy { it.id }
+        return DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { HomeCard(it.id, it.t, it.d, it.icon) } }
+    }
+
+    /**
+     * The cards the home actually draws.
+     *
+     * [guarded] returns the drawn list unchanged except in the one case where the home would be empty for a reason
+     * nobody chose: no cards, no published config, and nothing disabled. A user who turned every section off keeps
+     * their empty home - that is their choice, and «رتّب» is one tap away - and a published config that hides
+     * everything is respected the same way.
+     */
+    fun guarded(cards: List<HomeCard>, hasLive: Boolean, disabledTabs: Set<String>, health: Boolean): List<HomeCard> =
+        if (cards.isEmpty() && !hasLive && disabledTabs.isEmpty()) defaultCards(health) else cards
+
     fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null, en: Boolean = false): List<Group> {
         val base = homeCardsBase(health)
         val tx = i18n(health)
@@ -118,13 +146,13 @@ object HomeModel {
         val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
         val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, en).map { card(it.card, it.liveTitle, it.liveDescription) } }
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
-            .filter { it.id == "emergency" || it.id !in disabledTabs }
+            .filter { it.id in NEVER_HIDDEN || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
             userOrder != null -> HomeProfileChrome.tr("ترتيبي") to (userOrder.distinct().mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
             hasLive -> HomeProfileChrome.tr("أقسام رفيق") to liveItems
             else -> "" to DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
         }
-        val visible = grp.second.filter { it.id == "emergency" || it.id !in disabledTabs }
+        val visible = grp.second.filter { it.id in NEVER_HIDDEN || it.id !in disabledTabs }
         val withEmergency = if (visible.any { it.id == "emergency" }) visible
             else listOfNotNull(byId["emergency"]?.let { card(it, null, null) }) + visible
         return listOf(Group(grp.first, withEmergency))
