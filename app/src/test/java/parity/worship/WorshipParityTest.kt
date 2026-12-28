@@ -103,7 +103,11 @@ class WorshipParityTest {
         for (key in caseKeys(legacy)) {
             // Retired families are not compared - their Kotlin function was deleted - and onlyTheRetiredFamiliesAre
             // Missing holds that list to account. Every other key is compared, always.
-            if (key.substringBefore('#') in RETIRED_FAMILIES) continue
+            // The known gaps and the port-ahead families are asserted one by one in WorshipParityFamiliesTest (the
+            // gap must stay empty, the divergence must stay exactly as documented); comparing them here as well
+            // would fail on the divergence the family test is meant to record.
+            val fam = key.substringBefore('#')
+            if (fam in RETIRED_FAMILIES || fam in KNOWN_GAP_FAMILIES || fam in PORT_AHEAD_FAMILIES) continue
             val expected = legacy.optString(key)
             val got = actual[key] ?: "<missing>"
             if (norm(got) != norm(expected)) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
