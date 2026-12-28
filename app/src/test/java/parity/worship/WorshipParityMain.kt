@@ -144,7 +144,8 @@ fun buildResults(): Map<String, String> {
     WorshipCases.surahForPage.forEach { c -> emit("surahForPage", MushafIndex.surahForPage(c[0].toInt()).toString()) }
     WorshipCases.juzForPage.forEach { c -> emit("juzForPage", MushafIndex.juzForPage(c[0].toInt()).toString()) }
     WorshipCases.svgUrl.forEach { c -> emit("svgUrl", MushafIndex.mushafSvgUrl(c[0].toInt())) }
-    WorshipCases.pngUrl.forEach { c -> emit("pngUrl", MushafIndex.mushafPngUrl(c[0].toInt())) }
+    // pngUrl is gone on purpose (22 Dec): the URL 404s, and a dead URL pinned as an expectation is worse than
+    // no case at all. The generator retired it; this harness no longer asks the port for it.
     WorshipCases.firstSurahInSvg.forEach { c -> emit("firstSurahInSvg", MushafIndex.firstSurahInSvg(c[0]).toString()) }
     WorshipCases.cropMushafSvg.forEach { c -> emit("cropMushafSvg", MushafIndex.cropMushafSvg(c[0])) }
     WorshipCases.isValidMushafSvg.forEach { c -> emit("isValidMushafSvg", MushafIndex.isValidMushafSvg(c[0]).toString()) }

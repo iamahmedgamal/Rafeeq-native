@@ -1433,7 +1433,7 @@ object WorshipCases {
         listOf("593"),
     )
     val mushafFrameAspect = listOf(
-        listOf(),
+        listOf<String>(),
     )
     val mushafInkBox = listOf(
         listOf("<svg><path d=\"M10,20 c1,2 3,4 5,6 z\"/></svg>"),
@@ -1470,7 +1470,7 @@ object WorshipCases {
         listOf(""),
     )
     val reciters = listOf(
-        listOf(),
+        listOf<String>(),
     )
     val surahAudioUrls = listOf(
         listOf("ar.muaiqly", "1"),

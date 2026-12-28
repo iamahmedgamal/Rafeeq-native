@@ -429,7 +429,10 @@ for (const c of cases) if (!families.includes(c.family)) families.push(c.family)
 for (const fam of families) {
   const rows = cases.filter(c => c.family === fam)
   ktLines.push(`    val ${fam} = listOf(`)
-  for (const r of rows) ktLines.push(`        listOf(${r.inputs.map(ktStr).join(', ')}),`)
+  // A case with no inputs (mushafFrameAspect, reciters) used to be written as `listOf()`, which is
+  // List<Nothing> and fails the Kotlin compile with "Not enough information to infer type variable T".
+  for (const r of rows) ktLines.push(
+    r.inputs.length === 0 ? '        listOf<String>(),' : `        listOf(${r.inputs.map(ktStr).join(', ')}),`)
   ktLines.push('    )')
 }
 ktLines.push('}')
