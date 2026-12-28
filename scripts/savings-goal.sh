@@ -110,6 +110,19 @@ to_card() { # تمرير لتحت لحد «هدفك الادخاري»
   log "--- «هدفك الادخاري» مش في الشجرة بعد ٨ تمريرات · النصوص: $(texts)"
   return 1
 }
+to_card_body() { # تمرير زيادة لحد ما خانات الكارت وزراره يبانوا (main، ٢٨ ديسمبر: العنوان لوحده مش دليل)
+  local i
+  for i in 1 2 3 4 5; do
+    dump
+    if has 'المبلغ المستهدف' || has 'حفظ الهدف الادخاري'; then
+      log "--- جسم الكارت ظاهر بعد $((i-1)) تمريرة زيادة"
+      return 0
+    fi
+    adb shell input swipe 540 1800 540 1000 350 >/dev/null 2>&1; sleep 2
+  done
+  log "--- جسم الكارت مش في الشجرة بعد ٥ تمريرات زيادة · النصوص: $(texts)"
+  return 1
+}
 fill_field() { # fill_field <label> <value>
   local lab=$1 val=$2 xy
   dump; xy=$(field_xy "$lab")
@@ -137,6 +150,7 @@ savings() { # savings <theme>
   set_theme "$th"
   if ! open_expenses; then cap "SAVINGS-$th"; return 1; fi
   to_card || { cap "SAVINGS-$th"; return 1; }
+  to_card_body || true
   # التلات خانات — لو الكارت محفوظ من دور سابق، مفيش خانات وبنلتقط الحالة المحفوظة
   fill_field 'المبلغ المستهدف' 12000 || true
   fill_field 'المدخّر' 500 || true
@@ -150,7 +164,7 @@ savings() { # savings <theme>
   else
     log "--- [SAVINGS-$th] مفيش زرار «حفظ الهدف الادخاري» — الكارت غالبًا محفوظ من الدور اللي قبله"
   fi
-  for s in 'هدفك الادخاري' 'تم تحقيق 4%' 'فاضل 11,500' 'مسح' 'اتحفظ هدفك على حسابك.'; do
+  for s in 'المبلغ المستهدف' 'المدخّر' 'تحويش شهري' 'حفظ الهدف الادخاري' 'تم تحقيق 4%' 'فاضل 11,500' 'مسح' 'اتحفظ هدفك على حسابك.'; do
     if has "$s"; then log "--- [SAVINGS-$th] ✔ «$s»"; else log "--- [SAVINGS-$th] ✘ «$s» مش في الشجرة"; fi
   done
   log "--- [SAVINGS-$th] الأرقام: $(digits_check)"
