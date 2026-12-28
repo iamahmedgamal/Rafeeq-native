@@ -750,6 +750,12 @@ object TransitServicesChrome {
         // The two ENR source names are drawn on the trains screen and in community transit (28 Dec, batch 2b).
         "الحجز الرسمي — السكة الحديد" to "Official booking — Egyptian National Railways",
         "جدول السكة الحديد الرسمي" to "Official ENR timetable",
+        // SchoolsCopy type and area labels (28 Dec): Kotlin constants from typeLabel(), not data.
+        "منطقة غير مؤكدة" to "Unconfirmed area",
+        "تعليم أزهري" to "Azhari education",
+        "تعليم أزهري خاص" to "Private Azhari education",
+        "نوع غير محدد" to "Type not specified",
+        "نوع غير مؤكد" to "Type unconfirmed",
         // A failed read names its own state instead of a bare «غير مؤكد» or an English reason code.
         "مش عارف دلوقتي — الحجز الرسمي مردّش. جرّب تاني بعد شوية، أو راجع الحجز الرسمي بنفسك. ({reason})" to "I don't know right now — the official booking did not answer. Try again shortly, or check the official booking yourself. ({reason})",
         "المكاتب والخدمات القريبة" to "Nearby offices and services",
