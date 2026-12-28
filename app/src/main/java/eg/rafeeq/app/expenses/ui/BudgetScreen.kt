@@ -134,7 +134,7 @@ fun BudgetPanel(
         }
         smartText = ""
         voiceSaved = true
-        voiceMsg = ExpensesChrome.tr("تم تسجيل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
+        voiceMsg = ExpensesChrome.tr("اتسجّل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
     // for ٠-٩), which toDoubleOrNull reads as null, so a typed ١٢٣ used to wipe the limit instead of setting it.
@@ -259,8 +259,8 @@ fun BudgetPanel(
         if (remaining != null) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
-                if (remaining >= 0) ExpensesChrome.tr("متبقي من الميزانية: {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(remaining))))
-                else ExpensesChrome.tr("تجاوزت الميزانية بـ {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(Math.abs(remaining))))),
+                if (remaining >= 0) ExpensesChrome.tr("فاضل من الميزانية: {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(remaining))))
+                else ExpensesChrome.tr("عدّيت الميزانية بـ {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(Math.abs(remaining))))),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = if (remaining >= 0) p.brandText else p.danger

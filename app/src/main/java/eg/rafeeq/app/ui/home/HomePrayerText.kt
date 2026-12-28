@@ -45,7 +45,7 @@ object HomePrayerText {
             // reminders stored by an older build carry them as input; dropping that match would take the line off
             // a reminder the person already has. Nothing new is ever composed with the bare-alef form.
             "غدًا $dayName", "غداً $dayName", "صيام غدًا $dayName", "صيام غداً $dayName" ->
-                HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+                HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             "صيام $dayName" ->
                 HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> null
@@ -72,7 +72,7 @@ object HomePrayerText {
             (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
         return when {
             isToday -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
-            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            isTomorrow -> HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> fastingLine(kind, title)
         }
     }
@@ -98,7 +98,7 @@ object HomePrayerText {
         val isTomorrow = (dayName == "الاثنين" && today == DayOfWeek.SUNDAY) ||
             (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
         return when {
-            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            isTomorrow -> HomeProfileChrome.tr("صيام بكرة {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             relevant -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> null
         }

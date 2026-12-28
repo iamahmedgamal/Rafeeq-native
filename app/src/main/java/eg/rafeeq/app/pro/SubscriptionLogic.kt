@@ -67,7 +67,7 @@ object SubscriptionLogic {
         else ProTravelChrome.tr("رفيق Pro اتفعّل لحد {date}.", mapOf("date" to fmtDate(expiresAt)))
     fun playRestoredMessage(expiresAt: String?) =
         if (expiresAt.isNullOrBlank()) ProTravelChrome.tr("لقينا اشتراكك، Pro شغال.")
-        else ProTravelChrome.tr("تم استرجاع اشتراكك حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+        else ProTravelChrome.tr("تم استرجاع اشتراكك لحد {date}", mapOf("date" to fmtDate(expiresAt)))
     val PLAY_RESTORE_NONE: String get() = ProTravelChrome.tr("مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي.")
     val PLAY_RESTORE_FAILED: String get() = ProTravelChrome.tr("تعذر استرجاع الاشتراك")
     val PLAY_BUY_FAILED: String get() = ProTravelChrome.tr("العملية اتلغت أو ما اكتملتش")

@@ -443,7 +443,7 @@ object ProductsSearchAssistantChrome {
         "احتفظ بفاتورة الشراء." to "Keep the purchase receipt.",
         "حاول تحل المشكلة وديًا مع مكان الشراء الأول." to "Try to settle the problem amicably with the place of purchase first.",
         "لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك." to "If that does not settle it, go to the nearest consumer protection association.",
-        "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة." to "Then file a complaint with the Consumer Protection Agency (hotline {hotline}) and attach a photo of the receipt.",
+        "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وأرفق صورة من الفاتورة." to "Then file a complaint with the Consumer Protection Agency (hotline {hotline}) and attach a photo of the receipt.",
         "التغطية جزئية، وغياب الحكم على منتج مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and having no verdict on a product is not a ruling for or against a boycott.",
         // 18 Dec 2026: the directory licence notice, kept as parts so each part is a key of its own.
         "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. " to "The guide shows products that have sources, the date each was reviewed, and the alternatives available in every record. ",

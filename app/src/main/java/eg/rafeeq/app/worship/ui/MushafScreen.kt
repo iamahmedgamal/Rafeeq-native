@@ -271,7 +271,7 @@ fun MushafScreen(
         Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to WorshipChrome.tr(surahLabel), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached == null) WorshipChrome.tr("عدد الصفحات المحفوظة لسه مش متحقق منه")
-            else if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached")))
+            else if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة من غير نت", mapOf("n" to ltr("$effectiveCached")))
             else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Worship.jsx:1134-1136 - the secondary settings action is above the full-width primary action.
@@ -361,7 +361,7 @@ fun MushafScreen(
                     color = p.brandText, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
                 Spacer(Modifier.height(RafeeqSpacing.xs))
-                MutedText(WorshipChrome.tr("تم تحميل {done} من {total} صفحة", mapOf("done" to ltr("$done"), "total" to ltr("$dlTotal"))) + if (failed > 0) " " + WorshipChrome.tr("(تعذر {n})", mapOf("n" to ltr("$failed"))) else "")
+                MutedText(WorshipChrome.tr("اتحمّل {done} من {total} صفحة", mapOf("done" to ltr("$done"), "total" to ltr("$dlTotal"))) + if (failed > 0) " " + WorshipChrome.tr("(تعذر {n})", mapOf("n" to ltr("$failed"))) else "")
             }
         }
     }

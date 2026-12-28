@@ -1043,7 +1043,7 @@ fun MushafReaderScreen(
                             // not landed yet (21 Dec): the reader used to print "could not show the page"
                             // while it was still decoding it. Decoding and failure are two different things.
                             Text(
-                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                WorshipChrome.tr("صفحة {page} — بنجهّز العرض…", mapOf("page" to (state.page))),
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                             )
@@ -1103,13 +1103,13 @@ fun MushafReaderScreen(
                             // not landed yet (21 Dec): the reader used to print "could not show the page"
                             // while it was still decoding it. Decoding and failure are two different things.
                             Text(
-                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                WorshipChrome.tr("صفحة {page} — بنجهّز العرض…", mapOf("page" to (state.page))),
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                             )
                         }
                     } else {
-                        Text(WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                        Text(WorshipChrome.tr("صفحة {page} — بنجهّز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
             }

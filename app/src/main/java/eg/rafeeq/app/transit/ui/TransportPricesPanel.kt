@@ -228,7 +228,7 @@ fun TransportPricesView(
         if (shownDay.isNotEmpty() && shownDay < cairoToday) {
             Muted(
                 TransitServicesChrome.tr(
-                    "دي بيانات {date}، وبيانات النهاردة لسه موصلتش",
+                    "دي بيانات {date}، وبيانات النهاردة لسه ما وصلتش.",
                     mapOf("date" to DateFormat.dmy(shownDay)),
                 )
             )
@@ -255,7 +255,7 @@ fun TransportPricesView(
         index.partialNewestBus?.let { (newest, shown) ->
             Muted(
                 TransitServicesChrome.tr(
-                    "بيانات {new} لسه بتكمل — بتشوف {shown}",
+                    "بيانات {new} لسه بتكمل — المعروض دلوقتي: {shown}",
                     mapOf("new" to DateFormat.dmy(newest), "shown" to DateFormat.dmy(shown)),
                 )
             )

@@ -66,7 +66,7 @@ object AdhanScheduleStatus {
         if (at <= 0L) return ""
         val error = p.getString(K_ERROR, "").orEmpty()
         if (error.isNotBlank()) {
-            return WorshipChrome.tr("الجدولة فشلت: {reason}", mapOf("reason" to failureText(error)))
+            return WorshipChrome.tr("الجدولة ما اشتغلتش: {reason}", mapOf("reason" to failureText(error)))
         }
         val t = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
         val clock = "%d:%02d".format(t.hour, t.minute)

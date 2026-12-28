@@ -15,7 +15,7 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 object ProfileSaveErrors {
     private val KEYS = mapOf(
         "profile_unconfirmed" to "تعذر تأكيد البروفايل الحالي. مفيش تغيير اتحفظ.",
-        "username_length" to "الاسم الجديد لازم يكون من {min} إلى 20 حرف أو رقم. الاسم الحالي المخصص من الإدارة ممكن يفضل زي ما هو.",
+        "username_length" to "الاسم الجديد لازم يكون من {min} لـ 20 حرف أو رقم. الاسم الحالي اللي محدداه الإدارة ممكن يفضل زي ما هو.",
         "display_name_length" to "اكتب الاسم اللي هيظهر للناس، من حرف لـ40 حرف. اسم واحد يكفي، ومش لازم الاسم الرسمي.",
         "background_invalid" to "الخلفية غير صالحة.",
         "asset_unpublished_or_pro" to "الصورة أو الإطار ده مش متاح دلوقتي. حدّث التطبيق وجرّب تاني.",

@@ -132,7 +132,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         eg.rafeeq.app.ui.kit.ConfirmModal(
             open = true,
             title = ExpensesChrome.tr("تحذف الهدف؟"),
-            message = ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)),
+            message = ExpensesChrome.tr("«{title}» هيتمسح نهائيًا، ومش هتقدر ترجعه.", mapOf("title" to doomed.title)),
             confirmText = ExpensesChrome.tr("احذف"),
             cancelText = ExpensesChrome.tr("إلغاء"),
             danger = true,

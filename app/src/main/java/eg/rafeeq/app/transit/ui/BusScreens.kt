@@ -847,10 +847,10 @@ private fun BusOperatorGroupSection(
                                 if (availableOnly) {
                                     TransitServicesChrome.tr("مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة.")
                                 } else if (afterMinutes != null) {
-                                    TransitServicesChrome.tr("مفيش قيام بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
+                                    TransitServicesChrome.tr("مفيش رحلات بتقوم بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
                                         TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر.")
                                 } else {
-                                    TransitServicesChrome.tr("مفيش قيام عند {company} في اليوم ده حسب القراءة الحالية — ده مش معناه إن الخط موقوف.", mapOf("company" to (group.nameAr)))
+                                    TransitServicesChrome.tr("مفيش رحلات بتقوم عند {company} في اليوم ده حسب آخر قراءة — ده مش معناه إن الخط موقوف.", mapOf("company" to (group.nameAr)))
                                 },
                             )
                         }

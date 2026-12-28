@@ -408,7 +408,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             // the time already gone (pct), Mint is what is left.
             PrayerProgressBar(
                 elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
-                description = WorshipChrome.tr("الوقت المتبقي حتى صلاة {label}", mapOf("label" to (next.label))),
+                description = WorshipChrome.tr("الوقت الفاضل لحد صلاة {label}", mapOf("label" to (next.label))),
             )
         }
         // No second copy of the failure here: the single ErrorStateCompact
@@ -797,7 +797,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfDisclosure(WorshipChrome.tr("الصلاة في السفر")) {
         MutedText(
             WorshipChrome.tr(
-                "المواقيت دي محسوبة على: {place} · {tz}. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها.",
+                "المواقيت دي محسوبة لـ{place} · {tz}. لو مسافر بره مصر، اختار «حسب موقعي» من القايمة فوق واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي إنت فيها.",
                 mapOf("place" to placeNameEarly, "tz" to tzText)
             )
         )
@@ -888,7 +888,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 }
             }
         }
-        MutedText(WorshipChrome.tr("الورد اليومي: {pages} صفحة يومياً (حوالي {per} صفحات بعد كل صلاة).", mapOf("pages" to (Khatma.pagesPerDay(khatmaPlan)), "per" to (Khatma.pagesPerSalah(khatmaPlan)))))
+        MutedText(WorshipChrome.tr("الورد اليومي: {pages} صفحة في اليوم (حوالي {per} صفحات بعد كل صلاة).", mapOf("pages" to (Khatma.pagesPerDay(khatmaPlan)), "per" to (Khatma.pagesPerSalah(khatmaPlan)))))
         val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
         MutedText(WorshipChrome.tr("تقدمك الحالي: صفحة {page} من {total} ({pct}%)", mapOf("page" to page, "total" to Khatma.TOTAL_PAGES, "pct" to Khatma.progressPercent(page))) + ".")
         val todayKey = state.todayKey
@@ -1199,7 +1199,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
-                    if (remaining == 0) WorshipChrome.tr("تم") else WorshipChrome.tr("متبقي {n}", mapOf("n" to (remaining))),
+                    if (remaining == 0) WorshipChrome.tr("تم") else WorshipChrome.tr("فاضل {n}", mapOf("n" to (remaining))),
                     enabled = remaining > 0,
                     onClick = {
                         counts = counts + (d.id to (done + 1))
