@@ -247,6 +247,14 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      ndk {
+        // The shipped ABIs, and no x86_64 (main, 28 Dec 2026). LiteRT 1.0.1's x86_64 native library is linked
+        // p_align = 0x1000 (4 KB) and Play's «16 KB memory page sizes» rule is checked on the 64-bit libraries that
+        // ship; arm64-v8a is 0x4000, armeabi-v7a is 32-bit and exempt. Debug keeps every ABI, so the emulator test
+        // (expenses-save) still runs on x86_64 exactly as before - the filter is about what is published, not about
+        // what is developed on.
+        abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+      }
     }
   }
   buildFeatures { compose = true; buildConfig = true }
@@ -386,34 +394,23 @@ dependencies {
   implementation("androidx.camera:camera-camera2:1.4.2")
   implementation("androidx.camera:camera-lifecycle:1.4.2")
   implementation("androidx.camera:camera-view:1.4.2")
-  // LiteRT, for the on-device half of the Fajr photo check (Ahmed's spec via main, 28 Dec 2026): it runs the exact
-  // EfficientNet-Lite0 int8 file main measured, and the two class indices are pinned by DawnAssetsTest. LiteRT and
-  // not tensorflow-lite because its libLiteRt.so is linked with p_align = 0x4000 (16 KB) on arm64-v8a, armeabi-v7a
-  // and x86_64 - read out of the AAR's ELF program headers, the same check that forced camera 1.4.2 - so Play's
-  // «App must support 16 KB memory page sizes» rule cannot reject an update the way it would have rejected a 4 KB
-  // prebuilt. Cost: about 2.6 MB of native code in the APK, against a 5.4 MB model asset that was already budgeted.
-  implementation("com.google.ai.edge.litert:litert:2.5.0") {
-    // Nothing but the interpreter and its native library, taken deliberately (main, 28 Dec 2026).
-    //
-    // Two attempts failed before this one. Plain `litert:2.5.0` pulls litert-api -> lifecycle-runtime 2.10.0 -> a
-    // Compose 1.9.0 graph that demands Android Gradle Plugin 8.6.0, and this tree builds with 8.5.2: compile-check
-    // #420 and #421 both stopped on checkWebsiteDebugAarMetadata with the same twelve artifacts. Excluding the
-    // androidx.compose groups under the dependency did not remove them (#421, same twelve), so the upgrade does not
-    // travel as a plain transitive edge. litert:1.0.1 was the other candidate and it is worse: its libtensorflowlite
-    // _jni.so is linked p_align = 0x1000 (4 KB) on armeabi-v7a and x86_64, and Play's 16 KB rule is checked on the
-    // 64-bit libraries.
-    //
-    // So: this AAR on its own. It already carries both halves we use - org/tensorflow/lite/Interpreter in its
-    // classes.jar and libLiteRt.so with p_align = 0x4000 on arm64-v8a, armeabi-v7a and x86_64 (read out of the ELF
-    // program headers of this exact file) - and none of its Compose or lifecycle helpers. isTransitive = false is
-    // what keeps the build tool where it is; raising AGP for one inference library was refused, and rightly.
+  // LiteRT 1.0.1, for the on-device half of the Fajr photo check (Ahmed's spec via main, 28 Dec 2026): it runs the
+  // exact EfficientNet-Lite0 int8 file main measured, and DawnAssetsTest pins that file by size and sha256.
+  //
+  // 1.0.1 and not 2.5.0, decided on measurement rather than on being newest. 2.5.0 ships litert-api built with Kotlin
+  // metadata 2.4.0 while this tree compiles with 1.9 (compile-check #426), and it has no Java-only variant; the only
+  // ways to take it were a project-wide -Xskip-metadata-version-check or a Kotlin/AGP upgrade, both refused (main,
+  // 28 Dec 2026) because they cost the whole project for one inference library. 1.0.1 carries no Kotlin metadata at
+  // all, and its libtensorflowlite_jni.so is linked p_align = 0x4000 on arm64-v8a - the 64-bit ABI that ships.
+  //
+  // The other half of that choice is the release ABI filter in buildTypes below: 1.0.1's x86_64 library is 4 KB
+  // aligned, so x86_64 is kept out of RELEASE only. Play checks the 16 KB rule on the 64-bit libraries that ship,
+  // armeabi-v7a is 32-bit and exempt, and debug keeps every ABI so the emulator test stays exactly as it was.
+  implementation("com.google.ai.edge.litert:litert:1.0.1") {
+    // The AAR carries both the interpreter and the native library; its transitive graph is not used here.
     isTransitive = false
   }
-  // The API half lives in its own artifact: org.tensorflow.lite.Interpreter extends InterpreterApi, and without this
-  // the compiler stops on «Cannot access org.tensorflow.lite.InterpreterApi» (compile-check #425). Taken the same way
-  // - the AAR alone - because litert-api is what asks for lifecycle-runtime 2.10.0 and therefore Compose 1.9.0. This
-  // artifact is 632 KB of interfaces; the native library and the runtime come from the litert artifact above.
-  implementation("com.google.ai.edge.litert:litert-api:2.5.0") {
+  implementation("com.google.ai.edge.litert:litert-api:1.0.1") {
     isTransitive = false
   }
   implementation("com.google.zxing:core:3.5.3")
