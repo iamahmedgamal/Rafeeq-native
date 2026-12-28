@@ -94,7 +94,7 @@ PYFAB
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v14 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v15 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -110,13 +110,19 @@ W=$(dp)
 # ===== ١) عربي فاتح أعلى الرئيسية =====
 my_lang light ar
 sheet_off || true
-navtab home >/dev/null 2>&1 || log "layout: تاب الرئيسية مش اتفتح"
+{ tapx "^الرئيسية$" "^Home$" "الرئيسية" "Home" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || log "layout: تاب الرئيسية مش اتفتح"
 sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [AR-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
 cap "HOME-ar-${W}dp"
 
-# ===== ٢) وضع الترتيب =====
-if tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 || tap "رتّب" "Reorder" >/dev/null 2>&1; then
+# ===== ٢) وضع الترتيب — «رتّب» في قسم الأقسام تحت، فبنمرّر لحد ما يبان =====
+found=0; k=0
+while [ "$k" -lt 10 ]; do
+  dump
+  if grep -qF 'رتّب' /tmp/ui.xml 2>/dev/null; then found=1; echo "--- [REORDER-$W] «رتّب» ظهر بعد $k تمريرة" >> "$J"; break; fi
+  adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2; k=$((k+1))
+done
+if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 || tap "رتّب" "Reorder" >/dev/null 2>&1; }; then
   log "layout: دخلنا وضع الترتيب"
   sleep 5; clear_overlays || true; dump
   { echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)"
@@ -127,13 +133,13 @@ if tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 || tap "رتّب" "Reo
   tapx "تم" "حفظ" "خلصت" "Done" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 3
 else
-  echo "--- [REORDER-$W] مفيش زرار «رتّب» في الشجرة: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
+  echo "--- [REORDER-$W] «رتّب» مش في الشجرة بعد $k تمريرة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
 fi
 
 # ===== ٣) إنجليزي فاتح =====
 my_lang light en
 sheet_off || true
-navtab home >/dev/null 2>&1 || log "layout: تاب الرئيسية مش اتفتح (en)"
+{ tapx "^Home$" "^الرئيسية$" "Home" "الرئيسية" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || log "layout: تاب الرئيسية مش اتفتح (en)"
 sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
 cap "HOME-en-${W}dp"
@@ -143,7 +149,7 @@ if [ "$W" -le 320 ]; then
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
   my_lang light ar
   sheet_off || true
-  navtab home >/dev/null 2>&1 || true
+  { tapx "^الرئيسية$" "^Home$" "الرئيسية" "Home" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || true
   sleep 3; clear_overlays || true; top_of_home; dump
   { echo "--- [AR13-$W] صف العنوان بخط ١.٣:"; head_row; } >> "$J" 2>&1
   cap "HOME-ar-${W}dp-font13"
@@ -170,4 +176,4 @@ while [ "$n" -lt 10 ]; do
 done
 cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v14 done: $(date -u +%H:%M:%SZ)"
+log "layout v15 done: $(date -u +%H:%M:%SZ)"
