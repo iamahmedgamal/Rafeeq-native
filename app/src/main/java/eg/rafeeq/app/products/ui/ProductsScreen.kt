@@ -100,7 +100,7 @@ private const val CLASS_UNCLASSIFIED = "unclassified"
  * missing-barcode report on the same barcodeMisses contract.
  */
 @Composable
-fun ProductsScreen(services: AppServices, nav: Nav) {
+fun ProductsScreen(services: AppServices, nav: Nav, startRoute: String? = null) {
     val context = LocalContext.current
     // First entry parses ~3.3MB / ~6,500 rows (seed + OFF merge): that
     // read/parse/merge runs on IO, never on Main. Null = still loading,
@@ -126,7 +126,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedBrandKey by rememberSaveable { mutableStateOf<String?>(null) }
     var categoriesOpen by rememberSaveable { mutableStateOf(false) }
-    var scanning by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberSaveable(startRoute) { mutableStateOf(startRoute == "scan") }
+    var alternativesOnly by rememberSaveable(startRoute) { mutableStateOf(startRoute == "alternatives") }
     var manualCode by rememberSaveable { mutableStateOf("") }
     // Manual barcode entry starts collapsed behind its labelled chip in
     // the filter row (see the header below); a restored half-typed code
@@ -192,20 +193,30 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // catalogue while the search showed fewer). With no search this is the
     // catalogue: 211 + 164 + 6189 = 6564.
     // Filtering/sorting on Main dropped rapid input in actual build496; stale snapshots cannot display wrong results.
+    // Keep the full catalogue for barcode lookup. This filter only narrows browsing and category counts.
+    val candidates by produceState<List<Product>?>(null, products, alternativesOnly) {
+        value = if (!alternativesOnly) products else {
+            value = null
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                products.filter { ProductSheetLogic.verdictIsBoycott(it) && ProductLogic.guideAlternatives(it).isNotEmpty() }
+            }
+        }
+    }
+    val directory = if (alternativesOnly) candidates.orEmpty() else products
     data class DirectorySnapshot(val source: List<Product>, val query: String, val category: String,
         val brand: ProductBrandGrouping.Group?, val rows: List<Product>)
-    val snapshot by produceState<DirectorySnapshot?>(null, products, query, category) {
+    val snapshot by produceState<DirectorySnapshot?>(null, directory, query, category) {
         value = null
         if (query.isNotBlank()) kotlinx.coroutines.delay(140)
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val brand = if (query.isBlank()) null else ProductBrandGrouping.find(ProductBrandGrouping.groups(products), query)
-            val rows = if (brand == null) ProductBrandGrouping.productResults(products, query, category)
+            val brand = if (query.isBlank()) null else ProductBrandGrouping.find(ProductBrandGrouping.groups(directory), query)
+            val rows = if (brand == null) ProductBrandGrouping.productResults(directory, query, category)
                 else ProductLogic.filter(brand.records, "", ProductLogic.CLASS_ALL, category)
-            DirectorySnapshot(products, query, category, brand, rows)
+            DirectorySnapshot(directory, query, category, brand, rows)
         }
     }
-    val ready = snapshot?.takeIf { it.source === products && it.query == query && it.category == category }
-    val searching = ready == null
+    val ready = snapshot?.takeIf { it.source === directory && it.query == query && it.category == category }
+    val searching = ready == null || (alternativesOnly && candidates == null)
     val brandMatch = ready?.brand
     val countBase = ready?.rows.orEmpty()
     val results = remember(countBase, classification) {
@@ -214,7 +225,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
     // Keep the catalogue position when a product detail replaces the list.
     val directoryState = rememberLazyListState()
-    val counts = remember(products) { ProductLogic.categoryCounts(products) }
+    val counts = remember(directory) { ProductLogic.categoryCounts(directory) }
     // Muse (21 Dec, answer 1): «مش مقاطعة» inside the «مش مقاطعة» filter says nothing the chip has not already
     // said, so the badge is drawn only where the verdict is not the filter itself — «الكل» and «باقي المنتجات».
     val showVerdict = classification != ProductLogic.CLASS_LISTED && classification != ProductLogic.CLASS_REVIEWED
@@ -316,6 +327,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 val reviewedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_REVIEWED)
                 val remainderCount = ProductLogic.countFor(countBase, CLASS_UNCLASSIFIED)
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    if (alternativesOnly) {
+                        RfChip(if (services.settings.lang == "en") "With alternatives · Show all" else "ليها بدائل · اعرض الكل", true) {
+                            alternativesOnly = false
+                        }
+                    }
                     OutlinedTextField(
                         value = query,
                         onValueChange = {
@@ -546,7 +562,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         // information yet», not a verdict either way.
                         body = ProductsSearchAssistantChrome.tr("معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر."),
                         actionLabel = ProductsSearchAssistantChrome.tr("امسح البحث والفلاتر"),
-                        onAction = { query = ""; classification = ProductLogic.CLASS_ALL; category = ProductLogic.CATEGORY_ALL },
+                        onAction = { query = ""; classification = ProductLogic.CLASS_ALL; category = ProductLogic.CATEGORY_ALL; alternativesOnly = false },
                     )
                 }
             } else if (brandMatch != null) {

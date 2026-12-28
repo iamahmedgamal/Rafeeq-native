@@ -115,7 +115,8 @@ fun VaultScreen(
     /** Render seam for the document viewer: the row it opens on. */
     startViewDoc: Map<String, Any?>? = null,
     /** Render seam: the wall open, for a screenshot of it. */
-    startProWall: Boolean = false
+    startProWall: Boolean = false,
+    requestAdd: Boolean = false,
 ) {
     // The live Pro answer: a Pro account raises the document limit on restore, and the build flag could never do it.
     val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
@@ -148,6 +149,7 @@ fun VaultScreen(
     var rows by remember { mutableStateOf(initialDocs.first) }
     var docsUnreadable by remember { mutableStateOf(initialDocs.second) }
     var adding by remember { mutableStateOf(startAdding) }
+    var pendingAdd by androidx.compose.runtime.saveable.rememberSaveable(requestAdd) { mutableStateOf(requestAdd) }
     var editId by remember { mutableStateOf("") }
     var editHasLegacyImages by remember { mutableStateOf(false) }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
@@ -456,6 +458,13 @@ fun VaultScreen(
                     adding = !adding
                     if (!adding) { editId = ""; editHasLegacyImages = false; title = ""; expiry = ""; images = emptyList() }
                     error = ""
+                }
+            }
+            // A home shortcut follows the same PIN, sign-in and add path as the in-vault button.
+            androidx.compose.runtime.LaunchedEffect(pendingAdd) {
+                if (pendingAdd) {
+                    pendingAdd = false
+                    if (!adding) onAddDocument()
                 }
             }
             RfCard {

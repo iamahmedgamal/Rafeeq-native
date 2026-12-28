@@ -8,6 +8,7 @@ import eg.rafeeq.app.goals.GoalsStore
 import eg.rafeeq.app.profile.AdhanSounds
 import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.HomeOrderStore
+import eg.rafeeq.app.storage.HomeLayoutStore
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
@@ -53,6 +54,8 @@ object SyncPayloads {
     // (Ahmed, 2026-12-13) and its code is removed; existing local data stays dormant, never deleted.
 
     private val SETTINGS_KEYS = setOf(
+        HomeLayoutStore.KEY,
+        "rfq_planner_v1",
         // AppSettings: theme mode, colour theme, haptic level.
         "theme",
         "rfq_app_theme",
@@ -214,8 +217,10 @@ object SyncPayloads {
             for (key in deleted) {
                 if (checked.any { it.first == key }) return false
             }
+            val homeChanged = checked.any { it.first == HomeLayoutStore.KEY && store.get(it.first) != it.second } || HomeLayoutStore.KEY in deleted
             for ((key, text) in checked) store.set(key, text)
             for (key in deleted) store.remove(key)
+            if (homeChanged) HomeLayoutStore.changed()
             true
         }
         else -> false

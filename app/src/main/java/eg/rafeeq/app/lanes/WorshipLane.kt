@@ -69,7 +69,7 @@ object WorshipLane : LaneEntry {
                 })
         } else {
             // The qibla entry is inside WorshipScreen; nothing sits above its scaffold.
-            WorshipScreen(services, nav, onOpenQibla = { nav.push("qibla") })
+            WorshipScreen(services, nav, onOpenQibla = { nav.push("qibla") }, startRoute = route)
         }
     }
 }

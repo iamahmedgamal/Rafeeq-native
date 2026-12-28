@@ -100,6 +100,16 @@ object SyncOwner {
             val clear = { eg.rafeeq.app.storage.HomeOrderStore.save(store, null) }
             if (store is SyncingKeyValueStore) store.runSilenced(clear) else clear()
         }
+        if (previous != null) {
+            val clearPreferences = {
+                if (store.get(eg.rafeeq.app.storage.HomeLayoutStore.KEY) != null) {
+                    store.remove(eg.rafeeq.app.storage.HomeLayoutStore.KEY)
+                    eg.rafeeq.app.storage.HomeLayoutStore.changed()
+                }
+                if (store.get("rfq_planner_v1") != null) store.remove("rfq_planner_v1")
+            }
+            if (store is SyncingKeyValueStore) store.runSilenced(clearPreferences) else clearPreferences()
+        }
         store.set(OWNER_KEY, uid)
         if (previous != null) {
             store.remove(SyncMeta.META_KEY)
