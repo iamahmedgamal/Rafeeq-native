@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_exp_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layoutDirection="locale"
-    android:background="@drawable/rafeeq_widget_expenses_surface"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:background="@drawable/rf_card_expenses_light" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="locale" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 
     <TextView
             style="@style/RafeeqWidgetText"
@@ -44,7 +34,7 @@
             android:autoSizeMaxTextSize="24sp"
             android:autoSizeStepGranularity="1sp"
             android:maxLines="2"
-            android:textStyle="bold" />
+            android:textStyle="normal" />
         <TextView
         style="@style/RafeeqWidgetTextBold"
         android:id="@+id/widget_exp_add"
@@ -57,7 +47,7 @@
         android:text="+"
         android:textColor="@color/widget_action_ink"
         android:textSize="26sp"
-        android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
+        android:textStyle="normal" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
     <TextView
             style="@style/RafeeqWidgetText"
@@ -80,3 +70,4 @@
             android:textSize="12sp"
             android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 </LinearLayout>
+</FrameLayout>

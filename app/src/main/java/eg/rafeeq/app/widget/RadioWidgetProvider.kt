@@ -133,7 +133,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val state = widgetState(context)
             val frame = RadioWidgetLogic.frame(state)
             val placed = widgetPlacedBounds(context, manager.getAppWidgetOptions(widgetId))
-            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110),
+            val fallback = listOf(WidgetBounds(146, 40), WidgetBounds(146, 60), WidgetBounds(146, 110), WidgetBounds(250, 52),
                 WidgetBounds(250, 110), WidgetBounds(250, 160))
             val views = responsiveWidgetViews(placed, fallback, WidgetBounds(146, 60)) { bounds ->
                 buildViews(context, frame, state.live && state.radio, bounds)
@@ -155,6 +155,18 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }.getOrDefault("")
 
         internal fun buildViews(context: Context, frame: RadioWidgetFrame, liveBroadcast: Boolean, bounds: WidgetBounds): RemoteViews {
+            if (!bounds.narrow && bounds.heightDp >= 52) {
+                val card = RadioCard.build(context, bounds, frame, actionLabel(frame.action))
+                card.setOnClickPendingIntent(R.id.widget_radio_btn, PendingIntent.getBroadcast(context, REQUEST_TOGGLE,
+                    Intent(context, RadioWidgetProvider::class.java).setAction(ACTION_TOGGLE),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "worship")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_radio_root, PendingIntent.getActivity(context, REQUEST_OPEN, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
@@ -190,12 +202,15 @@ class RadioWidgetProvider : AppWidgetProvider() {
             // With nothing chosen it asks for a reciter instead of inventing one.
             val reciterName = when {
                 frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
-                frame.idle -> listenReciterName(context)
+                // A reciter belongs to a recitation, not to the idle card (review, 27 Dec): a name chosen inside the
+                // app was showing under a radio that was not playing.
+                frame.idle -> ""
                 else -> ""
             }
             val subText = when {
                 reciterName.isNotBlank() -> reciterName
-                frame.idle -> WorshipChrome.tr("اختار قارئ")
+                // The radio is one live stream: there is no reciter to choose here (Ahmed, 27 Dec).
+                frame.idle -> WorshipChrome.tr("بث مباشر")
                 else -> sub
             }
             views.setTextViewText(R.id.widget_radio_sub, subText)

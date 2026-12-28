@@ -47,7 +47,13 @@ class FirebaseGoogleExchange(private val auth: FirebaseAuth) : GoogleTokenExchan
 class FirebaseAuthState(
     private val auth: FirebaseAuth,
     private val exchange: GoogleTokenExchange,
-    private val webClientId: String
+    private val webClientId: String,
+    /**
+     * Called only when Firebase Auth itself answers USER_NOT_FOUND while refreshing the token - the server saying
+     * this account was deleted. A failed read, an offline device and a timeout are all "we do not know" and reach
+     * nothing (main, 27 Dec).
+     */
+    private val onDeadAccount: (() -> Unit)? = null,
 ) : AuthState {
 
     override val user: AuthUser?
@@ -58,6 +64,12 @@ class FirebaseAuthState(
     override suspend fun idToken(): String? = try {
         auth.currentUser?.getIdToken(false)?.await()?.token
     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+    catch (e: com.google.firebase.auth.FirebaseAuthInvalidUserException) {
+        // The one signal that may touch the vault: the SDK's own exception for a user the server no longer has,
+        // and only when its code is exactly that. Anything else is a plain null, as before.
+        if (eg.rafeeq.app.sync.DeadAccount.isDeadAccount(e.errorCode)) onDeadAccount?.invoke()
+        null
+    }
     catch (e: Exception) { null }
 
     /** True when the exchange produced a session. A refused or expired Google token is a plain false, not a crash. */

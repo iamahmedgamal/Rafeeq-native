@@ -98,11 +98,16 @@ object PrayerCardBackground {
             }
             else -> return
         }
+        // Ahmed's decision (27 Dec): the widget draws the card unless the dashboard opts the picture back in, so the
+        // pack's `onWidget` flag is stored beside the picture and the widget reads both. Absent means the drawn card.
+        val onWidget = if (doc.optBoolean("onWidget", false)) "1" else ""
+        val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
+        val flagChanged = prefs.getString(WidgetBackgroundChoice.KEY_ON_WIDGET, "").orEmpty() != onWidget
         // The uploaded-image path is constant, so a changed image with the
         // same stored value must still refresh the widget.
-        if (value != stored(context) || imageChanged) {
-            eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
-                .putString(PrayerWidgetProvider.KEY_BG, value)
+        if (value != stored(context) || imageChanged || flagChanged) {
+            prefs.putString(PrayerWidgetProvider.KEY_BG, value)
+            prefs.putString(WidgetBackgroundChoice.KEY_ON_WIDGET, onWidget)
             PrayerWidgetProvider.refreshAll(context)
         }
     }

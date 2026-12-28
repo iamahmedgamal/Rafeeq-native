@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_exp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/widget_outline_24" android:clipToOutline="true">
+<ImageView android:id="@+id/widget_exp_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:src="@drawable/bg_widget_expenses_dark" android:contentDescription="@null"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="24" android:paddingStart="22dp" android:paddingEnd="22dp">
+<ImageView android:id="@+id/widget_exp_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="44" android:paddingStart="22dp" android:paddingEnd="22dp">
+<ImageView android:id="@+id/widget_exp_main" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:paddingStart="22dp" android:paddingEnd="22dp">
+<ImageView android:id="@+id/widget_exp_rule" android:layout_width="match_parent" android:layout_height="1dp" android:src="@drawable/widget_rule" android:scaleType="fitXY" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18" android:paddingStart="22dp" android:paddingEnd="22dp">
+<ImageView android:id="@+id/widget_exp_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="10"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="48">
+<ImageView android:id="@+id/widget_exp_add" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:src="@drawable/widget_add_dark" android:contentDescription="@string/widget_expenses_add"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
+</LinearLayout>
+</FrameLayout>

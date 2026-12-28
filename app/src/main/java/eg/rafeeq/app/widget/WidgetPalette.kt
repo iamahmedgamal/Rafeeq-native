@@ -24,6 +24,25 @@ internal class WidgetPalette private constructor(private val colorContext: Conte
     val liveDot: Int get() = choose(R.drawable.rafeeq_widget_live_dot_explicit_light, R.drawable.rafeeq_widget_live_dot_explicit_dark)
     val livePill: Int get() = choose(R.drawable.rafeeq_widget_live_pill_explicit_light, R.drawable.rafeeq_widget_live_pill_explicit_dark)
 
+    /** The default card, drawn: a calm gradient with the kind's line art in the corner, all vectors, so a
+     * widget with no picture chosen costs no bitmap decode and no blur. A chosen picture still wins. */
+    fun card(kind: String, small: Boolean): Int = when (kind) {
+        "prayer" -> pick(small,
+            R.drawable.rf_plain_prayer_light, R.drawable.rf_plain_prayer_dark, R.drawable.rf_plain_prayer_amoled,
+            R.drawable.rf_card_prayer_light, R.drawable.rf_card_prayer_dark, R.drawable.rf_card_prayer_amoled)
+        "radio" -> pick(small,
+            R.drawable.rf_plain_radio_light, R.drawable.rf_plain_radio_dark, R.drawable.rf_plain_radio_amoled,
+            R.drawable.rf_card_radio_light, R.drawable.rf_card_radio_dark, R.drawable.rf_card_radio_amoled)
+        else -> pick(small,
+            R.drawable.rf_plain_expenses_light, R.drawable.rf_plain_expenses_dark, R.drawable.rf_plain_expenses_amoled,
+            R.drawable.rf_card_expenses_light, R.drawable.rf_card_expenses_dark, R.drawable.rf_card_expenses_amoled)
+    }
+
+    private fun pick(small: Boolean, plainLight: Int, plainDark: Int, plainAmoled: Int,
+                     cardLight: Int, cardDark: Int, cardAmoled: Int): Int =
+        if (small) { if (amoled) plainAmoled else if (dark) plainDark else plainLight }
+        else { if (amoled) cardAmoled else if (dark) cardDark else cardLight }
+
     fun ink(views: RemoteViews, color: Int, vararg ids: Int) {
         ids.forEach { views.setTextColor(it, this.color(color)) }
     }
@@ -36,6 +55,15 @@ internal class WidgetPalette private constructor(private val colorContext: Conte
                 if (dark) 0xFFF4B942.toInt() else 0xFFB0700C.toInt()))
             views.setColorStateList(id, "setProgressBackgroundTintList", ColorStateList.valueOf(
                 if (dark) 0xFF456A64.toInt() else 0xFFD8E4E1.toInt()))
+        }
+    }
+
+    fun radioProgress(views: RemoteViews, id: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorStateList(id, "setProgressTintList", ColorStateList.valueOf(
+                if (dark) 0xFFBDE5D9.toInt() else 0xFF0F766E.toInt()))
+            views.setColorStateList(id, "setProgressBackgroundTintList", ColorStateList.valueOf(
+                if (dark) 0xFF3D6167.toInt() else 0xFFCFE2DF.toInt()))
         }
     }
 

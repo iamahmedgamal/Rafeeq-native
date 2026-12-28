@@ -158,7 +158,10 @@ class PrayerWidgetLogicTest {
         val cairoState = PrayerWidgetLogic.state(
             snapshot(riyadh, place = "", zone = "Africa/Cairo"), 1796634000000L
         ) as WidgetState.Ready
-        assertEquals("القاهرة", cairoState.place)
+        // Changed on purpose (main, 28 Dec): a blank place over Cairo days is the fallback, not the person's own
+        // city, so it carries the labelled default. The guard this test exists for is the line above - a real
+        // zone still names its own city and Cairo is not pasted over it - and that is untouched.
+        assertEquals("القاهرة · افتراضي", cairoState.place)
         // Ahmed 2026-12-17: no known place shows Cairo by default, explicitly labelled,
         // never «افتح رفيق عشان نعرف مكانك» and never NoPlace.
         val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
@@ -172,6 +175,76 @@ class PrayerWidgetLogicTest {
             snapshot(riyadh, place = "", zone = "Not/AZone"), now, "Asia/Riyadh"
         ) as WidgetState.Ready
         assertEquals("القاهرة · افتراضي", badZone.place)
+    }
+
+    @Test
+    fun `a bare Cairo label stored as the place is the fallback, not a chosen city`() {
+        // The frames of screens #1360 on 8bbd387b: the dark card said «القاهرة · افتراضي» and the light one said
+        // «القاهرة» in the same minute, because the old healed() had written the zone label into the snapshot as if
+        // it were the person's place. The picked form carries the country prefix; this bare one never does.
+        val cairoDays = listOf(
+            day("2026-12-28", "05:19", "06:47", "11:55", "14:44", "17:02", "18:26"),
+        )
+        val healed = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "القاهرة", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("القاهرة · افتراضي", healed.place)
+        assertTrue(healed.isDefaultPlace)
+        // A place the person actually picked keeps its own name and is never marked default - EXCEPT Cairo,
+        // which the app writes the same way for its own fallback (PrayerPicker.placeLabel: «مصر · » + Cairo).
+        // Moved on purpose (screens #1362, 28 Dec, main's decision): the light card drew «القاهرة» in the same
+        // minute the dark card drew «القاهرة · افتراضي» because this form was let through as a chosen city.
+        // The guard this test exists for is the governorate case right below, and that is untouched.
+        val picked = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "مصر · القاهرة", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("القاهرة · افتراضي", picked.place)
+        assertTrue("a Cairo the app wrote is the fallback, not a city the person chose", picked.isDefaultPlace)
+        val englishCairo = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "Egypt · Cairo", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("القاهرة · افتراضي", englishCairo.place)
+        assertTrue(englishCairo.isDefaultPlace)
+        val giza = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "الجيزة", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("الجيزة", giza.place)
+        assertFalse(giza.isDefaultPlace)
+        val prefixedGiza = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "مصر · الجيزة", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("a governorate is not Cairo and keeps the name the person picked", "مصر · الجيزة", prefixedGiza.place)
+        assertFalse(prefixedGiza.isDefaultPlace)
+    }
+
+    @Test
+    fun `a blank place over Cairo days is labelled default, not the persons own city`() {
+        // The other path to the same unknown place (screens #1346, 28 Dec): no device zone to lean on, but the
+        // snapshot carries Africa/Cairo and computed days. It used to heal to plain «القاهرة», which presents the
+        // fallback as a city the person chose - the rule of 17 Dec.
+        val cairoDays = listOf(
+            day("2026-12-28", "05:19", "06:47", "11:55", "14:44", "17:02", "18:26"),
+        )
+        val healed = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "", zone = "Africa/Cairo"),
+            deviceZoneId = "",
+        )
+        assertEquals("القاهرة · افتراضي", healed.place)
+        assertTrue(healed.isDefaultPlace)
+        assertEquals("Africa/Cairo", healed.timezone)
+        // A zone that is not Cairo keeps naming its own city: the person's device zone is a real signal, and the
+        // Cairo fallback must not be pasted over it.
+        val riyadh = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "", zone = "Asia/Riyadh"),
+            deviceZoneId = "",
+        )
+        assertEquals("Riyadh", riyadh.place)
+        assertFalse(riyadh.isDefaultPlace)
     }
 
     @Test

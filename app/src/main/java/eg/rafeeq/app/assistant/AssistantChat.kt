@@ -42,17 +42,28 @@ object AssistantChat {
         }
     } catch (e: Exception) { emptyList() }
 
-    fun save(store: KeyValueStore, list: List<SavedChat>) {
-        try {
-            store.set(STORE_KEY, Json.write(list.take(MAX_LOCAL_CHATS).map { c ->
+    fun save(store: KeyValueStore, list: List<SavedChat>): Boolean {
+        return try {
+            val encoded = Json.write(list.take(MAX_LOCAL_CHATS).map { c ->
                 Json.obj("id" to c.id, "title" to c.title, "updatedAt" to c.updatedAt.toDouble(), "messages" to c.messages.map { m ->
                     val o = linkedMapOf<String, Any?>("role" to m.role, "text" to m.text)
                     m.mode?.let { o["mode"] = it }; m.note?.let { o["note"] = it }; if (m.error) o["error"] = true; m.retryText?.let { o["retryText"] = it }
                     o
                 })
-            }))
-        } catch (_: Exception) {}
+            })
+            store.set(STORE_KEY, encoded)
+            store.get(STORE_KEY) == encoded
+        } catch (_: Exception) { false }
     }
+
+    /** Check the stored result too: some key-value stores fail silently. */
+    fun clearLocal(store: KeyValueStore): Boolean = try {
+        store.set(STORE_KEY, "[]")
+        store.get(STORE_KEY) == "[]"
+    } catch (_: Exception) { false }
+
+    fun persistReply(prev: List<SavedChat>, requestId: String, activeId: String, msgs: List<ChatMsg>, nowMs: Long): List<SavedChat>? =
+        if (requestId == activeId) persist(prev, requestId, msgs, nowMs) else null
 
     /** persist(): title = first user message cut to 60, last 40 non-welcome messages, newest chat first, no-op when only the welcome exists. */
     fun persist(prev: List<SavedChat>, id: String, msgs: List<ChatMsg>, nowMs: Long): List<SavedChat> {

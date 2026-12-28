@@ -13,22 +13,17 @@
      size, with one spacer (not two) absorbing the slack on a taller cell. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
+    android:background="@drawable/rf_card_prayer_light"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="locale">
-
-    <ImageView
-        android:id="@+id/widget_bg"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop" />
+    android:layoutDirection="locale"
+   
+    android:clipToOutline="true">
 
     <LinearLayout
         android:id="@+id/widget_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/rafeeq_widget_scrim"
         android:orientation="vertical"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
@@ -55,51 +50,68 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/widget_text_secondary"
             android:textSize="11sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
 
-        <!-- Spacer above the hero as well as below it: the content used to
-             hug the top and leave ~130dp of dead middle on a tall cell. -->
-        <TextView
+        <!-- Ahmed (27 Dec): at font 2.0 this card pushed both the time and the countdown out of
+             the frame (internalClip, visible=none) because the hero had no bounded height. The hero
+             is one weighted box now: the label keeps a single line and the time's height is bounded,
+             so autosize shrinks it instead of the frame clipping it. -->
+        <LinearLayout
+            android:id="@+id/widget_hero_box"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center">
 
-        <TextView
-            style="@style/RafeeqWidgetTextBold"
-            android:id="@+id/widget_next_label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:includeFontPadding="false"
-            android:gravity="center"
-            android:maxLines="2"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
+            <TextView
+                style="@style/RafeeqWidgetTextBold"
+                android:id="@+id/widget_next_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" />
 
-        <TextView
-            style="@style/RafeeqWidgetTextBold"
-            android:id="@+id/widget_next_time"
-            android:textDirection="ltr"
-            android:layout_width="match_parent"
-            android:gravity="center"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="14sp"
-            android:autoSizeMaxTextSize="26sp"
-            android:autoSizeStepGranularity="1sp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/rafeeq_widget_time_capsule"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="1dp"
-            android:paddingBottom="1dp"
-            android:textColor="@color/widget_capsule_text"
-            android:textSize="26sp" />
+            <!-- A weighted TextView takes the whole share, so maxHeight never capped the
+                 capsule: at 1.3 it drew 72dp tall. The pill hugs its text now, up to 40dp,
+                 centred in the space the hero has left. -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+            <TextView
+                style="@style/RafeeqWidgetTextBold"
+                android:id="@+id/widget_next_time"
+                android:textDirection="ltr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:minHeight="26dp"
+                android:maxHeight="40dp"
+                android:gravity="center"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7dp"
+                android:autoSizeMaxTextSize="26sp"
+                android:autoSizeStepGranularity="1sp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/rafeeq_widget_time_capsule"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
+                android:textColor="@color/widget_capsule_text"
+                android:textSize="26sp" />
+            </FrameLayout>
+        </LinearLayout>
 
         <TextView
             style="@style/RafeeqWidgetTextBold"
@@ -122,19 +134,13 @@
             android:textSize="10sp"
             android:visibility="gone" />
 
-        <!-- One spacer, so a taller cell grows the gap instead of squeezing
-             the time and the date out of the frame. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
         <ProgressBar
             android:id="@+id/widget_progress"
             style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
             android:layout_height="3dp"
             android:max="1000"
+            android:mirrorForRtl="true"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
         <TextView

@@ -12,10 +12,17 @@ import eg.rafeeq.app.sync.SyncBootstrap
 import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
   // A nonce rides with the route (21 Dec, Muse): a second widget press for the same section set an equal
   // string, so nothing recomposed and the LaunchedEffect never re-fired.
   private val widgetRoute = androidx.compose.runtime.mutableStateOf<Pair<String?, Long>?>(null)
+  // A dead account's wipe reads and deletes files, so it runs on Dispatchers.IO instead of whatever thread the token
+  // refresh arrived on (main, 27 Dec). SupervisorJob, so a screen going away can never cancel the wipe: the account is
+  // gone whatever this activity does next.
+  private val deadAccountScope = kotlinx.coroutines.CoroutineScope(
+    kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+  )
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
@@ -129,7 +136,23 @@ class MainActivity : ComponentActivity() {
         try {
           if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
             val fb = com.google.firebase.auth.FirebaseAuth.getInstance()
-            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID)
+            eg.rafeeq.app.core.FirebaseAuthState(
+              fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID,
+              // A deleted account's sealed documents are unreachable for ever, so they go instead of riding into
+              // whatever account signs in next. Removed on an IO thread, then told; the toast is the telling.
+              onDeadAccount = {
+                val docs = eg.rafeeq.app.vault.FileVaultDocuments(
+                  java.io.File(applicationContext.filesDir, "vault_docs.json"),
+                  eg.rafeeq.app.storage.seal.LocalSealProvider.of(applicationContext),
+                )
+                deadAccountScope.launch {
+                  eg.rafeeq.app.sync.DeadAccount.handle(syncStore, docs) { message ->
+                    runOnUiThread { android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show() }
+                  }
+                }
+                Unit
+              },
+            )
           } else eg.rafeeq.app.core.SignedOut
         } catch (e: Exception) { eg.rafeeq.app.core.SignedOut }
       },

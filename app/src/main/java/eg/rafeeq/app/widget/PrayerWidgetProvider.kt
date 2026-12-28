@@ -437,8 +437,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
-            val bgBitmap = if (configured) backgroundBitmap(context) else null
+            // Ahmed's decision (27 Dec): the widget draws the card by default, even when a picture is chosen for
+            // the home prayer card; the dashboard opts the picture back in (WidgetBackgroundChoice).
+            val pictureOnWidget = WidgetBackgroundChoice.showsPicture(
+                prefs.getStringOrNull(KEY_BG), prefs.getStringOrNull(WidgetBackgroundChoice.KEY_ON_WIDGET)
+            )
+            val bgBitmap = if (pictureOnWidget) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
             val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
                 buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap)
@@ -457,6 +461,24 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             now: Long,
             bgBitmap: Bitmap?
         ): RemoteViews {
+            if (size == WidgetSize.DEFAULT) {
+                val place = when (state) {
+                    WidgetState.NoPlace -> WorshipChrome.tr("رفيق · مواقيت الصلاة")
+                    is WidgetState.NoTimes -> widgetPlace(state.place)
+                    is WidgetState.Ready -> widgetPlace(state.place)
+                }
+                // bgBitmap already carries the choice: render() passes null unless the dashboard opted the
+                // picture back in (WidgetBackgroundChoice).
+                val userPhoto = bgBitmap
+                val card = PrayerCard.build(context, bounds, state, now, place,
+                    clockText(now, TimeZone.getDefault()), ramadanLabel().orEmpty(), userPhoto)
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "worship")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, REQUEST_REFRESH, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val accessibleGrid = size == WidgetSize.DEFAULT && WidgetLayoutPolicy.prayerAccessibleGrid(bounds, fontScale)
             val accessibleCompact = size == WidgetSize.COMPACT && WidgetLayoutPolicy.prayerAccessibleCompact(bounds, fontScale)
@@ -706,7 +728,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     row.isNext -> R.color.widget_accent
                     else -> R.color.widget_strip_text
                 })
-                views.setTextViewText(timeIds[index], rowTimeText(row.time, color))
+                // Digits only in the six-time strip (Claude, 27 Dec 2026): at 250dp every column is ~39dp and
+                // «5:17 ص» + «6:50 ص» ran together («ص6:50 ص 5:17» in the 250x110 frame). The 4x2 strip never
+                // carried the meridiem either, so this is the small cards joining it - the capsule above keeps
+                // its «5:03 م», which is where the meridiem still has room to be read.
+                views.setTextViewText(timeIds[index], PrayerWidgetLogic.timeParts(row.time).first)
                 views.setTextColor(labelIds[index], color)
                 views.setTextColor(timeIds[index], color)
             }

@@ -16,7 +16,7 @@ object ExpensesChrome {
     val en: Map<String, String> = mapOf(
         "السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول." to "The log cannot be read, so it was not overwritten. Open the expenses screen and fix it first.",
         "هدف النهاردة: {title}" to "Today's goal: {title}",
-        "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
+        "لسه مفتوح. خد خطوة النهاردة." to "Still open. Take today's step.",
         "السنة" to "Year",
         "الفترة" to "Period",
         "قادم" to "Upcoming",
@@ -109,6 +109,9 @@ object ExpensesChrome {
         "تصدير CSV وتقرير PDF شهري متاحين للمشتركين." to "CSV export and the monthly PDF report are available to subscribers.",
         "جارٍ تجهيز الملف..." to "Preparing the file…",
         "التقرير اتجهز على جهازك." to "The report was prepared on your device.",
+        "الأهداف اتغيّرت. راجعها وجرّب تاني." to "Your goals changed. Review them and try again.",
+        "المصروف اتمسح من الجهاز، بس ممكن يرجع مع المزامنة." to "Removed from this device, but the expense may return on sync.",
+        "المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ." to "Expenses changed. Reopen this screen and review them before saving.",
         "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية." to "Couldn't save on this device. Make sure there's free space.",
         "مقدرتش أجهز الملف." to "Couldn't prepare the file.",
         "المتصفح منع فتح الصفحة. اسمح بالنوافذ المنبثقة وجرّب تاني." to "The browser blocked the page from opening. Allow pop-ups and try again.",

@@ -80,6 +80,27 @@ private fun CatIcon(id: String, size: Int = 16) {
     Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
+/** What the screen's primary action does with whatever is typed: an empty amount means the field is where the eye
+ *  should go, anything typed means save. Both «سجّل المصروف» buttons on this screen go through this one decision
+ *  (main, 27 Dec 2026): the card's button only focused the field while the form's button saved, under the identical
+ *  label, so a tap that matched by text could land on the one that saved nothing - 125 stayed in the field, no error,
+ *  no row, and the card still said «لسه مفيش مصروفات». */
+internal enum class ExpensesPrimaryAction { FOCUS_AMOUNT, SUBMIT }
+
+internal fun expensesPrimaryAction(amount: String): ExpensesPrimaryAction =
+    if (amount.isBlank()) ExpensesPrimaryAction.FOCUS_AMOUNT else ExpensesPrimaryAction.SUBMIT
+
+/** The one primary button shape on this screen, so the two call sites cannot drift apart again. */
+@Composable
+private fun ExpensesSaveButton(label: String, amount: String, onFocus: () -> Unit, onSubmit: () -> Unit) {
+    RfButton(label, onClick = {
+        when (expensesPrimaryAction(amount)) {
+            ExpensesPrimaryAction.FOCUS_AMOUNT -> onFocus()
+            ExpensesPrimaryAction.SUBMIT -> onSubmit()
+        }
+    })
+}
+
 /** Lane E: مصروفاتك. Fast manual logging, local only, separate from the bills calculator (src/components/Expenses.jsx).
  * @param startAdd open on the add form itself (home «سجّل مصروف»): the amount field is focused and the
  *  history/budget sections are hidden, so this is the form, not the log screen. */
@@ -140,7 +161,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             error = ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
             return false
         }
-        if (ExpensesLog.saveExpenses(next, kv)) { rows = next; return true }
+        saved = ""
+        when (ExpensesLog.saveIfCurrent(next, kv, rows)) {
+            ExpensesLog.SaveResult.SAVED -> { rows = next; return true }
+            ExpensesLog.SaveResult.CHANGED -> {
+                error = ExpensesChrome.tr("المصروفات اتغيّرت. افتح الشاشة تاني وراجعها قبل الحفظ.")
+                return false
+            }
+            ExpensesLog.SaveResult.FAILED -> Unit
+        }
         // The list on screen must not claim a save the device refused.
         error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
         return false
@@ -150,7 +179,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
      *  behind that deletes the row on the next load anyway. */
     fun deleteRow(id: String) {
         if (persist(rows.filter { it.id != id })) {
-            ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())
+            error = if (ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())) "" else
+                ExpensesChrome.tr("المصروف اتمسح من الجهاز، بس ممكن يرجع مع المزامنة.")
         }
     }
 
@@ -237,7 +267,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 // there is nothing to add there until the file is readable.
                 if (!rowsUnreadable) {
                     Spacer(Modifier.height(8.dp))
-                    RfButton(ExpensesChrome.tr("سجّل المصروف"), onClick = { amountFocus.requestFocus() })
+                    ExpensesSaveButton(ExpensesChrome.tr("سجّل المصروف"), amount, { amountFocus.requestFocus() }, { submit() })
                 }
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
@@ -451,9 +481,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 )
                 Spacer(Modifier.height(8.dp))
             }
-            RfButton(
+            ExpensesSaveButton(
                 ExpensesChrome.tr(if (editingId.isNotEmpty()) "احفظ التعديل" else "سجّل المصروف"),
-                onClick = { submit() },
+                amount, { amountFocus.requestFocus() }, { submit() },
             )
             if (editingId.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))

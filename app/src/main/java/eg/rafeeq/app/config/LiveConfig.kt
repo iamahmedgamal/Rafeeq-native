@@ -9,7 +9,7 @@ val LIVE_STATES = listOf("active","maintenance","hidden")
 // A card the app cannot lose (review, 8.1): REMOTE_ALWAYS_ENABLED already treats profile as unhideable, and the
 // guard only covered the `hidden` flag - a publish with state:"hidden" on emergency, services or worship passed
 // validation and took the card off Home for every user, which the pack contract forbids.
-private val ALWAYS_VISIBLE = setOf("emergency","services","worship","profile")
+private val ALWAYS_VISIBLE = setOf("emergency","services","worship","profile","products")
 
 data class LiveCardRow(
     val id: String, val hidden: Boolean, val state: String?, val maintenance: String, val maintenanceEn: String,
@@ -21,7 +21,7 @@ data class LiveConfig(val cards: List<LiveCardRow>, val banner: LiveBanner)
 private fun JSONObject.text(k: String, limit: Int) = (opt(k) as? String)?.trim()?.take(limit) ?: ""
 
 /** Ahmed 2026-12-17: one calm name per family; a dashboard title saved before the unification must not resurrect a retired label. */
-val BANNED_LABELS = setOf("بدّل منتجك", "دليل المنتجات والمقاطعة", "مقاطعة المنتجات", "دليل المنتجات والبدائل", "ورقك ومصالحك", "ورقك والمصالح")
+val BANNED_LABELS = setOf("دليل المنتجات والمقاطعة", "مقاطعة المنتجات", "دليل المنتجات والبدائل", "ورقك ومصالحك", "ورقك والمصالح")
 fun String?.isBannedLabel() = this?.trim() in BANNED_LABELS
 private fun JSONObject.label(k: String, limit: Int) = text(k, limit).takeUnless { it.isBannedLabel() } ?: ""
 

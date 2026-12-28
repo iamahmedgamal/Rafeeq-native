@@ -102,7 +102,7 @@ fun SchoolsScreen(
     /** The offline retry: re-read the device cache and never call the source. */
     fun retryCache() { ui = loader.retryFromCache(ui) }
 
-    LaunchedEffect(Unit) { if (ui.rows.isEmpty()) refresh() }
+    LaunchedEffect(Unit) { if (loader.needsInitialRefresh(ui.rows.isEmpty())) refresh() }
 
     SchoolsScaffold(
         ui = ui,

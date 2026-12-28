@@ -27,7 +27,43 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // takes 483.
 // 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
 // the next number - two files with one number is a build nobody can tell apart.
-val playVersionCode = 518
+// 536 (main, 27 Dec): 533 is the site build on Ahmed's phone, so the next release takes 535 on the site and the
+// Play flavour stays one ahead at 536. Bumping only this line left the site literal at 533 (main caught it), which
+// would have shipped an APK with the same number as the one already installed - no update offered.
+// 537 (27 Dec 2026): 535 is the build handed over, so the next release takes 536 on the site and the Play
+// flavour stays one ahead at 537. Both literals move together - bumping one left a duplicate number twice tonight.
+// 538 (27 Dec 2026): the round after 536 - the mosque clear of the date line, the small card's zero, the
+// expenses figure on one axis, the keyboard frame in the harness. Site 537, Play flavour 538.
+// 539 (27 Dec 2026): 538 is installed on Ahmed's phone, so the next release takes 539 on the site and the Play
+// flavour stays one ahead at 540. The round: the Ramadan line off the countdown at a phone's 350x190, the
+// expenses figure's cents following the amount instead of the card's width, and the six commits of the
+// independent 27 Dec review. Site 538, Play flavour 539.
+// 540 (27 Dec 2026): 539 was handed over at 19:45 and is installed, so this round takes 540 on the site and 541
+// on Play. The round: the mosque out of the stretched background into its own 42dp drawing (it crossed the date
+// line at every card height), the countdown's cap following its row, and the picker preview regenerated from a
+// real 4x2 frame - the shipped 574x498 raster was a 4x2 drawn at 191x166 and fitXY squashed it into the cell.
+// Site 539, Play flavour 540.
+// 541 (27 Dec 2026): 540 was handed over the same evening, so this round takes 541 on the site and 542 on Play.
+// The round: the first-run crash - a BoxWithConstraints inside the home expenses card sat under a Row measured
+// with IntrinsicSize.Min, so the intrinsic pass threw at 393dp where the two cards go side by side. The card
+// takes its width from the parent now. Site 540, Play flavour 541.
+// 542 (27 Dec 2026): 541 was never published - the mosque drew in #06191C on a card of the same darkness and
+// disappeared on the dark widget, so 541 is held and this round takes 542 on the site and 543 on Play. The
+// round: the mosque reads on dark, amoled and night (#2E6B66 / #12332F), and nothing else changed.
+// 543 (27 Dec 2026): 542 was built and went green (run 52172334976) but main superseded it before it was handed
+// over, so it was never published and never sent - the number is spent and not reused. This round takes 543 on
+// the site and 544 on Play. The round: the mosque is composited into the card bitmap and anchored to the strip's
+// measured top (50/168 of the card height), the products tile is called «بدّل منتجك» again and can no longer be
+// hidden by a dashboard flag, and the widget picker retries the app row.
+// 545 (27 Dec 2026): 543 was built green (run 52176598914) but held - the expenses screen carried two
+// «سجّل المصروف» buttons, the card's focusing the field and the form's saving, so a tap that matched by text saved
+// nothing and said nothing. 543 is dead, never sent. This round takes 545 on the site and 546 on Play, and both
+// buttons now go through one decision (empty amount focuses, anything typed saves). Site 545, Play flavour 546.
+// 549 (28 Dec 2026): the build that carries the Cairo fallback label (the writer's «مصر · القاهرة» read as the
+// default, screens #1367 on df2f1f0f), the vault's unreadable-document guard with its test, and items 21/23 off
+// Main. 548 is spent: it was built in android-release #86 from 6cd6c990 and never published, and a number that
+// was built is never reused. Site 549, Play flavour 550.
+val playVersionCode = 550
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -166,7 +202,30 @@ android {
       // dead-key cleanup take the next numbers. Site 515, Play flavour 516 (playVersionCode 516).
       // 517 (26 Dec): 515/516 were handed over, so the widget palette/theme work and the four vault
       // data-loss fixes take the next numbers. Site 517, Play flavour 518 (playVersionCode 518).
-      versionCode = rafeeqVersionCodeOverride ?: 517
+      // 519 (27 Dec): the widget design pass is a different build from the 517 that was handed over,
+      // so it takes the next free numbers. Site 519, Play flavour 520 (playVersionCode 520).
+      // 521 (27 Dec): the merged design pass (board layouts + Arena cards/palette) is its own build.
+      // Site 521, Play flavour 522 (playVersionCode 522).
+      // 523 (27 Dec): the picker previews and the 4x3/2x2 shapes join the design pass.
+      // Site 523, Play flavour 524 (playVersionCode 524).
+      // 525 (27 Dec): the last design build before the frame matrix - every shape on the drawn card.
+      // Site 525, Play flavour 526 (playVersionCode 526).
+      // 527/529 (27 Dec): the pixel-review fixes. 527 (875cabef) was built and handed over, so the
+      // corrected build took the next free pair: site 529, Play flavour 530 (playVersionCode 530).
+      // 531 (27 Dec): the font-1.3 frames found the 110dp card losing its time and the capsule
+      // growing past its cap. Site 531, Play flavour 532 (playVersionCode 532).
+      // 533 (27 Dec): the review round - the picker previews pinned dark and readable, the prayer widget's
+      // drawn card as the default, the radio and expenses shapes, the service card's 2x2 case grid.
+      // Site 533, Play flavour 534 (playVersionCode 534).
+      // 535 (27 Dec): the 320dp fixes (the five tabs wrap 3+2 instead of splitting a word, the place line reads
+      // complete) and the widget guard retargeted to the shipped 4x2. Site 535, Play flavour 536 (playVersionCode 536).
+      // 536 (27 Dec 2026): the widget round - the mosque at 85%, the date line at 11sp without the year, the countdown
+      // at zero, the ink bounds per line, the sun's light ring, the budget line in whole pounds. Site 536, Play 537.
+      // 537 (27 Dec 2026): build 536 is the APK handed over, so the site card takes the next number and the Play
+      // flavour stays one ahead (playVersionCode 538).
+      // 547 (28 Dec 2026): 545/546 were built from 6053458d; this head is different code, so it takes a fresh
+      // pair and skips 546 (already used as that build's Play flavour). Site 547, Play flavour 548.
+      versionCode = rafeeqVersionCodeOverride ?: 549
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
@@ -275,6 +334,14 @@ dependencies {
   androidTestImplementation("androidx.test.ext:junit:1.2.1")
   androidTestImplementation("androidx.test:runner:1.6.2")
   androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+  // The expenses-save judge (main, 28 Dec 2026): a Compose test drives the screen in the app process,
+  // so the answer to "did the save write anything" does not depend on an adb harness reaching the form.
+  // The BOM is declared for implementation only, so the test configurations need it of their own or the
+  // artifact resolves with no version at all (run 52187164635: "Could not find androidx.compose.ui:ui-test-junit4:.").
+  androidTestImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+  androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+  debugImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+  debugImplementation("androidx.compose.ui:ui-test-manifest")
   testImplementation("org.json:json:20240303")
   implementation(platform("androidx.compose:compose-bom:2024.06.00"))
   implementation("androidx.compose.material3:material3")

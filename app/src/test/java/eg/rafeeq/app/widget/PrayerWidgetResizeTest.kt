@@ -39,6 +39,9 @@ class PrayerWidgetResizeTest {
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.3f))
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 1.5f))
         assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(wide, 2.0f))
+        // One dp taller than the designed card must not lose the strip (Claude, 27 Dec 2026).
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(287, 250), 1.5f))
+        assertTrue(WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(287, 320), 1.5f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 180), 2.0f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 110), 2.0f))
         assertEquals(false, WidgetLayoutPolicy.prayerAccessibleGrid(WidgetBounds(250, 40), 2.0f))
@@ -94,8 +97,9 @@ class PrayerWidgetResizeTest {
 
     @Test
     fun numericCountdownIsMinuteRoundedAndNeverNegative() {
-        assertEquals("01:01", PrayerCountdown.numericLabel(3_600_001L))
-        assertEquals("00:01", PrayerCountdown.numericLabel(1L))
+        // Ahmed's law (27 Dec): Western digits, and no leading zero on the hour — «1:01», never «01:01».
+        assertEquals("1:01", PrayerCountdown.numericLabel(3_600_001L))
+        assertEquals("0:01", PrayerCountdown.numericLabel(1L))
         assertEquals("", PrayerCountdown.numericLabel(0L))
     }
 
@@ -113,5 +117,38 @@ class PrayerWidgetResizeTest {
             "the resize hook must redraw that widget",
             hook.contains("render(context, manager, widgetId)") || hook.contains("render(context, manager, appWidgetId)")
         )
+    }
+
+    /**
+     * Ahmed (27 Dec): on the smallest card at double text the clock time has to be on screen.
+     * The 110x110 frame at font 2.0 showed neither the time nor the countdown (internalClip,
+     * visible=none): the countdown kept its lines and the hero had no bounded height, so the
+     * frame clipped both. The countdown stands down first and the hero is weighted, so autosize
+     * shrinks the time instead of the card pushing it out.
+     */
+    @Test
+    fun smallestCardAtDoubleTextKeepsThePrayerTimeAndDropsTheCountdown() {
+        assertTrue(WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 2.0f))
+        assertTrue(WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 1.5f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(110, 110), 1.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(250, 110), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallTimeOnly(WidgetBounds(286, 249), 2.0f))
+        assertTrue(WidgetLayoutPolicy.prayerSmallDropsDate(WidgetBounds(110, 110), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerSmallDropsDate(WidgetBounds(110, 110), 1.0f))
+
+        val layouts = listOf(File("src/main/res/layout"), File("app/src/main/res/layout"))
+            .first { it.isDirectory }
+        val small = File(layouts, "rafeeq_widget_prayer_2x2.xml").readText()
+        val time = small.substringAfter("@+id/widget_next_time").substringBefore("/>")
+        // The pill hugs its text now: wrap_content inside a centred, weighted FrameLayout, capped at
+        // 40dp. A weighted TextView was laid out at its whole share, so maxHeight never applied and
+        // the gold capsule drew 72dp tall on the 110dp card at font 1.3.
+        assertTrue("the time hugs its text", time.contains("layout_height=\"wrap_content\""))
+        assertTrue("the time is capped", time.contains("maxHeight=\"40dp\""))
+        assertTrue("the time is centred in its box", time.contains("layout_gravity=\"center\""))
+        val box = small.substringBefore("@+id/widget_next_time").substringAfterLast("<FrameLayout")
+        assertTrue("the time sits in a weighted box", box.contains("layout_weight=\"1\""))
+        val label = small.substringAfter("@+id/widget_next_label").substringBefore("/>")
+        assertTrue("the label must stay on one line", label.contains("maxLines=\"1\""))
     }
 }

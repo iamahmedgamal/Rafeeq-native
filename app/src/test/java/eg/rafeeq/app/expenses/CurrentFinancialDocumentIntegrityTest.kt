@@ -28,6 +28,32 @@ class CurrentFinancialDocumentIntegrityTest {
         }
     }
 
+    @Test fun malformedDeletionLogCannotBeRewrittenOrMasqueradeAsEmpty() {
+        val good = """{"id":"valid","deletedAt":400}"""
+        for (bad in listOf("", "[$good", "[$good]x", "[$good,null]", "[$good,{}]", """[{"id":"a","deletedAt":-1}]""")) {
+            val store = Memory()
+            store.set(ExpensesLog.EXPENSES_DELETED_KEY, bad)
+            store.set(ExpensesLog.EXPENSES_KEY, "[$row]")
+            val before = store.data.toMap()
+            assertTrue(ExpensesLog.loadExpensesState(store, now) is Stored.Broken)
+            assertFalse(ExpensesLog.saveExpenses(emptyList(), store))
+            assertFalse(ExpensesLog.recordDeletion(store, "another", 1L))
+            assertEquals(before, store.data)
+        }
+        val ok = Memory()
+        ok.set(ExpensesLog.EXPENSES_DELETED_KEY, """[$good,{"id":"valid","deletedAt":200}]""")
+        assertTrue(ExpensesLog.recordDeletion(ok, "other", 3L))
+        assertEquals(mapOf("valid" to 400L, "other" to 3L), ExpensesLog.tombstones(ok))
+    }
+
+    @Test fun silentWriteFailuresDoNotConfirmAnExpenseOrItsDeletion() {
+        val blocked = object : ExpensesKeyValue by Memory() {
+            override fun set(key: String, value: String) {}
+        }
+        assertFalse(ExpensesLog.saveExpenses(emptyList(), blocked))
+        assertFalse(ExpensesLog.recordDeletion(blocked, "id", 4L))
+    }
+
     @Test fun migrationCannotSealDamagedCurrentOrLegacySource() {
         val legacy = """[{"id":"exp_1798192800000","amount":15,"date":"2026-12-25"}]"""
         for ((current, old) in listOf("[$row,null]" to legacy, "[$row]" to legacy.dropLast(1))) {
@@ -38,6 +64,29 @@ class CurrentFinancialDocumentIntegrityTest {
             assertEquals(0, ExpensesLog.migrateLegacyExpenses(store, now))
             assertEquals(before, store.data)
         }
+    }
+
+    @Test fun retainedScreenCannotEraseWidgetAddsSyncEditsOrDeletions() {
+        val store = Memory()
+        store.set(ExpensesLog.LEGACY_MIGRATED_KEY, "1")
+        store.set(ExpensesLog.EXPENSES_KEY, "[$row]")
+        val seen = ExpensesLog.loadExpenses(store, now)
+        val original = seen.single()
+        val added = original.copy(id = "widget")
+        for (actual in listOf(seen + added, listOf(original.copy(amount = 5.0)), emptyList())) {
+            assertTrue(ExpensesLog.saveExpenses(actual, store))
+            val before = store.data.toMap()
+            for (next in listOf(emptyList(), seen + original.copy(id = "new"), listOf(original.copy(note = "edit")))) {
+                assertEquals(ExpensesLog.SaveResult.CHANGED, ExpensesLog.saveIfCurrent(next, store, seen))
+                assertEquals(before, store.data)
+            }
+        }
+        assertEquals(ExpensesLog.SaveResult.SAVED, ExpensesLog.saveIfCurrent(seen, store, emptyList()))
+        assertEquals(seen, ExpensesLog.loadExpenses(store, now))
+        ExpensesLog.recordDeletion(store, original.id, 4L)
+        assertEquals(ExpensesLog.SaveResult.CHANGED, ExpensesLog.saveIfCurrent(seen + added, store, seen))
+        assertEquals(ExpensesLog.SaveResult.SAVED, ExpensesLog.saveIfCurrent(listOf(added), store, emptyList()))
+        assertEquals(listOf(added), ExpensesLog.loadExpenses(store, now))
     }
 
     @Test fun validCurrentAndLegacyRowsStillMergeAndSave() {

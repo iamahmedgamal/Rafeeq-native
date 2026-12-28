@@ -3,7 +3,7 @@ package eg.rafeeq.app.i18n
 /** Home + profile English dictionary (Ahmed, 17 Dec 2026), keyed by the Arabic source string;
  * templates use {name} placeholders filled by [tr] after lookup. An untranslated string stays
  * visibly Arabic and fails the coverage test. Web mirror: src/utils/homeProfileI18n.js.
- * Entries: 728. */
+ * Entries: 795. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         "تعذر تأكيد كود الدعوة. جرّب تاني." to "Could not confirm the referral code. Please try again.",
@@ -20,6 +20,8 @@ object HomeProfileChrome {
         "حساب الداعي غير موجود" to "Inviter account not found.",
         "تعذر تفعيل كود الدعوة" to "Could not apply the referral code.",
         "اخرج على أي حال" to "Sign out anyway",
+        // The dead-account notice (27 Dec): the vault wipe speaks to the person, so it needs its English line.
+        "الحساب ده اتمسح من السيرفر، فمستندات الخزنة اللي على الجهاز ده هتتشال. مش هينفع ترجع من الجهاز ده تاني." to "This account was deleted from the server, so the vault documents on this phone are being removed. They cannot be brought back from this phone.",
         // The sign-out warning from ProfileScreen (guard, 20 Dec): the Arabic shipped without its entry.
         "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be deleted",
         "سعر الدولار مش منشور" to "The dollar rate is not published",
@@ -78,6 +80,7 @@ object HomeProfileChrome {
         "المصروفات" to "Expenses",
         "سجّل مصروفك في ثواني" to "Log an expense in seconds",
         "دليل المنتجات" to "Products directory",
+        "بدّل منتجك" to "Swap your product",
         "ابحث بالاسم أو الباركود" to "Search by name or barcode",
         "خلّص ورقك" to "Get your paperwork done",
         "الأوراق والرسوم وأقرب مكتب" to "Documents, fees and the nearest office",
@@ -138,6 +141,10 @@ object HomeProfileChrome {
         "الأقسام الرئيسية" to "Main sections",
         "تم" to "Done",
         "رجّع الترتيب الأصلي" to "Restore the original order",
+        // The edit-mode instructions the v4 grid draws (main, 28 Dec 2026): both were passed to tr() with no entry,
+        // so English readers got Arabic - TranslationKeyCoverageTest caught it on build-check 52192354666.
+        "اختار قسم، وبعدها اضغط على مكانه الجديد. أو اضغط مطوّل واسحبه." to "Pick a section, then tap where it should go. Or press and hold to drag it.",
+        "اضغط على المكان الجديد، أو على نفس القسم عشان تلغي." to "Tap the new place, or tap the same section again to cancel.",
         "اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه." to "Long-press any section and drag it where you like.",
         "جولة سريعة" to "Quick tour",
         "اسأل مجرب، تجارب المجتمع" to "Ask someone who's tried it — community experiences",
@@ -654,6 +661,13 @@ object HomeProfileChrome {
         "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to "Some data is too large for cloud sync and is saved on your phone only right now.",
         "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to "The same data was edited on two phones, so we kept the newer one. Check your latest edits to be sure.",
         "الرقم السري ده هو اللي بيفتح خزنتك، ومحدش عندنا شايفه ولا محفوظ عنده. لو نسيته، الطريق الوحيد هو الاسترجاع بالحساب: كود بيوصلك على إيميلك وتعمل رقم سري جديد — وده بيشتغل بس لو انت فعّلته. من غيره الخزنة بتفضل مقفولة. احفظه في مكان آمن بره التليفون." to "This PIN is what opens your vault, and nobody here sees it or keeps a copy. If you forget it, the only way back is account recovery: a code reaches your email and you set a new PIN - and that works only if you turned it on. Without it the vault stays locked. Keep it somewhere safe outside the phone.",
+        // The support card is drawn from HomeProfileChrome but the sentence lived in ProductsSearchAssistantChrome
+        // only, so the reporting line stayed Arabic on an English screen (28 Dec, coverage tool).
+        "التبليغ مش متاح دلوقتي من التطبيق." to "Reporting isn't available from the app right now.",
+        // Support ticket kinds (28 Dec, batch 2): three of the five TicketRules.KINDS had no entry.
+        "مشكلة في التطبيق" to "App problem",
+        "استفسار" to "Question",
+        "أخرى" to "Other",
         "قبل ما تعمل الرقم السري" to "Before you set the PIN",
         "فهمت، هحفظ الرقم في مكان آمن" to "Got it, I will keep the number somewhere safe",
         // 18 Dec 2026: the quick tour and the inbox card (Tour, Inbox).
@@ -775,7 +789,11 @@ object HomeProfileChrome {
         // strings at the render site, so an English app no longer opens a guide in Arabic.
         "مصروفاتك" to "Your expenses",
         "سجّل مصروفك" to "Log an expense",
-        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Tap Add, type the amount and pick a category.",
+        // The hint named a control that is not on the screen (main, 28 Dec 2026): there is no «إضافة» button in the
+        // expenses screen - the one that saves is «سجّل المصروف». An instruction that points at nothing is the same
+        // defect as a dead button.
+        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Type the amount, pick a category, then tap Save expense.",
+        "اكتب المبلغ، اختار التصنيف، وبعدها اضغط «سجّل المصروف»." to "Type the amount, pick a category, then tap «Log expense».",
         "اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة." to "Type the product name or scan the barcode, and you will see alternatives if any.",
         "الأوراق والرسوم قبل ما تنزل" to "Papers and fees before you go",
         "ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة." to "Find the service and pick your case; the required papers appear.",

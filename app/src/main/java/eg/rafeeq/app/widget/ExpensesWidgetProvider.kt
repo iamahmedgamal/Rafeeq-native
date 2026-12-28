@@ -70,9 +70,11 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                     .positiveEditableAmount(kv.get("rfq_monthly_budget_limit"))
                 // Show a budget only when there is a real positive limit; do not add a no-budget row.
                 val budgetLine = if (limit != null) {
+                    // Whole pounds on the card (Claude, 27 Dec 2026): «من 25,000 ج.م», not «25,000.00». The
+                    // decimals belong to a ledger line, not to a one-line hint on a widget.
                     eg.rafeeq.app.i18n.ExpensesChrome.tr(
                         "من ميزانية الشهر {limit} ج.م",
-                        mapOf("limit" to ExpensesLog.fmtMoney(limit))
+                        mapOf("limit" to String.format(java.util.Locale.US, "%,.0f", limit))
                     )
                 } else ""
                 ExpensesLog.expensesWidgetData(kv, Instant.now()) + mapOf("expBudget" to budgetLine)
@@ -89,6 +91,21 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         }
 
         internal fun buildViews(context: Context, data: Map<String, String>, bounds: WidgetBounds): RemoteViews {
+            if (bounds.heightDp >= 110) {
+                val card = ExpensesCard.build(context, bounds,
+                    data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
+                    ExpensesLog.fmtMoneyShortText(data["expMain"]) ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"),
+                    data["expBudget"].orEmpty())
+                card.setOnClickPendingIntent(R.id.widget_exp_add, PendingIntent.getActivity(context, REQUEST_ADD,
+                    Intent(context, ExpenseQuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    ?.putExtra("rafeeq_route", "expenses")
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    ?.let { card.setOnClickPendingIntent(R.id.widget_exp_root, PendingIntent.getActivity(context, REQUEST_OPEN, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                return card
+            }
             val fontScale = context.resources.configuration.fontScale
             val short = bounds.short || (bounds.heightDp < 160 && fontScale >= 1.3f) || (bounds.heightDp < 220 && fontScale >= 1.5f)
             val shallow = bounds.heightDp < 52
@@ -118,8 +135,10 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             // The amount is the card's headline in every state, empty account included: the design
             // reads «0 ج.م» with the budget under it, and «لسه مفيش مصروفات» belongs on the day line.
             val dailyAmount = data["expTodayNum"]?.toDoubleOrNull()?.takeIf { it.isFinite() }
-            val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
-                ?: data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
+            // «0» not «0.00» on the card (Claude, 27 Dec 2026): a zero with cents reads as a calculator. The
+            // decimals stay for an amount that actually has piastres, and the data map keeps the legacy format.
+            val main = dailyAmount?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoneyShort(it))) }
+                ?: ExpensesLog.fmtMoneyShortText(data["expMain"]) ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
             views.setTextViewText(R.id.widget_exp_main, main)
             views.setViewVisibility(R.id.widget_exp_title, if (shallow) View.GONE else View.VISIBLE)
             val budgetLine = data["expBudget"].orEmpty()

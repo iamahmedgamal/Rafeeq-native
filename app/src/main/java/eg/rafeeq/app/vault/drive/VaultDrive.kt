@@ -51,6 +51,13 @@ object VaultDriveBackup {
         object NeedsSignIn : Backup()
         /** Nothing to send: no lock and no sealed document. Sending nothing would look like a deleted vault. */
         object NothingToBackup : Backup()
+        /**
+         * The vault holds documents stored readable (a shape older builds wrote). Nothing was uploaded - a
+         * filtered copy would overwrite the last good backup - and the person can seal them with the key
+         * already in hand, then the backup runs again. A different answer from [Failed]: this one is not
+         * about the connection, and «جرّب تاني» would leave them retrying something that cannot work.
+         */
+        data class Unsealed(val docs: Int) : Backup()
         object Failed : Backup()
         data class Done(val docs: Int, val at: String) : Backup()
     }
@@ -76,7 +83,10 @@ object VaultDriveBackup {
         val snapshot = (try {
             VaultSync.snapshotPayload(store, docs)
         } catch (_: VaultDocumentsUnreadableException) {
-            return Backup.Failed
+            // A readable document is a refusal the person can act on, not a network failure. Name it, and
+            // keep every other refusal (unreadable file, half-finished rekey) a plain failure.
+            val unsealed = VaultSync.unsealedCount(store, docs)
+            return if (unsealed > 0) Backup.Unsealed(unsealed) else Backup.Failed
         }) ?: return Backup.NothingToBackup
         val folder = drive.ensureFolder() ?: return Backup.Failed
         val existing = drive.findBackup()

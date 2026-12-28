@@ -1,6 +1,8 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.annotation.DrawableRes
@@ -71,6 +73,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val brandText = if (dark) p.mint else p.brand
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
+    var viewport by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
     val askPillHere = "ask" !in disabledTabs && !edit
     Box(Modifier.fillMaxSize()) {
@@ -109,7 +112,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
-        Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
+        Column(Modifier.padding(pad).onGloballyPositioned { viewport = it.boundsInRoot() }.verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
             // Bottom clearance inside the scroll from the one formula
             // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
             // height Scaffold's padding already applied = 102dp, so the last
@@ -152,13 +155,16 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 if ("vault" !in disabledTabs) add("vault")
             }
             if (pair.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Captured once: a nested composable lambda cannot read BoxWithConstraints' maxWidth implicitly
+                // (Kotlin: «'val maxWidth: Dp' can't be called in this context by implicit receiver»).
+                val rowWidth = maxWidth
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val vaultWidth = vaultRowWidth()
                 val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f) ||
                     (maxWidth - RafeeqSpacing.md) / 2 < vaultWidth
-                val expense: @Composable (Modifier) -> Unit = { cell ->
+                val expense: @Composable (Modifier, androidx.compose.ui.unit.Dp) -> Unit = { cell, width ->
                     ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") },
-                        onAdd = { onOpen("expenses:add") }, modifier = cell)
+                        onAdd = { onOpen("expenses:add") }, modifier = cell, availableWidth = width)
                 }
                 val vault: @Composable (Modifier) -> Unit = { cell ->
                     VaultHomeCard(onClick = { onOpen("vault") }, modifier = cell, compact = maxWidth < vaultWidth)
@@ -171,13 +177,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                         // shared 72 that held the caption's line. With a figure the card is content-sized (86dp)
                         // and this floor never shows. The vault card keeps 72.
                         val expenseFull = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        if ("expenses" in pair) expense(expenseFull)
+                        if ("expenses" in pair) expense(expenseFull, rowWidth)
                         if ("vault" in pair) vault(full)
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val cell = Modifier.weight(1f).heightIn(min = 84.dp).fillMaxHeight()
-                        expense(cell)
+                        expense(cell, (rowWidth - 12.dp) / 2)
                         vault(cell)
                     }
                 }
@@ -224,11 +230,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     if (edit) Box(pill.background(p.brand).clickable { edit = false }.padding(horizontal = RafeeqSpacing.lg), contentAlignment = Alignment.Center) {
                         Text(HomeProfileChrome.tr("تم"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                     }
-                    if (edit) Box(pill.alpha(if (userOrder == null) .65f else 1f).border(line, RoundedCornerShape(50))
-                        .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)
-                        .padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = nileText, maxLines = 1, softWrap = false)
-                    }
+                    // The reset control lives in the edit row below now, in the review's design (main, 28 Dec 2026):
+                    // their version replaces ours, so exactly one control for one action stays on the screen.
                 }
             }
             // The hint exists to be used once (Ahmed, 24 Dec, D4-16): `orderHintSeen` was passed in from HomeRoute
@@ -237,9 +240,21 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // is the moment HomeHintStore already records.
             if (!edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            if (edit) {
+                // Their reset row, not our pill (main, 28 Dec 2026): the review's version replaces what is there.
+                if (userOrder != null) Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"),
+                    fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = brandText,
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget)
+                        .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { onSaveOrder(null); edit = false }
+                        .wrapContentHeight().padding(horizontal = 8.dp))
+                if (!orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            }
 
-            if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
+            // The drag needs the scroll state and the viewport bounds to auto-scroll near the edges (review v4), and
+            // the restore control above already exists as the pill, so their second «رجّع الترتيب الأصلي» row is not
+            // added: two controls for one action on one screen is a defect, not a feature.
+            if (edit) EditGrid(gridCards, scroll = scroll, viewport = viewport, onReorder = { onSaveOrder(it); if (!orderHintSeen) onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
             }
 
             dailyCard?.let { card -> if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(card, onClick = { onOpen("cards") }, onShare = onShareCard?.let { share -> { share(card) } }) }
@@ -327,7 +342,8 @@ fun AskMojarrabCard(onClick: () -> Unit) {
 
 /** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
 @Composable
-fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick, modifier: Modifier = Modifier) {
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick, modifier: Modifier = Modifier,
+                        availableWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
@@ -347,13 +363,16 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
             // The + sits on the figure's own line (P3 item 3, 22 Dec), not centred across both lines:
             // the figure takes the remaining width and ellipsises, the + never leaves the card.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
-                    fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
-                    lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
-                    fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                    modifier = Modifier.weight(1f), maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                // No clipping in any state (main, 27 Dec 2026): «1,234,567.89 ج.م» at a fixed title size beside
+                // the 48dp «+» ellipsised to «1,234,567…» and lost «ج.م», which reads as a cut number rather than
+                // a big one. FittedAmount steps the size down to the caption size and then abbreviates the amount;
+                // the line is never cut.
+                FittedAmount(
+                    text = figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
+                    empty = figure == null,
+                    color = if (dark) Color.White else p.nile,
+                    modifier = Modifier.weight(1f),
+                    availableWidth = availableWidth,
                 )
                 // 44dp visual (radius 14, matching the 40dp icon tiles' family)
                 // inside a 48dp touch target with its own accessibility label,
@@ -372,6 +391,70 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
             }
         }
     }
+}
+
+/**
+ * The expenses figure, drawn whole (main, 27 Dec 2026). The card is one line beside a 48dp «+», and
+ * «1,234,567.89 ج.م» at title size did not fit: it ellipsised and lost «ج.م». The size steps down to the
+ * caption size, and if the figure still does not fit there the amount is abbreviated («1.23 مليون ج.م»).
+ * `softWrap = false` and no ellipsis: a number the person typed is never drawn cut.
+ */
+@Composable
+private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: Modifier = Modifier,
+                         availableWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val maxSize = if (empty) RafeeqType.body else RafeeqType.title
+    val floorSize = RafeeqType.caption
+    val weight = if (empty) FontWeight.Medium else FontWeight.Bold
+    // The width is handed in by the parent's BoxWithConstraints instead of measured by a BoxWithConstraints of
+    // this card's own (main, 27 Dec 2026). This card sits in a Row measured with IntrinsicSize.Min, and a
+    // SubcomposeLayout anywhere inside that row makes the intrinsic pass throw «Asking for intrinsic
+    // measurements of SubcomposeLayout layouts is not supported» - the first-run crash at 393dp, where the two
+    // cards go side by side instead of stacking. Same measurement, one less subcomposition.
+    val limit = with(androidx.compose.ui.platform.LocalDensity.current) {
+        if (availableWidth == androidx.compose.ui.unit.Dp.Unspecified) 320.dp.toPx() else availableWidth.toPx()
+    }
+    Box(modifier) {
+        fun widthAt(sizeSp: Float, value: String): Float = measurer.measure(
+            androidx.compose.ui.text.AnnotatedString(value),
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = sizeSp.sp,
+                fontWeight = weight,
+            ),
+        ).size.width.toFloat()
+        var sizeSp = maxSize.value
+        var value = text
+        if (!empty && widthAt(sizeSp, value) > limit) {
+            value = abbreviateAmount(text)
+            while (sizeSp > floorSize.value && widthAt(sizeSp, value) > limit) sizeSp *= 0.92f
+        }
+        Text(
+            value,
+            fontSize = sizeSp.sp,
+            lineHeight = RafeeqType.lineHeight(sizeSp.sp),
+            fontWeight = weight,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** «1,234,567.89 ج.م» -> «1.23 مليون ج.م»; anything under a thousand is left exactly as it is. */
+private fun abbreviateAmount(text: String): String {
+    val suffix = text.substringAfterLast(' ', "")
+    val numeric = text.substringBeforeLast(' ')
+    val digits = numeric.map { c -> if (c in '٠'..'٩') '0' + (c - '٠') else c }
+        .filter { it.isDigit() || it == '.' }
+        .joinToString("")
+    val value = digits.toDoubleOrNull() ?: return text
+    val body = when {
+        value >= 1_000_000 -> String.format(java.util.Locale.US, "%.2f مليون", value / 1_000_000)
+        value >= 1_000 -> String.format(java.util.Locale.US, "%.1f ألف", value / 1_000)
+        else -> return text
+    }
+    return if (suffix.isEmpty()) body else "$body $suffix"
 }
 
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */

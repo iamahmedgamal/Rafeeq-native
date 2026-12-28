@@ -191,11 +191,16 @@ object SuggestionQueue {
      * client that skipped this function still cannot widen the document, and the person hears the problem here
      * instead of after a round trip.
      */
+    /** Stable lookup key for the length message; the caller passes the limit as {max}. */
+    const val TOO_LONG = "الاقتراح أطول من {max} حرف"
+
     fun problem(draft: Draft): String? {
         if (TYPES[draft.type] == null) return "اختار نوع الاقتراح الأول"
         val text = collapse(draft.text)
         if (text.length < Limits.TEXT_MIN) return "اكتب الاقتراح في سطر واضح"
-        if (text.length > Limits.TEXT_MAX) return "الاقتراح أطول من ${Limits.TEXT_MAX} حرف"
+        // A template, not an interpolated sentence (28 Dec): the composed string was the lookup key, so the length
+        // message could never be translated. The screen fills {max}; the Arabic a person reads is unchanged.
+        if (text.length > Limits.TEXT_MAX) return TOO_LONG
         if (draft.target.kind !in TARGET_KINDS) return "حدّد الاقتراح عن إيه"
         val id = draft.target.id.trim()
         if ((draft.type == "edit" || draft.type == "error") && id.isEmpty()) {

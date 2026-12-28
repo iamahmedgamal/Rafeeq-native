@@ -195,7 +195,10 @@ fun AppHost(
             Box(Modifier.padding(pad).fillMaxSize().semantics { testTagsAsResourceId = true }) {
             androidx.compose.runtime.CompositionLocalProvider(
                 eg.rafeeq.app.ui.LocalFabContentClearance provides
-                    (askPillHere && askVisible && !imeOpen)
+                    (askPillHere && askVisible && !imeOpen),
+                // The content's reserve does not follow the pill's scroll visibility (main, 28 Dec 2026): it is
+                // fixed wherever the pill is a feature of the screen, so a card can never slide under it.
+                eg.rafeeq.app.ui.LocalFabBandReserved provides (askPillHere && !imeOpen)
             ) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {

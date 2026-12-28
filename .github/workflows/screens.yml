@@ -28,10 +28,14 @@ on:
         required: false
         default: ""
       shots:
+        # ONE phase name per dispatch. A pipe («wmatdesign|transportime») is not parsed as two phases:
+        # run 52130744519 was dispatched that way and fell through to the default phases (mushaf/home/night),
+        # spent 25 minutes on shots nobody asked for, and went red on «every expected shot exists». Two phases
+        # need two dispatches.
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | playwidget | expensesave | pickerproof | transportime"
         required: false
         default: "all"
       app_sha:
@@ -150,6 +154,9 @@ jobs:
           # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
           APP_SHA: ${{ inputs.app_sha }}
           APK_URL: ${{ inputs.apk_url }}
+          # Font-only groups: the review asked for 1.3 and 1.5 frames, which the full matrix
+          # (1.0 and 2.0) never covered.
+          WMAT_FONTS: ${{ inputs.shots == 'wmat13' && '1.3' || (inputs.shots == 'wmat15' && '1.5' || '1.0 2.0') }}
         with:
           api-level: 34
           target: default
@@ -187,7 +194,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            WP_WIDTH_DP="${{ inputs.width_dp }}" bash scripts/$( [ "${{ inputs.shots }}" = "targeted" ] && echo targeted.sh || echo widgets-proof.sh )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; elif [ "${{ inputs.shots }}" = "playwidget" ]; then echo play-widget.sh; elif [ "${{ inputs.shots }}" = "expensesave" ]; then echo expenses-save.sh; else echo widgets-proof.sh; fi )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
@@ -207,12 +214,39 @@ jobs:
             # 475: six screens on one hash, each name listed so a missing one is red, not silent.
             v475) LIST=scripts/expected-v475.txt ;;
             picker) LIST=scripts/expected-picker.txt ;;
+            pickerproof) LIST=scripts/expected-pickerproof.txt ;;
             acct) LIST=scripts/expected-acct.txt ;;
             voice) LIST=scripts/expected-voice.txt ;;
             mat-light) LIST=scripts/expected-mat-light.txt ;;
             mat-dark) LIST=scripts/expected-mat-dark.txt ;;
             mat-black) LIST=scripts/expected-mat-black.txt ;;
             mat-auto) LIST=scripts/expected-mat-auto.txt ;;
+            # wmat: the three widgets at exact dp, three themes, two font scales (scripts/widgets-matrix.sh).
+            wmat) LIST=scripts/expected-wmat.txt ;;
+            wmat13) LIST=scripts/expected-wmat13.txt ;;
+            wmat15) LIST=scripts/expected-wmat15.txt ;;
+            # 350x190 (main, 27 Dec 2026): the size Ahmed's own phone reports for the 4x2 card - 608x342px on a
+            # 1080-wide screen, and his home screen draws the prayer card ~355x183dp. The 286x249 frames were a size
+            # no phone shows, so they hid both collisions he saw. Every widget also renders at this size now.
+            # wmatdesign: each widget at the size it was designed for (main, 27 Dec 2026) - prayer 4x2 286x249,
+            # expenses 2x2 164x168, radio 4x1 344x80 - three themes, font 1.0. The full wmat matrix renders every
+            # widget at every size, so a judgement of the expenses card was made on a 4x2 frame it was never drawn for.
+            wmatdesign) LIST=scripts/expected-wmatdesign.txt ;;
+            # wmatphone (main, 27 Dec 2026): the two sizes the surfaces actually draw - a phone reports ~354x193
+            # for the 4x2 card, and the picker's preview raster is a 191x166 card at 3x (574x498) stretched with
+            # fitXY. Neither was in the harness, so every frame we judged was a size nothing draws.
+            wmatphone) LIST=scripts/expected-wmatphone.txt ;;
+            # firstrun (main, 27 Dec 2026): the first-run crash at 393x788dp - welcome sheet dismissed, home
+            # measured for the first time. Two shots and the crash buffer; the phase exists to prove a fix.
+            firstrun) LIST=scripts/expected-firstrun.txt ;;
+            # playwidget (main, 27 Dec 2026): a store-listing frame of the prayer widget on a real home screen at
+            # 1080x2167 @440, status and nav bars present, dark first. The wmat frames are drawn by the QA activity
+            # with its own label above the card, which cannot go in a Play listing.
+            playwidget) LIST=scripts/expected-playwidget.txt ;;
+            # expensesave (main, 28 Dec 2026): the card's «سجّل المصروف» used to focus only while the form's saved,
+            # under the same label, so a text-matched tap wrote nothing and said nothing. This phase writes 125 and
+            # fails unless the number and the row appear.
+            expensesave) LIST=scripts/expected-expensesave.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;

@@ -83,6 +83,8 @@ fun AskRafeeqSheet(
     var view by remember { mutableStateOf(if (startHistory) "history" else "chat") }
     var q by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(startBusy) }
+    var deleting by remember { mutableStateOf(false) }
+    val locked = busy || deleting
     var meta by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var chats by remember { mutableStateOf(startChats ?: AssistantChat.load(services.store)) }
     var chatId by remember { mutableStateOf("c" + System.currentTimeMillis().toString(36) + (1..5).map { "abcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")) }
@@ -91,13 +93,16 @@ fun AskRafeeqSheet(
     var reportIdx by rememberSaveable { mutableStateOf(-1) }
     var reported by remember { mutableStateOf(mapOf<Int, String>()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
     var deleteNote by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size, busy, view) { if (view == "chat" && messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) }
 
     fun ask(override: String? = null, retry: Boolean = false) {
         val query = AssistantGuidance.maskPrivateQuestion((override ?: q).trim())
-        if (query.isEmpty() || busy) return
+        if (query.isEmpty() || busy || deleting) return
+        val requestId = chatId
+        view = "chat"
         q = ""
         val base = if (retry) messages.filter { !it.error } else messages + ChatMsg("user", query)
         messages = base; busy = true
@@ -106,17 +111,25 @@ fun AskRafeeqSheet(
             // still answers from the saved guide instead of a bare error.
             val local = AssistantGuidance.localSmartAnswer(query, data, health)
             val next = try {
-                val reply = withTimeout(AssistantChat.CLIENT_TIMEOUT_MS) { backend.ask(query, chatId, AssistantChat.historyForServer(base.dropLast(1))) } ?: AiReply()
-                if (reply.remaining != null && reply.limit != null) meta = reply.remaining to reply.limit
+                val reply = withTimeout(AssistantChat.CLIENT_TIMEOUT_MS) { backend.ask(query, requestId, AssistantChat.historyForServer(base.dropLast(1))) } ?: AiReply()
+                if (requestId == chatId && reply.remaining != null && reply.limit != null) meta = reply.remaining to reply.limit
                 AssistantChat.nextFromReply(base, reply, local)
             } catch (e: TimeoutCancellationException) { AssistantChat.nextFromFailure(base, query, true, local)
             } catch (e: CancellationException) { throw e
             } catch (e: Exception) { AssistantChat.nextFromFailure(base, query, false, local) }
-            busy = false; messages = next
-            chats = AssistantChat.persist(chats, chatId, next, services.clock().toEpochMilli()).also { AssistantChat.save(services.store, it) }
+            busy = false
+            val updated = AssistantChat.persistReply(chats, requestId, chatId, next, services.clock().toEpochMilli()) ?: return@launch
+            messages = next
+            chats = updated
+            saveFailed = !AssistantChat.save(services.store, updated)
         }
     }
-    fun startNew() { chatId = "c" + System.currentTimeMillis().toString(36); messages = listOf(welcome); view = "chat" }
+    fun selectChat(chat: SavedChat? = null) {
+        chatId = chat?.id ?: java.util.UUID.randomUUID().toString().replace("-", "")
+        messages = listOf(welcome) + chat?.messages.orEmpty()
+        copied = -1; reported = emptyMap(); reportIdx = -1
+        view = "chat"
+    }
 
     val ink = p.onCardText
     val muted = p.mutedText
@@ -151,19 +164,30 @@ fun AskRafeeqSheet(
                     Text(if (busy) ProductsSearchAssistantChrome.tr("بيكتب…") else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: ProductsSearchAssistantChrome.tr("اسأل عن ورقك ومشاويرك"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBtn(R.drawable.rf_history, ProductsSearchAssistantChrome.tr("المحادثات")) { view = if (view == "history") "chat" else "history" }
-                    IconBtn(R.drawable.rf_plus, ProductsSearchAssistantChrome.tr("محادثة جديدة")) { startNew() }
+                    IconBtn(R.drawable.rf_history, ProductsSearchAssistantChrome.tr("المحادثات"), enabled = !locked) { if (!busy && !deleting) view = if (view == "history") "chat" else "history" }
+                    IconBtn(R.drawable.rf_plus, ProductsSearchAssistantChrome.tr("محادثة جديدة"), enabled = !locked) { if (!busy && !deleting) selectChat() }
                     IconBtn(R.drawable.rf_x, ProductsSearchAssistantChrome.tr("إغلاق"), onClick = onClose)
                 }
             }
             HorizontalDivider(color = line)
+            if (saveFailed) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg)) {
+                    Text(ProductsSearchAssistantChrome.tr("ماقدرناش نتأكد إن المحادثات اتحفظت على الجهاز. جرّب الحفظ تاني."),
+                        fontSize = RafeeqType.caption, color = p.failure)
+                    RfTextAction(ProductsSearchAssistantChrome.tr("حاول تاني"), {
+                        if (!busy && !deleting) saveFailed = !AssistantChat.save(services.store, chats)
+                    }, enabled = !locked)
+                }
+            }
             if (view == "history") {
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(ProductsSearchAssistantChrome.tr("محادثاتك"), Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (chats.isNotEmpty()) eg.rafeeq.app.ui.kit.RfAction(
+                        if (chats.isNotEmpty() || deleteNote.isNotEmpty()) eg.rafeeq.app.ui.kit.RfAction(
                             text = ProductsSearchAssistantChrome.tr("مسح الكل"),
-                            onClick = { confirmDelete = true; deleteNote = "" },
+                            onClick = { if (!busy && !deleting) confirmDelete = true },
+                            enabled = !locked,
+                            loading = deleting,
                             family = eg.rafeeq.app.ui.kit.RfActionFamily.Danger,
                             small = true,
                             iconRes = R.drawable.rf_trash_2,
@@ -175,14 +199,14 @@ fun AskRafeeqSheet(
                         Text(ProductsSearchAssistantChrome.tr("لسه مفيش محادثات محفوظة."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
                         itemsIndexed(chats) { _, c ->
-                            Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
+                            Column(Modifier.fillMaxWidth().clickable(enabled = !locked) { if (!busy && !deleting) selectChat(c) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
                                 Text(c.title.ifEmpty { ProductsSearchAssistantChrome.tr("محادثة") }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 Text(ltr(DmyTime.format(c.updatedAt)) + " · " + ProductsSearchAssistantChrome.tr("{n} رسالة", mapOf("n" to ltr("${c.messages.size}"))), Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             HorizontalDivider(Modifier.padding(horizontal = RafeeqSpacing.lg), color = line)
                         }
                     }
-                    Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    if (!saveFailed) Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                 }
             } else {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().background(if (dark) p.night else p.paper), state = listState, contentPadding = PaddingValues(horizontal = 14.dp, vertical = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -202,7 +226,8 @@ fun AskRafeeqSheet(
                                 if (!m.welcome) FlowRow(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                     if (m.error) SmallAction(R.drawable.rf_prayer_rotate_cw, ProductsSearchAssistantChrome.tr("حاول تاني"), p.failure, bold = true) { ask(m.retryText, retry = true) }
                                     else SmallAction(if (copied == idx) R.drawable.rf_check else R.drawable.rf_copy, if (copied == idx) ProductsSearchAssistantChrome.tr("اتنسخ") else ProductsSearchAssistantChrome.tr("نسخ"), p.mutedText) {
-                                        clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
+                                        val origin = chatId
+                                        clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (origin == chatId && copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {
                                         Text(ProductsSearchAssistantChrome.tr("رد آلي"), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                         if (reported[idx] == "sent") SmallAction(R.drawable.rf_check, ProductsSearchAssistantChrome.tr("اتبلّغ، شكرًا"), p.brand)
@@ -217,7 +242,11 @@ fun AskRafeeqSheet(
                                             AssistantChat.REPORT_REASONS.forEach { (k, label) ->
                                                 Text(label, Modifier.clip(RoundedCornerShape(50)).border(1.dp, line, RoundedCornerShape(50)).clickable(enabled = reported[idx] != "busy") {
                                                     reported = reported + (idx to "busy")
-                                                    scope.launch { val ok = try { backend.reportAnswer(k, m.text.take(600)) } catch (e: Exception) { false }; reported = reported + (idx to if (ok) "sent" else "error") }
+                                                    val origin = chatId
+                                                    scope.launch {
+                                                        val ok = try { backend.reportAnswer(k, m.text.take(600)) } catch (e: Exception) { false }
+                                                        if (origin == chatId) reported = reported + (idx to if (ok) "sent" else "error")
+                                                    }
                                                 }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                             }
                                         } else Text(ProductsSearchAssistantChrome.tr("إبلاغ عن الإجابة"), Modifier.clickable { reportIdx = idx }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
@@ -242,9 +271,9 @@ fun AskRafeeqSheet(
                         BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
                         if (q.isEmpty()) Text(ProductsSearchAssistantChrome.tr("اكتب سؤالك"), fontSize = RafeeqType.body, color = muted)
                     }
-                    val can = !busy && q.isNotBlank()
+                    val can = !locked && q.isNotBlank()
                     // 48dp touch target around the 42dp visual circle.
-                    Box(Modifier.size(48.dp).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).clickable(enabled = can) { ask() }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)), contentAlignment = Alignment.Center) {
                             Icon(painterResource(R.drawable.rf_community_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(16.dp).then(Modifier.graphicsMirror()), tint = p.paper)
                         }
@@ -264,18 +293,39 @@ fun AskRafeeqSheet(
         onCancel = { confirmDelete = false },
         onConfirm = {
             confirmDelete = false
-            scope.launch {
-                // Server first, so the line below can say which copy is gone (21 Dec, Muse).
-                val serverGone = try { backend.deleteConversations() } catch (_: Exception) { false }
-                AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew()
-                deleteNote = if (serverGone) "" else ProductsSearchAssistantChrome.tr("المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع.")
+            if (!busy && !deleting) {
+                deleting = true
+                scope.launch {
+                    try {
+                        val serverGone = try {
+                            withTimeout(AssistantChat.CLIENT_TIMEOUT_MS) { backend.deleteConversations() }
+                        } catch (_: TimeoutCancellationException) { false }
+                          catch (cancelled: CancellationException) { throw cancelled }
+                          catch (_: Exception) { false }
+                        val localGone = AssistantChat.clearLocal(services.store)
+                        if (localGone) {
+                            saveFailed = false
+                            chats = emptyList()
+                            selectChat()
+                            q = ""
+                        }
+                        deleteNote = when {
+                            !localGone -> ProductsSearchAssistantChrome.tr("ماقدرناش نتأكد إن المحادثات اتمسحت من الجهاز. جرّب تاني.")
+                            !serverGone -> ProductsSearchAssistantChrome.tr("المحادثات اتمسحت من الجهاز. عشان تتأكد إن مسحها من حسابك اكتمل، اضغط «مسح الكل» تاني.")
+                            else -> ""
+                        }
+                        if (deleteNote.isNotEmpty()) view = "history"
+                    } finally {
+                        deleting = false
+                    }
+                }
             }
         },
     )
 }
 
-@Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) =
-    eg.rafeeq.app.ui.kit.RfAction(text = label, onClick = onClick, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = res)
+@Composable private fun IconBtn(res: Int, label: String, enabled: Boolean = true, onClick: () -> Unit) =
+    eg.rafeeq.app.ui.kit.RfAction(text = label, onClick = onClick, enabled = enabled, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = res)
 @Composable private fun SmallAction(res: Int, label: String, tint: Color, bold: Boolean = false, onClick: (() -> Unit)? = null) {
     // «اتبلّغ، شكرًا» is the outcome of a report, not a control: with no action behind it the chip is drawn
     // without a touch target, instead of clickable with an empty handler that answers a press with nothing.

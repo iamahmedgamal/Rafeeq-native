@@ -365,6 +365,27 @@ object PrayerWidgetLogic {
      * «الصحراء الغربية»/«تيمور الشرقية» contain governorate labels, and a substring check
      * forced those known world cities onto Africa/Cairo.
      */
+    /**
+     * True when the label names Cairo and nothing else: «القاهرة», «مصر · القاهرة», "Cairo", "Egypt · Cairo".
+     *
+     * The app writes «مصر · القاهرة» for its own fallback and for a Cairo the person picked, through the same
+     * `PrayerPicker.placeLabel`, so a stored snapshot cannot tell the two apart. Main's decision on that
+     * ambiguity (28 Dec): read it as the default. Presenting the fallback as the person's own city is the
+     * defect being fixed - screens #1362 on 3d52b5d8 show the dark card «القاهرة · افتراضي» and the light one
+     * «القاهرة» in the same minute, because the app's writer hands over «مصر · القاهرة», `healed()` let it
+     * through as an Egypt place, and the widget strips the «مصر · » prefix before it draws.
+     *
+     * A governorate label («الجيزة», «الدقهلية») is not Cairo and keeps its own name.
+     */
+    fun isCairoPlace(rawPlace: String): Boolean {
+        val tokens = rawPlace.split("·", "-", ",", "/").map { it.trim() }.filter { it.isNotEmpty() }
+            .filterNot { it == "افتراضي" || it.equals("Default", ignoreCase = true) }
+        if (tokens.isEmpty()) return false
+        fun cairo(token: String) = token == "القاهرة" || token.equals("Cairo", ignoreCase = true)
+        if (tokens.none { cairo(it) }) return false
+        return tokens.all { cairo(it) || it == "مصر" || it.equals("Egypt", ignoreCase = true) }
+    }
+
     fun isEgyptPlace(rawPlace: String): Boolean {
         val place = rawPlace.trim()
         if (place.isEmpty()) return false
@@ -396,11 +417,31 @@ object PrayerWidgetLogic {
         return when {
             snapshot.isDefaultPlace ->
                 snapshot.copy(place = defaultPlaceLabel(), timezone = "Africa/Cairo")
+            // A Cairo label with nothing to set it apart from the fallback. Both forms the app writes land here:
+            // the bare «القاهرة» a zone label used to leave in the snapshot, and the «مصر · القاهرة» its own
+            // default writer hands over. The zone is not consulted, because the writer stamps Africa/Cairo on a
+            // picked Cairo too (screens #1362, 28 Dec: dark «القاهرة · افتراضي», light «القاهرة» in the same
+            // minute). Main's decision: when a Cairo cannot be told from the fallback, it is the fallback.
+            isCairoPlace(place) -> snapshot.copy(
+                place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+            )
+            // It sits ABOVE isEgyptPlace on purpose (review, 28 Dec): that branch also matches a bare «القاهرة»
+            // through PrayerCityTables.CITIES, so below it this branch would never be reached. And when someone did
+            // pick Cairo from a list that stores the bare label, this reads it as the fallback - the rule being
+            // protected (never present the fallback as the person's city) matters more than the other direction.
             isEgyptPlace(place) -> snapshot.copy(place = place, timezone = "Africa/Cairo")
             place.isNotEmpty() -> snapshot.copy(place = place)
             validZoneId(deviceZoneId) == "Africa/Cairo" -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
             )
+            // A Cairo zone with no stored place is the Cairo fallback, not the person's own city: it takes the
+            // labelled default and the flag, exactly like the device-zone branch above. Without this the same
+            // unknown place read «القاهرة» on one path and «القاهرة · افتراضي» on the other (28 Dec, screens
+            // #1346), which presents the fallback as a place the person chose (Ahmed, 17 Dec).
+            validZoneId(snapshot.timezone) == "Africa/Cairo" && daysPresent ->
+                snapshot.copy(
+                    place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+                )
             validZoneId(snapshot.timezone).isNotEmpty() && daysPresent ->
                 snapshot.copy(place = placeLabelForZone(snapshot.timezone))
             else -> snapshot.copy(

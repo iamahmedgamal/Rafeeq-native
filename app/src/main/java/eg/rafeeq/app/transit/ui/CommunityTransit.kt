@@ -308,8 +308,7 @@ fun CommunityTransitCard(
                 val stops = ((route["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>()
                 if (stops.isNotEmpty()) Muted(TransitServicesChrome.tr(TransitCommunity.STOPS_PREFIX) + stops.joinToString(" · "))
                 if (T.strOr(route["description"]).isNotEmpty()) Muted(T.strOr(route["description"]))
-                val fareLine = TransitCommunity.fareLine(route)
-                if (fareLine.isNotEmpty()) Muted(TransitServicesChrome.tr(fareLine))
+                TransitCommunity.fareLine(route)?.let { Muted(TransitServicesChrome.tr(it.key, it.args)) }
                 if (T.strOr(route["schedule"]).isNotEmpty()) Muted(TransitServicesChrome.tr(TransitCommunity.SCHEDULE_PREFIX) + T.strOr(route["schedule"]))
                 androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Muted(TransitServicesChrome.tr(TransitCommunity.CONFIRMS_PREFIX) + count(route["confirmCount"]))

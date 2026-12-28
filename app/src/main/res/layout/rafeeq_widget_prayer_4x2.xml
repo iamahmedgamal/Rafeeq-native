@@ -1,462 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layoutDirection="locale">
-
-    <ImageView
-        android:id="@+id/widget_bg"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        android:src="@drawable/al_azhar_night" />
-
-    <LinearLayout
-        android:id="@+id/widget_content"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/rafeeq_widget_scrim"
-        android:orientation="vertical"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layoutDirection="inherit"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginEnd="4dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_rafeeq_logo_dark" />
-
-            <TextView
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="14sp"
-                android:textDirection="ltr" />
-
-            <TextView
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_place"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="14sp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layoutDirection="inherit"
-            android:gravity="center_vertical">
-
-            <TextView
-                style="@style/RafeeqWidgetText"
-                android:id="@+id/widget_hijri"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp"
-                android:layout_weight="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
-
-            <TextView
-                style="@style/RafeeqWidgetText"
-                android:id="@+id/widget_gregorian"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp"
-                android:layout_marginStart="4dp"
-                android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" android:layout_weight="1.35" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:orientation="horizontal"
-            android:layoutDirection="inherit"
-            android:gravity="center_vertical"
-            android:layout_weight="1">
-
-            <TextView
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_countdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_accent"
-                android:textSize="32sp"
-                android:textDirection="ltr"
-                android:gravity="center_vertical" />
-
-            <Chronometer
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_countdown_tick"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textDirection="ltr"
-                android:textColor="@color/widget_accent"
-                android:textSize="32sp"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layoutDirection="inherit"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:gravity="end">
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_next_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_text_secondary"
-                    android:textSize="12sp"
-                    android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layoutDirection="inherit"
-                    android:gravity="end">
-
-                    <TextView
-                        style="@style/RafeeqWidgetTextBold"
-                        android:id="@+id/widget_next_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="@color/widget_capsule_text"
-                        android:textSize="16sp"
-                        android:textDirection="ltr"
-                        android:gravity="center"
-                        android:background="@drawable/rafeeq_widget_time_capsule"
-                        android:paddingStart="5dp"
-                        android:paddingEnd="5dp"
-                        android:paddingTop="1dp"
-                        android:paddingBottom="1dp" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <ProgressBar
-            android:id="@+id/widget_progress"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:layout_marginTop="4dp"
-            android:max="1000"
-            android:progressDrawable="@drawable/rafeeq_widget_progress" />
-
-        <LinearLayout
-            android:id="@+id/widget_strip_group"
-            android:layout_width="match_parent"
-            android:gravity="center_vertical"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal"
-            android:layoutDirection="inherit"
-            android:layout_marginTop="6dp">
-
-            <LinearLayout
-                android:id="@+id/widget_strip_0"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_0"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_0"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_strip_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_strip_2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_strip_3"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_strip_4"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_strip_5"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RafeeqWidgetTextBold"
-                    android:id="@+id/widget_strip_label_5"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="11sp"
-                    android:gravity="center"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-                <TextView
-                    style="@style/RafeeqWidgetText"
-                    android:id="@+id/widget_strip_time_5"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_strip_text"
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:textDirection="ltr"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <TextView
-            style="@style/RafeeqWidgetText"
-            android:id="@+id/widget_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/widget_accent"
-            android:textSize="10sp"
-            android:visibility="gone" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" />
-
-    </LinearLayout>
-
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:background="@drawable/widget_outline_24" android:clipToOutline="true">
+<ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/bg_widget_prayer_dark" android:contentDescription="@null"/>
+<!-- The mosque as its own drawing (main, 27 Dec 2026). Inside the stretched background its height was a share of
+     the card - 28.6 per cent - so a phone's ~190dp card put its minarets at 54dp, through the date line at
+     48..67dp. Fixed 42dp at the bottom, behind the content, and hidden below 160dp (see PrayerCard). -->
+<ImageView android:id="@+id/widget_mosque" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_gravity="bottom|left" android:layout_marginBottom="54dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/widget_mosque_dark" android:contentDescription="@null"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_content">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_logo" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center_vertical" android:layout_marginEnd="6dp" android:src="@drawable/ic_rafeeq_logo" android:contentDescription="@null"/>
+<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+<ImageView android:id="@+id/widget_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+<ImageView android:id="@+id/widget_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4"/>
+<!-- «باقي على …» takes the whole row, and the date has its own line under it (main, 28 Dec 2026): sharing the
+     row at weights 150/162 put the date right against the countdown's label, and at a phone's card the two read
+     as one run of text. The date row's 12 units come out of the countdown row (48 -> 36), and PrayerCard's
+     countdown cap follows the same weight. -->
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="24">
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/widget_next_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="12">
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:baselineAligned="false" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_weight="48">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<ImageView android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+<Chronometer android:id="@+id/widget_countdown_tick" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:textSize="32dp" android:textColor="#F4C562" android:visibility="gone"/>
+</FrameLayout>
+<!-- The Ramadan line was the only line in the card not aligned to the right column, and in RTL `end` put it on
+     the LEFT of its cell (Claude, 27 Dec 2026). It sits under the countdown now, 100dp wide, `start` = the same
+     right edge as «باقي على …» and the countdown.
+     It is its own row, not a bottom-anchored child of the countdown's cell (Claude, 27 Dec 2026): a phone's 4x2
+     card is ~350x190, not the 286x249 this layout was drawn for, and in a 54dp cell the centred countdown bitmap
+     and this bottom-anchored line landed on top of each other - «43 يوم على رمضان» ran across «10:07:07» (frame
+     wmat-prayer-light-350x190 on 7aa923ac). Stacked, no height can make them collide. -->
+<ImageView android:id="@+id/widget_ramadan" android:layout_width="160dp" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</LinearLayout>
+<FrameLayout android:id="@+id/widget_horizon" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" android:paddingStart="16dp" android:paddingEnd="16dp">
+<!-- The progress bar and its knob are in the same row (main, 27 Dec 2026): the bar used to be a path inside
+     the stretched background at a share of the height, so at a phone's card it sat 7dp above the knob it belongs
+     to and crossed the Ramadan line's ink. Same row, same centre, and the colour comes from the palette. -->
+<ImageView android:id="@+id/widget_horizon_line" android:layout_width="match_parent" android:layout_height="2dp" android:layout_gravity="center_vertical" android:background="#00000000" android:contentDescription="@null"/>
+<ImageView android:id="@+id/widget_sun" android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="start|center_vertical" android:src="@drawable/widget_sun" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/widget_strip_group" android:paddingStart="8dp" android:paddingEnd="8dp" android:layout_weight="36">
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_0" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_1" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_2" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_3" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_4" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:baselineAligned="false" android:id="@+id/widget_strip_5" android:paddingTop="2dp" android:paddingBottom="2dp" android:paddingStart="2dp" android:paddingEnd="2dp" android:layout_weight="1">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18">
+<ImageView android:id="@+id/widget_strip_label_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/widget_strip_time_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
+</FrameLayout>
+</LinearLayout>
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8"/>
+</LinearLayout>
 </FrameLayout>

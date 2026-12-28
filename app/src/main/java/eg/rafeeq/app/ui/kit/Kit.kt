@@ -722,7 +722,8 @@ internal fun contentBottomReserve(
 fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
     val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime
         .getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
-    return contentBottomReserve(imeOpen, bottomClearance = true, pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current)
+    // A list that owns its scroll gets the same fixed reserve (main, 28 Dec 2026), for the same reason.
+    return contentBottomReserve(imeOpen, bottomClearance = true, pillVisible = eg.rafeeq.app.ui.LocalFabBandReserved.current)
 }
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
@@ -841,7 +842,10 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
                     // Never add another fixed bar height here. A nested list has its own scroll padding.
                     bottom = contentBottomReserve(
                         imeOpen, bottomClearance,
-                        pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current,
+                        // Fixed while the pill is a feature of this screen (main, 28 Dec 2026): the reserve used to
+                        // follow the pill's scroll visibility, so it collapsed from 80dp to 24dp mid-scroll and the
+                        // card slid under the pill.
+                        pillVisible = eg.rafeeq.app.ui.LocalFabBandReserved.current,
                         scrollOwner = scroll,
                     ),
                 ),

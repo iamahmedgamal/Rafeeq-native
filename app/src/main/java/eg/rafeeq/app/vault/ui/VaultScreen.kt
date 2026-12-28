@@ -15,6 +15,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -43,6 +47,7 @@ import eg.rafeeq.app.vault.VaultRecoveryFlow
 import eg.rafeeq.app.vault.VaultSetup
 import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
+import eg.rafeeq.app.vault.VaultRowView
 import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.expenses.Json
 import javax.crypto.SecretKey
@@ -92,6 +97,7 @@ object NoVaultBackupIo : VaultBackupIo {
  * Lane E: الخزنة المحلية. Lock setup and unlock, on top of the parity-tested crypto.
  * The document list, the scan/add flow and backup import come next; this screen never claims them.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun VaultScreen(
     services: AppServices,
@@ -170,6 +176,9 @@ fun VaultScreen(
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     var driveMsg by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
+    // Documents the backup refused to upload because they are stored readable (an older vault shape).
+    // The count drives one button that seals them with the key in hand; zero hides it.
+    var unsealedDocs by remember { mutableStateOf(0) }
     // A second, informed tap, not a dialog. Held as a time so it cannot outlive the moment: leaving the
     // screen and coming back must not leave a restore one tap away from replacing the documents.
     var driveRestoreArmedAt by remember { mutableStateOf(0L) }
@@ -186,6 +195,7 @@ fun VaultScreen(
         if (!eg.rafeeq.app.sync.VaultSync.ready(services.store, docs)) throw VaultDocumentsUnreadableException()
         if (pending) {
             meta = lock.meta()
+            viewDoc = null
             key = null
             unlocked = false
         }
@@ -197,14 +207,61 @@ fun VaultScreen(
         false
     }
 
+    // One place for the backup answer, so the retry after sealing says the same things as the first tap.
+    // A document stored readable is named as what it is, not as a connection problem: «جرّب تاني» on a vault
+    // that will never upload leaves the person retrying something that cannot work.
+    suspend fun driveBackup(driveNow: eg.rafeeq.app.vault.drive.VaultDrive) {
+        driveBusy = true
+        driveMsg = ""
+        unsealedDocs = 0
+        driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(driveNow, services.store, docs)) {
+            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
+                onSignIn?.invoke()
+                VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك.")
+            }
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> VaultChrome.tr("مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول.")
+            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Unsealed -> {
+                unsealedDocs = r.docs
+                VaultChrome.tr(VaultChrome.tr("فيه {count} مستند من نسخة قديمة لسه من غير تشفير، فما عملناش النسخة. دوس «أمّن البيانات» وهنحفظها بعدها."), mapOf("count" to r.docs))
+            }
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
+        }
+        driveBusy = false
+    }
+
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
-    val shownDocs = remember(rows, key) {
+    // Unsealing every row is AES work over the whole vault, and it used to run inside composition: a big vault
+    // froze the screen before its first frame (review item 23). It runs on a worker now, and the list redraws
+    // when the plain rows are ready.
+    var shownDocs by remember { mutableStateOf(rows) }
+    LaunchedEffect(rows, key) {
         val active = key
-        if (active == null) rows else rows.map { row ->
-            // A row that will not unseal must not draw as a nameless document with 0 photos.
-            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
-                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) + ("unreadable" to true) }
-            else row
+        val unreadableTitle = VaultChrome.tr("مستند مش قابل للقراءة")
+        val unreadableReason = VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")
+        // A row that will not unseal must not draw as a nameless document with 0 photos, and it must not open
+        // the editor either: the editor saves under the same id, over a ciphertext nobody can read.
+        shownDocs = if (active == null) rows else withContext(Dispatchers.Default) {
+            rows.map { row -> VaultRowView.display(active, row, unreadableTitle, unreadableReason) }
+        }
+    }
+
+    // Pressing «تعديل» or «عرض» opens a panel further down the same scrolling screen. Without this the result
+    // sat below the fold and the press looked like nothing happened (review item 21).
+    val formRequester = remember { BringIntoViewRequester() }
+    val viewerRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(adding, editId) {
+        if (adding) {
+            withFrameNanos { }
+            withFrameNanos { }
+            formRequester.bringIntoView()
+        }
+    }
+    LaunchedEffect(viewDoc) {
+        if (viewDoc != null) {
+            withFrameNanos { }
+            withFrameNanos { }
+            viewerRequester.bringIntoView()
         }
     }
 
@@ -471,6 +528,18 @@ fun VaultScreen(
                     RfButton(VaultChrome.tr("قفل الآن"), onClick = {
                         unlocked = false
                         key = null
+                        viewDoc = null
+                        confirmDelete = ""
+                        driveRestoreArmedAt = 0L
+                        driveWipeArmedAt = 0L
+                        backupPin = ""
+                        backupJson = ""
+                        backupName = ""
+                        importing = false
+                        editId = ""
+                        title = ""
+                        expiry = ""
+                        images = emptyList()
                         adding = false
                         pin = ""
                         error = ""
@@ -527,7 +596,7 @@ fun VaultScreen(
 
             if (adding) {
                 Spacer(Modifier.height(FusionTokens.gap))
-                RfCard {
+                RfCard(modifier = Modifier.bringIntoViewRequester(formRequester)) {
                     SectionTitle(if (editId.isEmpty()) VaultChrome.tr("مستند جديد") else VaultChrome.tr("تعديل المستند"))
                     // The legacy category control is a select (Vault.jsx:617). Rendered inline rather than as a
                     // popup: Paparazzi captures the popup as an empty rectangle, so the options are in the layout.
@@ -654,20 +723,31 @@ fun VaultScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (driveBusy) VaultChrome.tr("بنشتغل…") else VaultChrome.tr("نسخة احتياطية على درايف"), {
                             if (driveBusy) return@RfButton
-                            scope.launch {
-                                driveBusy = true; driveMsg = ""
-                                driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(drive, services.store, docs)) {
-                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
-                                        onSignIn?.invoke()
-                                        VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك.")
-                                    }
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> VaultChrome.tr("مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول.")
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
-                                }
-                                driveBusy = false
-                            }
+                            scope.launch { driveBackup(drive) }
                         }, enabled = !driveBusy)
+                        if (unsealedDocs > 0) {
+                            // The step the message names: seal the readable rows with the key in hand, then back
+                            // up. One tap, and the reason it was needed stops being true.
+                            RfButton(VaultChrome.tr("أمّن البيانات"), {
+                                if (driveBusy) return@RfButton
+                                val active = key
+                                if (active == null) {
+                                    driveMsg = VaultChrome.tr("مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني.")
+                                } else {
+                                    scope.launch {
+                                        driveBusy = true
+                                        val sealed = eg.rafeeq.app.vault.VaultSeal.unsealed(services.store, docs, active)
+                                        driveBusy = false
+                                        refreshRows()
+                                        if (sealed == 0) {
+                                            driveMsg = VaultChrome.tr("مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني.")
+                                        } else {
+                                            driveBackup(drive)
+                                        }
+                                    }
+                                }
+                            }, enabled = !driveBusy)
+                        }
                         if (driveWipeArmedAt != 0L) {
                             // The only path that erases a file the app could not open. Offered only after the
                             // restore said the local vault is unreadable and the Drive copy is fine, and only
@@ -874,7 +954,7 @@ fun VaultScreen(
             val open = viewDoc
             if (open != null) {
                 Spacer(Modifier.height(FusionTokens.gap))
-                RfCard {
+                RfCard(modifier = Modifier.bringIntoViewRequester(viewerRequester)) {
                     // The legacy viewer panel (Vault.jsx, aria-label «عرض المستند»).
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         SectionTitle(VaultChrome.tr("عرض المستند"))
@@ -891,8 +971,13 @@ fun VaultScreen(
                     if (!openExpiry.isNullOrBlank()) MutedText(VaultChrome.tr(VaultChrome.tr("تاريخ الانتهاء: {date}"), mapOf("date" to openExpiry)))
                     Spacer(Modifier.height(8.dp))
                     val pages = VaultCrypto.documentImages(open)
-                    for (page in pages) {
-                        val bitmap = dataUrlBitmap(page)
+                    // Decoding a page is a base64 decode plus a bitmap decode: off the main thread, like the
+                    // unseal above (review item 23).
+                    val pageBitmaps by produceState(emptyList<ImageBitmap?>(), pages) {
+                        value = withContext(Dispatchers.Default) { pages.map { dataUrlBitmap(it) } }
+                    }
+                    for ((pageIndex, page) in pages.withIndex()) {
+                        val bitmap = pageBitmaps.getOrNull(pageIndex)
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap,
@@ -906,8 +991,11 @@ fun VaultScreen(
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("طباعة / حفظ كـ PDF"), onClick = {
                         scope.launch {
-                            val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
-                            val base64 = VaultPdf.base64Pdf(bitmaps)
+                            // Building the PDF was on Main too; the page decode and the PDF bytes are heavy.
+                            val base64 = withContext(Dispatchers.Default) {
+                                val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
+                                VaultPdf.base64Pdf(bitmaps)
+                            }
                             val name = VaultPdf.fileName(open["title"] as? String, services.clock().toString().take(10))
                             // No invented success wording: the share sheet is the feedback. Only the legacy error line is shown.
                             notice = if (base64 != null && pdfIo.share(name, base64)) "" else VaultChrome.tr("تعذر تصدير PDF")
@@ -959,7 +1047,7 @@ fun VaultScreen(
                                 color = onAccent(),
                                 modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
-                            if (row["unreadable"] != true) Text(
+                            if (VaultRowView.editable(row)) Text(
                                 VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,

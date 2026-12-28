@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light card, with no hard-edged bands (main, 28 Dec 2026). The reviewer saw a rule across the card under the
+     Ramadan line and another edge beside the date: both were filled rectangles in this vector - a solid #FFFDF7
+     block from y154 to the bottom, and a white highlight block from y70. Drawn at 287x249 and stretched with fitXY
+     onto a 288.7x190.5dp card, their straight edges read as rules drawn on the card. The bottom band is a fade now
+     and the highlight is gone, so nothing in the background has a straight edge except the card's own corners. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="287dp" android:height="249dp" android:viewportWidth="287" android:viewportHeight="249">
+<path android:pathData="M0.0,0.0 L287.0,0.0 L287.0,249.0 L0.0,249.0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="249" android:startColor="#FBF6E9" android:endColor="#F3E3BC"/></aapt:attr></path>
+<path android:pathData="M0.0,120.0 L287.0,120.0 L287.0,249.0 L0.0,249.0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="120" android:endX="0" android:endY="200" android:startColor="#00FFFDF7" android:endColor="#CCFFFDF7"/></aapt:attr></path>
+</vector>

@@ -22,6 +22,15 @@ class SchoolsLoader(
     private val stamp: () -> String
 ) {
 
+    // A new installation can ship newer rows under the same legacy cache key.
+    // Only the bundled implementation reads through a warm cache, without a network call.
+    fun needsInitialRefresh(empty: Boolean) = refreshOnEntry(empty, source)
+
+    companion object {
+        internal fun refreshOnEntry(empty: Boolean, source: SchoolsSource): Boolean =
+            empty || source is eg.rafeeq.app.schools.BundledSchoolsSource
+    }
+
     /** The first load. Offline means state 12 when there is no cache to fall back on, and no call at all. */
     suspend fun refresh(ui: SchoolsUi): SchoolsUi {
         if (!source.online()) {
@@ -31,6 +40,7 @@ class SchoolsLoader(
         val loading = ui.copy(source = SourcePhase.LOADING, offline = false)
         return source.loadDirectory().fold(
             onSuccess = { rows ->
+                if (source is eg.rafeeq.app.schools.BundledSchoolsSource && rows == ui.rows) return ui
                 val syncedAt = stamp()
                 // Always written: a sync that comes back empty has to clear what the cache held before.
                 store.set(SchoolsLogic.CACHE_KEY, SchoolsCache.encode(SchoolsLogic.payload(rows, syncedAt)))

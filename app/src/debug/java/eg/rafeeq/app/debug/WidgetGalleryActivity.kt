@@ -191,7 +191,11 @@ class WidgetGalleryActivity : Activity() {
                 o.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES) else null
             val layout = view.receivedLayoutId?.let { runCatching { resources.getResourceEntryName(it) }.getOrDefault(it.toString()) }
             val root = view.findViewById<View>(R.id.widget_root)
-            val label = view.findViewById<TextView>(R.id.widget_next_label)
+            // R4's card draws its text as bitmaps into ImageViews, so `widget_next_label` is not a TextView in the
+            // 4x2 layout. `findViewById<TextView>` compiles to a cast and threw ClassCastException here, which killed
+            // the whole QA run before a single shot was taken (run 52107944925, 27 Dec 2026). Read it only when it is
+            // one; the log line already tolerates null.
+            val label = view.findViewById<View>(R.id.widget_next_label) as? TextView
             Log.i("RafeeqWidgetQA", "${slot.key} id=${slot.widgetId} options=${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)}x${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)}..${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)}x${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)} sizes=$sizes receivedLayout=$layout rootPx=${root?.width}x${root?.height} hostPaddingPx=${view.paddingLeft},${view.paddingTop},${view.paddingRight},${view.paddingBottom} labelMaxLines=${label?.maxLines}")
         }
         val density = resources.displayMetrics.density

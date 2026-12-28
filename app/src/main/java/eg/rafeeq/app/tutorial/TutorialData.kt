@@ -5,7 +5,7 @@ data class Tutorial(val tab: String, val title: String, val subtitle: String, va
 
 object TutorialData {
     val ALL: Map<String, Tutorial> = linkedMapOf(
-        "expenses" to Tutorial("expenses", "مصروفاتك", "سجّل مصروفك", listOf("اضغط إضافة، اكتب المبلغ واختار التصنيف."), "سجّل مصروفك"),
+        "expenses" to Tutorial("expenses", "مصروفاتك", "سجّل مصروفك", listOf("اكتب المبلغ، اختار التصنيف، وبعدها اضغط «سجّل المصروف»."), "سجّل مصروفك"),
         "products" to Tutorial("products", "دليل المنتجات", "ابحث بالاسم أو الباركود", listOf("اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة."), "ابحث بالاسم أو الباركود"),
         "services" to Tutorial("services", "خلّص ورقك", "الأوراق والرسوم قبل ما تنزل", listOf("ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة."), "الأوراق والرسوم وأقرب مكتب"),
         "transit" to Tutorial("transit", "أروح إزاي؟", "مترو وقطارات وسوبر جيت", listOf("اختار منين لفين، وهتشوف السعر والمواعيد."), "مترو، ترددي، وقطارات"),
