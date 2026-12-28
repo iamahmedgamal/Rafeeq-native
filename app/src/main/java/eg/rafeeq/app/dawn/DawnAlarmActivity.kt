@@ -154,7 +154,7 @@ private fun DawnAlarmScreen(
                 // means a fresh surface rather than a reset flag inside the old one.
                 key(attempt) {
                     DawnCameraPreview(
-                        verification = remember(attempt) { DawnVerification(references, System.currentTimeMillis()) },
+                        verification = remember(attempt) { DawnVerification(references.map { it.descriptor }, System.currentTimeMillis()) },
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         torch = true,
                     ) { outcome ->
