@@ -1,35 +1,16 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ١٣:٥٥ — صور المتجر ٧٠–٧٥ على ٥٤٩ بالتوقيتات اللي في design_phase (٤٥ث للتاب، ٢٠ث لكل ضغطة،
-# ٢٥ث لشيب «بكرة»)، مع فحص إن زر رفيق العائم مش مغطّي نص قبل أي لقطة. تصوير screencap مباشرة، من غير ستامب.
+# ٢٨ ديسمبر ١٤:٢٠ — ٧٠–٧٥ على ٥٤٩ مع تحقق قبل كل ضغطة (الرن اللي فات ضاع بعد أول ضغطة فاشلة)،
+# وبعده شيت المصادر: دليل المنتجات ← coca ← كارت المنتج ← «المصادر» ← صف في الشيت ← المتصفح.
 set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
 OUT=${OUT:-shots}; mkdir -p "$OUT"
-J="$OUT/store549.txt"
-sheet_off() {
-  local i
-  for i in 1 2 3 4; do
-    dump
-    grep -qF "تخطّي" /tmp/ui.xml 2>/dev/null || return 0
-    tap "تخطّي" >/dev/null 2>&1 || true
-    sleep 4
-  done
-  return 0
-}
-cap() {
-  adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
-  adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1
-  cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true
-  texts > "$OUT/$1-text.txt" 2>&1
-  if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi
-}
+J="$OUT/store549.txt"; SJ="$OUT/sources549.txt"
+sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qF "تخطّي" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
+cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi; }
 theme_set() { adb shell cmd uimode night "$( [ "$1" = dark ] && echo yes || echo no )" >/dev/null 2>&1; }
-waitfor() { # waitfor <regex> <secs>
-  local i n=$(($2 / 3))
-  for i in $(seq 1 $n); do dump; grep -qE "$1" /tmp/ui.xml 2>/dev/null && return 0; sleep 3; done
-  return 1
-}
-fab_overlap() { # يطبع أي نص تحت زر رفيق العائم (0 = نضيف)
-  python3 - /tmp/ui.xml <<'PYFAB'
+waitfor() { local i n=$(($2 / 3)); for i in $(seq 1 $n); do dump; grep -qE "$1" /tmp/ui.xml 2>/dev/null && return 0; sleep 3; done; return 1; }
+on_results() { dump; grep -qF "فلترة" /tmp/ui.xml 2>/dev/null && grep -qF "القطارات" /tmp/ui.xml 2>/dev/null; }
+fab_overlap() { python3 - /tmp/ui.xml <<'PYFAB'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 def rect(n):
@@ -41,8 +22,7 @@ for n in root.iter('node'):
     if 'اسأل رفيق' in d:
         fab = rect(n)
         if fab: break
-if not fab:
-    print("NO_FAB"); raise SystemExit(0)
+if not fab: print("NO_FAB"); raise SystemExit(0)
 fx1, fy1, fx2, fy2 = fab
 hits = []
 for n in root.iter('node'):
@@ -51,23 +31,12 @@ for n in root.iter('node'):
     r = rect(n)
     if not r: continue
     x1, y1, x2, y2 = r
-    if x1 < fx2 and x2 > fx1 and y1 < fy2 and y2 > fy1:
-        hits.append(t[:40])
+    if x1 < fx2 and x2 > fx1 and y1 < fy2 and y2 > fy1: hits.append(t[:40])
 print(f"FAB={fab} تحت_الزر={len(hits)} " + " | ".join(hits[:5]))
 PYFAB
 }
-fab_clear() { # fab_clear <label> — يمرّر لحد ما مفيش نص تحت الزر، ويسجّل
-  local i s
-  for i in 1 2 3 4; do
-    dump; s=$(fab_overlap)
-    echo "[$1] محاولة $i: $s" >> "$J"
-    case "$s" in NO_FAB*) return 0 ;; *تحت_الزر=0*) return 0 ;; esac
-    adb shell input swipe 585 1700 585 1250 300 >/dev/null 2>&1; sleep 3
-  done
-  echo "[$1] لسه فيه نص تحت الزر بعد ٤ محاولات" >> "$J"
-  return 0
-}
-enter_board() { # يدخل شاشة نتائج القطار
+fab_clear() { local i s; for i in 1 2 3 4; do dump; s=$(fab_overlap); echo "[$1] محاولة $i: $s" >> "$J"; case "$s" in NO_FAB*) return 0 ;; *تحت_الزر=0*) return 0 ;; esac; adb shell input swipe 585 1700 585 1250 300 >/dev/null 2>&1; sleep 3; done; echo "[$1] لسه فيه نص تحت الزر" >> "$J"; return 0; }
+enter_board() {
   restart_home; sleep 2; sheet_off || true
   navtab transit >/dev/null 2>&1 || log "store: تاب مواصلات مش اتفتح"
   clear_overlays || true; sleep 45; dump
@@ -77,42 +46,100 @@ enter_board() { # يدخل شاشة نتائج القطار
   sleep 20
   waitfor 'قطار [0-9]|مفيش قطار|في الجدول بس' 60 || log "store: النتائج ماجاتش"
 }
+ensure_results() { local i; for i in $(seq 1 ${1:-2}); do on_results && return 0; log "ensure_results: محاولة $i"; enter_board; done; return 1; }
 
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== store 549 $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
-  echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$J" 2>&1
+{ echo "== store 549 $(date -u +%H:%M:%SZ)"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"; echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$J" 2>&1
 
 theme_set dark
 enter_board
 fab_clear 70-trains-design-results
 cap "70-trains-design-results"
-dump
-tap "عرض المحطات" || log "store: مفيش «عرض المحطات» على الكارت"
+# ٧١: كارت القطار الحقيقي تحت قايمة «فات موعد قيامها» — بنمرّر لحد ما صف المحطات يبان
+tap "المحطات والمتابعة" "عرض المحطات" >/dev/null 2>&1 || { adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 3; dump; tap "المحطات والمتابعة" "عرض المحطات" >/dev/null 2>&1 || log "store: مفيش صف المحطات على الكارت"; }
 sleep 15
-waitfor 'توقف|قيام|المواعيد من جدول' 45 || log "store: تايم لاين المحطات مافتحش"
-fab_clear 71-trains-design-stops
-cap "71-trains-design-stops"
-tap "رجوع" >/dev/null 2>&1 || true
-sleep 6; dump
-tap "القاهرة" || log "store: مفيش «القاهرة» في كارت المسار"
+if waitfor 'توقف|المواعيد من جدول|قيام' 45; then fab_clear 71-trains-design-stops; cap "71-trains-design-stops"; else log "store: تايم لاين المحطات مافتحش — مش هصوّره"; fi
+tap "رجوع" >/dev/null 2>&1 || true; sleep 6
+ensure_results 2 || log "store: رجعت من المحطات ومش على النتائج"
+# ٧٢: شيت المحطة من اسم المحطة في كارت المسار
+dump
+tapx "^القاهرة$" >/dev/null 2>&1 || tap "القاهرة" >/dev/null 2>&1 || log "store: مفيش القاهرة في كارت المسار"
 sleep 8
-waitfor 'محطة القيام|أبوتشت|اكتب اسم المحطة' 45 || log "store: شيت المحطة مافتحش"
-cap "72-trains-design-station"
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5; dump
-tap "فلترة" || log "store: مفيش شيب فلترة"
+if waitfor 'محطة القيام|اكتب اسم المحطة|محطة الركوب' 45; then cap "72-trains-design-station"; else log "store: شيت المحطة مافتحش"; fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+ensure_results 2 || log "store: مش على النتائج بعد شيت المحطة"
+# ٧٣: شيت الفلترة
+dump; tap "فلترة" >/dev/null 2>&1 || log "store: مفيش شيب فلترة"
 sleep 8
-waitfor 'اعرض الرحلات|المتاح بس' 45 || log "store: شيت الفلترة مافتحش"
-cap "73-trains-design-filter"
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5; dump
-tap "بكرة" || log "store: مفيش شيب بكرة"
+if waitfor 'اعرض الرحلات|المتاح بس' 45; then cap "73-trains-design-filter"; else log "store: شيت الفلترة مافتحش"; fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+ensure_results 2 || log "store: مش على النتائج بعد الفلترة"
+# ٧٤: بكرة
+dump; tap "بكرة" >/dev/null 2>&1 || log "store: مفيش شيب بكرة"
 sleep 25
-waitfor 'ج\.م|مقعد متاح|في الجدول بس|مفيش قطار' 60 || log "store: كارت بسعر ماجاش لبكرة"
-fab_clear 74-trains-design-sale
-cap "74-trains-design-sale"
-# ٧٥: نفس الشاشة فاتحة
+if waitfor 'ج\.م|مقعد متاح|في الجدول بس|مفيش قطار' 60; then fab_clear 74-trains-design-sale; cap "74-trains-design-sale"; else log "store: كارت بسعر ماجاش لبكرة — مش هصوّره"; fi
+# ٧٥: فاتح
 theme_set light; sleep 8
 enter_board
 fab_clear 75-trains-design-light
 cap "75-trains-design-light"
 theme_set dark
 log "store 549 done: $(date -u +%H:%M:%SZ)"
+
+# ============ شيت المصادر ============
+{ echo "== sources 549 $(date -u +%H:%M:%SZ)"; } > "$SJ" 2>&1
+st() { # st <label> — الشاشة + الـactivity + crash
+  dump; texts > "$OUT/src-$1-text.txt" 2>&1
+  adb shell dumpsys activity activities 2>/dev/null | grep -E "topResumedActivity|mResumedActivity" > "$OUT/src-$1-resumed.txt" || true
+  adb logcat -b crash -d > "$OUT/src-$1-crash.log" 2>&1 || true
+  { echo "--- [$1] الشاشة: $(head -c 220 "$OUT/src-$1-text.txt" | tr '\n' ' | ')";
+    echo "    resumed: $(grep -oE 'topResumedActivity.*' "$OUT/src-$1-resumed.txt" | head -1)";
+    echo "    crash=$(grep -cE 'FATAL|Exception' "$OUT/src-$1-crash.log" 2>/dev/null || echo 0)"; } >> "$SJ"
+}
+adb logcat -c >/dev/null 2>&1 || true; adb logcat -b crash -c >/dev/null 2>&1 || true
+restart_home; sleep 2; sheet_off || true
+tapscroll "دليل المنتجات" "Products directory" >/dev/null 2>&1 || log "sources: مفيش كارت دليل المنتجات"
+sleep 8; clear_overlays || true
+st 1-directory
+cap "79a-products-directory"
+type_text "coca" 2 >/dev/null 2>&1 || log "sources: الكتابة ما ثبتتش"
+sleep 5
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; dump
+st 2-searched
+if tapx "^Coca-Cola$" >/dev/null 2>&1 || tap "Coca-Cola" >/dev/null 2>&1; then log "sources: دوسنا كارت Coca-Cola"; else log "sources: كارت المنتج مش في الشجرة"; fi
+sleep 7; dump
+st 3-product-sheet
+cap "79b-product-sheet"
+if tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1; then log "sources: دوسنا المصادر"; else log "sources: زرار المصادر مش في الشجرة"; fi
+sleep 6; dump
+st 4-after-sources
+cap "79c-sources-open"
+# صف جوه الشيت: أول عنصر قابل للضغط تحته نص ومش إغلاق
+ROW=$(python3 - /tmp/ui.xml <<'PYROW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or t in ('إغلاق', 'Close', 'المصادر'): continue
+    if n.get('clickable') != 'true': continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cy = (y1 + y2) // 2
+    if cy < 600: continue
+    best.append((cy, (x1 + x2) // 2, t))
+if not best: print(""); raise SystemExit(0)
+best.sort()
+print(f"{best[0][1]}\t{best[0][0]}\t{best[0][2]}")
+PYROW
+)
+if [ -n "${ROW:-}" ]; then
+  echo "--- [5] بنضغط صف: $ROW" >> "$SJ"
+  adb shell input tap $(echo "$ROW" | cut -f1) $(echo "$ROW" | cut -f2) >/dev/null 2>&1
+  sleep 9; st 5-after-row-tap; cap "79d-source-row-tap"
+else
+  echo "--- [5] مفيش صف قابل للضغط في الشيت" >> "$SJ"
+fi
+adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|AndroidRuntime: " > "$OUT/src-logcat.txt" 2>&1 || true
+log "sources done: $(date -u +%H:%M:%SZ)"
