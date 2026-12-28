@@ -112,21 +112,26 @@ to_card() { # تمرير لتحت لحد «هدفك الادخاري»
 }
 to_card_body() { # تمرير زيادة لحد ما خانات الكارت وزراره يبانوا (main، ٢٨ ديسمبر: العنوان لوحده مش دليل)
   local i
-  for i in 1 2 3 4 5; do
+  # الكارت بيخلص بزرار «حفظ الهدف الادخاري»: لحد ما الزرار يبان، مش لحد أول خانة (main، ٢٨ ديسمبر)
+  for i in 1 2 3 4 5 6 7; do
     dump
-    if has 'المبلغ المستهدف' || has 'حفظ الهدف الادخاري'; then
-      log "--- جسم الكارت ظاهر بعد $((i-1)) تمريرة زيادة"
+    if has 'حفظ الهدف الادخاري' || has 'مسح'; then
+      log "--- جسم الكارت كامل في الشجرة بعد $((i-1)) تمريرة زيادة"
       return 0
     fi
-    adb shell input swipe 540 1800 540 1000 350 >/dev/null 2>&1; sleep 2
+    adb shell input swipe 540 1800 540 1100 350 >/dev/null 2>&1; sleep 2
   done
-  log "--- جسم الكارت مش في الشجرة بعد ٥ تمريرات زيادة · النصوص: $(texts)"
+  log "--- جسم الكارت مش في الشجرة بعد ٧ تمريرات زيادة · النصوص: $(texts)"
   return 1
 }
 fill_field() { # fill_field <label> <value>
-  local lab=$1 val=$2 xy
-  dump; xy=$(field_xy "$lab")
-  if [ -z "${xy:-}" ]; then log "--- خانة «$lab» مش في الشجرة (مفيش EditText جواها ولا تحتها)"; return 1; fi
+  local lab=$1 val=$2 xy i
+  for i in 1 2 3; do
+    dump; xy=$(field_xy "$lab")
+    [ -n "${xy:-}" ] && break
+    adb shell input swipe 540 1800 540 1200 300 >/dev/null 2>&1; sleep 1
+  done
+  if [ -z "${xy:-}" ]; then log "--- خانة «$lab» مش في الشجرة بعد ٣ تمريرات (مفيش EditText جواها ولا تحتها)"; return 1; fi
   log "--- خانة «$lab» = $val في ($xy)"
   adb shell input tap $xy >/dev/null 2>&1; sleep 1
   adb shell input text "$val" >/dev/null 2>&1; sleep 2
@@ -157,10 +162,16 @@ savings() { # savings <theme>
   fill_field 'تحويش شهري' 1000 || true
   dump
   log "--- [SAVINGS-$th] قبل الحفظ: $(texts)"
-  xy=$(center text 'حفظ الهدف الادخاري')
+  xy=""
+  for i in 1 2 3; do
+    xy=$(center text 'حفظ الهدف الادخاري'); [ -n "${xy:-}" ] && break
+    adb shell input swipe 540 1800 540 1200 300 >/dev/null 2>&1; sleep 1
+  done
   if [ -n "${xy:-}" ]; then
     log "--- [SAVINGS-$th] دوسة «حفظ الهدف الادخاري» ($xy)"
-    adb shell input tap $xy >/dev/null 2>&1; sleep 4; dump
+    adb shell input tap $xy >/dev/null 2>&1; sleep 4
+    # النتيجة تحت الزرار: سطر النسبة والموعد — بنرجع نصفحة لفوق علشان يبان
+    adb shell input swipe 540 1200 540 1800 300 >/dev/null 2>&1; sleep 2; dump
   else
     log "--- [SAVINGS-$th] مفيش زرار «حفظ الهدف الادخاري» — الكارت غالبًا محفوظ من الدور اللي قبله"
   fi
