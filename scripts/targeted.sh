@@ -94,7 +94,7 @@ PYFAB
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v15 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v16 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -130,6 +130,30 @@ if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 
       echo "--- [REORDER-$W] العنصرين موجودين ✔"
     else echo "--- [REORDER-$W] ناقص واحد من العنصرين"; fi; } >> "$J" 2>&1
   cap "REORDER-ar-${W}dp"
+  # نثبّت قسم: «خصّص الرئيسية» → أول «تثبيت فوق» → نقفل الشيت
+  if tapx "خصّص الرئيسية" "Customize home" >/dev/null 2>&1; then
+    sleep 5; dump
+    { echo "--- [PIN-$W] شيت التخصيص: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"; } 2>/dev/null
+    cap "CUSTOMIZE-${W}dp"
+    if tapx "تثبيت فوق" "Pin to top" >/dev/null 2>&1; then
+      echo "--- [PIN-$W] دوسنا «تثبيت فوق»" >> "$J"
+      sleep 3; dump
+      tapx "تم" "Done" "إغلاق" "Close" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+      sleep 4; dump
+      { echo "--- [PIN-$W] بعد التثبيت: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
+        if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «مثبّتة فوق» ظاهر ✔"; else echo "--- [PIN-$W] «مثبّتة فوق» لسه مش ظاهر"; fi
+        if grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «باقي الأقسام» ظاهر ✔"; else echo "--- [PIN-$W] «باقي الأقسام» لسه مش ظاهر"; fi; } >> "$J" 2>&1
+      cap "REORDER-pinned-${W}dp"
+      # آخر الشاشة: التلميح كامل؟
+      k2=0; while [ "$k2" -lt 6 ]; do adb shell input swipe 585 1900 585 1100 300 >/dev/null 2>&1; sleep 2; k2=$((k2+1)); done
+      dump; { echo "--- [BOTTOM-$W] آخر الشاشة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"; } 2>/dev/null
+      cap "REORDER-pinned-bottom-${W}dp"
+    else
+      echo "--- [PIN-$W] مفيش «تثبيت فوق» في الشيت" >> "$J"
+    fi
+  else
+    echo "--- [PIN-$W] «خصّص الرئيسية» مش في الشجرة" >> "$J"
+  fi
   tapx "تم" "حفظ" "خلصت" "Done" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 3
 else
@@ -139,7 +163,12 @@ fi
 # ===== ٣) إنجليزي فاتح =====
 my_lang light en
 sheet_off || true
-{ tapx "^Home$" "^الرئيسية$" "Home" "الرئيسية" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || log "layout: تاب الرئيسية مش اتفتح (en)"
+HW=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1)
+TX=$(( HW * 9 / 10 )); TY=2140
+adb shell input tap "$TX" "$TY" >/dev/null 2>&1; sleep 4
+dump
+{ echo "--- [EN-$W] دوسة تاب بإحداثيات ($TX,$TY): $(texts | head -4 | tr '\n' ' | ')"; } >> "$J" 2>&1
+if ! grep -qE 'رفيق|Rafeeq' /tmp/ui.xml 2>/dev/null; then adb shell input tap "$TX" "$TY" >/dev/null 2>&1; sleep 4; dump; fi
 sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
 cap "HOME-en-${W}dp"
@@ -176,4 +205,4 @@ while [ "$n" -lt 10 ]; do
 done
 cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v15 done: $(date -u +%H:%M:%SZ)"
+log "layout v16 done: $(date -u +%H:%M:%SZ)"
