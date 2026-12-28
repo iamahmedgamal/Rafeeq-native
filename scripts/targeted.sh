@@ -44,9 +44,15 @@ enter_reader() {
     dump
     if tapx "^المصحف$" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1; then
       sleep 8; dump
+      # صفحة المصحف بتفتح الأول، والقارئ بيفتح بـ«كمّل من هنا» (شجرة رن 52309837403)
+      if grep -qF 'كمّل من هنا' /tmp/ui.xml 2>/dev/null; then
+        log "reader: صفحة المصحف مفتوحة — بندوس «كمّل من هنا»"
+        tap_after_scroll 'كمّل من هنا' >/dev/null 2>&1 || tap "كمّل من هنا" >/dev/null 2>&1 || log "reader: «كمّل من هنا» مش اتضغط"
+        sleep 8; dump
+      fi
       if grep -qE 'صفحة [0-9٠-٩]+ من المصحف|Viewing full screen|نسخ|تفسير' /tmp/ui.xml 2>/dev/null; then return 0; fi
       if ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml 2>/dev/null; then return 0; fi
-      log "reader: دوسنا المصحف بس الشاشة مش القارئ (محاولة $i)"
+      log "reader: لسه مش القارئ (محاولة $i) — الشاشة: $(texts | head -4 | tr '\n' ' | ')"
     fi
     adb shell input swipe 585 1800 585 1250 300 >/dev/null 2>&1; sleep 2
   done
