@@ -95,7 +95,7 @@ object SyncPayloads {
         // The person's own choices and records that were only ever on one phone (main, 28 Dec 2026). Every one of
         // them is something a person set or wrote, and losing it on a new phone is losing their work, not a setting
         // the app can pick again: the prayer calculation they follow, the city they pray by, the reciter and tafsir
-        // they read, the khatma reminder, the trains they saved, the recovery question behind the vault, the support
+        // they read, the trains they saved, the recovery question behind the vault, the support
         // conversations they had, and the four flags that keep the first-run tour from starting over.
         "rfq_asr_school",
         "rafeeq_high_latitude_rule",
@@ -106,11 +106,12 @@ object SyncPayloads {
         "rafeeq_reciter",
         "rafeeq_tafsir_ed",
         "rfq_mp3quran_recitation",
-        "rfq_khatmah_remind",
         "rfq_train_saved_routes_v1",
         "rfq_train_followed_route_v1",
         eg.rafeeq.app.vault.VaultRecoveryFlow.KEY_QUESTION,
         "rafeeq_support_tickets",
+        // The khatma reminder time is deliberately NOT here: it is an alarm, and an alarm is one phone's own
+        // appointment. `SyncPayloadsTest.aScheduledAlarmStaysOnTheDevice` guards it.
         "rfq_welcome_seen",
         "tour_done",
         "rfq_perms_done",
