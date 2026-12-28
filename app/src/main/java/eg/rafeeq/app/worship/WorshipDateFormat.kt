@@ -93,6 +93,6 @@ object WorshipDateFormat {
         val h = t / 60
         val m = t % 60
         if (h == 0) return WorshipChrome.tr("متبقي {m} د", mapOf("m" to (m)))
-        return if (m != 0) WorshipChrome.tr("متبقي {h} س و{m} د", mapOf("h" to (h), "m" to (m))) else WorshipChrome.tr("متبقي {h} س", mapOf("h" to (h)))
+        return if (m != 0) WorshipChrome.tr("متبقي {h} س و {m} د", mapOf("h" to (h), "m" to (m))) else WorshipChrome.tr("متبقي {h} س", mapOf("h" to (h)))
     }
 }

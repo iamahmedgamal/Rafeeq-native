@@ -101,7 +101,7 @@ object WorshipChrome {
         "الوقت المتبقي حتى صلاة {label}" to "Time left until {label}",
         "متبقي {m} د" to "{m} min left",
         "متبقي {h} س" to "{h} h left",
-        "متبقي {h} س و{m} د" to "{h} h {m} min left",
+        "متبقي {h} س و {m} د" to "{h} h {m} min left",
         "متبقي {n}" to "{n} left",
         "ص" to "AM",
         "م" to "PM",
