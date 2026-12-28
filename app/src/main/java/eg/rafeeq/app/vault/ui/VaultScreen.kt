@@ -43,6 +43,7 @@ import eg.rafeeq.app.vault.VaultRecoveryFlow
 import eg.rafeeq.app.vault.VaultSetup
 import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
+import eg.rafeeq.app.vault.VaultRowView
 import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.expenses.Json
 import javax.crypto.SecretKey
@@ -200,12 +201,14 @@ fun VaultScreen(
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
     val shownDocs = remember(rows, key) {
-        val active = key
-        if (active == null) rows else rows.map { row ->
-            // A row that will not unseal must not draw as a nameless document with 0 photos.
-            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
-                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) + ("unreadable" to true) }
-            else row
+        rows.map { row ->
+            // A row that will not unseal must not draw as a nameless document with 0 photos, and it must not
+            // open the editor either: the editor saves under the same id, over a ciphertext nobody can read.
+            VaultRowView.display(
+                key, row,
+                unreadableTitle = VaultChrome.tr("مستند مش قابل للقراءة"),
+                unreadableReason = VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف"),
+            )
         }
     }
 
@@ -972,7 +975,7 @@ fun VaultScreen(
                                 color = onAccent(),
                                 modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
-                            if (row["unreadable"] != true) Text(
+                            if (VaultRowView.editable(row)) Text(
                                 VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
