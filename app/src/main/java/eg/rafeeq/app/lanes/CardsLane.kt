@@ -215,10 +215,13 @@ object CardsLane : LaneEntry {
                     )
                 }
                 if (browseIndex != null) {
+                    // The same reserve as the row above, for the same reason: while browsing this button is the
+                    // last control in the lane and the pill stands on its physical-right end (main, 28 Dec).
                     RfButtonSecondary(
                         LanesChrome.tr("ارجع لبطاقة النهاردة"),
                         onClick = { browseIndex = null; note = null },
                         modifier = Modifier.fillMaxWidth()
+                            .absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
                     )
                 }
             }
