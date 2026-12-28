@@ -292,6 +292,7 @@ private fun bookTrain(context: Context, train: Train) {
 fun TrainsScreen(
     viewModel: TrainsViewModel,
     onBack: (() -> Unit)? = null,
+    initialNumber: String = "",
 ) {
     val sourceState by viewModel.uiState.collectAsState()
     val state = remember(sourceState) { sourceState.withCachedSchedule() }
@@ -364,7 +365,18 @@ fun TrainsScreen(
 
     val afterMinutes = after.takeIf { it >= 0 }
     val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
-    val liveBoard = (state as? TrainsUiState.Live)?.board
+    var lookup by rememberSaveable(initialNumber) { mutableStateOf(initialNumber) }
+    val rawBoard = (state as? TrainsUiState.Live)?.board
+    val liveBoard = remember(rawBoard, lookup) {
+        val term = eg.rafeeq.app.search.SearchIndex.norm(lookup)
+        if (term.isBlank() || rawBoard == null) rawBoard else {
+            fun accepts(t: Train) = eg.rafeeq.app.product.QuickFind.matchesTrain(
+                term, t.number.toString(), t.from.displayName(), t.to.displayName(), t.from.en, t.to.en
+            )
+            rawBoard.copy(onSale = rawBoard.onSale.filter(::accepts),
+                timetableOnly = rawBoard.timetableOnly.filter(::accepts))
+        }
+    }
     // What the board can actually be sorted by: the sort row offers only these, and a sort that stops being
     // supported falls back to the one that always is (Muse, 21 Dec).
     val liveBoardHasFares = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { tr -> tr.classes.any { it.fareEgp != null } } } == true
@@ -538,6 +550,8 @@ fun TrainsScreen(
                 item {
                     TrainsSearchCard(
                         from = from, to = to, date = date,
+                        numberQuery = lookup,
+                        onNumberQueryChange = { lookup = it.take(48) },
                         departAfter = afterMinutes,
                         onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
                         onSwap = { viewModel.swapStations() },
@@ -646,6 +660,11 @@ fun TrainsScreen(
                     onPickTo = { pickSide = "to" },
                     onPickDate = { datePickerOpen = true },
                 )
+            }
+            if (lookup.isNotBlank()) item {
+                RfAction(text = TransitServicesChrome.tr("امسح البحث") + " · " + lookup,
+                    onClick = { lookup = "" }, family = RfActionFamily.Secondary,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
             item {
                 TrainDayChips(

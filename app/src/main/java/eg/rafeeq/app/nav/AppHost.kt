@@ -279,6 +279,8 @@ fun AppHost(
                 scrollVisible = askVisible,
                 scrollPulse = askScrollPulse,
                 entryKey = cur,
+                allowExpenses = "expenses" !in disabledIds,
+                openService = if ("services" in disabledIds) null else { id -> nav.open("services", "service:$id") },
             )
             }
             }

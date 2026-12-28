@@ -65,7 +65,8 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit, disabled: Set<String> = emptySet()) {
+fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit, disabled: Set<String> = emptySet(),
+    spending: String? = null, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
@@ -82,13 +83,16 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
         }
     }
     var last by remember(items) { mutableStateOf<eg.rafeeq.app.search.SearchResult?>(null) }
-    LaunchedEffect(q, items) {
+    LaunchedEffect(q, items, spending, prayer?.today) {
         val rows = items ?: return@LaunchedEffect
         val query = q
         if (query.isBlank()) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         last = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            SearchIndex.search(query, rows, aliases = SearchAliases.MAP)
+            eg.rafeeq.app.product.QuickFind.enrich(
+                SearchIndex.search(query, rows, aliases = SearchAliases.MAP), rows, disabled,
+                spending, prayer?.today?.timings.orEmpty()
+            )
         }
     }
     val result = last?.takeIf { it.query == q }
@@ -124,7 +128,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     // Loading, empty and no-match are three states with three components (21 Dec).
                     items == null -> eg.rafeeq.app.ui.kit.LoadingState(
                         ProductsSearchAssistantChrome.tr("بنجهّز دليل البحث…"),
-                        skeletons = false,
+                        skeletons = true,
                     )
                     items?.isEmpty() == true -> eg.rafeeq.app.ui.kit.EmptyState(
                         ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي."),

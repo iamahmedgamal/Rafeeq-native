@@ -122,6 +122,7 @@ private fun AskFab(
     shown: Boolean,
     scrollPulse: Int,
     entryKey: Any,
+    openService: ((String) -> Unit)? = null, allowExpenses: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -296,7 +297,7 @@ fun AskFabHost(
         }
     }
     if (askOpen) {
-        AskRafeeqModalSheet(services, cachedGuide, services.flags.healthFeatures) { askOpen = false }
+        AskRafeeqModalSheet(services, cachedGuide, services.flags.healthFeatures, openService, allowExpenses) { askOpen = false }
     }
 }
 
@@ -314,6 +315,7 @@ fun AskRafeeqModalSheet(
     services: eg.rafeeq.app.core.AppServices,
     guide: eg.rafeeq.app.assistant.AssistantData?,
     health: Boolean,
+    openService: ((String) -> Unit)? = null, allowExpenses: Boolean = true,
     onClose: () -> Unit,
 ) {
     if (guide == null) {
@@ -333,7 +335,7 @@ fun AskRafeeqModalSheet(
             },
             data = guide,
             health = health,
-            onClose = onClose,
+            onClose = onClose, openService = openService, allowExpenses = allowExpenses,
         )
     }
 }

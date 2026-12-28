@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import eg.rafeeq.app.product.Everyday
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +76,7 @@ object OfflineAi : AiBackend { override suspend fun ask(question: String, conver
 fun AskRafeeqSheet(
     services: AppServices, backend: AiBackend, data: AssistantData, health: Boolean,
     onClose: () -> Unit, startHistory: Boolean = false, startMessages: List<ChatMsg>? = null, startChats: List<SavedChat>? = null, startBusy: Boolean = false,
+    openService: ((String) -> Unit)? = null, allowExpenses: Boolean = true,
 ) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     val scope = rememberCoroutineScope()
@@ -98,9 +100,28 @@ fun AskRafeeqSheet(
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size, busy, view) { if (view == "chat" && messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) }
 
+    val owner = services.auth.user?.uid
+    var pending by remember(owner) { mutableStateOf<eg.rafeeq.app.product.EntryDraft?>(null) }
+    var receipt by remember(owner) { mutableStateOf("") }
+    pending?.let { draft ->
+        eg.rafeeq.app.product.ExpenseReview(services, draft, { pending = null }) { day ->
+            if (pending == draft) {
+                pending = null
+                val ok = allowExpenses && eg.rafeeq.app.product.saveDraft(services, owner, draft, day)
+                receipt = if (ok) Everyday.saved else Everyday.failed
+                if (ok) q = ""
+            }
+        }
+    }
+
     fun ask(override: String? = null, retry: Boolean = false) {
         val query = AssistantGuidance.maskPrivateQuestion((override ?: q).trim())
         if (query.isEmpty() || busy || deleting) return
+        receipt = ""
+        if (!retry) Everyday.draft(query, explicit = true)?.let {
+            if (allowExpenses) pending = it else receipt = Everyday.failed
+            return
+        }
         val requestId = chatId
         view = "chat"
         q = ""
@@ -109,8 +130,11 @@ fun AskRafeeqSheet(
         scope.launch {
             // Computed before the call and kept for the failure paths: a dead network
             // still answers from the saved guide instead of a bare error.
-            val local = AssistantGuidance.localSmartAnswer(query, data, health)
-            val next = try {
+            val local = AssistantGuidance.localSmartAnswer(query, data, health, services.settings.lang)
+            val guide = AssistantGuidance.serviceFor(query, data)
+            val next = if (guide != null && openService != null && query.length <= 100) {
+                base + ChatMsg("assistant", local, mode = "local")
+            } else try {
                 val reply = withTimeout(AssistantChat.CLIENT_TIMEOUT_MS) { backend.ask(query, requestId, AssistantChat.historyForServer(base.dropLast(1))) } ?: AiReply()
                 if (requestId == chatId && reply.remaining != null && reply.limit != null) meta = reply.remaining to reply.limit
                 AssistantChat.nextFromReply(base, reply, local)
@@ -223,6 +247,13 @@ fun AskRafeeqSheet(
                                         if (m.note != null) { HorizontalDivider(Modifier.padding(top = 6.dp), color = line); Text(m.note, Modifier.padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted) }
                                     }
                                 }
+                                if (m.mode == "local" && openService != null) {
+                                    messages.getOrNull(idx - 1)?.takeIf { it.role == "user" }?.let { prompt ->
+                                        AssistantGuidance.serviceFor(prompt.text, data)?.let { row ->
+                                            eg.rafeeq.app.ui.kit.RfAction(Everyday.openGuide, { onClose(); openService(row.id) })
+                                        }
+                                    }
+                                }
                                 if (!m.welcome) FlowRow(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                     if (m.error) SmallAction(R.drawable.rf_prayer_rotate_cw, ProductsSearchAssistantChrome.tr("حاول تاني"), p.failure, bold = true) { ask(m.retryText, retry = true) }
                                     else SmallAction(if (copied == idx) R.drawable.rf_check else R.drawable.rf_copy, if (copied == idx) ProductsSearchAssistantChrome.tr("اتنسخ") else ProductsSearchAssistantChrome.tr("نسخ"), p.mutedText) {
@@ -266,9 +297,10 @@ fun AskRafeeqSheet(
             HorizontalDivider(color = line)
             Column(Modifier.fillMaxWidth().background(sheetBg).imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
                 Text(ProductsSearchAssistantChrome.tr("الردود دي مولّدة آليًا وممكن تغلط. اتأكد من الجهة نفسها قبل ما تعتمد عليها."), Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
+                if (receipt.isNotBlank()) Text(receipt, color = ink, fontSize = RafeeqType.caption)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(RafeeqRadius.sheet)).border(1.dp, line, RoundedCornerShape(RafeeqRadius.sheet)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                        BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
+                        BasicTextField(q, { if (it.length <= 400) { q = it; receipt = "" } }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
                         if (q.isEmpty()) Text(ProductsSearchAssistantChrome.tr("اكتب سؤالك"), fontSize = RafeeqType.body, color = muted)
                     }
                     val can = !locked && q.isNotBlank()
