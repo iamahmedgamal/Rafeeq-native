@@ -99,9 +99,12 @@ fun DawnPhotoSurface(
         if (shotRequest <= 0) return@LaunchedEffect
         val useCase = capture.get()
         if (useCase == null) {
+            // The camera never bound: say why in the log, and the screen turns the null frame into words.
+            android.util.Log.i("RafeeqDawn", "capture failed: camera not bound")
             latestFrame(null)
             return@LaunchedEffect
         }
+        android.util.Log.i("RafeeqDawn", "capture start")
         useCase.takePicture(
             executor,
             object : ImageCapture.OnImageCapturedCallback() {
@@ -117,6 +120,7 @@ fun DawnPhotoSurface(
                 }
 
                 override fun onError(exception: ImageCaptureException) {
+                    android.util.Log.i("RafeeqDawn", "capture failed: ${exception.imageCaptureError} ${exception.message ?: ""}")
                     if (!disposed.get()) mainExecutor.execute { latestFrame(null) }
                 }
             },
@@ -156,7 +160,10 @@ fun DawnPhotoSurface(
                         camera.set(boundCamera)
                         capture.set(imageCapture)
                         runCatching { boundCamera.cameraControl.enableTorch(torch) }
-                    }.onFailure { fail() }
+                    }.onFailure {
+                        android.util.Log.i("RafeeqDawn", "camera bind failed: ${it.javaClass.simpleName} ${it.message ?: ""}")
+                        fail()
+                    }
                 }, mainExecutor)
                 previewView
             },
