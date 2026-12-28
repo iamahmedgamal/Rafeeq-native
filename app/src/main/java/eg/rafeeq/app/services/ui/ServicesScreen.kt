@@ -612,6 +612,28 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         val official = service.link.ifBlank { service.sourceUrl }
                         if (official.startsWith("http")) RfAction(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f))
                     }
+                    Spacer(Modifier.height(RafeeqSpacing.xs))
+                    eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                        text = TransitServicesChrome.tr("مشاركة ملخص الخدمة"),
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            val summary = eg.rafeeq.app.services.ServiceShareSummary.format(
+                                service = service,
+                                docs = docs,
+                                steps = steps,
+                                fees = variant?.fees?.ifEmpty { service.fees } ?: service.fees,
+                                variantLabel = variant?.name,
+                            )
+                            runCatching {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, service.name)
+                                    putExtra(android.content.Intent.EXTRA_TEXT, summary)
+                                }
+                                context2.startActivity(android.content.Intent.createChooser(intent, TransitServicesChrome.tr("مشاركة ملخص الخدمة")))
+                            }
+                        },
+                    )
                     val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
                     if (officeText.isNotBlank()) {
                         // The marker means «do not claim this», so it means it for both flags (main, 24 Dec). The
