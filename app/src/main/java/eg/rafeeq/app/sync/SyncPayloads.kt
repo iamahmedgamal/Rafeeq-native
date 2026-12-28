@@ -91,7 +91,30 @@ object SyncPayloads {
         eg.rafeeq.app.inbox.InboxStore.SEEN_KEY,
         // The savings goal (main, 28 Dec 2026): an amount a person typed, not a device setting. It lives in the
         // settings group rather than a document of its own so the deployed Firestore rules do not change.
-        eg.rafeeq.app.product.SavingsGoalStore.KEY
+        eg.rafeeq.app.product.SavingsGoalStore.KEY,
+        // The person's own choices and records that were only ever on one phone (main, 28 Dec 2026). Every one of
+        // them is something a person set or wrote, and losing it on a new phone is losing their work, not a setting
+        // the app can pick again: the prayer calculation they follow, the city they pray by, the reciter and tafsir
+        // they read, the khatma reminder, the trains they saved, the recovery question behind the vault, the support
+        // conversations they had, and the four flags that keep the first-run tour from starting over.
+        "rfq_asr_school",
+        "rafeeq_high_latitude_rule",
+        "rafeeq_prayer_country",
+        "rafeeq_prayer_country_city",
+        "rafeeq_prayer_city",
+        "rafeeq_prayer_city_mode",
+        "rafeeq_reciter",
+        "rafeeq_tafsir_ed",
+        "rfq_mp3quran_recitation",
+        "rfq_khatmah_remind",
+        "rfq_train_saved_routes_v1",
+        "rfq_train_followed_route_v1",
+        eg.rafeeq.app.vault.VaultRecoveryFlow.KEY_QUESTION,
+        "rafeeq_support_tickets",
+        "rfq_welcome_seen",
+        "tour_done",
+        "rfq_perms_done",
+        "rfq_home_order_hint_seen"
     )
 
     /** The prayer log and the khatma progress. Both are what the streak is counted from. */
