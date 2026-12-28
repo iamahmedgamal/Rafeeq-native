@@ -84,7 +84,7 @@ class DefaultTrainsSourcesProvider(
         repository.lastStationListRead()?.let { readAt ->
             entries += SourceEntry(
                 titleAr = "قطارات السكة الحديد — قائمة المحطات",
-                detailAr = "39 محطة تعرفها بوابة الحجز الرسمية",
+                detailAr = "${EnrStations.TOTAL} محطة تعرفها بوابة الحجز الرسمية",
                 url = EnrEndpoints.STATIONS,
                 readAt = readAt,
             )
@@ -107,8 +107,8 @@ class DefaultTrainsSourcesProvider(
         }
         // Counted from the catalogue itself, never typed: the station list and its coordinate flags
         // are the one source, so a station that gains or loses a verified pin moves this line with it.
-        val stationsTotal = EnrStations.ALL.size
-        val stationsWithCoordinates = EnrStations.ALL.count { it.hasVerifiedCoordinates }
+        val stationsTotal = EnrStations.TOTAL
+        val stationsWithCoordinates = EnrStations.WITH_COORDINATES
         entries += SourceEntry(
             titleAr = "إحداثيات محطات القطارات",
             detailAr = "$stationsWithCoordinates من $stationsTotal محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
