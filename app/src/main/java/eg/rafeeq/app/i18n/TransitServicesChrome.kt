@@ -776,6 +776,7 @@ object TransitServicesChrome {
         "المواقف والميكروباصات ({count} سجل). راجع المكان والخط قبل التحرك." to "Terminals and microbuses ({count} records). Check the place and route before heading out.",
         "الموعد المسجّل" to "Recorded time",
         "الموعد غير مذكور في العينة" to "Time not given in the sample",
+        "مشاركة ملخص الخدمة" to "Share service summary",
         "الموقع الرسمي" to "Official Portal",
         "الموقع الرسمي راجع بصفر مقاعد على كل قطارات الجزء ده في اليوم ده. ده مش معناه إن القطارات مليانة: ممكن الجزء ده مش معروض للحجز أونلاين أصلاً. اتأكد من الحجز الرسمي أو من الشباك." to "The official site returned zero seats on every train on this segment today. That does not mean the trains are full: this segment may not be sold online at all. Check the official booking or the ticket window.",
         "الموقع الرسمي مارجّعش قطارات للخط والتاريخ ده" to "The official site returned no trains for this route and date",
