@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ١٩:٠٥ — dawn v4 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
+# ٢٨ ديسمبر ١٩:٠٥ — dawn v5 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
 # الشاشة مش متصدَّرة (exported=false) فمفيش am start: بنشغّل المنبه من كارت «منبه الفجر» في تاب صلاتك،
 # وبعدين بنقدّم ساعة المحاكي لدقيقة قبل أذان الفجر عشان الـAlarmManager يفتحها زي ما بيفتحها للمستخدم.
 # الفريمات: العدّاد قبل أي محاولة (غامق) · ٥ محاولات + الفريم اللي بعدهم والكاميرا شغالة تحت (غامق) ·
@@ -12,13 +12,14 @@ sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qE "تخطّي|Skip" /tm
 cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; log "cap $1 $(stat -c %s "$OUT/$1.png" 2>/dev/null || echo 0)"; }
 judge_lines() { adb logcat -d 2>/dev/null | grep -i 'RafeeqDawn' > "$OUT/dawn-judge-$1.txt" 2>&1 || true; echo "--- [$1] RafeeqDawn: $(wc -l < "$OUT/dawn-judge-$1.txt" 2>/dev/null || echo 0) سطر" >> "$J"; cat "$OUT/dawn-judge-$1.txt" >> "$J" 2>/dev/null; }
 allow_dialogs() { local i; for i in 1 2 3; do dump
-    tapx "^السماح$" "^Allow$" "^اسمح$" "السماح" "Allow" >/dev/null 2>&1 || true
+    tapx "^السماح$" "^Allow$" "^اسمح$" "WHILE USING THE APP" "أثناء استخدام التطبيق" "السماح" "Allow" >/dev/null 2>&1 || true
     sleep 2
   done; }
+perm_dialog() { dump; grep -qE 'take pictures|WHILE USING THE APP|أثناء استخدام التطبيق|الكاميرا' /tmp/ui.xml 2>/dev/null; }
 on_dawn() { dump; grep -qE 'محاولة [0-9]+ من|صوّر سجادة|خمس محاولات|ولّع النور|قرّب الموبايل' /tmp/ui.xml 2>/dev/null; }
 
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== dawn v4 $(date -u +%H:%M:%SZ)"
+{ echo "== dawn v5 $(date -u +%H:%M:%SZ)"
   echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"
   echo "apk: $(basename "${RELAPK_PATH:-?}")"
   echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
@@ -29,6 +30,8 @@ adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 adb shell appops set eg.rafeeq.app SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 adb shell pm grant eg.rafeeq.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell appops set eg.rafeeq.app USE_EXACT_ALARM allow >/dev/null 2>&1 || true
+adb shell pm grant eg.rafeeq.app android.permission.CAMERA >/dev/null 2>&1 || true
+adb shell appops set eg.rafeeq.app android:manage_external_storage allow >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
 restart_home; sleep 5; sheet_off || true
@@ -89,12 +92,19 @@ if [ "$fired" = 0 ]; then
   cap "D4-no-alarm"
   judge_lines nofire
   adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-  log "dawn v4 done (no fire): $(date -u +%H:%M:%SZ)"
+  log "dawn v5 done (no fire): $(date -u +%H:%M:%SZ)"
   exit 0
 fi
 
 # ===== ٥) غامق: العدّاد قبل أي محاولة =====
-sleep 4; clear_overlays || true; dump
+sleep 4; dump
+if perm_dialog; then
+  echo "--- [PERM] نافذة إذن الكاميرا ظاهرة — بندوس السماح" >> "$J"
+  cap "DAWN-permission-dialog"
+  tapx "WHILE USING THE APP" "أثناء استخدام التطبيق" "السماح" "Allow" >/dev/null 2>&1 || true
+  sleep 4
+fi
+clear_overlays || true; dump
 { echo "--- [C1] العدّاد قبل أي محاولة (غامق): $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
 cap "DAWN-dark-counter"
 judge_lines before
@@ -130,4 +140,4 @@ fi
 judge_lines light
 
 adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-log "dawn v4 done: $(date -u +%H:%M:%SZ)"
+log "dawn v5 done: $(date -u +%H:%M:%SZ)"
