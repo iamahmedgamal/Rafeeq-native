@@ -929,13 +929,20 @@ fun VaultScreen(
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (importing) VaultChrome.tr("جارٍ التحقق والاستيراد…") else VaultChrome.tr("تحقق واستورد النسخة"), enabled = !importing, onClick = {
+                            // The check behind a sealed backup derives its key with PBKDF2 at 310k
+                            // rounds (VaultRestore -> VaultCrypto.openVault). It ran inside the click, so a
+                            // slow phone froze for seconds and «جارٍ التحقق والاستيراد…» never painted — the
+                            // button read as dead. The check runs on a worker; every state write stays here.
+                            scope.launch {
                             importing = true
-                            val result = VaultRestore.validateVaultBackup(
+                            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                            VaultRestore.validateVaultBackup(
                                 Json.parse(backupJson),
                                 isPro = proNow,
                                 fileBytes = backupJson.toByteArray(Charsets.UTF_8).size.toLong(),
                                 pin = backupPin
                             )
+                            }
                             if (!result.ok) {
                                 if (result.limitExceeded && !proNow) { proWall = true; notice = "" }
                                 else { proWall = false; notice = result.error ?: VaultChrome.tr("تعذر استيراد النسخة.") }
@@ -980,6 +987,7 @@ fun VaultScreen(
                                 }
                             }
                             importing = false
+                            }
                         })
                         RfButton(VaultChrome.tr("إلغاء الاستيراد"), onClick = {
                             backupName = ""
