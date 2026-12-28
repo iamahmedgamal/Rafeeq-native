@@ -98,6 +98,36 @@ private fun audioSig(a: AudioResume?): String =
  */
 val RETIRED_FAMILIES: Set<String> = setOf("nextPrayer", "intervalProgress")
 
+/**
+ * Families today's web has and the port does not implement yet: arDateTime, arDateTimeNoTime, dateFieldError,
+ * mushafFrameAspect (11 cases). They stay in the fixture and stay named — the test asserts the port emits nothing
+ * for them, so the gap shows up in the report instead of being skipped in silence, and the day someone ports one
+ * the test flips red and says to take it off this list (main, 28 Dec: «تفضل ظاهرة كفجوة معروفة»).
+ */
+val KNOWN_GAP_FAMILIES: Set<String> =
+    setOf("arDateTime", "arDateTimeNoTime", "dateFieldError", "mushafFrameAspect")
+
+/**
+ * Families where the port is deliberately AHEAD of the web, with the reason written down. The web's
+ * readWirdResume trusts a stored `surahNum` and prints a surah name that can be wrong for the page; the port
+ * derives the surah from the page, and the web's own surahForPage(50) = 3 agrees with the port, not with its own
+ * stored value (main, 28 Dec: the port stays, the web bug becomes a web item). The test asserts the divergence is
+ * still exactly this and still present, so a silent catch-up on either side is caught.
+ */
+val PORT_AHEAD_FAMILIES: Map<String, String> = mapOf(
+    "readWirdResume" to "the port derives the surah from the page; the web trusts the stored surahNum",
+    "wirdSurahLabel" to "the port derives the surah from the page; the web trusts the stored surahNum",
+    "arTime" to "24:00 stays 12:00 ص, and an invalid or empty input is «—»; the web prints «24:00», «abc» and " +
+        "the empty string onto the prayer-times card (main, 28 Dec: the port is right, the web has the bug)",
+    "fasting" to "the web's ramadan line says «بكرة أول يوم رمضان» (Ramadan starts tomorrow) under hMonth === 9, " +
+        "so it says that on every day of Ramadan; the port says «شهر رمضان المبارك», which is true every day. " +
+        "The web also drops «تاسوعاء» from the Ashura line. The remaining fasting differences are wording only " +
+        "(«(يوم 13 من الشهر الهجري)» vs «(13 هجرياً)», «صيام غدًا الاثنين» vs «غدًا الاثنين»)",
+    "surahAudioUrls" to "the port returns a primary URL AND its mirror so playback survives the first host " +
+        "failing; the web returns one (main, 28 Dec: the mirror is a fallback, not an extra)",
+    "ayahAudioUrls" to "same: primary plus mirror, where the web returns the primary alone",
+)
+
 /** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
 fun buildResults(): Map<String, String> {
     results.clear()
@@ -144,7 +174,8 @@ fun buildResults(): Map<String, String> {
     WorshipCases.surahForPage.forEach { c -> emit("surahForPage", MushafIndex.surahForPage(c[0].toInt()).toString()) }
     WorshipCases.juzForPage.forEach { c -> emit("juzForPage", MushafIndex.juzForPage(c[0].toInt()).toString()) }
     WorshipCases.svgUrl.forEach { c -> emit("svgUrl", MushafIndex.mushafSvgUrl(c[0].toInt())) }
-    WorshipCases.pngUrl.forEach { c -> emit("pngUrl", MushafIndex.mushafPngUrl(c[0].toInt())) }
+    // pngUrl is gone on purpose (22 Dec): the URL 404s, and a dead URL pinned as an expectation is worse than
+    // no case at all. The generator retired it; this harness no longer asks the port for it.
     WorshipCases.firstSurahInSvg.forEach { c -> emit("firstSurahInSvg", MushafIndex.firstSurahInSvg(c[0]).toString()) }
     WorshipCases.cropMushafSvg.forEach { c -> emit("cropMushafSvg", MushafIndex.cropMushafSvg(c[0])) }
     WorshipCases.isValidMushafSvg.forEach { c -> emit("isValidMushafSvg", MushafIndex.isValidMushafSvg(c[0]).toString()) }

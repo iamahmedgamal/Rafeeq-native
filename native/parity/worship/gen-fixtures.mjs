@@ -57,6 +57,26 @@ const add = (family, inputs, value) => {
   js[id] = value === null || value === undefined ? 'null' : String(value)
 }
 
+// Six functions the web removed on 28 Dec (mushafPngPageCandidates, mushafPngWidth, mushafPngPageUrl,
+// mushafPngCacheKeyUrl, MUSHAF_IMAGE_SOURCE, wirdResumePage). The harness cannot ask the live tree for them any
+// more, so their entries are CARRIED from the committed snapshot with the same inputs — dropping them would wax
+// 27 entries out of a regression guard, which is worse than a pinned expectation whose source is named here.
+// When the web grows an equivalent, delete the carry and case the new function.
+const previousFixture = JSON.parse(fs.readFileSync(path.resolve(repo, 'app/src/test/resources/worship/js.json'), 'utf8'))
+const carryReport = []
+const carry = (family, inputsList) => {
+  const prev = Object.entries(previousFixture)
+    .filter(([id]) => id.split('#')[0] === family)
+    .map(([, v]) => v)
+  let carried = 0
+  inputsList.forEach((inputs, i) => {
+    if (prev[i] === undefined) return
+    add(family, inputs, prev[i] === 'null' ? null : prev[i])
+    carried += 1
+  })
+  carryReport.push(`${family}: carried ${carried}/${inputsList.length}`)
+}
+
 const TZ = 'Africa/Cairo'
 const iso = s => Date.parse(s)
 const j = arr => arr.join(',')
@@ -229,15 +249,26 @@ for (let p = 1; p <= 604; p += 37) add('svgUrl', [p], mc.mushafSvgUrl(p))
 // not this list, decides whether any of them is ever used), the template substitution, the
 // width choice and the cache key. mushafPngUrl (cdn.islamic.network, 403) is deliberately
 // NOT cased here — casing it would re-enshrine a dead URL as an expectation.
-for (const p of [1, 42, 604]) add('pngCandidates', [p], j(mc.mushafPngPageCandidates(p)))
-for (const p of [1, 42, 604]) add('pngCandidates1024', [p], j(mc.mushafPngPageCandidates(p, 1024)))
-add('pngWidth', ['node'], mc.mushafPngWidth())
-for (const p of [1, 604]) add('pngCacheKey', [p], mc.mushafPngCacheKeyUrl(p))
 const PNG_TEMPLATE = 'https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png'
-for (const p of [1, 42, 604]) add('pngPageUrl', [p, PNG_TEMPLATE], mc.mushafPngPageUrl(p, PNG_TEMPLATE))
-add('pngPageUrl', ['1', ''], mc.mushafPngPageUrl(1, ''))
-add('pngPageUrl', ['1', 'null'], mc.mushafPngPageUrl(1, null))
-add('mushafImageSource', [], `${mc.MUSHAF_IMAGE_SOURCE.name}|${mc.MUSHAF_IMAGE_SOURCE.url}|${mc.MUSHAF_IMAGE_SOURCE.text}`)
+if (typeof mc.mushafPngPageCandidates === 'function') {
+  for (const p of [1, 42, 604]) add('pngCandidates', [p], j(mc.mushafPngPageCandidates(p)))
+  for (const p of [1, 42, 604]) add('pngCandidates1024', [p], j(mc.mushafPngPageCandidates(p, 1024)))
+  add('pngWidth', ['node'], mc.mushafPngWidth())
+  for (const p of [1, 604]) add('pngCacheKey', [p], mc.mushafPngCacheKeyUrl(p))
+  const PNG_TEMPLATE = 'https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png'
+  for (const p of [1, 42, 604]) add('pngPageUrl', [p, PNG_TEMPLATE], mc.mushafPngPageUrl(p, PNG_TEMPLATE))
+  add('pngPageUrl', ['1', ''], mc.mushafPngPageUrl(1, ''))
+  add('pngPageUrl', ['1', 'null'], mc.mushafPngPageUrl(1, null))
+  add('mushafImageSource', [], `${mc.MUSHAF_IMAGE_SOURCE.name}|${mc.MUSHAF_IMAGE_SOURCE.url}|${mc.MUSHAF_IMAGE_SOURCE.text}`)
+} else {
+  // Removed from the web (28 Dec): carried, with the inputs the removed functions took.
+  carry('pngCandidates', [[1], [42], [604]])
+  carry('pngCandidates1024', [[1], [42], [604]])
+  carry('pngWidth', [['node']])
+  carry('pngCacheKey', [[1], [604]])
+  carry('pngPageUrl', [[1, PNG_TEMPLATE], [42, PNG_TEMPLATE], [604, PNG_TEMPLATE], ['1', ''], ['1', 'null']])
+  carry('mushafImageSource', [[]])
+}
 add('mushafFrameAspect', [], mc.MUSHAF_FRAME_ASPECT)
 const boxSig = b => b ? `${b.x}|${b.y}|${b.w}|${b.h}` : 'null'
 for (const svg of [
@@ -361,8 +392,12 @@ for (const seed of wirdSeeds) {
   // Phase 1 (item 16): wirdResumePage() is the single source of truth for the resume page —
   // the button opens this, never lastPage (which defaults to 1 = Al-Fatiha). wirdSurahLabel
   // is the surah-only line for the home card (the page number already sits in its badge).
-  add('wirdResumePage', [JSON.stringify(seed), nowMs], wr.wirdResumePage())
+  if (typeof wr.wirdResumePage === 'function') add('wirdResumePage', [JSON.stringify(seed), nowMs], wr.wirdResumePage())
   add('wirdSurahLabel', [JSON.stringify(seed), nowMs], r ? wr.wirdSurahLabel(r) : '')
+}
+if (typeof wr.wirdResumePage !== 'function') {
+  // Removed from the web (28 Dec): carried for every seed, in the loop's own order.
+  carry('wirdResumePage', wirdSeeds.map(seed => [JSON.stringify(seed), nowMs]))
 }
 const saveCases = [
   [{ page: 12, ayah: 4, surah: 3, surahName: 'آل عمران', mode: 'surah', reciter: 'ar.husary' }],
@@ -394,7 +429,10 @@ for (const c of cases) if (!families.includes(c.family)) families.push(c.family)
 for (const fam of families) {
   const rows = cases.filter(c => c.family === fam)
   ktLines.push(`    val ${fam} = listOf(`)
-  for (const r of rows) ktLines.push(`        listOf(${r.inputs.map(ktStr).join(', ')}),`)
+  // A case with no inputs (mushafFrameAspect, reciters) used to be written as `listOf()`, which is
+  // List<Nothing> and fails the Kotlin compile with "Not enough information to infer type variable T".
+  for (const r of rows) ktLines.push(
+    r.inputs.length === 0 ? '        listOf<String>(),' : `        listOf(${r.inputs.map(ktStr).join(', ')}),`)
   ktLines.push('    )')
 }
 ktLines.push('}')
@@ -408,6 +446,7 @@ fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive:
 // committed 1638-case snapshot with whatever the vendored legacy produces today (1600 cases, 50 moved
 // values) without anyone noticing. So the overwrite is opt-in: pass --write. Without it the run only
 // fills out/ and the tree stays untouched.
+for (const line of carryReport) console.log('carry —', line)
 const write = process.argv.includes('--write')
 if (write) fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
 else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
