@@ -99,8 +99,9 @@ class VoiceProbeActivity : ComponentActivity() {
                             override fun onSupportResult(recognitionSupport: android.speech.RecognitionSupport) {
                                 val installed = recognitionSupport.installedOnDeviceLanguages.joinToString(",")
                                 val pending = recognitionSupport.pendingOnDeviceLanguages.joinToString(",")
-                                val other = recognitionSupport.otherOnDeviceLanguages.joinToString(",")
-                                answer = "SUPPORTED installed=[$installed] pending=[$pending] other=[$other]"
+                                // The API carries two lists, not three: what is installed on the device and what is
+                                // waiting to be. A third was assumed and the compiler said no.
+                                answer = "SUPPORTED installed=[$installed] pending=[$pending]"
                                 latch.countDown()
                             }
 
