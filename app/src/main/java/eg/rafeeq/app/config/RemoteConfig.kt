@@ -52,6 +52,15 @@ val REMOTE_SECTION_IDS = listOf(
 // products card under any name. A flag that can remove it is a flag that can remove the section he asked for.
 val REMOTE_ALWAYS_ENABLED = setOf("home", "profile", "emergency", "services", "worship", "products")
 
+/**
+ * What the shell should do with a tab id (main, 28 Dec 2026).
+ *
+ * The distinction is the whole point: a section the team paused **on purpose, in words it wrote**, is a message to
+ * the person. An id that is not a section at all - a home tile's target, a route nobody registered, a name that was
+ * removed - is not a pause, and the app must never tell someone the team stopped something nobody stopped.
+ */
+enum class SectionGate { OPEN, PAUSED_BY_TEAM, UNKNOWN }
+
 data class RemoteSection(
     val enabled: Boolean = true,
     /** "active" | "maintenance" | "hidden" (legacy live-control states). */
@@ -96,6 +105,20 @@ data class RemoteConfig(
         if (id in REMOTE_ALWAYS_ENABLED) return true
         val s = section(id)
         return s.enabled && s.state != "hidden" && s.state != "maintenance"
+    }
+
+    /**
+     * The shell's decision for a tab id. [SectionGate.PAUSED_BY_TEAM] is only ever returned when the dashboard
+     * carried its own maintenance words: the sentence «القسم ده متوقف مؤقتاً من الإدارة» reaches a person only
+     * when a person wrote it, and there is no other path that produces it.
+     */
+    fun gate(id: String, healthFeatures: Boolean = false): SectionGate {
+        if (isEnabled(id, healthFeatures)) return SectionGate.OPEN
+        if (id !in REMOTE_SECTION_IDS) return SectionGate.UNKNOWN
+        val s = section(id)
+        val authored = s.maintenance.isNotBlank() || s.maintenanceEn.isNotBlank() ||
+            s.title.isNotBlank() || s.titleEn.isNotBlank()
+        return if (authored) SectionGate.PAUSED_BY_TEAM else SectionGate.UNKNOWN
     }
 
     fun disabledIds(healthFeatures: Boolean = false): Set<String> =

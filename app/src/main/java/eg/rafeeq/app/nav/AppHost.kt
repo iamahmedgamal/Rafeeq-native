@@ -27,6 +27,7 @@ import eg.rafeeq.app.ui.home.legacyTabs
 import eg.rafeeq.app.ui.home.AskFabHost
 import eg.rafeeq.app.ui.kit.StubScreen
 import eg.rafeeq.app.config.RemoteConfig
+import eg.rafeeq.app.config.SectionGate
 import eg.rafeeq.app.config.RemoteConfigStore
 
 /** One back stack of (tab, route). Opening a bottom-bar tab resets the stack to that tab. Home cards open lane entries by card id. */
@@ -226,7 +227,16 @@ fun AppHost(
                                 }
                             }, onTab = { nav.open(it) })
                         }
-                        else if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
+                        // A paused section says so in the words the team wrote. An id that is not a section - a
+                        // home tile's target, a route nobody registered - goes home instead: the app must never
+                        // tell a person the team stopped something nobody stopped (main, 28 Dec 2026).
+                        else if (!remote.isEnabled(tab, health)) {
+                            if (remote.gate(tab, health) == SectionGate.PAUSED_BY_TEAM) {
+                                DisabledSectionScreen(remote, tab) { nav.open("home") }
+                            } else {
+                                androidx.compose.runtime.LaunchedEffect(tab) { nav.open("home") }
+                            }
+                        }
                         else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                         else {
                             // Motion 1 and 2 (22 Dec paper): a page entering inside a section slides 12dp from the
