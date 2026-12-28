@@ -158,7 +158,10 @@ class PrayerWidgetLogicTest {
         val cairoState = PrayerWidgetLogic.state(
             snapshot(riyadh, place = "", zone = "Africa/Cairo"), 1796634000000L
         ) as WidgetState.Ready
-        assertEquals("القاهرة", cairoState.place)
+        // Changed on purpose (main, 28 Dec): a blank place over Cairo days is the fallback, not the person's own
+        // city, so it carries the labelled default. The guard this test exists for is the line above - a real
+        // zone still names its own city and Cairo is not pasted over it - and that is untouched.
+        assertEquals("القاهرة · افتراضي", cairoState.place)
         // Ahmed 2026-12-17: no known place shows Cairo by default, explicitly labelled,
         // never «افتح رفيق عشان نعرف مكانك» and never NoPlace.
         val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()

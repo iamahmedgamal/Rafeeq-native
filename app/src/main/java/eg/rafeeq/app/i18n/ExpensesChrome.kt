@@ -16,7 +16,7 @@ object ExpensesChrome {
     val en: Map<String, String> = mapOf(
         "السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول." to "The log cannot be read, so it was not overwritten. Open the expenses screen and fix it first.",
         "هدف النهاردة: {title}" to "Today's goal: {title}",
-        "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
+        "لسه مفتوح. خد خطوة النهاردة." to "Still open. Take today's step.",
         "السنة" to "Year",
         "الفترة" to "Period",
         "قادم" to "Upcoming",

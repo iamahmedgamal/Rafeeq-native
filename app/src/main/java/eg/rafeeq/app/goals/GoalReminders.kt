@@ -23,7 +23,11 @@ object GoalReminders {
     private const val KEY = "rfq_goal_reminder_ids"
 
     fun title(goalTitle: String): String = ExpensesChrome.tr("هدف النهاردة: {title}", mapOf("title" to goalTitle))
-    val BODY: String get() = ExpensesChrome.tr("لسه مفتوح. خطوة واحدة النهاردة وخلاص.")
+    /**
+     * It used to say «خطوة واحدة النهاردة وخلاص» - a promise that one step closes the goal, which the app does
+     * not do (28 Dec). A reminder that overpromises is a reminder people learn to ignore.
+     */
+    val BODY: String get() = ExpensesChrome.tr("لسه مفتوح. خد خطوة النهاردة.")
 
     /** Goals that should be armed right now. */
     fun armed(goals: List<GoalsStore.Goal>): List<GoalsStore.Goal> = goals.filter {
