@@ -57,7 +57,7 @@ fun DawnAlarmCard(store: KeyValueStore, days: List<PrayerDay> = emptyList()) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MutedText(DawnChrome.tr("منبه الفجر"), size = 13)
-        MutedText(DawnChrome.tr("المنبه شغال لحد ما الصورة تتطابق"))
+        MutedText(DawnChrome.tr("المنبه مايقفش غير لما تصوّر سجادة الصلاة أو الحوض"))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

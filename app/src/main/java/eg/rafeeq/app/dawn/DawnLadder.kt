@@ -73,6 +73,11 @@ class DawnLadder(private val nowMs: () -> Long = { System.currentTimeMillis() })
     val wrongLeft: Int get() = (PUZZLE_WRONG_LIMIT - wrongAnswers).coerceAtLeast(0)
     val decided: Boolean get() = phase == Phase.VERIFIED || phase == Phase.NOT_VERIFIED
 
+    /** What is left of the five minutes while the puzzle is up; zero at any other time. */
+    val puzzleRemainingMs: Long
+        get() = if (phase != Phase.PUZZLE) 0L
+        else (PUZZLE_WINDOW_MS - (nowMs() - puzzleOpenedAtMs)).coerceAtLeast(0L)
+
     /**
      * One frame came back from the camera. [brightness] is the mean 0..255 the capture measured; [confident] is
      * whatever the classifier concluded. The order matters: the light gate comes first, so a dark frame can never

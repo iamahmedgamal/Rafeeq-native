@@ -1,25 +1,25 @@
 package eg.rafeeq.app.dawn
 
-import android.os.Build
+import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.i18n.DawnChrome
 import eg.rafeeq.app.i18n.Strings
@@ -37,26 +40,29 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.widget.applySavedLang
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
  * The Fajr alarm, the one screen a person has to satisfy before the adhan stops.
  *
- * The rule this screen exists for (Ahmed, 21 and 22 Dec, restated by main 28 Dec): the alarm does not stop until
- * the person proves they got up, and the proof is a photo of the same place taken with the live camera.
+ * Ahmed's spec, final on 28 Dec 2026, replaced the old design (a registered reference photo, descriptor matching and
+ * a press-and-hold escape) with one ladder:
  *
- * Two ways out, and only two:
- *  - [DawnOutcome.MATCH] from the matcher, after three good frames held for a second;
- *  - the escape, which appears after [ESCAPE_AFTER_MS] of ringing and needs a deliberate press-and-hold. It is
- *    recorded, so a morning that ended without a photo is visible instead of silent.
+ *  1. **A photo of a prayer rug or a washbasin.** Five counted attempts, a visible counter. A frame below 40/255 mean
+ *     brightness is refused before it is counted and the screen says «ولّع النور»; a frame the model cannot read
+ *     costs an attempt and the screen says «قرّب».
+ *  2. **A maths puzzle on a number keypad** once the five are spent, with the camera still available - a photo that
+ *     lands during the puzzle still verifies.
+ *  3. **Three correct answers in a row** stop the alarm and the morning counts as verified; three wrong answers, or
+ *     five minutes, stop it and record «مش متحقق».
  *
- * Everything else keeps the alarm ringing. That includes [DawnOutcome.EMERGENCY], which the module used to treat as
- * permission to stop: a lost camera, a refused permission or a 45-second timeout is "the check could not finish",
- * never "the person got up", and stopping there would be the easy path this feature exists to close.
- *
- * Nothing about the escape is shown before it is available - no hint, no greyed button, no countdown.
+ * There is no press-and-hold escape and no gallery path anywhere in this file: the two ways out are the ladder's.
+ * Nothing here waits on a network - the on-device model answers, and the alarm keeps ringing when it is unsure.
  */
 class DawnAlarmActivity : ComponentActivity() {
 
@@ -77,16 +83,11 @@ class DawnAlarmActivity : ComponentActivity() {
                 DawnAlarmScreen(
                     store = store,
                     startedAtMs = startedAtMs,
-                    onProved = { finish() },
-                    onEscaped = { finish() },
+                    classifier = remember { DawnOnDeviceClassifier(applicationContext) },
+                    onDone = { finish() },
                 )
             }
         }
-    }
-
-    companion object {
-        /** How long the alarm rings before the escape exists. Main's number, 28 Dec: never before five minutes. */
-        const val ESCAPE_AFTER_MS = 5 * 60 * 1000L
     }
 }
 
@@ -94,139 +95,310 @@ class DawnAlarmActivity : ComponentActivity() {
 private fun DawnAlarmScreen(
     store: DawnStore,
     startedAtMs: Long,
-    onProved: () -> Unit,
-    onEscaped: () -> Unit,
+    classifier: DawnClassifier,
+    onDone: () -> Unit,
 ) {
-    val references = remember { store.references() }
-    var attempt by remember { mutableIntStateOf(0) }
-    // The one line under the clock. At 4am it says one thing and nothing else.
-    var line by remember { mutableStateOf(DawnChrome.tr("صوّر المكان")) }
-    var escapeAvailable by remember { mutableStateOf(false) }
-    var proved by remember { mutableStateOf(false) }
-    var escaped by remember { mutableStateOf(false) }
-    var ringingSince by remember { mutableLongStateOf(startedAtMs) }
+    val ladder = remember { DawnLadder() }
+    var line by remember { mutableStateOf(DawnChrome.tr("صوّر سجادة الصلاة أو الحوض")) }
+    var shotRequest by remember { mutableIntStateOf(0) }
+    var pending by remember { mutableStateOf<Bitmap?>(null) }
+    var torch by remember { mutableStateOf(true) }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<DawnPuzzle.Problem?>(null) }
+    var typed by remember { mutableStateOf("") }
+    var remainingMs by remember { mutableLongStateOf(DawnLadder.PUZZLE_WINDOW_MS) }
+    var via by remember { mutableStateOf(DawnAttempt.VIA_PHOTO) }
+    var recorded by remember { mutableStateOf(false) }
 
-    // The escape clock runs from the moment the screen appeared, not from the last attempt: five minutes of ringing
-    // is five minutes of ringing.
-    LaunchedEffect(Unit) {
-        delay(DawnAlarmActivity.ESCAPE_AFTER_MS)
-        escapeAvailable = true
+    // The classification runs off the main thread: two forward passes plus two bitmap scalings are 60-150ms, and the
+    // shutter has to feel like a shutter even at 4am.
+    LaunchedEffect(pending) {
+        val frame = pending ?: return@LaunchedEffect
+        pending = null
+        val brightness = withContext(Dispatchers.Default) { classifier.brightness(frame) }
+        if (brightness < DawnLadder.BRIGHTNESS_FLOOR) {
+            // Not an attempt: the light gate comes first, exactly as the ladder says.
+            frame.recycle()
+            ladder.onPhoto(brightness, confident = false)
+            line = DawnChrome.tr("ولّع النور")
+            busy = false
+            return@LaunchedEffect
+        }
+        val verdict = withContext(Dispatchers.Default) { classifier.judge(frame) }
+        frame.recycle()
+        val confident = verdict is DawnVerdict.Confident
+        when (ladder.onPhoto(brightness, confident)) {
+            DawnLadder.PhotoResult.TooDark -> line = DawnChrome.tr("ولّع النور")
+            is DawnLadder.PhotoResult.Rejected -> line = DawnChrome.tr("قرّب الموبايل من السجادة أو الحوض")
+            DawnLadder.PhotoResult.Puzzle -> {
+                problem = DawnPuzzle.next()
+                line = DawnChrome.tr("خمس محاولات خلصت — حل المسألة")
+            }
+            DawnLadder.PhotoResult.Verified -> {
+                via = DawnAttempt.VIA_PHOTO
+                line = DawnChrome.tr("صباح الخير")
+            }
+            DawnLadder.PhotoResult.Ignored -> Unit
+        }
+        busy = false
+    }
+
+    // The puzzle's five minutes. Only the puzzle reads the clock, and the tick stops with the phase.
+    LaunchedEffect(ladder.phase) {
+        while (ladder.phase == DawnLadder.Phase.PUZZLE) {
+            if (ladder.onTick()) {
+                line = DawnChrome.tr("مش متحقق")
+                break
+            }
+            remainingMs = ladder.puzzleRemainingMs
+            delay(1_000)
+        }
+    }
+
+    // One write per morning, then the screen closes itself. The write happens before the close so a morning that
+    // ended is never lost to a phone that was put down.
+    LaunchedEffect(ladder.phase) {
+        if (recorded) return@LaunchedEffect
+        when (ladder.phase) {
+            DawnLadder.Phase.VERIFIED -> {
+                recorded = true
+                store.recordAttempt(attempt(proved = true, via = via, startedAtMs = startedAtMs))
+                delay(1_400)
+                onDone()
+            }
+            DawnLadder.Phase.NOT_VERIFIED -> {
+                recorded = true
+                store.recordAttempt(attempt(proved = false, via = DawnAttempt.VIA_NONE, startedAtMs = startedAtMs))
+                delay(1_400)
+                onDone()
+            }
+            else -> Unit
+        }
     }
 
     Surface(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().padding(24.dp),
+            Modifier.fillMaxSize().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Spacer(Modifier.height(24.dp))
             Text(
                 LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm")),
                 fontSize = RafeeqType.display,
                 fontWeight = FontWeight.Bold,
             )
             Text(DawnChrome.tr("الفجر"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold)
-            Text(line, fontSize = RafeeqType.body)
-            if (references.isEmpty()) {
-                // First morning: there is nothing to compare against yet, and the person is told that plainly
-                // instead of being asked to match a place rafeeq has never seen.
-                Text(DawnChrome.tr("أول صباح: الصورة دي هتبقى مرجع المكان"), fontSize = RafeeqType.caption)
+            Text(
+                line,
+                fontSize = RafeeqType.body,
+                textAlign = TextAlign.Center,
+                color = if (ladder.phase == DawnLadder.Phase.NOT_VERIFIED) {
+                    androidx.compose.material3.MaterialTheme.colorScheme.error
+                } else {
+                    androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                },
+            )
+            if (ladder.phase == DawnLadder.Phase.PHOTO) {
+                Text(
+                    DawnChrome.tr("محاولة {used} من {total}", mapOf("used" to ladder.attempts, "total" to DawnLadder.PHOTO_ATTEMPTS)),
+                    fontSize = RafeeqType.caption,
+                )
             }
 
-            if (proved) {
-                Text(DawnChrome.tr("صباح الخير"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold)
-            } else if (references.isEmpty()) {
-                // First morning: no place to compare against, so this frame is what the next mornings are judged
-                // by. It goes through the same quality gate, and the screen says what it becomes before it is taken.
-                key(attempt) {
-                    DawnCapturePreview(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        torch = true,
-                        onDescriptor = { descriptor ->
-                            store.register(descriptor)
-                            proved = true
-                            line = DawnChrome.tr("صباح الخير")
-                            onProved()
-                        },
-                        onUnavailable = {
-                            line = DawnChrome.tr("قرّب الموبايل من حاجة باينة")
-                            attempt += 1
-                        },
-                    )
-                }
-            } else {
-                // A new instance per attempt: the composable settles a final outcome once, so restarting the check
-                // means a fresh surface rather than a reset flag inside the old one.
-                key(attempt) {
-                    DawnCameraPreview(
-                        verification = remember(attempt) { DawnVerification(references.map { it.descriptor }, System.currentTimeMillis()) },
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        torch = true,
-                    ) { outcome ->
-                        when (outcome) {
-                            DawnOutcome.MATCH -> {
-                                proved = true
-                                line = DawnChrome.tr("صباح الخير")
-                                onProved()
+            // The camera stays composed through the puzzle: the spec keeps it available, and a photo that lands
+            // still verifies.
+            DawnPhotoSurface(
+                shotRequest = shotRequest,
+                torch = torch,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                onFrame = { bitmap -> pending = bitmap; busy = false },
+                onUnavailable = {
+                    line = DawnChrome.tr("الكاميرا مش متاحة — المنبه لسه رنّان")
+                    busy = false
+                },
+            )
+
+            val currentProblem = problem
+            if (ladder.phase == DawnLadder.Phase.PUZZLE && currentProblem != null) {
+                PuzzlePanel(
+                    problem = currentProblem,
+                    typed = typed,
+                    remainingMs = remainingMs,
+                    wrongLeft = ladder.wrongLeft,
+                    onDigit = { d -> if (typed.length < 4) typed += d },
+                    onClear = { typed = "" },
+                    onSubmit = {
+                        val p = currentProblem
+                        if (DawnPuzzle.accepts(p, typed)) {
+                            when (ladder.onAnswer(true)) {
+                                DawnLadder.AnswerResult.Verified -> line = DawnChrome.tr("صباح الخير")
+                                else -> {
+                                    problem = DawnPuzzle.next()
+                                    typed = ""
+                                    line = DawnChrome.tr("صح — كمان {n}", mapOf("n" to (DawnLadder.PUZZLE_CORRECT_RUN - ladder.correctRun)))
+                                }
                             }
-                            DawnOutcome.NO_MATCH -> line = DawnChrome.tr("ده مش المكان المسجّل")
-                            DawnOutcome.UNCLEAR -> line = DawnChrome.tr("قرّب الموبايل من حاجة باينة")
-                            DawnOutcome.EMERGENCY -> {
-                                // Not proof, and not permission to stop: ask again, and say only what to do.
-                                line = DawnChrome.tr("قرّب الموبايل من حاجة باينة")
-                                attempt += 1
+                        } else {
+                            when (ladder.onAnswer(false)) {
+                                DawnLadder.AnswerResult.NotVerified -> line = DawnChrome.tr("مش متحقق")
+                                else -> {
+                                    problem = DawnPuzzle.next()
+                                    typed = ""
+                                    line = DawnChrome.tr("غلط — فاضل {n}", mapOf("n" to ladder.wrongLeft))
+                                }
                             }
                         }
-                    }
-                }
+                    },
+                )
             }
 
-            if (escapeAvailable && !proved && !escaped) {
-                EscapeButton(onLongPress = {
-                    escaped = true
-                    store.recordAttempt(DawnAttempt(
-                        day = java.time.LocalDate.now().toString(),
-                        proved = false,
-                        escaped = true,
-                        atMs = System.currentTimeMillis(),
-                        ringingMs = System.currentTimeMillis() - ringingSince,
-                    ))
-                    onEscaped()
-                })
+            if (ladder.phase == DawnLadder.Phase.PHOTO) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ShutterButton(
+                        enabled = !busy,
+                        onClick = {
+                            busy = true
+                            shotRequest++
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    TorchButton(torch = torch, onClick = { torch = !torch })
+                }
             }
+        }
+    }
+}
+
+/** The shutter. One press, one frame, and nothing happens twice while a frame is being judged. */
+@Composable
+private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(RafeeqRadius.card),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        modifier = modifier
+            .height(56.dp)
+            .then(if (enabled) Modifier.clickableNoRipple(onClick) else Modifier),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                DawnChrome.tr("صوّر"),
+                fontSize = RafeeqType.body,
+                fontWeight = FontWeight.Bold,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TorchButton(torch: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(RafeeqRadius.card),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.height(56.dp).width(96.dp).clickableNoRipple(onClick),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                if (torch) DawnChrome.tr("الفلاش شغال") else DawnChrome.tr("الفلاش مقفول"),
+                fontSize = RafeeqType.caption,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
 
 /**
- * Press-and-hold, and nothing else: a tap does nothing. The label says what the press is for, and it is only on
- * screen once the five minutes have passed.
+ * The puzzle: the problem, what has been typed, and a number keypad.
+ *
+ * Numbers only, never multiple choice (Ahmed: a choice gets tapped in your sleep), and the remaining time and
+ * remaining mistakes are both visible so the ladder never surprises anyone.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun EscapeButton(onLongPress: () -> Unit) {
-    var armed by remember { mutableStateOf(false) }
+private fun PuzzlePanel(
+    problem: DawnPuzzle.Problem,
+    typed: String,
+    remainingMs: Long,
+    wrongLeft: Int,
+    onDigit: (String) -> Unit,
+    onClear: () -> Unit,
+    onSubmit: () -> Unit,
+) {
     Surface(
         shape = RoundedCornerShape(RafeeqRadius.card),
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = { armed = false },
-                onLongClick = { armed = true; onLongPress() },
-            ),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(DawnChrome.tr("قفل المنبه من غير صورة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
-            Text(DawnChrome.tr("اضغط وافضل ضاغط"), fontSize = RafeeqType.caption)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "${problem.left} ${problem.op} ${problem.right} = ?",
+                fontSize = RafeeqType.title,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+                style = TextStyle(textDirection = TextDirection.Ltr),
+            )
+            Text(
+                typed.ifEmpty { "—" },
+                fontSize = RafeeqType.title,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+                style = TextStyle(textDirection = TextDirection.Ltr),
+            )
+            Text(
+                DawnChrome.tr(
+                    "فاضل {m}:{s} · {w} غلط مسموح",
+                    mapOf(
+                        "m" to (remainingMs / 60_000),
+                        "s" to ((remainingMs / 1000) % 60).toString().padStart(2, '0'),
+                        "w" to wrongLeft,
+                    ),
+                ),
+                fontSize = RafeeqType.caption,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (digit in row) KeypadKey(digit, Modifier.weight(1f)) { onDigit(digit) }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KeypadKey(DawnChrome.tr("مسح"), Modifier.weight(1f), onClear)
+                KeypadKey("0", Modifier.weight(1f)) { onDigit("0") }
+                KeypadKey(DawnChrome.tr("تأكيد"), Modifier.weight(1f), onSubmit)
+            }
         }
     }
 }
 
-/** One morning's end, recorded so a skipped morning is visible in the app instead of silent. */
-data class DawnAttempt(
-    val day: String,
-    val proved: Boolean,
-    val escaped: Boolean,
-    val atMs: Long,
-    val ringingMs: Long,
-)
+@Composable
+private fun KeypadKey(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(RafeeqRadius.card),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+        modifier = modifier.height(52.dp).clickableNoRipple(onClick),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** A tap with no ripple: the screen is a 4am surface, and a ripple on a keypad reads as a loading state. */
+private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
+    this.clickable(
+        interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource(),
+        indication = null,
+        onClick = onClick,
+    )
+
+private fun attempt(proved: Boolean, via: String, startedAtMs: Long): DawnAttempt =
+    DawnAttempt(
+        day = LocalDate.now().toString(),
+        proved = proved,
+        via = via,
+        atMs = System.currentTimeMillis(),
+        ringingMs = System.currentTimeMillis() - startedAtMs,
+    )
