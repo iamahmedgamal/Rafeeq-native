@@ -142,8 +142,8 @@ fun SourcesSheetBody(
                     // The two numbers come from the station catalogue, never typed: a station that gains or
                     // loses a verified coordinate moves this sentence with it.
                     mapOf(
-                        "stations" to eg.rafeeq.trains.EnrStations.ALL.count { it.hasVerifiedCoordinates },
-                        "total" to eg.rafeeq.trains.EnrStations.ALL.size,
+                        "stations" to eg.rafeeq.trains.EnrStations.WITH_COORDINATES,
+                        "total" to eg.rafeeq.trains.EnrStations.TOTAL,
                     ),
                 ),
                 HomeProfileChrome.tr("بوابة حجز السكة الحديد"), eg.rafeeq.trains.EnrEndpoints.BOOKING_PAGE

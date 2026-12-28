@@ -19,7 +19,8 @@ package eg.rafeeq.trains
  * «بشتيل» stop ENR files under another id is not sold, so «بشتيل» and
  * «بشتيل الجديدة» resolve to «صعيد مصر» through the aliases below.
  *
- * Coordinates: 25 of the 39 have verified coordinates — 18 from the React
+ * Coordinates: the flagged stations below (the number the app shows is counted from this list at render time,
+ * never typed). As of the last verification, 25 of the 39 have verified coordinates — 18 from the React
  * tree's nearest-station list (`data/transit.js` TRAIN_STATIONS, 22 major
  * stations) and 7 verified against OpenStreetMap on 2026-12-11 (node/way ids
  * inline below; full report in transport-trains/COORDINATES.md).
@@ -127,6 +128,20 @@ object EnrStations {
             hasVerifiedCoordinates = true, latitude = 30.51468, longitude = 31.34161), // OSM node 1086218676
         EnrStation(ar = "نجع حمادي", en = "NAG HAMMADI", id = "606535391364776027", code = "44437"),
     )
+
+    /**
+     * The two numbers the sources sentences show, derived here and never typed: the sentence moves with the
+     * catalogue, so a station that gains or loses a verified pin changes it in the same commit.
+     *
+     * The count asks for the coordinates themselves, not the flag alone. A flag set without a lat/lng would let the
+     * screen claim a pin that does not exist — the same untruth as a typed number — and
+     * [EnrStationsCoordinatesTest] refuses it.
+     */
+    val WITH_COORDINATES: Int
+        get() = ALL.count { it.hasVerifiedCoordinates && it.latitude != null && it.longitude != null }
+
+    /** Every station the booking engine knows. */
+    val TOTAL: Int get() = ALL.size
 
     private val aliases = mapOf(
         "رمسيس" to "القاهره",
