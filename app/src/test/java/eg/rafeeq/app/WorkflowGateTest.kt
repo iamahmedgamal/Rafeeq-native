@@ -25,13 +25,27 @@ class WorkflowGateTest {
         return file.readText()
     }
 
-    /** The push trigger of a workflow, up to the next top-level key. */
+    /**
+     * The push trigger of a workflow, up to the next key at the same depth.
+     *
+     * The first version of this cut at the first line with two leading spaces, which is every comment and every
+     * nested key as well - so it returned an empty block and the test failed on a workflow that was correct
+     * (build-check #1318). The block is now taken line by line: it starts after `  push:` and ends at the first
+     * line that is neither blank nor indented past it.
+     */
     private fun pushBlock(yaml: String): String {
-        val start = yaml.indexOf("  push:")
+        val lines = yaml.lines()
+        val start = lines.indexOfFirst { it.trimEnd() == "  push:" }
         if (start < 0) return ""
-        val rest = yaml.substring(start + "  push:".length)
-        val end = rest.indexOf("\n  ", 1).let { if (it < 0) rest.length else it }
-        return rest.substring(0, end)
+        val block = StringBuilder()
+        for (i in start + 1 until lines.size) {
+            val line = lines[i]
+            if (line.isBlank()) continue
+            val indent = line.takeWhile { it == ' ' }.length
+            if (indent <= 2) break
+            block.append(line).append('\n')
+        }
+        return block.toString()
     }
 
     @Test fun theCompileGateRunsOnEveryBranch() {

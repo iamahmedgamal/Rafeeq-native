@@ -149,9 +149,12 @@ class DawnLadderTest {
         assertEquals(DawnLadder.Phase.VERIFIED, byPhoto.phase)
         assertEquals(DawnLadder.Phase.VERIFIED, byPuzzle.phase)
         assertEquals("no extra mark distinguishes the two mornings", byPhoto.phase, byPuzzle.phase)
-        assertFalse(
-            "the ladder must not carry a second verified state",
-            DawnLadder.Phase.entries.any { it != DawnLadder.Phase.VERIFIED && it.name.contains("VERIFIED") },
+        // One verified state, and the negative one is not it. The first version of this line counted NOT_VERIFIED as
+        // a second verified state because its name contains the word (build-check #1318).
+        assertEquals(
+            "the ladder must carry exactly one verified state",
+            1,
+            DawnLadder.Phase.entries.count { it.name.contains("VERIFIED") && !it.name.startsWith("NOT_") },
         )
     }
 
