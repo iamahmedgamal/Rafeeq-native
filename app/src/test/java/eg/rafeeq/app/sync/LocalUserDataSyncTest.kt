@@ -53,7 +53,7 @@ class LocalUserDataSyncTest {
     @Test fun aDocumentThatNeverHeardOfThemCannotDeleteThem() {
         val store = MemoryStore(keys.associateWith { "local-$it" } + ("rfq_lang" to "ar"))
         assertTrue(SyncPayloads.apply(SyncDocs.SETTINGS, "{\"keys\":{\"rfq_lang\":\"en\"}}", store, null))
-        for (key in keys) assertEquals("local-$it", store.get(key))
+        for (key in keys) assertEquals("local-$key", store.get(key))
         assertEquals("en", store.get("rfq_lang"))
     }
 }
