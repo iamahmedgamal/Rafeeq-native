@@ -26,7 +26,7 @@ import eg.rafeeq.app.i18n.DawnChrome
  * Which attempt actually arrived is logged by [DawnAlarmActivity] from the intent it was created with, so the
  * answer comes from the phone that ran it, never from this receiver's guess.
  *
- * Late (more than [GRACE_MILLIS]): no screen and no sound. A Fajr screen at 9am for a 5am prayer is worse than a
+ * Late (more than [DawnAlarmPolicy.GRACE_MILLIS]): no screen and no sound. A Fajr screen at 9am for a 5am prayer is worse than a
  * quiet morning — the rule [eg.rafeeq.app.notif.AdhanAlarmReceiver] already applies to the adhan.
  */
 class DawnAlarmReceiver : BroadcastReceiver() {
@@ -34,7 +34,7 @@ class DawnAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val at = intent.getLongExtra(EXTRA_AT, 0L)
         val now = System.currentTimeMillis()
-        if (at > 0L && now - at > GRACE_MILLIS) {
+        if (!DawnAlarmPolicy.shouldSurface(at, now)) {
             android.util.Log.i(TAG, "late by ${(now - at) / 1000}s: no screen, no sound")
             return
         }
@@ -102,9 +102,6 @@ class DawnAlarmReceiver : BroadcastReceiver() {
         const val CHANNEL = "rafeeq_dawn_alarm_v1"
         const val NOTIF_ID = 9710
         const val REQ_SCREEN = 9711
-
-        /** An alarm that fires more than this late does not surface at all. */
-        const val GRACE_MILLIS = 15 * 60 * 1000L
 
         const val EXTRA_AT = "dawn_at_millis"
 
