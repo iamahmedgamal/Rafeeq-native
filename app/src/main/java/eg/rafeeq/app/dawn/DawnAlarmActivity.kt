@@ -2,6 +2,7 @@ package eg.rafeeq.app.dawn
 
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -109,23 +110,58 @@ private fun DawnAlarmScreen(
     var remainingMs by remember { mutableLongStateOf(DawnLadder.PUZZLE_WINDOW_MS) }
     var via by remember { mutableStateOf(DawnAttempt.VIA_PHOTO) }
     var recorded by remember { mutableStateOf(false) }
+    // Every tap answers on the spot: the shutter says it is taking the photo, and the counter counts the attempt the
+    // moment it is spent. A person who presses and sees nothing presses again, and five silent presses at 5am is a
+    // phone that reads as dead (main, 28 Dec 2026).
+    var ready by remember { mutableStateOf(false) }
+    var tapAtMs by remember { mutableLongStateOf(0L) }
+    // DawnLadder is a plain object, so nothing it changes recomposes this screen: on the harness the counter sat at
+    // «محاولة 0 من 5» through five attempts and the line never moved after a verdict. These two mirrors are what the
+    // UI reads, and they are refreshed after every call into the ladder.
+    var attemptsShown by remember { mutableIntStateOf(ladder.attempts) }
+    var phaseShown by remember { mutableStateOf(ladder.phase) }
+    fun syncLadder() {
+        attemptsShown = ladder.attempts
+        phaseShown = ladder.phase
+    }
+
+    // The model is loaded when the screen opens, not inside the first shot: on the harness the first judge paid 582ms
+    // and the second 240ms, and the load is the difference (main, 28 Dec 2026). Until it is loaded the shutter is not
+    // a button that does nothing - it is disabled and says what it is doing.
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.Default) {
+            runCatching { classifier.warmUp() }
+                .onFailure { android.util.Log.i("RafeeqDawn", "model load failed: ${it.javaClass.simpleName}") }
+        }
+        ready = true
+        android.util.Log.i("RafeeqDawn", "ready for a shot")
+    }
 
     // The classification runs off the main thread: two forward passes plus two bitmap scalings are 60-150ms, and the
     // shutter has to feel like a shutter even at 4am.
     LaunchedEffect(pending) {
         val frame = pending ?: return@LaunchedEffect
         pending = null
+        val shotAt = tapAtMs
         val brightness = withContext(Dispatchers.Default) { classifier.brightness(frame) }
         if (brightness < DawnLadder.BRIGHTNESS_FLOOR) {
             // Not an attempt: the light gate comes first, exactly as the ladder says.
             frame.recycle()
             ladder.onPhoto(brightness, confident = false)
             line = DawnChrome.tr("ولّع النور")
+            syncLadder()
             busy = false
             return@LaunchedEffect
         }
-        val verdict = withContext(Dispatchers.Default) { classifier.judge(frame) }
+        // One line per attempt, measured from the press rather than from the judge: the judge's own number was 582ms
+        // while the person waited a minute and a half, and only the press-to-verdict number can tell those apart
+        // (main, 28 Dec 2026).
+        val verdict = withContext(Dispatchers.Default) { runCatching { classifier.judge(frame) }.getOrNull() }
         frame.recycle()
+        android.util.Log.i(
+            "RafeeqDawn",
+            "capture->judge ${SystemClock.elapsedRealtime() - shotAt}ms attempt=${attemptsShown + 1} verdict=${verdict ?: "failed"}",
+        )
         val confident = verdict is DawnVerdict.Confident
         when (ladder.onPhoto(brightness, confident)) {
             DawnLadder.PhotoResult.TooDark -> line = DawnChrome.tr("ولّع النور")
@@ -140,14 +176,16 @@ private fun DawnAlarmScreen(
             }
             DawnLadder.PhotoResult.Ignored -> Unit
         }
+        syncLadder()
         busy = false
     }
 
     // The puzzle's five minutes. Only the puzzle reads the clock, and the tick stops with the phase.
-    LaunchedEffect(ladder.phase) {
-        while (ladder.phase == DawnLadder.Phase.PUZZLE) {
+    LaunchedEffect(phaseShown) {
+        while (phaseShown == DawnLadder.Phase.PUZZLE) {
             if (ladder.onTick()) {
                 line = DawnChrome.tr("مش متحقق")
+                syncLadder()
                 break
             }
             remainingMs = ladder.puzzleRemainingMs
@@ -157,9 +195,9 @@ private fun DawnAlarmScreen(
 
     // One write per morning, then the screen closes itself. The write happens before the close so a morning that
     // ended is never lost to a phone that was put down.
-    LaunchedEffect(ladder.phase) {
+    LaunchedEffect(phaseShown) {
         if (recorded) return@LaunchedEffect
-        when (ladder.phase) {
+        when (phaseShown) {
             DawnLadder.Phase.VERIFIED -> {
                 recorded = true
                 store.recordAttempt(attempt(proved = true, via = via, startedAtMs = startedAtMs))
@@ -192,15 +230,19 @@ private fun DawnAlarmScreen(
                 line,
                 fontSize = RafeeqType.body,
                 textAlign = TextAlign.Center,
-                color = if (ladder.phase == DawnLadder.Phase.NOT_VERIFIED) {
+                color = if (phaseShown == DawnLadder.Phase.NOT_VERIFIED) {
                     androidx.compose.material3.MaterialTheme.colorScheme.error
                 } else {
                     androidx.compose.material3.MaterialTheme.colorScheme.onSurface
                 },
             )
-            if (ladder.phase == DawnLadder.Phase.PHOTO) {
+            if (phaseShown == DawnLadder.Phase.PHOTO) {
+                // The attempt is counted at the press, so the counter answers the press: `busy` adds the one being
+                // judged now, and a frame the light gate refuses settles back to the ladder's own count with «ولّع
+                // النور» as the reason.
+                val shownAttempts = if (busy) (attemptsShown + 1).coerceAtMost(DawnLadder.PHOTO_ATTEMPTS) else attemptsShown
                 Text(
-                    DawnChrome.tr("محاولة {used} من {total}", mapOf("used" to ladder.attempts, "total" to DawnLadder.PHOTO_ATTEMPTS)),
+                    DawnChrome.tr("محاولة {used} من {total}", mapOf("used" to shownAttempts, "total" to DawnLadder.PHOTO_ATTEMPTS)),
                     fontSize = RafeeqType.caption,
                 )
             }
@@ -211,7 +253,17 @@ private fun DawnAlarmScreen(
                 shotRequest = shotRequest,
                 torch = torch,
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                onFrame = { bitmap -> pending = bitmap; busy = false },
+                onFrame = { bitmap ->
+                    if (bitmap == null) {
+                        // A press that produced no frame is still a press: it says so instead of doing nothing.
+                        android.util.Log.i("RafeeqDawn", "shot->frame none after ${SystemClock.elapsedRealtime() - tapAtMs}ms")
+                        line = DawnChrome.tr("الكاميرا مش متاحة — المنبه لسه رنّان")
+                        busy = false
+                    } else {
+                        android.util.Log.i("RafeeqDawn", "shot->frame ${SystemClock.elapsedRealtime() - tapAtMs}ms")
+                        pending = bitmap
+                    }
+                },
                 onUnavailable = {
                     line = DawnChrome.tr("الكاميرا مش متاحة — المنبه لسه رنّان")
                     busy = false
@@ -219,7 +271,7 @@ private fun DawnAlarmScreen(
             )
 
             val currentProblem = problem
-            if (ladder.phase == DawnLadder.Phase.PUZZLE && currentProblem != null) {
+            if (phaseShown == DawnLadder.Phase.PUZZLE && currentProblem != null) {
                 PuzzlePanel(
                     problem = currentProblem,
                     typed = typed,
@@ -230,7 +282,9 @@ private fun DawnAlarmScreen(
                     onSubmit = {
                         val p = currentProblem
                         if (DawnPuzzle.accepts(p, typed)) {
-                            when (ladder.onAnswer(true)) {
+                            val answered = ladder.onAnswer(true)
+                            syncLadder()
+                            when (answered) {
                                 DawnLadder.AnswerResult.Verified -> line = DawnChrome.tr("صباح الخير")
                                 else -> {
                                     problem = DawnPuzzle.next()
@@ -239,7 +293,9 @@ private fun DawnAlarmScreen(
                                 }
                             }
                         } else {
-                            when (ladder.onAnswer(false)) {
+                            val answered = ladder.onAnswer(false)
+                            syncLadder()
+                            when (answered) {
                                 DawnLadder.AnswerResult.NotVerified -> line = DawnChrome.tr("مش متحقق")
                                 else -> {
                                     problem = DawnPuzzle.next()
@@ -252,12 +308,19 @@ private fun DawnAlarmScreen(
                 )
             }
 
-            if (ladder.phase == DawnLadder.Phase.PHOTO) {
+            if (phaseShown == DawnLadder.Phase.PHOTO) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ShutterButton(
-                        enabled = !busy,
+                        enabled = ready && !busy,
+                        label = when {
+                            !ready -> DawnChrome.tr("بنجهّز التحقق…")
+                            busy -> DawnChrome.tr("بيصوّر…")
+                            else -> DawnChrome.tr("صوّر")
+                        },
                         onClick = {
+                            if (!ready || busy) return@ShutterButton
                             busy = true
+                            tapAtMs = SystemClock.elapsedRealtime()
                             shotRequest++
                         },
                         modifier = Modifier.weight(1f),
@@ -271,7 +334,7 @@ private fun DawnAlarmScreen(
 
 /** The shutter. One press, one frame, and nothing happens twice while a frame is being judged. */
 @Composable
-private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ShutterButton(enabled: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(RafeeqRadius.card),
         color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
@@ -281,7 +344,7 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                DawnChrome.tr("صوّر"),
+                label,
                 fontSize = RafeeqType.body,
                 fontWeight = FontWeight.Bold,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,

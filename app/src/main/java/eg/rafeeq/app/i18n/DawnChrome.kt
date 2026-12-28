@@ -37,6 +37,9 @@ object DawnChrome {
         "الكاميرا مش متاحة — المنبه لسه رنّان" to "The camera is not available — the alarm is still ringing",
         "صباح الخير" to "Good morning",
         "مش متحقق" to "Not verified",
+        "بنجهّز التحقق…" to "Preparing the check…",
+        "بيصوّر…" to "Taking the photo…",
+        "بنتحقق…" to "Checking…",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

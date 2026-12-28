@@ -21,6 +21,15 @@ interface DawnClassifier {
 
     /** The verdict for one frame. Never blocks on a network: whatever this returns, the alarm already knows it. */
     fun judge(bitmap: Bitmap): DawnVerdict
+
+    /**
+     * Does whatever this classifier needs before the first shot can be judged.
+     *
+     * The screen calls this the moment it opens, not when the shutter is pressed: the first shot at Fajr was paying
+     * for the model load inside its own judge (main, 28 Dec 2026 - 582ms first, 240ms second on the harness), and a
+     * person standing in the dark waiting for a shutter that looks live is the frozen screen this feature cannot be.
+     */
+    fun warmUp() {}
 }
 
 /**
@@ -63,6 +72,16 @@ class DawnOnDeviceClassifier(
             put(bytes)
             rewind()
         }
+    }
+
+    override fun warmUp() {
+        val started = android.os.SystemClock.elapsedRealtime()
+        val already = interpreterHolder.isInitialized()
+        interpreter
+        android.util.Log.i(
+            "RafeeqDawn",
+            "model load ${android.os.SystemClock.elapsedRealtime() - started}ms warm=$already",
+        )
     }
 
     override fun brightness(bitmap: Bitmap): Float {
