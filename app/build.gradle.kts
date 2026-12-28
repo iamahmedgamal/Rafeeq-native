@@ -151,7 +151,11 @@ android {
       // signature, so the site build takes 485 and the Play counter moves to 486: the site build stays BELOW the
       // Play one (Ahmed's rule - someone holding the site APK must still be able to install the Play build later,
       // and Android refuses a lower number), and neither number repeats a file already handed over.
-      versionCode = rafeeqVersionCodeOverride ?: 488
+            // 549 (main, 28 Dec 2026): this harness branch was built at 488, and the dashboard's published floor is 493,
+      // so every screenshot run from it opened on the blocking update wall instead of the screen it came to
+      // photograph (runs #1417/#1418, «النسخة دي مبقتش مدعومة» over home). The number now matches the shipping
+      // build, so the gate stays out of the way of the harness - the gate itself is untouched.
+      versionCode = rafeeqVersionCodeOverride ?: 549
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
