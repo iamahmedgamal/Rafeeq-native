@@ -181,7 +181,13 @@ private fun DawnAlarmScreen(
         val confident = verdict is DawnVerdict.Confident
         when (ladder.onPhoto(brightness, confident)) {
             DawnLadder.PhotoResult.TooDark -> line = DawnChrome.tr("ولّع النور")
-            is DawnLadder.PhotoResult.Rejected -> line = DawnChrome.tr("قرّب الموبايل من السجادة أو الحوض")
+            // The verdict is said out loud (main, 28 Dec 2026): an unclear frame is the normal case on a phone that is
+            // not sure, and silence there reads as a dead button.
+            is DawnLadder.PhotoResult.Rejected -> line = if (confident) {
+                DawnChrome.tr("ده مش المكان المسجّل")
+            } else {
+                DawnChrome.tr("مش واضحة، جرّب تاني")
+            }
             DawnLadder.PhotoResult.Puzzle -> {
                 problem = DawnPuzzle.next()
                 line = DawnChrome.tr("خمس محاولات خلصت — حل المسألة")
@@ -333,6 +339,7 @@ private fun DawnAlarmScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ShutterButton(
                         enabled = ready && !busy,
+                        busy = busy,
                         label = when {
                             !ready -> DawnChrome.tr("بنجهّز التحقق…")
                             busy -> DawnChrome.tr("بيصوّر…")
@@ -359,21 +366,34 @@ private fun DawnAlarmScreen(
 
 /** The shutter. One press, one frame, and nothing happens twice while a frame is being judged. */
 @Composable
-private fun ShutterButton(enabled: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ShutterButton(enabled: Boolean, label: String, busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val primary = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val onPrimary = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
     Surface(
         shape = RoundedCornerShape(RafeeqRadius.card),
-        color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        // A disabled shutter has to look disabled (main, 28 Dec 2026): the same colour and size read as a live button
+        // that ignores the press, which is the defect this whole screen is being fixed for.
+        color = if (enabled) primary else primary.copy(alpha = 0.45f),
         modifier = modifier
             .height(56.dp)
             .then(if (enabled) Modifier.clickableNoRipple(onClick) else Modifier),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                label,
-                fontSize = RafeeqType.body,
-                fontWeight = FontWeight.Bold,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (busy) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.width(16.dp).height(16.dp),
+                        strokeWidth = 2.dp,
+                        color = onPrimary,
+                    )
+                }
+                Text(
+                    label,
+                    fontSize = RafeeqType.body,
+                    fontWeight = FontWeight.Bold,
+                    color = onPrimary,
+                )
+            }
         }
     }
 }
