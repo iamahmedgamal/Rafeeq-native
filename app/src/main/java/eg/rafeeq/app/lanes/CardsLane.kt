@@ -1,6 +1,7 @@
 package eg.rafeeq.app.lanes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -183,7 +184,15 @@ object CardsLane : LaneEntry {
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The floating «R» pill stands on the physical right, and this row's first child starts at the
+                // physical right - so at rest the pill covered the corner of «البطاقة اللي قبلها» (main, 28 Dec).
+                // Content inside a scroll does not make a control safe by itself: this lane can fit the screen, so
+                // the row cannot always be scrolled clear of the pill. It keeps the one reserve every fixed control
+                // keeps - absolutePadding on the physical right, because «end» is the physical LEFT in Arabic.
+                Row(
+                    Modifier.fillMaxWidth().absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     RfButtonSecondary(
                         LanesChrome.tr("البطاقة اللي قبلها"),
                         onClick = {
