@@ -70,7 +70,7 @@ class DawnAlarmReceiver : BroadcastReceiver() {
             }
             b.setSmallIcon(R.drawable.ic_stat_rafeeq)
                 .setContentTitle(DawnChrome.tr("منبه الفجر"))
-                .setContentText(DawnChrome.tr("المنبه شغال لحد ما الصورة تتطابق"))
+                .setContentText(DawnChrome.tr("المنبه مايقفلش غير لما تثبت إنك قمت"))
                 .setContentIntent(pi)
                 .setFullScreenIntent(pi, true)
                 .setCategory(Notification.CATEGORY_ALARM)
@@ -91,7 +91,7 @@ class DawnAlarmReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT < 26) return
         if (nm.getNotificationChannel(CHANNEL) != null) return
         val ch = NotificationChannel(CHANNEL, DawnChrome.tr("منبه الفجر"), NotificationManager.IMPORTANCE_HIGH)
-        ch.description = DawnChrome.tr("المنبه شغال لحد ما الصورة تتطابق")
+        ch.description = DawnChrome.tr("المنبه مايقفلش غير لما تثبت إنك قمت")
         ch.setShowBadge(false)
         // The screen is the alarm. The channel carries the full-screen intent that gets it there, and stays the
         // system's alarm category so a Do Not Disturb profile treats it like an alarm, not like a chat message.
