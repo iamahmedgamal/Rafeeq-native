@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-626-105-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "ملوي",
+  "originAr": "جسر السويس",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "جسر السويس",
+   "ملوي"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=105&tripDate=27/12/2026",
+  "startFrom": 325,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-626-378-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "جسر السويس",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "جسر السويس",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=378&tripDate=27/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ }
+]

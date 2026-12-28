@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-106-8-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "عبد المنعم رياض",
+  "originAr": "نويبع",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "نويبع",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=8&tripDate=28/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-106-15-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "الجيزة",
+  "originAr": "نويبع",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "نويبع",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=15&tripDate=28/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-106-27-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "محطة مدينه نصر",
+  "originAr": "نويبع",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "نويبع",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=27&tripDate=28/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ }
+]

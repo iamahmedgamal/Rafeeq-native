@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gobus-18-47-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "راس سدر",
+  "originAr": "محرم بك",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "محرم بك",
+   "راس سدر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=47&tripDate=27/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ },
+ {
+  "id": "gobus-18-40-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "دهب",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=40&tripDate=27/12/2026",
+  "startFrom": 880,
+  "departureCount": 1,
+  "seatsAvailable": 52
+ },
+ {
+  "id": "gobus-18-40-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "دهب",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=40&tripDate=27/12/2026",
+  "startFrom": 1450,
+  "departureCount": 1,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-18-104-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "المنيا",
+  "originAr": "محرم بك",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "محرم بك",
+   "المنيا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=104&tripDate=27/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-24-10-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "القصير",
+  "destination": "سفاجا",
+  "originAr": "القصير",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "القصير",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=24&to=10&tripDate=27/12/2026",
+  "startFrom": 160,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-24-23-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "القصير",
+  "destination": "مرسى علم",
+  "originAr": "القصير",
+  "destinationAr": "مرسى علم",
+  "stopsAr": [
+   "القصير",
+   "مرسى علم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:29",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=24&to=23&tripDate=27/12/2026",
+  "startFrom": 185,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ }
+]

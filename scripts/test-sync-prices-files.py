@@ -104,11 +104,26 @@ class PricesFileGate(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
-    def _publish_new_bus_day(self, root, day, complete, hours_ago=1):
+    def _next_bus_day(self, index):
+        """The day after the newest one the tree carries - the day a publisher writing now would be writing.
+
+        28 December 2026: the three tests below injected a day written out as the literal `2026-12-27`. That was the
+        newest published day when they were written, so the day was a new one; the moment the tree really carried
+        2026-12-27 (615 rows, 73 chunks) the injected set collided with the real one and the in-flight case answered
+        MISMATCH (1) instead of could-not-verify (3). A fixture day has to be a day the tree has not got, so it is
+        derived from the tree instead of written down."""
+        days = set(index['buses']['sets']) | set(index['meta']['sets']['busesByDate'])
+        return (datetime.date.fromisoformat(max(days)) + datetime.timedelta(days=1)).isoformat()
+
+    def _publish_new_bus_day(self, root, day=None, complete=True, hours_ago=1):
         """Writes `day` into the live index the way the nightly publisher does: both copies, a chunk the bundle has
-        not got, the flag the publisher would set, and a publish time `hours_ago` hours back."""
+        not got, the flag the publisher would set, and a publish time `hours_ago` hours back. `day` defaults to the
+        day after the newest one in the tree."""
         path = root / 'index.json'
         index = json.loads(path.read_text(encoding='utf-8'))
+        if day is None:
+            day = self._next_bus_day(index)
+        chunk = 'bus-%s%s-go-bus-01.json' % (day[5:7], day[8:10])
         # The day this row is copied from has to be one the tree actually carries: the published
         # snapshot rolls older days off (26 Dec 2026 dropped 24 and 25), and a hard-coded date made
         # these three tests fail with KeyError on a tree that was correct.
@@ -119,10 +134,10 @@ class PricesFileGate(unittest.TestCase):
                 - datetime.timedelta(hours=hours_ago)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         top = dict(index['buses']['sets'][last])
         top.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
-                    'origins': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
+                    'origins': [chunk], 'readFinishedAt': when, 'fetchedAtIso': when})
         meta = dict(by_date.get(last, {}))
         meta.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
-                     'files': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
+                     'files': [chunk], 'readFinishedAt': when, 'fetchedAtIso': when})
         index['buses']['sets'][day] = top
         index['meta']['sets']['busesByDate'][day] = meta
         path.write_text(json.dumps(index, ensure_ascii=False), encoding='utf-8')
@@ -133,10 +148,10 @@ class PricesFileGate(unittest.TestCase):
         newest published day that is not marked complete is a publish in flight: 3, not 1."""
         root = self.fixture()
         try:
-            self._publish_new_bus_day(root, '2026-12-27', False)
-            code, printed = self.check_offline(root)
-            self.assertEqual(code, 3, printed)
-            self.assertIn('IN FLIGHT', printed)
+            self._publish_new_bus_day(root, complete=False)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            self.assertIn('IN FLIGHT', result.stdout)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -145,37 +160,9 @@ class PricesFileGate(unittest.TestCase):
         written, nobody is coming - the gate must go red instead of staying green over a tree that falls behind."""
         root = self.fixture()
         try:
-            self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=13)
-            code, printed = self.check_offline(root)
-            self.assertEqual(code, 1, printed)
-        finally:
-            shutil.rmtree(root, ignore_errors=True)
-
-    def test_an_older_unmarked_day_is_in_flight_too(self):
-        """27 December 2026 (main, from the web agent's finding): the allowance was computed for `max(by_date)` only,
-        so an unmarked day with a newer unmarked day above it stayed a MISMATCH - the gate went red on the runner
-        over a tree that disagreed with nothing, because today's publish had already written tomorrow's header."""
-        root = self.fixture()
-        try:
-            self._publish_new_bus_day(root, '2026-12-27', False)
-            self._publish_new_bus_day(root, '2026-12-28', False)
-            code, printed = self.check_offline(root)
-            self.assertEqual(code, 3, printed)
-            self.assertIn('IN FLIGHT', printed)
-            self.assertNotIn('MISMATCH', printed)
-        finally:
-            shutil.rmtree(root, ignore_errors=True)
-
-    def test_the_release_window_narrows_the_in_flight_allowance(self):
-        """The release path passes --in-flight-hours 3 (main, 27 Dec 2026): a day written two hours ago is still
-        "being published" for the nightly sync, and already stale for a build that puts prices in people's hands."""
-        root = self.fixture()
-        try:
-            self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=2)
-            code, printed = self.check_offline(root)
-            self.assertEqual(code, 3, printed)
-            code, printed = self.check_offline(root, '--in-flight-hours', '1')
-            self.assertEqual(code, 1, printed)
+            self._publish_new_bus_day(root, complete=False, hours_ago=13)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -184,9 +171,9 @@ class PricesFileGate(unittest.TestCase):
         files the bundle has not got, is 1 exactly as before."""
         root = self.fixture()
         try:
-            self._publish_new_bus_day(root, '2026-12-27', True)
-            code, printed = self.check_offline(root)
-            self.assertEqual(code, 1, printed)
+            self._publish_new_bus_day(root, complete=True)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gobus-15-366-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "تافيرا_ راس سدر",
+  "originAr": "الجيزة",
+  "destinationAr": "تافيرا_ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "تافيرا_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=366&tripDate=28/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-15-367-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "لاهاسيندا_ راس سدر",
+  "originAr": "الجيزة",
+  "destinationAr": "لاهاسيندا_ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "لاهاسيندا_ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=367&tripDate=28/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-15-47-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "راس سدر",
+  "originAr": "الجيزة",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=47&tripDate=28/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-15-47-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "راس سدر",
+  "originAr": "الجيزة",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "راس سدر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=47&tripDate=28/12/2026",
+  "startFrom": 400,
+  "departureCount": 3,
+  "seatsAvailable": 34
+ },
+ {
+  "id": "gobus-15-611-2026-12-28-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "نزهة بيتش _ راس سدر",
+  "originAr": "الجيزة",
+  "destinationAr": "نزهة بيتش _ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "نزهة بيتش _ راس سدر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=611&tripDate=28/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-15-40-2026-12-28-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "دهب",
+  "originAr": "الجيزة",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "الجيزة",
+   "دهب"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:20",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=40&tripDate=28/12/2026",
+  "startFrom": 650,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ }
+]

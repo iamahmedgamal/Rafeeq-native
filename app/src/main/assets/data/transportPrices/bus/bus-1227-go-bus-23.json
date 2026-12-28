@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gobus-104-98-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "السادس من اكتوبر",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=27/12/2026",
+  "startFrom": 300,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-104-98-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "السادس من اكتوبر",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "05:45",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=27/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-104-18-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "محرم بك",
+  "originAr": "المنيا",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "المنيا",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=18&tripDate=27/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-104-635-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "الكيلو 21",
+  "originAr": "المنيا",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "المنيا",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=635&tripDate=27/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ }
+]

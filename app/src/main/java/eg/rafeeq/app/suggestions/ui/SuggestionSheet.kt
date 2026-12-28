@@ -317,7 +317,9 @@ fun SuggestionSheet(
                     )
                     val problem = SuggestionQueue.problem(draft)
                     if (problem != null) {
-                        state = "problem:" + SuggestionsChrome.tr(problem)
+                        // {max} is the only placeholder any of these keys carries, so passing it always is harmless
+                        // and keeps the length message translatable (28 Dec).
+                        state = "problem:" + SuggestionsChrome.tr(problem, mapOf("max" to "${SuggestionQueue.Limits.TEXT_MAX}"))
                         return@RfButton
                     }
                     state = "sending"

@@ -166,8 +166,11 @@ object TransitCommunity {
     const val EMPTY_HINT = "كن أول من يضيف خط مواصلات ليساعد غيره."
     const val EMPTY_ACTION = "ضيف خط"
     const val FARE_NOT_REVIEWED = "الأجرة: مش معروضة لحد ما تتراجع وتتوثق من مصدر"
-    const val FARE_REVIEWED_PREFIX = "الأجرة: "
-    const val FARE_REVIEWED_MID = " · اتراجعت "
+    /**
+     * One template, not three fragments glued together (28 Dec, coverage tool): the composed sentence used to be
+     * the lookup key, so it could never match a dictionary entry and the line stayed Arabic on an English screen.
+     */
+    const val FARE_REVIEWED = "الأجرة: {fare} · اتراجعت {date} ({evidence})"
     const val SCHEDULE_PREFIX = "المواعيد: "
     const val CONFIRMS_PREFIX = "تأكيدات: "
     const val REPORTS_PREFIX = "إبلاغات: "
@@ -291,18 +294,28 @@ object TransitCommunity {
      * The fare line of a route card. Empty when the route carries no fare at all (legacy renders nothing).
      * A fare that has no separate staff review for that exact text is shown as not displayed, never as a price.
      */
-    fun fareLine(route: JMap): String {
+    /** A line to draw, as a key plus its placeholders, so the dictionary is asked about a stable key. */
+    data class FareLine(val key: String, val args: Map<String, String> = emptyMap())
+
+    fun fareLine(route: JMap): FareLine? {
         // Ahmed's fare rule (20 Dec): a microbus fare is not published officially, so no number is shown for a
         // microbus line at all - not an official one, not a suggested one, not an approximate one. The suggestion
         // stays in the record; the screen says nothing about its price.
-        if (T.strOr(route["mode"]) == "microbus") return ""
+        if (T.strOr(route["mode"]) == "microbus") return null
         val fare = route["fare"]
-        if (!T.truthy(fare)) return ""
-        if (!Moderation.fareReviewed(route)) return FARE_NOT_REVIEWED
-        @Suppress("UNCHECKED_CAST") val review = route["fareReview"] as? JMap ?: return FARE_NOT_REVIEWED
+        if (!T.truthy(fare)) return null
+        if (!Moderation.fareReviewed(route)) return FareLine(FARE_NOT_REVIEWED)
+        @Suppress("UNCHECKED_CAST") val review = route["fareReview"] as? JMap ?: return FareLine(FARE_NOT_REVIEWED)
         val verified = T.strOr(review["verifiedAt"])
         val day = if (verified.length >= 10) verified.substring(0, 10) else verified
-        return FARE_REVIEWED_PREFIX + T.strOr(fare) + FARE_REVIEWED_MID + DateFormat.dmy(day) + " (" + T.strOr(review["evidence"]) + ")"
+        return FareLine(
+            FARE_REVIEWED,
+            mapOf(
+                "fare" to T.strOr(fare),
+                "date" to DateFormat.dmy(day),
+                "evidence" to T.strOr(review["evidence"]),
+            ),
+        )
     }
 
     /**

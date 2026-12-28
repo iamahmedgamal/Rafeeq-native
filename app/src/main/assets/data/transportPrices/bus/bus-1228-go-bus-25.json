@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-21-43-2026-12-28-GoMini",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "مدينتي",
+  "originAr": "مكادى",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "مكادى",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-28",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T09:38:01.144Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=43&tripDate=28/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ }
+]

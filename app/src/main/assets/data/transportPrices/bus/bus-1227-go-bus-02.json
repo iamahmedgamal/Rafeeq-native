@@ -1,0 +1,317 @@
+[
+ {
+  "id": "gobus-87-145-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "ميامى",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "التجمع الخامس",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=145&tripDate=27/12/2026",
+  "startFrom": 425,
+  "departureCount": 5,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-87-10-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "سفاجا",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "التجمع الخامس",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:59",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=10&tripDate=27/12/2026",
+  "startFrom": 570,
+  "departureCount": 1,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "gobus-87-10-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "سفاجا",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "التجمع الخامس",
+   "سفاجا"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=10&tripDate=27/12/2026",
+  "startFrom": 765,
+  "departureCount": 1,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-87-23-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "مرسى علم",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "مرسى علم",
+  "stopsAr": [
+   "التجمع الخامس",
+   "مرسى علم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:59",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=23&tripDate=27/12/2026",
+  "startFrom": 950,
+  "departureCount": 1,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "gobus-87-23-2026-12-27-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "مرسى علم",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "مرسى علم",
+  "stopsAr": [
+   "التجمع الخامس",
+   "مرسى علم"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=23&tripDate=27/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-87-26-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "بورتو السخنة",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "التجمع الخامس",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=26&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-87-26-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "بورتو السخنة",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "التجمع الخامس",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=26&tripDate=27/12/2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-87-245-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "بورتو ساوث بيتش",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "التجمع الخامس",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=245&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-87-245-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "بورتو ساوث بيتش",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "التجمع الخامس",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=245&tripDate=27/12/2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-87-164-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "كانكون",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "التجمع الخامس",
+   "كانكون"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=164&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-87-164-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "كانكون",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "التجمع الخامس",
+   "كانكون"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=164&tripDate=27/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-87-1164-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "ماونتن فيو 1 (دايره كامب)",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "ماونتن فيو 1 (دايره كامب)",
+  "stopsAr": [
+   "التجمع الخامس",
+   "ماونتن فيو 1 (دايره كامب)"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=1164&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-87-1164-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "ماونتن فيو 1 (دايره كامب)",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "ماونتن فيو 1 (دايره كامب)",
+  "stopsAr": [
+   "التجمع الخامس",
+   "ماونتن فيو 1 (دايره كامب)"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=1164&tripDate=27/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-87-188-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "جراند اوشن",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "التجمع الخامس",
+   "جراند اوشن"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=188&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-87-188-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "جراند اوشن",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "التجمع الخامس",
+   "جراند اوشن"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=188&tripDate=27/12/2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ }
+]
