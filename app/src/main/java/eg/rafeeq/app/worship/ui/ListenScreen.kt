@@ -115,6 +115,8 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     var radioPlaying by remember { mutableStateOf(ListenPlayback.playing && ListenPlayback.isRadio) }
     var radioServer by rememberSaveable { mutableStateOf(0) }
     var radioError by remember { mutableStateOf(startRadioError) }
+    var sleepEndsAt by remember { mutableStateOf<Long?>(null) }
+    var sleepLeftSec by remember { mutableStateOf(0L) }
     var surahMenu by rememberSaveable { mutableStateOf(false) }
     var reciterMenu by rememberSaveable { mutableStateOf(false) }
     // Playback is application-scoped with a foreground-service notification
@@ -333,6 +335,61 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                     playRadio(radioServer, WorshipData.RADIO_FALLBACKS.size)
                 })
             }
+        }
+    }
+
+    LaunchedEffect(sleepEndsAt) {
+        val ends = sleepEndsAt ?: return@LaunchedEffect
+        while (true) {
+            val nowMs = System.currentTimeMillis()
+            if (eg.rafeeq.app.worship.ListenSleepTimer.isExpired(ends, nowMs)) {
+                playing = false
+                radioPlaying = false
+                radioLoading = false
+                player.stop()
+                ListenPlayback.clear()
+                ListenPlaybackService.stop(servicesContext())
+                sleepEndsAt = null
+                sleepLeftSec = 0L
+                break
+            }
+            sleepLeftSec = eg.rafeeq.app.worship.ListenSleepTimer.remainingSeconds(ends, nowMs)
+            kotlinx.coroutines.delay(1000L)
+        }
+    }
+
+    Spacer(Modifier.height(12.dp))
+    RfCard {
+        SectionTitle(WorshipChrome.tr("مؤقت الإيقاف التلقائي"))
+        MutedText(WorshipChrome.tr("يوقف السورة أو الإذاعة تلقائياً بعد الوقت اللي تختاره."))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            eg.rafeeq.app.worship.ListenSleepTimer.PRESETS_MINUTES.forEach { mins ->
+                RfChip(
+                    WorshipChrome.tr("{m} دقيقة", mapOf("m" to ltr("$mins"))),
+                    selected = false,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    val nowMs = System.currentTimeMillis()
+                    val end = eg.rafeeq.app.worship.ListenSleepTimer.endTimeMs(nowMs, mins)
+                    sleepEndsAt = end
+                    sleepLeftSec = eg.rafeeq.app.worship.ListenSleepTimer.remainingSeconds(end, nowMs)
+                }
+            }
+        }
+        if (sleepEndsAt != null) {
+            Spacer(Modifier.height(RafeeqSpacing.sm))
+            Text(
+                WorshipChrome.tr("هيتوقف بعد {t}", mapOf("t" to ltr(eg.rafeeq.app.worship.ListenSleepTimer.format(sleepLeftSec)))),
+                fontSize = RafeeqType.body,
+                fontWeight = FontWeight.Bold,
+                color = p.brandText,
+            )
+            Spacer(Modifier.height(RafeeqSpacing.xs))
+            RfButtonSecondary(WorshipChrome.tr("إلغاء المؤقت"), onClick = {
+                sleepEndsAt = null
+                sleepLeftSec = 0L
+            })
         }
     }
     }
