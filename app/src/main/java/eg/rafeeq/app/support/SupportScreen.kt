@@ -296,10 +296,16 @@ fun SupportScreen(
                 }
             }
         }
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        // No end spacer (main, 28 Dec 2026): the frame already reserves the pill's band, and the 96dp spacer stacked
+        // on top of it left a void under the last row on a screen the pill never touches.
     }
     if (onBack != null) ScreenScaffold(HomeProfileChrome.tr("تواصل معانا"), onBack = onBack) { body() }
-    else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(RafeeqSpacing.lg)) { body() }
+    else Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            // Hosted without the frame there is no scaffold reserve, so the band is this column's own padding.
+            .padding(RafeeqSpacing.lg)
+            .padding(bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()),
+    ) { body() }
 }
 
 /** The badge vocabulary. A local ticket gets its own state, because nothing has reached the team yet. */

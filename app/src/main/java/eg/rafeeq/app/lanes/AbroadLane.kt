@@ -75,8 +75,12 @@ object AbroadLane : LaneEntry {
                 .padding(horizontal = 16.dp)
                 .padding(
                     top = 12.dp,
-                    // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec).
-                    bottom = 0.dp,
+                    // The column reserves the pill's own band (main, 28 Dec 2026). It used to end at 0dp because
+                    // «AppHost reserves the FAB band once for every screen» - true until 23 Dec, when the shell
+                    // stopped reserving anything and the clearance moved into each scroller. This lane never got
+                    // its half back: with 0dp the column ends under the floating R, so the last card can never be
+                    // scrolled clear of it.
+                    bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

@@ -262,11 +262,11 @@ fun ProfileScreen(
             style = TextStyle(textDirection = TextDirection.Ltr),
         )
 
-        // No end spacer in the scaffold frame (P3 item 18): AppHost reserves the FAB band once
-        // for every screen (Ahmed, 22 Dec), and a 0dp spacer here still cost the scaffold
-        // column's 12dp gap above it — dead space stacked on the last group's own 20dp and the
-        // band, the ~90dp void under the last account card. Standalone hosting (nav == null)
-        // keeps a small breath only, where no band is reserved.
+        // No end spacer in the scaffold frame (P3 item 18): the FRAME reserves the pill's band, not the shell. The
+        // comment here used to say «AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec)» - true
+        // until 23 Dec, when the shell stopped reserving and the clearance moved into each scroller. The frame
+        // passes bottomClearance = true, so this screen's last row still clears the pill; standalone hosting
+        // (nav == null) has no pill over it and keeps a small breath only.
         if (nav == null) Spacer(Modifier.height(16.dp))
     }
     // No FAB lane and no sideways shift (Ahmed, 2026-12-18): content keeps

@@ -403,7 +403,11 @@ private fun UnifiedTransportContent(
             start = RafeeqSpacing.md,
             end = RafeeqSpacing.md,
             top = RafeeqSpacing.md,
-            bottom = 96.dp,
+            // The pill's own band, not a 96dp number (main, 28 Dec 2026): the constant was 16dp above the band, so
+            // the reserve agreed with the rule by luck and could not follow it. The band is what lets the LAST card
+            // be scrolled clear; a card in the middle of a list is under the pill while it rests, which is the
+            // floating pill's design, not a missing padding.
+            bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(
             RafeeqSpacing.md,
