@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ٢٢:٣٠ — v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
+# ٢٨ ديسمبر ٢٢:٣٥ — v20: «رتّب» الأول، ولو مش موجود ضغط مطوّل على «الأقسام الرئيسية» (وبيسجّل أنهي طريق اشتغل).
+# v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
 # v14: التصوير على build الـdebug المبني من app_sha (f157d872)، مع
 # (أ) set_lang خاص بالسكربت — نسخة الهارنس اللي في أول الملف مش موجودة في الجزء اللي بيتعمله eval،
 # (ب) حارس تشغيل: لو العملية مش موجودة بنفتح التطبيق بـam start ونسجّل crash buffer،
@@ -116,7 +117,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v19 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v20 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -148,6 +149,18 @@ while [ "$k" -lt 12 ]; do
   if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null; then found=1; echo "--- [REORDER-$W] عنوان «الأقسام الرئيسية» ظاهر بعد $k تمريرة" >> "$J"; break; fi
   adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2; k=$((k+1))
 done
+# الطريق الأول: زر «رتّب» الظاهر (كان موجود في f157d872 واتشال — النيتف بيرجّعه). لو مش موجود، الضغط المطوّل.
+if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" >/dev/null 2>&1 || tap "رتّب" >/dev/null 2>&1; }; then
+  echo "--- [REORDER-$W] دخلنا وضع الترتيب من زر «رتّب»" >> "$J"
+  sleep 4; dump
+  if grep -qF 'رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ (من «رتّب»)" >> "$J"; else echo "--- [REORDER-$W] دوسنا «رتّب» بس «رجّع الترتيب الأصلي» مش ظاهر" >> "$J"; fi
+  echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
+  gate_off || true; cap "REORDER-ar-${W}dp"
+  tapx "^تم$" "تم" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+  sleep 3; dump
+  echo "--- [REORDER-$W] بعد الخروج: $(texts | tr '\n' ' | ' | cut -c1-300)" >> "$J"
+  found=2
+fi
 if [ "$found" = 1 ]; then
   HXY=$(python3 - /tmp/ui.xml <<'PYH'
 import re,sys
@@ -157,7 +170,7 @@ for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]
         x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); break
 PYH
 )
-  echo "--- [REORDER-$W] ضغط مطوّل ٩٠٠ms على العنوان ($HXY)" >> "$J"
+  echo "--- [REORDER-$W] زر «رتّب» مش في الشجرة — بنرجع للضغط المطوّل ٩٠٠ms على العنوان ($HXY)" >> "$J"
   set -- ${HXY:-0 0}
   adb shell input swipe "$1" "$2" "$1" "$2" 900 >/dev/null 2>&1
   sleep 4; dump
@@ -221,4 +234,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v19 done: $(date -u +%H:%M:%SZ)"
+log "layout v20 done: $(date -u +%H:%M:%SZ)"
