@@ -196,7 +196,11 @@ jobs:
           apk=$(find app/build/outputs/apk -name '*.apk' | grep -i play | head -1 || true)
           if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
           echo "checking $apk"
-          python3 scripts/check-16kb-alignment.py "$apk"
+          # Judged on the ABI that ships (main, 28 Dec 2026). The debug APK carries every ABI so an x86_64 emulator
+          # can run it, while the release build filters x86_64 out - so a library that is 4 KB-aligned only on
+          # x86_64 is reported here and not failed on. The Play bundle below is still checked with no filter, because
+          # that one is what a person receives.
+          python3 scripts/check-16kb-alignment.py "$apk" --shipped-abi aarch64
           echo "Play AAB validation is performed after bundle assembly when bundle=true."
 
       - name: unit tests
