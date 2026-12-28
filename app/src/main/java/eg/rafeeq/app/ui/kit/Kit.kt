@@ -483,7 +483,10 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
                         (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.SemiBold.weight) * weightShift
                     ).toInt(),
             ),
-            maxLines = 2,
+            // A chip's label wraps at 2 lines at normal scale and is not cut at all once the person has asked for
+            // bigger text: this is the same rule the action labels above already follow (fontScale >= 1.3f ->
+            // Int.MAX_VALUE), applied here instead of a fixed 2 (main, 28 Dec: generalise the rule, not the case).
+            maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2,
             softWrap = true,
             overflow = TextOverflow.Ellipsis,
             color = label,
@@ -558,7 +561,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 fontWeight = FontWeight.Bold,
                 color = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
-                maxLines = 2,
+                maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.size(4.dp))
@@ -813,7 +816,9 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
                 fontSize = RafeeqType.title,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                // A screen title is a whole word in his own naming («جواز السفر», «المغرب»), and cutting it at
+                // 2x is how it read «بدل فاق..». It wraps instead, like every other label at this scale.
+                maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
