@@ -328,6 +328,13 @@ object VaultChrome {
         "فيه {count} مستند من نسخة قديمة لسه من غير تشفير، فما عملناش النسخة. دوس «أمّن البيانات» وهنحفظها بعدها." to "There are {count} document(s) from an older copy that are not encrypted yet, so no backup was made. Tap “Protect them” and the backup runs right after.",
         "أمّن البيانات" to "Protect them",
         "مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني." to "Could not protect them. Lock the vault, open it with your PIN, and try again.",
+        "فيه {count} صف تالف في الخزنة ومعرفناش نأمّنه، فالنسخة على درايف مش بتتعمل." to "There are {count} damaged row(s) in the vault that could not be protected, so the Drive copy is not being made.",
+        "صدّر نسخة على جهازك" to "Export a copy to your device",
+        "النسخة اتجهزت على جهازك. امسح الصف التالف بعد كده لو عايز نسخة درايف تشتغل." to "The copy is ready on your device. Remove the damaged row after that if you want the Drive copy to work.",
+        "تعذر تجهيز النسخة. جرّب تاني." to "Could not prepare the copy. Try again.",
+        "امسح الصف التالف" to "Remove the damaged row",
+        "الصف التالف مش هيتقري ولا هيتصلح. امسحه بعد ما تصدّر نسخة على جهازك. دوس «امسح الصف التالف» تاني لو متأكد." to "The damaged row cannot be read or repaired. Remove it after exporting a copy to your device. Tap “Remove the damaged row” again if you are sure.",
+        "ما اتغيرش حاجة. جرّب تاني بعد ما تقفل الخزنة وتفتحها." to "Nothing changed. Try again after locking and reopening the vault.",
         "ما قدرناش نوصل لدرايف. جرّب تاني." to "We could not reach Drive. Try again.",
         // The recovery path's own failure line (Claude 26, added 40c68b4e): a Drive copy that cannot be read stops
         // here instead of being swallowed. Same voice as the line above, and the same instruction at the end.

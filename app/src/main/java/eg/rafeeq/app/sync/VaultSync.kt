@@ -48,11 +48,7 @@ object VaultSync {
         val meta = VaultLock(store).meta()
         val rows = docs.list()
         if (meta == null && rows.isEmpty()) return null
-        if (meta == null || !metaOK(meta) || rows.any { row ->
-                row["enc"] == null || !VaultRestore.boxOK(VaultBox.from(row["enc"])) ||
-                    Json.string(row["id"]).isNullOrEmpty() || Json.number(row["createdAt"]) == null ||
-                    row.keys.any { it !in setOf("id", "createdAt", "enc") }
-            } || rows.map { it["id"] }.toSet().size != rows.size) throw VaultDocumentsUnreadableException()
+        if (meta == null || !metaOK(meta) || keepable(rows).size != rows.size) throw VaultDocumentsUnreadableException()
         return VaultSnapshot(
             Json.write(linkedMapOf("v" to 2, "meta" to meta.toMap(), "docs" to rows)),
             rows.size, 0
@@ -60,17 +56,78 @@ object VaultSync {
     }
 
     /**
-     * How many documents are stored readable (no `enc`). The app writes every document sealed - the import
-     * seals on the way in and the editor seals on save - but a vault carried over from an older build can
-     * still hold one, and [snapshotPayload] refuses that vault instead of uploading a filtered copy. The
-     * vault screen offers to seal them with the key already in hand and backs up again.
+     * The rows a backup can carry: sealed, well formed, one per id.
      *
-     * Zero when the documents cannot be read at all or a rekey/restore journal is still pending: those are
-     * not a sealing job, and offering one would be another wrong answer.
+     * [snapshotPayload] refuses the vault unless every row is one of these, and [dropDamaged] keeps exactly
+     * these, so "what the backup would upload" and "what survives a cleanup" are one rule, not two.
      */
-    fun unsealedCount(store: KeyValueStore, docs: VaultDocuments): Int {
+    private fun keepable(rows: List<Map<String, Any?>>): List<Map<String, Any?>> {
+        val seen = HashSet<String>()
+        return rows.filter { row ->
+            val id = Json.string(row["id"])
+            row["enc"] != null && !id.isNullOrEmpty() &&
+                VaultRestore.boxOK(VaultBox.from(row["enc"])) &&
+                Json.number(row["createdAt"]) != null &&
+                row.keys.all { it in setOf("id", "createdAt", "enc") } &&
+                seen.add(id)
+        }
+    }
+
+    /** What stops a backup when the cause is the vault's own rows, not the connection. */
+    sealed interface Refusal {
+        /** Readable rows a key can still seal, [docs] of them. */
+        data class Sealable(val docs: Int) : Refusal
+        /** Rows no key can fix: no id, an envelope this build cannot read, or the same id twice. */
+        data class Damaged(val docs: Int) : Refusal
+        /** Not a row problem: the file cannot be read, or a rekey/restore is still pending. */
+        object None : Refusal
+    }
+
+    /**
+     * Why a backup was refused, when the reason is the vault's own rows.
+     *
+     * A readable row with an id is [Refusal.Sealable]: the screen seals it with the key in hand and backs up
+     * again. Anything else the backup would not carry is [Refusal.Damaged], and the screen names it and
+     * offers a way out (export, then drop) instead of the old «جرّب تاني», which could never work.
+     */
+    fun refusal(store: KeyValueStore, docs: VaultDocuments): Refusal {
+        if (hasPendingJournal(store)) return Refusal.None
+        val rows = try {
+            docs.list()
+        } catch (_: Exception) {
+            return Refusal.None
+        }
+        val sealable = rows.count { it["enc"] == null && !Json.string(it["id"]).isNullOrBlank() }
+        if (sealable > 0) return Refusal.Sealable(sealable)
+        val damaged = rows.size - keepable(rows).size
+        return if (damaged > 0) Refusal.Damaged(damaged) else Refusal.None
+    }
+
+    /**
+     * Drops every row a backup cannot carry and answers how many went.
+     *
+     * Only the person asks for this, and only after the screen has offered the export: a row that cannot be
+     * read or repaired is the only thing between them and a working Drive copy, but dropping it is still
+     * deleting their data, so it is never automatic. The replace is journaled like every other, so a kill in
+     * the middle puts the rows back.
+     */
+    @Synchronized
+    fun dropDamaged(store: KeyValueStore, docs: VaultDocuments): Int {
         if (hasPendingJournal(store)) return 0
-        return try { docs.list().count { it["enc"] == null } } catch (_: Exception) { 0 }
+        val meta = VaultLock(store).meta() ?: return 0
+        val rows = try {
+            docs.list()
+        } catch (_: Exception) {
+            return 0
+        }
+        val keep = keepable(rows)
+        val dropped = rows.size - keep.size
+        if (dropped == 0) return 0
+        val applied = journaledReplace(
+            store, docs, rows, keep,
+            mapOf(VaultCrypto.VAULT_META_KEY to Json.write(meta.toMap()))
+        )
+        return if (applied.ok) dropped else 0
     }
 
     private fun metaOK(meta: VaultMeta): Boolean {

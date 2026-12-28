@@ -258,4 +258,69 @@ class VaultDriveBackupTest {
         assertEquals(1, VaultSeal.unsealed(store, docs, key))
         assertTrue(docs.list().single()["enc"] != null)
     }
+
+    @Test
+    fun aDamagedRowIsNamedAndDroppingItLetsTheBackupRun() = runBlocking {
+        val store = MemoryStore()
+        val (key, meta) = VaultCrypto.createVaultMeta("1234")
+        VaultLock(store).saveMeta(meta)
+        val good = VaultCrypto.sealDoc(key, mapOf("id" to "d1", "createdAt" to 1L, "title" to "عقد"))
+        // No id: no key can turn this into a row the vault can carry, and the old answer said «جرّب تاني».
+        val damaged = linkedMapOf<String, Any?>("createdAt" to 2L, "title" to "تالف")
+        val docs = MemoryVaultDocuments(listOf(good, damaged))
+        val drive = FakeDrive()
+        assertEquals(VaultDriveBackup.Backup.Damaged(1), VaultDriveBackup.backup(drive, store, docs))
+        assertEquals("nothing is uploaded over the last good copy", 0, drive.uploads)
+        assertEquals("the row is only dropped when the person asks", 1, VaultSync.dropDamaged(store, docs))
+        assertEquals(1, docs.list().size)
+        val done = VaultDriveBackup.backup(drive, store, docs)
+        assertTrue(done is VaultDriveBackup.Backup.Done)
+        assertEquals(1, (done as VaultDriveBackup.Backup.Done).docs)
+        assertEquals(1, drive.uploads)
+    }
+
+    @Test
+    fun refusalSeparatesSealableRowsFromDamagedOnes() {
+        val store = MemoryStore()
+        val (key, meta) = VaultCrypto.createVaultMeta("1234")
+        VaultLock(store).saveMeta(meta)
+        val good = VaultCrypto.sealDoc(key, mapOf("id" to "d1", "createdAt" to 1L, "title" to "عقد"))
+        assertEquals(VaultSync.Refusal.None, VaultSync.refusal(store, MemoryVaultDocuments(listOf(good))))
+        assertEquals(
+            VaultSync.Refusal.Sealable(1),
+            VaultSync.refusal(
+                store,
+                MemoryVaultDocuments(listOf(good, linkedMapOf("id" to "plain", "createdAt" to 2L, "title" to "قديم")))
+            )
+        )
+        assertEquals(
+            "a row with no id is one no key can fix",
+            VaultSync.Refusal.Damaged(1),
+            VaultSync.refusal(
+                store,
+                MemoryVaultDocuments(listOf(good, linkedMapOf<String, Any?>("createdAt" to 2L, "title" to "تالف")))
+            )
+        )
+        assertEquals(
+            "an envelope this build cannot read is damaged, not a connection problem",
+            VaultSync.Refusal.Damaged(1),
+            VaultSync.refusal(
+                store,
+                MemoryVaultDocuments(
+                    listOf(good, mapOf<String, Any?>("id" to "broken", "createdAt" to 3L, "enc" to mapOf("ct" to "no-iv")))
+                )
+            )
+        )
+        assertEquals(
+            "the same id twice is one row the backup cannot carry",
+            VaultSync.Refusal.Damaged(1),
+            VaultSync.refusal(store, MemoryVaultDocuments(listOf(good, good)))
+        )
+        store.set(VaultSync.JOURNAL_KEY, """{"v":1,"docs":[]}""")
+        assertEquals(
+            "a pending rekey is not a row problem",
+            VaultSync.Refusal.None,
+            VaultSync.refusal(store, MemoryVaultDocuments(listOf(good, linkedMapOf<String, Any?>("createdAt" to 2L))))
+        )
+    }
 }

@@ -179,6 +179,9 @@ fun VaultScreen(
     // Documents the backup refused to upload because they are stored readable (an older vault shape).
     // The count drives one button that seals them with the key in hand; zero hides it.
     var unsealedDocs by remember { mutableStateOf(0) }
+    // Rows no key can fix. They get their own count and their own two steps (export, then drop).
+    var damagedDocs by remember { mutableStateOf(0) }
+    var damageArmedAt by remember { mutableStateOf(0L) }
     // A second, informed tap, not a dialog. Held as a time so it cannot outlive the moment: leaving the
     // screen and coming back must not leave a restore one tap away from replacing the documents.
     var driveRestoreArmedAt by remember { mutableStateOf(0L) }
@@ -214,6 +217,8 @@ fun VaultScreen(
         driveBusy = true
         driveMsg = ""
         unsealedDocs = 0
+        damagedDocs = 0
+        damageArmedAt = 0L
         driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(driveNow, services.store, docs)) {
             is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
             eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
@@ -225,9 +230,39 @@ fun VaultScreen(
                 unsealedDocs = r.docs
                 VaultChrome.tr(VaultChrome.tr("فيه {count} مستند من نسخة قديمة لسه من غير تشفير، فما عملناش النسخة. دوس «أمّن البيانات» وهنحفظها بعدها."), mapOf("count" to r.docs))
             }
+            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Damaged -> {
+                damagedDocs = r.docs
+                VaultChrome.tr(VaultChrome.tr("فيه {count} صف تالف في الخزنة ومعرفناش نأمّنه، فالنسخة على درايف مش بتتعمل."), mapOf("count" to r.docs))
+            }
             eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
         }
         driveBusy = false
+    }
+
+    // The device export, in one place: the backup card's own button, and the step offered when a damaged
+    // row stops the Drive copy. Answers whether a file was prepared.
+    fun exportToDevice(): Boolean {
+        // "Encrypted" must be true of every row in the file: a legacy plain row is sealed with the key in
+        // hand, and with a lock but no key the export refuses instead of writing readable documents under
+        // an encrypted label.
+        val activeKey = key
+        if (meta != null && activeKey == null) {
+            notice = VaultChrome.tr("افتح الخزنة برقمك الأول عشان النسخة تطلع مشفّرة بالكامل.")
+            return false
+        }
+        val exportDocs = if (activeKey != null) rows.map { VaultCrypto.sealDoc(activeKey, it) } else rows
+        val payload = Json.write(
+            linkedMapOf<String, Any?>(
+                "v" to 2,
+                "exportedAt" to services.clock().toString(),
+                "meta" to meta?.toMap(),
+                "docs" to exportDocs
+            )
+        )
+        val name = "rafeeq-vault-backup-" + services.clock().toString().take(10) + ".json"
+        val ok = backupIo.export(name, payload)
+        notice = if (ok) VaultChrome.tr("تم تجهيز النسخة") else VaultChrome.tr("تعذر تجهيز النسخة")
+        return ok
     }
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
@@ -748,6 +783,43 @@ fun VaultScreen(
                                 }
                             }, enabled = !driveBusy)
                         }
+                        if (damagedDocs > 0) {
+                            // Two steps out, in order: a copy on the device first, then the row no key can
+                            // fix goes, so the Drive copy can work again. Neither happens on its own.
+                            RfButton(VaultChrome.tr("صدّر نسخة على جهازك"), {
+                                if (driveBusy) return@RfButton
+                                scope.launch {
+                                    driveBusy = true
+                                    val exported = exportToDevice()
+                                    driveBusy = false
+                                    driveMsg = if (exported) {
+                                        VaultChrome.tr("النسخة اتجهزت على جهازك. امسح الصف التالف بعد كده لو عايز نسخة درايف تشتغل.")
+                                    } else {
+                                        VaultChrome.tr("تعذر تجهيز النسخة. جرّب تاني.")
+                                    }
+                                }
+                            }, enabled = !driveBusy)
+                            RfButton(VaultChrome.tr("امسح الصف التالف"), {
+                                if (driveBusy) return@RfButton
+                                if (nowMs() - damageArmedAt > 20000L) {
+                                    damageArmedAt = nowMs()
+                                    driveMsg = VaultChrome.tr("الصف التالف مش هيتقري ولا هيتصلح. امسحه بعد ما تصدّر نسخة على جهازك. دوس «امسح الصف التالف» تاني لو متأكد.")
+                                    return@RfButton
+                                }
+                                damageArmedAt = 0L
+                                scope.launch {
+                                    driveBusy = true
+                                    val dropped = eg.rafeeq.app.sync.VaultSync.dropDamaged(services.store, docs)
+                                    driveBusy = false
+                                    refreshRows()
+                                    if (dropped == 0) {
+                                        driveMsg = VaultChrome.tr("ما اتغيرش حاجة. جرّب تاني بعد ما تقفل الخزنة وتفتحها.")
+                                    } else {
+                                        driveBackup(drive)
+                                    }
+                                }
+                            }, enabled = !driveBusy)
+                        }
                         if (driveWipeArmedAt != 0L) {
                             // The only path that erases a file the app could not open. Offered only after the
                             // restore said the local vault is unreadable and the Drive copy is fine, and only
@@ -826,28 +898,7 @@ fun VaultScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Vault.jsx:595 - the label follows whether a lock exists.
                     RfButton(if (meta != null) VaultChrome.tr("نسخة احتياطية مشفّرة") else VaultChrome.tr("نسخة احتياطية محلية"), onClick = {
-                        scope.launch {
-                            // "Encrypted" must be true of every row in the file: a
-                            // legacy plain row is sealed with the key in hand, and
-                            // with a lock but no key the export refuses instead of
-                            // writing readable documents under an encrypted label.
-                            val activeKey = key
-                            if (meta != null && activeKey == null) {
-                                notice = VaultChrome.tr("افتح الخزنة برقمك الأول عشان النسخة تطلع مشفّرة بالكامل.")
-                                return@launch
-                            }
-                            val exportDocs = if (activeKey != null) rows.map { VaultCrypto.sealDoc(activeKey, it) } else rows
-                            val payload = Json.write(
-                                linkedMapOf<String, Any?>(
-                                    "v" to 2,
-                                    "exportedAt" to services.clock().toString(),
-                                    "meta" to meta?.toMap(),
-                                    "docs" to exportDocs
-                                )
-                            )
-                            val name = "rafeeq-vault-backup-" + services.clock().toString().take(10) + ".json"
-                            notice = if (backupIo.export(name, payload)) VaultChrome.tr("تم تجهيز النسخة") else VaultChrome.tr("تعذر تجهيز النسخة")
-                        }
+                        scope.launch { exportToDevice() }
                     })
                     RfButton(VaultChrome.tr("استيراد نسخة"), onClick = {
                         scope.launch {

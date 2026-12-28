@@ -58,6 +58,12 @@ object VaultDriveBackup {
          * about the connection, and «جرّب تاني» would leave them retrying something that cannot work.
          */
         data class Unsealed(val docs: Int) : Backup()
+        /**
+         * Rows no key can fix: a document with no id, an envelope this build cannot read, or the same id
+         * twice. Nothing was uploaded, and the screen names it and offers an export and then a drop - a
+         * refusal with no way out is the same dead end as «جرّب تاني».
+         */
+        data class Damaged(val docs: Int) : Backup()
         object Failed : Backup()
         data class Done(val docs: Int, val at: String) : Backup()
     }
@@ -83,10 +89,13 @@ object VaultDriveBackup {
         val snapshot = (try {
             VaultSync.snapshotPayload(store, docs)
         } catch (_: VaultDocumentsUnreadableException) {
-            // A readable document is a refusal the person can act on, not a network failure. Name it, and
-            // keep every other refusal (unreadable file, half-finished rekey) a plain failure.
-            val unsealed = VaultSync.unsealedCount(store, docs)
-            return if (unsealed > 0) Backup.Unsealed(unsealed) else Backup.Failed
+            // A refusal the person can act on is named (seal these, or export and drop these); a refusal
+            // that is not about the rows at all stays a plain failure.
+            return when (val refused = VaultSync.refusal(store, docs)) {
+                is VaultSync.Refusal.Sealable -> Backup.Unsealed(refused.docs)
+                is VaultSync.Refusal.Damaged -> Backup.Damaged(refused.docs)
+                VaultSync.Refusal.None -> Backup.Failed
+            }
         }) ?: return Backup.NothingToBackup
         val folder = drive.ensureFolder() ?: return Backup.Failed
         val existing = drive.findBackup()
