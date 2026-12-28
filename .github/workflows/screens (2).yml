@@ -1,0 +1,535 @@
+name: screens
+
+# Nine screens at 390dp. The first-run sheet is not tapped: the flag the app reads before it starts is
+# written into its own shared preferences, so the first frame is the real home screen. Each frame is
+# captured only after the hierarchy holds the text that screen is known by; a screen that does not
+# prove itself is reported as skipped with the hierarchy kept, never sent as if it were the screen.
+on:
+  push:
+    branches:
+      - "screens/**"
+  # Same head, second flavor: the Play build proves the store paywall on the hash the website
+  # build proved, instead of on an older one.
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "website or play"
+        required: false
+        default: "website"
+      # The full sweep takes 25-45 minutes and Ahmed counts every one of them. "targeted" runs
+      # scripts/targeted.sh: the shots that are actually missing, nothing else.
+      # A full sweep is 69 shots and does not fit the 15-minute step cap Ahmed set (run 50184026717
+      # was killed at 15:00 with 42 names missing). day + night are the same sweep split in two runs
+      # on ONE hash, each under the cap; the expected list follows the phase.
+      # Shots already captured on this hash (space separated). The harness skips them, so a run
+      # that hit the step cap continues instead of starting over.
+      have:
+        description: "shot names already on the hash, space separated"
+        required: false
+        default: ""
+      shots:
+        # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
+        # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
+        # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
+        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | idcard | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | seat3 | mushafaudio | design | bottom1 | dark4 | azanproof | wardproof | mushafend | mushafmargins | mushafpaper | designitems-light | designitems-dark"
+        required: false
+        default: "all"
+      app_sha:
+        description: "هاش كود التطبيق (آخر كوميت لمس app/)، بيطبع على الصورة جنب هاش الهارنس"
+        required: false
+        default: ""
+      # لما يتحدد، الرن بيقفّل البناء والاختبارات وبينزّل الـAPK من اللينك ده بدل ما يبني debug —
+      # ده مسار الـsmoke على النسخة الموقّعة نفسها: نفس الملف اللي المستخدم بينزّله، من غير دقايق بناء.
+      theme:
+        description: "light | dark — بيمشي عن طريق النظام (cmd uimode night) والتطبيق على theme=system. فاضي = زي ما المرحلة بتحدد"
+        required: false
+        default: ""
+      font_scale:
+        description: "مقياس خط النظام (1.0 افتراضي · 1.3 · 2.0) — القص بيبان عند 2.0"
+        required: false
+        default: "1.0"
+      width_dp:
+        description: "عرض الشاشة بالـdp (390 افتراضي · 360 · 320) — القص بيبان أكتر على الأصغر"
+        required: false
+        default: "390"
+      apk_url:
+        description: "لينك APK جاهز (اختياري) — لو موجود، البناء بيتخطّى والملف ده هو اللي بيتثبّت"
+        required: false
+        default: ""
+      # (main، ٢٦ ديسمبر ٩:٤٥) APK الإصدار نفسه: بننزّل أرتفاكت «rafeeq-release-apk» من رن البناء
+      # ونثبّته، فالفريم بيبقى على النسخة اللي أحمد بيستلمها بالحرف مش على debug مبني هنا.
+      apk_run_id:
+        description: "رقم رن «Android release build» اللي فيه الـAPK الموقّع (اختياري)"
+        required: false
+        default: ""
+      # (main، ٢٧ ديسمبر ١:٥٢) صور المتجر بتتاخد على API 36؛ الافتراضي ٣٤ لبقية المراحل.
+      api_level:
+        description: "مستوى API للمحاكي (٣٤ افتراضي · ٣٦ لصور المتجر)"
+        required: false
+        default: "34"
+
+concurrency:
+  # بالمرحلة مش بالفرع: الرنات المتوازية على نفس الهاش (إنجليزي/إنجليزي فاتح/شيتات/مصحف/دلتا/ليلي)
+  # كانت بتلغي بعضها لأن المجموعة كانت الفرع كله، فكان بيتبقى رن واحد بس.
+  #
+  # ومفيش إلغاء (main، ٢٤ ديسمبر): رنات اللقطات مستقلة عن بعضها، ومفيش سبب إن رن يقتل رن. رن المظهر
+  # قتل رن الـchecklist الليلة (`51500151832` cancelled) لأن الاتنين على نفس المرحلة، وضاع شغل. المصفوفة
+  # اللي جاية (٣ عروض × ٢ مظهر × ٢ مقياس) هتطلق رنات كتير على نفس المرحلة، فالإلغاء كان هيبقى كارثة.
+  # العرض والمظهر والمقياس جزء من المجموعة، والرنات بتصطف بدل ما تتقتل.
+  group: screens-${{ github.ref }}-${{ inputs.shots || 'push' }}-${{ inputs.width_dp || '390' }}-${{ inputs.theme || 'stage' }}-${{ inputs.font_scale || '1.0' }}
+  cancel-in-progress: false
+
+# (main، ٢٦ ديسمبر ٩:٤٥) قراءة أرتفاكت رن البناء: التوكن لازم actions:read عشان ينزّل الـAPK الموقّع.
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  muse-guard:
+    # أي ملف لمسته ميوز ومحتواه عندنا مختلف = تسريب دمج لحد ما يثبت العكس.
+    # ست تسريبات في ١٨ ديسمبر كلها بنفس الشكل، فالحارس ده بيمنع السابع.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fetch muse/working
+        run: git fetch --depth=50 origin muse/working:refs/remotes/origin/muse-working || true
+      - name: muse merge guard
+        run: python3 scripts/muse-merge-guard.py
+
+  frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # الشجرة اللي بتتصوّر هي app_sha، مش الفرع ده (main، ٢٢ ديسمبر): الفرع شايل الهارنس ونسخة
+      # قديمة من app/، فكل فريم اتبنى منه كان مطبوع عليه كوميت مش هو اللي اتبنى - وده اللي خلّى
+      # «سطر النسخة مش ظاهر» يتحسب عيب في التطبيق وهو مش موجود في الكوميت اللي اتقال إنه اتصوّر.
+      # الشجرة كلها بتيجي من app_sha، و scripts/ (الهارنس اللي بيصوّر) بس هي اللي بتفضل من الفرع.
+      - name: app source at app_sha
+        env:
+          APP_SHA: ${{ inputs.app_sha }}
+          HARNESS_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APP_SHA:-}" ]; then
+            # رن مش متبعت (push): الشجرة هي الفرع نفسه، فمفيش تبديل - والختم بيقول الفرع.
+            echo "no app_sha on this run: the branch head is the tree"
+            git rev-parse HEAD > app-sha.txt
+            exit 0
+          fi
+          git fetch -q --depth=1 origin "$APP_SHA" || git fetch -q origin "$APP_SHA"
+          git cat-file -e "${APP_SHA}^{commit}"
+          git checkout -q --force "$APP_SHA"
+          git checkout "$HARNESS_SHA" -- scripts
+          git rev-parse HEAD > app-sha.txt
+          echo "app tree: $(cat app-sha.txt)"
+          echo "harness scripts: $HARNESS_SHA"
+          test -d app || { echo "::error::app/ is missing after the switch"; exit 1; }
+      # The Firebase client config is gitignored (it carries the project's client config), so the
+      # runner writes it from the repo secret just before the build. It is never committed and the
+      # step prints only the package name, never the file.
+      # (main، ٢٦ ديسمبر ١٠:٤١) تنزيل الـAPK الموقّع في خطوة لوحدها: لو فشلت بتفشل هنا وبتبان،
+      # مش جوه سكربت الإيموليتور اللي مخرجاته مش ظاهرة في اللوج.
+      - name: fetch the release APK from the build run
+        env:
+          APK_RUN_ID: ${{ inputs.apk_run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          RID="${APK_RUN_ID:-}"
+          if [ -z "$RID" ] && [ -s scripts/apk_run_id.txt ]; then RID=$(tr -d '\r\n ' < scripts/apk_run_id.txt); fi
+          if [ -z "$RID" ]; then echo "no release run id: the run will build its own debug apk"; exit 0; fi
+          echo "release run: $RID"
+          rm -rf /tmp/relapk && mkdir -p /tmp/relapk
+          if ! gh run download "$RID" --repo "$GITHUB_REPOSITORY" --name rafeeq-release-apk --dir /tmp/relapk; then
+            echo "::error::could not download rafeeq-release-apk from run $RID"
+            exit 1
+          fi
+          find /tmp/relapk -name '*.apk' -exec ls -l {} \;
+          find /tmp/relapk -name '*.apk' -exec sha256sum {} \;
+          REL=$(find /tmp/relapk -name '*.apk' | awk 'NR==1')
+          [ -n "$REL" ] || { echo "::error::artifact has no apk inside"; exit 1; }
+          echo "RELAPK_PATH=$REL" >> "$GITHUB_ENV"
+          # (main، ٢٦ ديسمبر ٦:١٠) بصمة الملف اللي اتنزّل من رن الإصدار بتتكتب في الـartifact نفسه،
+          # مش في اللوج بس، عشان الحكم يبقى على نفس البايتات اللي هتتنشر (٥٠٥: 4722ea87…).
+          mkdir -p shots
+          find /tmp/relapk -name '*.apk' -exec sha256sum {} \; | tee shots/release-apk-sha256.txt
+          { echo "release run: $RID"; echo "release apk: $(basename "$REL")"; echo "release apk size: $(stat -c %s "$REL")"; } | tee shots/release-apk.txt
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "${GOOGLE_SERVICES_JSON:-}" || { echo "::error::GOOGLE_SERVICES_JSON secret is missing"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 -c "import json;c=json.load(open('app/google-services.json'));print('google-services.json written for', c['client'][0]['client_info']['android_client_info']['package_name'])"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: assemble ${{ inputs.flavor || 'website' }} debug
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
+        env:
+          FLAVOR: ${{ inputs.flavor || 'website' }}
+        run: gradle ":app:assemble${FLAVOR^}Debug" --stacktrace -PrequireGoogleServices=true
+      # Unit tests run here so the build that ships to a phone carries a number:
+      # how many tests passed. They never block the screenshots (continue-on-error),
+      # because a red test is reported, not hidden by a missing artifact.
+      - name: unit tests
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
+        continue-on-error: true
+        run: |
+          set +e
+          gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true 2>&1 | tail -400
+          echo "gradle_exit=$?" | tee test-summary.txt
+          python3 - <<'EOF' | tee -a test-summary.txt
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=sk=0
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              t+=int(r.get('tests',0)); f+=int(r.get('failures',0)); e+=int(r.get('errors',0)); sk+=int(r.get('skipped',0))
+          print(f"tests={t} failures={f} errors={e} skipped={sk} passed={t-f-e-sk}")
+          # Name every red test: a count without names costs another whole run to identify.
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              for tc in r.iter('testcase'):
+                  if tc.find('failure') is not None or tc.find('error') is not None:
+                      print(f"FAILED {tc.get('classname')}.{tc.get('name')}")
+          EOF
+      - name: apk path and size
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
+        run: |
+          ls -l app/build/outputs/apk/*/debug/*.apk | tee apk-info.txt
+          sha256sum app/build/outputs/apk/*/debug/*.apk | tee -a apk-info.txt
+      # كل لقطة لازم يبقى الهاش مطبوع عليها (Muse, 18 Dec)، والـrunner مش فيه ImageMagick.
+      - name: image tools for the hash stamp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: nine screens at 390dp
+        # A step that runs past 15 minutes is cancelled, not waited out (Ahmed, 17 Dec): the
+        # 43-minute run 50143542120 produced nothing at all.
+        # album (main, ٢٥ ديسمبر): الألبوم كله في رن واحد بياخد ٤٠–٦٠ دقيقة تصوير،
+        # وسقف الـ١٥ كان بيقطع أي مرحلة طويلة. باقي المراحل بتخلص في ٤–٨ دقايق فالسقف
+        # الأوسع مش بيضرها؛ اللي بيحمي من التعليق هو السقف نفسه مش رقمه.
+        # (main، ٢٥ ديسمبر) الألبوم زاد عليه الإنجليزي ومصفوفتي الأوضاع وقائمة الضغطة المطوّلة:
+        # ٧٢ دقيقة تصوير + ٢٠ = ٩٢، فالسقف ١٥٠ عشان يبقى فيه هامش حقيقي مش بالثانية.
+        timeout-minutes: 150
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OUT: shots
+          HAVE: ${{ inputs.have }}
+          PHASE: ${{ inputs.shots }}
+          # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
+          GIT_SHA: ${{ github.sha }}
+          # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
+          APP_SHA: ${{ inputs.app_sha }}
+          APK_URL: ${{ inputs.apk_url }}
+          APK_RUN_ID: ${{ inputs.apk_run_id }}
+          GH_TOKEN: ${{ github.token }}
+          # المظهر بيتحكم من النظام: cmd uimode night + theme=system. الفريم بيثبت إن التطبيق بيتبع النظام.
+          THEME_INPUT: ${{ inputs.theme }}
+        with:
+          api-level: ${{ inputs.api_level || 34 }}
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Africa/Cairo
+          script: |
+            mkdir -p shots
+            # الختم على اللقطة بيقول الكوميت اللي اتبنى فعلًا، من الشجرة، مش المدخل اللي اتقال (main، ٢٢ ديسمبر).
+            APP_SHA="$(cat app-sha.txt 2>/dev/null || echo "${APP_SHA:-}")"; export APP_SHA
+            adb shell wm size 1170x2532
+            adb shell wm density 480
+            adb shell settings put system font_scale "${{ inputs.font_scale || '1.0' }}"
+            echo "font_scale=${{ inputs.font_scale || '1.0' }}" | tee -a shots/size.txt
+            adb shell wm size | tee shots/size.txt
+            adb shell wm density | tee -a shots/size.txt
+            # (main، ٢٦ ديسمبر ١٠:٢٠) رقم رن الإصدار ممكن ييجي من ملف في الفرع كمان: مُدخل الـdispatch
+            # مش مضمون إنه يوصل، والملف مضمون ومقروء من نفس الشجرة.
+            # (main، ٢٦ ديسمبر ١١:١٤) التثبيت الفعلي بقى جوه المرحلة (widgets-proof.sh) لأن سكربت
+            # الإيموليتور بيموت عند النقطة دي من غير أي مخرج. هنا بنجهّز بس ملف debug كخطة بديلة.
+            echo "mark=inline-relapk=${RELAPK_PATH:-unset}" >> shots/progress.txt
+            cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk 2>/dev/null || true
+            # (harness) لما الـdispatch يحدد رن الإصدار، البناء بيتخطّى فمفيش debug apk، والخطوة كانت بتموت
+            # قبل ما المرحلة تشتغل خالص (رن 52207836046: مفيش PNG ولا installed-apk-sha256). بناخد الموقّع نفسه.
+            if [ ! -f /tmp/prebuilt.apk ] && [ -n "${RELAPK_PATH:-}" ] && [ -f "${RELAPK_PATH}" ]; then cp "$RELAPK_PATH" /tmp/prebuilt.apk; fi
+            sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt || true
+            echo "mark=sha-done" >> shots/progress.txt
+            # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
+            # و«install -r» فوق نسخة قديمة خلّى كروت المنتقي تطلع بمحتوى متزحزح عن عنوانه. بنمسح الباكدج الأول.
+            adb uninstall eg.rafeeq.app >/dev/null 2>&1 || true
+            echo 'clean install: package removed before install' | tee shots/install.txt
+            adb install /tmp/prebuilt.apk | tee -a shots/install.txt
+            echo "mark=installed" >> shots/progress.txt
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do adb shell pm grant eg.rafeeq.app "$perm" >/dev/null 2>&1 || true; done
+            # التطبيق بيطلب تثبيت تحديث لما يلاقي نفسه أقدم من المنشور، فبيفتح شاشة «تثبيت تطبيقات مجهولة» —
+            # وكل الفريمات بعد ٠٢:٥٩ بقت صورة شاشة النظام، وكل navtab بيفشل لأن التطبيق مش في المقدمة (main، ٢٤ ديسمبر).
+            # الرفض الصامت هنا بيخلي الطلب يفشل بهدوء والتطبيق يكمل، فالصور تبقى للتطبيق مش للإعدادات.
+            adb shell appops set eg.rafeeq.app REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1 || true
+            # The first-run sheet is the screen 0b1d11e2 changes, so it is captured before the flag is written.
+            adb shell monkey -p eg.rafeeq.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 5
+            adb shell screencap -p /sdcard/first.png && adb pull /sdcard/first.png shots/00-first-run.png >/dev/null
+            adb shell uiautomator dump /sdcard/ui-first.xml >/dev/null 2>&1; adb pull /sdcard/ui-first.xml shots/ui-first.xml >/dev/null 2>&1
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+            adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null
+            # build الموقّع مش debuggable، فـrun-as بيرجع 1 وبيوقف خطوة الإيميوليتور كلها (رن 50347187944:
+            # التثبيت نجح والـrun.log فضل فاضي). الحقن ده مش مطلوب في الـsmoke — بيمشي زي المستخدم.
+            adb shell run-as eg.rafeeq.app mkdir -p shared_prefs || true
+            adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml || true
+            adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt || true
+            cp -r app/build/test-results shots/test-results 2>/dev/null || true
+            # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
+            cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
+            # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
+            # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
+            # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
+            WP_WIDTH_DP="${{ inputs.width_dp }}" bash scripts/$( [ "${{ inputs.shots }}" = "targeted" ] && echo targeted.sh || echo widgets-proof.sh )
+      # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
+      # nine PNGs absent, and the report then said "success" for work that had no evidence. The
+      # expected names are a file in the repo; one absent or empty name fails the job and says which.
+      - name: every expected shot exists, or the job is red
+        if: always()
+        run: |
+          set -uo pipefail
+          LIST=scripts/expected-shots.txt
+          case "${{ inputs.shots }}" in
+            targeted) LIST=scripts/expected-targeted.txt ;;
+            day) LIST=scripts/expected-day.txt ;;
+            day1) LIST=scripts/expected-day1.txt ;;
+            day2) LIST=scripts/expected-day2.txt ;;
+            mushaf) LIST=scripts/expected-mushaf.txt ;;
+            night) LIST=scripts/expected-night.txt ;;
+            night1) LIST=scripts/expected-night1.txt ;;
+            night2) LIST=scripts/expected-night2.txt ;;
+            sheets1) LIST=scripts/expected-sheets1.txt ;;
+            sheets2) LIST=scripts/expected-sheets2.txt ;;
+            mushaf1) LIST=scripts/expected-mushaf1.txt ;;
+            audio1) LIST=scripts/expected-audio1.txt ;;
+            mushafaudio) LIST=scripts/expected-mushafaudio.txt ;;
+            review4) LIST=scripts/expected-review4.txt ;;
+            mushaf2) LIST=scripts/expected-mushaf2.txt ;;
+            d1a) LIST=scripts/expected-d1a.txt ;;
+            d1b) LIST=scripts/expected-d1b.txt ;;
+            d1c) LIST=scripts/expected-d1c.txt ;;
+            e1) LIST=scripts/expected-e1.txt ;;
+            n1a) LIST=scripts/expected-n1a.txt ;;
+            m1) LIST=scripts/expected-m1.txt ;;
+            m2) LIST=scripts/expected-m2.txt ;;
+            e2) LIST=scripts/expected-e2.txt ;;
+            x36) LIST=scripts/expected-x36.txt ;;
+            t32) LIST=scripts/expected-t32.txt ;;
+            pickhub) LIST=scripts/expected-pickhub.txt ;;
+            navaccount) LIST=scripts/expected-navaccount.txt ;;
+            seat3) LIST=scripts/expected-seat3.txt ;;
+            bottom1) LIST=scripts/expected-bottom1.txt ;;
+            dark4) LIST=scripts/expected-dark4.txt ;;
+            deep1) LIST=scripts/expected-deep1.txt ;;
+            svcpage) LIST=scripts/expected-svcpage.txt ;;
+            final1) LIST=scripts/expected-final1.txt ;;
+            small1) LIST=scripts/expected-small1.txt ;;
+            theme1) LIST=scripts/expected-theme1.txt ;;
+            trains1) LIST=scripts/expected-trains1.txt ;;
+            srcsheet) LIST=scripts/expected-srcsheet.txt ;;
+            pstates) LIST=scripts/expected-pstates.txt ;;
+            pstates2) LIST=scripts/expected-pstates2.txt ;;
+            review20) LIST=scripts/expected-review20.txt ;;
+            english) LIST=scripts/expected-english.txt ;;
+            checklist) LIST=scripts/expected-checklist.txt ;;
+            caseflows) LIST=scripts/expected-caseflows.txt ;;
+            prices) LIST=scripts/expected-prices.txt ;;
+            terminals) LIST=scripts/expected-terminals.txt ;;
+            papers) LIST=scripts/expected-papers.txt ;;
+            idcard) LIST=scripts/expected-idcard.txt ;;
+            avatar) LIST=scripts/expected-avatar.txt ;;
+            tabbar) LIST=scripts/expected-tabbar.txt ;;
+            proof) LIST=scripts/expected-proof.txt ;;
+            proof2) LIST=scripts/expected-proof2.txt ;;
+            proof3) LIST=scripts/expected-proof3.txt ;;
+            proof4) LIST=scripts/expected-proof4.txt ;;
+            before1) LIST=scripts/expected-before1.txt ;;
+            delta) LIST=scripts/expected-delta.txt ;;
+            enlight) LIST=scripts/expected-enlight.txt ;;
+            sheets) LIST=scripts/expected-sheets.txt ;;
+            smoke) LIST=scripts/expected-smoke.txt ;;
+            diag) LIST=scripts/expected-diag.txt ;;
+            diag2) LIST=scripts/expected-diag2.txt ;;
+            transit48) LIST=scripts/expected-transit48.txt ;;
+            home48) LIST=scripts/expected-home48.txt ;;
+            p1fix) LIST=scripts/expected-p1fix.txt ;;
+            reach48) LIST=scripts/expected-reach48.txt ;;
+            mushafpress) LIST=scripts/expected-mushafpress.txt ;;
+            azanproof) LIST=scripts/expected-azanproof.txt ;;
+            wardproof) LIST=scripts/expected-wardproof.txt ;;
+            mushafend) LIST=scripts/expected-mushafend.txt ;;
+            mushafmargins) LIST=scripts/expected-mushafmargins.txt ;;
+            mushafpaper) LIST=scripts/expected-mushafpaper.txt ;;
+            designitems-light) LIST=scripts/expected-designitems-light.txt ;;
+            designitems-dark) LIST=scripts/expected-designitems-dark.txt ;;
+            # phase-scoped gate (main, 25 Dec): these phases capture their own short set, and the
+            # full expected-shots list demanded transit frames they never take, so every run went red.
+            bottoms-light|bottoms-dark|cardonly-light|cardonly-dark) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٥ ديسمبر ١٢:٠٠) مراحل المنتقي والمحطات بتصوّر مجموعة قصيرة بأسمائها، فقايمة الـ90
+            # الكاملة كانت بتخلّي كل رن منها أحمر بأسماء لقطات مش بتخصه (dates2: ٤٠٣ في خطوة ١٣).
+            dates2|dates3|cities2|cities3|filter1|trans4) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # album (main, ٢٥ ديسمبر): مرحلة واحدة بتسلسل مراحل، فمفيش قايمة متوقعة تخصها —
+            # scripts/expected-album.txt مش موجود عن قصد، والقايمة الفاضية بتخلّي كل الأسماء مسموحة.
+            # album (main، ٢٥ ديسمبر): بقى ليه قايمة متوقعة حقيقية — ٨٧ اسم من رن 51743890372.
+            # القايمة الفاضية كانت بتخلّي «العدد زي البروفة» كلام؛ دلوقتي الناقص بيتقال باسمه.
+            album) LIST=scripts/expected-album.txt ;;
+            # fontscale (main، ٢٥ ديسمبر): ١٢ لقطة مقاسات الخط لوحدها — قايمتها الخاصة.
+            fontscale) LIST=scripts/expected-fontscale.txt ;;
+            # mushaf-highlight (main، ٢٥ ديسمبر): تظليل الآية على ١× وبعد تكبير وبعد تمرير.
+            mushaf-highlight) LIST=scripts/expected-mushaf-highlight.txt ;;
+            scanvault) LIST=scripts/expected-scanvault.txt ;;
+            svcdetail) LIST=scripts/expected-svcdetail.txt ;;
+            adhkar1) LIST=scripts/expected-adhkar1.txt ;;
+            v478) LIST=scripts/expected-v478.txt ;;
+            # (main، ٢٦ ديسمبر ٦:٣٠) pinwidgets كان بياخد قايمة «all» (٦٩ لقطة) فكل رن ليه كان أحمر
+            # بـ«68 of 69 missing» رغم إن لقطاته كلها اتاخدت. ليه قايمته بقى، وpinsys أسماؤه متغيّرة
+            # حسب نقطة الضغط المطوّل اللي فتحت القايمة، فقايمته فاضية عن قصد.
+            pinwidgets) LIST=scripts/expected-pinwidgets.txt ;;
+            pinsys) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            qamatrix) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٦ ديسمبر ١١:١٥) نفس المعرض على خط ١٫٥ لقياس 4x2_compact_accessible.
+            qamatrix15) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٧ ديسمبر ١:٥٢) لقطة متجر واحدة، من غير قايمة ٦٩ لقطة.
+            storemushaf) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storemushafdebug) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storemushafp2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            passport) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            review531) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7b) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            review533) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7c) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            defects533) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            vault533) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7clean) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7final) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            defects533b) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7x) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            review533c) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7y) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            final533d) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            store7z) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            final535) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            tracker535) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storeFinal) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٧ ديسمبر ١١:٠٥) مجموعة المتجر على ٥٤١ — أسماء فريماتها متغيّرة، فقايمتها فاضية.
+            storeset541) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            expensesave) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storetop) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storelight) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storegaps) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storepage) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storefine) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storeadh2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storealign) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storealign2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storealign3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            storealign4) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            fresh547) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            uxa547) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            uxb547) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            fresh547b) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            perm547) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            measured1) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            measured2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            measured3) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            measured4) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            adhan_only) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            measured13) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            adhan_deep) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            crashprobe) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            w539) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            crashprobe2) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+          esac
+          # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
+          # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
+          # when the shots were already captured on the hash. Both places read it now, the script skips the
+          # capture and this step stops asking for the file.
+          if [ -n "${{ inputs.have }}" ]; then
+            printf '%s\n' ${{ inputs.have }} > /tmp/have.txt
+            grep -vxF -f /tmp/have.txt "$LIST" > /tmp/rem.txt || true
+            LIST=/tmp/rem.txt
+          fi
+          test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }
+          missing=0
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if [ ! -s "shots/$name.png" ]; then
+              echo "::error::MISSING SHOT $name"
+              # (main، ٢٥ ديسمبر ١٢:٠٠) الاسم كمان في ملخّص الرن، عشان يتقرأ من غير اللوج.
+              echo "- missing shot: \`$name\`" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+              missing=$((missing + 1))
+            fi
+          done < "$LIST"
+          # (main، ٢٥ ديسمبر) ملف فاضي بيرجّع exit 1 من grep -c، فالخطوة كانت بتفشل بـ«exit code 1»
+          # من غير أي سطر MISSING SHOT — رن الألبوم 51727093582. || true بيسيب العدّ صفر والخطوة تعدي.
+          total=$(grep -c . "$LIST" || true)
+          echo "shots expected=$total missing=$missing"
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::$missing of $total screenshots are missing — see the MISSING SHOT lines above"
+            exit 1
+          fi
+          # Two shots with the same bytes are one screenshot wearing two names: wproof-home-placed and
+          # wproof-size-4x2 came out identical in run 50116701660, and the "4x2 size" shot was not a
+          # different size at all. A duplicate pair fails the job and names both files.
+          dups=$(cd shots && sha256sum *.png 2>/dev/null | sort | awk '{print $1}' | uniq -d)
+          if [ -n "$dups" ]; then
+            for h in $dups; do
+              pair=$(cd shots && sha256sum *.png | awk -v h="$h" '$1==h{print $2}' | tr '\n' ' ')
+              echo "::error::IDENTICAL SHOTS $pair (same sha256)"
+            done
+            exit 1
+          fi
+          echo "no two shots share bytes"
+      # A green run that hands over nothing is the same family as continue-on-error (main, 19 Dec): another run in
+      # this repository reported success while shipping four zero-byte files. A PNG under 5 KB is not a screenshot of
+      # anything, and no PNGs at all is a red run, not a warning.
+      - name: every captured frame is a real picture, or the job is red
+        if: always()
+        run: |
+          set -uo pipefail
+          count=$(find shots -name '*.png' | wc -l)
+          echo "png files: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::مفيش أي PNG في shots/ — الرن مش أخضر"
+            exit 1
+          fi
+          small=$(find shots -name '*.png' -size -5k -print)
+          if [ -n "$small" ]; then
+            echo "::error::صور أقل من ٥ كيلو (يعني فاضية):"
+            printf '%s\n' "$small"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots/
+          if-no-files-found: error
+      # الـAPK بيتحفظ مع الرن عشان النسخة اللي بتتبعت لأحمد تبقى من نفس الهاش اللي اتصوّر عليه.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk
+          path: |
+            app/build/outputs/apk/*/debug/*.apk
+            apk-info.txt
+          if-no-files-found: ignore
+
+
