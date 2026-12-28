@@ -393,19 +393,20 @@ dependencies {
   // «App must support 16 KB memory page sizes» rule cannot reject an update the way it would have rejected a 4 KB
   // prebuilt. Cost: about 2.6 MB of native code in the APK, against a 5.4 MB model asset that was already budgeted.
   implementation("com.google.ai.edge.litert:litert:2.5.0") {
-    // LiteRT's own api artifact asks for lifecycle-runtime 2.10.0, which drags Compose 1.9.0 and therefore Android
-    // Gradle Plugin 8.6.0; this tree builds with 8.5.2, and compile-check #420 stopped on exactly that
-    // (checkWebsiteDebugAarMetadata, 12 issues). The interpreter needs none of it - this app uses org.tensorflow.lite
-    // .Interpreter and its ByteBuffer, not LiteRT's Compose or lifecycle helpers - so the UI half of the graph is
-    // excluded under this dependency only. Our own Compose still comes from compose-bom 2024.06.00.
+    // Nothing but the interpreter and its native library, taken deliberately (main, 28 Dec 2026).
     //
-    // Raising AGP instead was rejected on purpose (main, 28 Dec 2026): changing the build tool for one inference
-    // library is a project-wide risk for no gain. If this exclusion is not enough, the library changes, not the
-    // project - litert 2.4.x or org.tensorflow:tensorflow-lite, which carries no Compose at all.
-    exclude(group = "androidx.compose.animation")
-    exclude(group = "androidx.compose.foundation")
-    exclude(group = "androidx.compose.runtime")
-    exclude(group = "androidx.compose.ui")
+    // Two attempts failed before this one. Plain `litert:2.5.0` pulls litert-api -> lifecycle-runtime 2.10.0 -> a
+    // Compose 1.9.0 graph that demands Android Gradle Plugin 8.6.0, and this tree builds with 8.5.2: compile-check
+    // #420 and #421 both stopped on checkWebsiteDebugAarMetadata with the same twelve artifacts. Excluding the
+    // androidx.compose groups under the dependency did not remove them (#421, same twelve), so the upgrade does not
+    // travel as a plain transitive edge. litert:1.0.1 was the other candidate and it is worse: its libtensorflowlite
+    // _jni.so is linked p_align = 0x1000 (4 KB) on armeabi-v7a and x86_64, and Play's 16 KB rule is checked on the
+    // 64-bit libraries.
+    //
+    // So: this AAR on its own. It already carries both halves we use - org/tensorflow/lite/Interpreter in its
+    // classes.jar and libLiteRt.so with p_align = 0x4000 on arm64-v8a, armeabi-v7a and x86_64 (read out of the ELF
+    // program headers of this exact file) - and none of its Compose or lifecycle helpers. isTransitive = false is
+    // what keeps the build tool where it is; raising AGP for one inference library was refused, and rightly.
   }
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
