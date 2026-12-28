@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ١٩:٠٥ — dawn v3 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
+# ٢٨ ديسمبر ١٩:٠٥ — dawn v4 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
 # الشاشة مش متصدَّرة (exported=false) فمفيش am start: بنشغّل المنبه من كارت «منبه الفجر» في تاب صلاتك،
 # وبعدين بنقدّم ساعة المحاكي لدقيقة قبل أذان الفجر عشان الـAlarmManager يفتحها زي ما بيفتحها للمستخدم.
 # الفريمات: العدّاد قبل أي محاولة (غامق) · ٥ محاولات + الفريم اللي بعدهم والكاميرا شغالة تحت (غامق) ·
@@ -18,7 +18,7 @@ allow_dialogs() { local i; for i in 1 2 3; do dump
 on_dawn() { dump; grep -qE 'محاولة [0-9]+ من|صوّر سجادة|خمس محاولات|ولّع النور|قرّب الموبايل' /tmp/ui.xml 2>/dev/null; }
 
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== dawn v3 $(date -u +%H:%M:%SZ)"
+{ echo "== dawn v4 $(date -u +%H:%M:%SZ)"
   echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"
   echo "apk: $(basename "${RELAPK_PATH:-?}")"
   echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
@@ -26,6 +26,9 @@ adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   echo "installed: $(adb shell dumpsys package eg.rafeeq.app 2>/dev/null | grep -m1 versionName | tr -d '\r')"
   echo "camera: $(adb shell dumpsys media.camera 2>/dev/null | grep -c 'Camera ID' || echo 0) كاميرا"; } > "$J" 2>&1
 
+adb shell appops set eg.rafeeq.app SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
+adb shell pm grant eg.rafeeq.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell appops set eg.rafeeq.app USE_EXACT_ALARM allow >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
 restart_home; sleep 5; sheet_off || true
@@ -68,7 +71,7 @@ adb root >/dev/null 2>&1; sleep 4
 { echo "--- [CLOCK] adb root: $(adb shell id 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
-TARGET="122906002026.00"   # ٢٩ ديسمبر ٠٦:٠٠ — بعد أذان الفجر في القاهرة بأي توقيت للمحاكي، فالمنبه اللي متظبّط لبكرة هيرن فورًا
+TARGET="122905152026.00"   # ٢٩ ديسمبر ٠٥:١٥ EET — دقيقتين قبل أذان الفجر ٥:١٧، فالمنبه المتظبّط (03:17Z) يفتح الشاشة بعد دقيقتين
 adb shell date "$TARGET" >/dev/null 2>&1
 { echo "--- [CLOCK] بعد التقديم: $(adb shell date 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
 sleep 5
@@ -86,7 +89,7 @@ if [ "$fired" = 0 ]; then
   cap "D4-no-alarm"
   judge_lines nofire
   adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-  log "dawn v3 done (no fire): $(date -u +%H:%M:%SZ)"
+  log "dawn v4 done (no fire): $(date -u +%H:%M:%SZ)"
   exit 0
 fi
 
@@ -127,4 +130,4 @@ fi
 judge_lines light
 
 adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-log "dawn v3 done: $(date -u +%H:%M:%SZ)"
+log "dawn v4 done: $(date -u +%H:%M:%SZ)"
