@@ -130,6 +130,9 @@ object SyncPayloads {
         eg.rafeeq.app.worship.WirdResumeReader.PAGE_KEY,
         eg.rafeeq.app.worship.WirdResumeReader.SURAH_KEY,
         eg.rafeeq.app.worship.WirdResumeReader.BOOKMARK_KEY,
+        // The person's own name for a bookmark («ورد الفجر» on page 42). Reading progress, like the page it names,
+        // and it travels beside the pages rather than inside them (main, 29 Dec 2026).
+        eg.rafeeq.app.worship.BookmarkLabelsStore.KEY,
         // The tasbih count and target, and the dhikr counts.
         WorshipCache.TASBEEH_COUNT_KEY,
         WorshipCache.TASBEEH_TARGET_KEY,
