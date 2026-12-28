@@ -163,7 +163,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Africa/Cairo
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -timezone Africa/Cairo
           script: |
             mkdir -p shots
             adb shell wm size 1170x2532
