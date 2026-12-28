@@ -1,4 +1,82 @@
 #!/usr/bin/env bash
+# ٢٨ ديسمبر ٢٢:٣٥ — v20: «رتّب» الأول، ولو مش موجود ضغط مطوّل على «الأقسام الرئيسية» (وبيسجّل أنهي طريق اشتغل).
+# v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
+# v14: التصوير على build الـdebug المبني من app_sha (f157d872)، مع
+# (أ) set_lang خاص بالسكربت — نسخة الهارنس اللي في أول الملف مش موجودة في الجزء اللي بيتعمله eval،
+# (ب) حارس تشغيل: لو العملية مش موجودة بنفتح التطبيق بـam start ونسجّل crash buffer،
+# (ج) «حسابي» بشرط أعلى أشدّ (أي نص بيبدأ فوق ٢٩٦ وبيخلص تحت ٢٠٠ = صف مقطوع).
+set -u
+eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
+OUT=${OUT:-shots}; mkdir -p "$OUT"
+J="$OUT/layout.txt"
+PKG=${PKG:-eg.rafeeq.app}
+sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qE "تخطّي|Skip" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" "Skip" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
+cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi; }
+dp() { local w d; w=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); d=$(adb shell wm density 2>/dev/null | tr -d '\r' | grep -o '[0-9]*' | tail -1); echo $(( w * 160 / d )); }
+top_of_home() { local i; for i in 1 2 3 4 5; do adb shell input swipe 585 700 585 2000 300 >/dev/null 2>&1; sleep 1; done; }
+ensure_app() { local i; for i in 1 2 3; do if [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; then return 0; fi
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8; done
+  { echo "--- [CRASH] العملية مش موجودة. crash buffer:"; adb logcat -d -b crash 2>/dev/null | tail -25; } >> "$J" 2>&1
+  adb logcat -d -b crash 2>/dev/null | tail -60 > "$OUT/crash.txt" 2>&1 || true
+  return 1; }
+my_lang() { # my_lang <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rfq_local.xml
+  adb push /tmp/rfq_local.xml /data/local/tmp/rfq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rfq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  local rc=$?
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 11
+  clear_overlays || true
+  { echo "--- [LANG] $2 theme=$1 runas_rc=$rc stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'rfq_lang">[a-zA-Z]*' | head -1) pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
+}
+head_row() { python3 - /tmp/ui.xml <<'PYH'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+rows = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    y1, y2 = int(m.group(2)), int(m.group(4))
+    if y2 > 700: continue
+    rows.append((y1, y2, t[:40]))
+rows.sort()
+for y1, y2, t in rows:
+    print(f'   y{y1}-{y2} {t}')
+PYH
+}
+topcut() { python3 - /tmp/ui.xml <<'PYT'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+hdr = {'حسابي','الرئيسية','مواصلات','صلاتك','خلّص ورقك','رفيق','الإشعارات والأخبار','Account','Home','Transport','Prayer','Papers','Rafeeq'}
+bad = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or t in hdr: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    y1, y2 = int(m.group(2)), int(m.group(4))
+    if y1 < 296 and y2 > 200: bad.append(f'{t[:18]}(y{y1}-{y2})')
+print(len(bad), ' | '.join(bad[:4]))
+PYT
+}
+probs2() { python3 - /tmp/ui.xml <<'PYFAB'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+def rect(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+fab = None
+for n in root.iter('node'):
+    d = (n.get('content-desc') or '') + ' ' + (n.get('text') or '')
+    if 'اسأل رفيق' in d:
+        fab = rect(n)
+        if fab: break
+M = 24; out = []
+if fab:
+    fx1, fy1, fx2, fy2 = fab
+    for n in root.iter('node'):
 # ٢٨ ديسمبر ٢٢:٣٥ — v21: حارس أقسام قبل أي فريم رئيسية (سطر صريح لو الرئيسية بأقسام صفر) + «رتّب» الأول.
 # v20: «رتّب» الأول، ولو مش موجود ضغط مطوّل على «الأقسام الرئيسية» (وبيسجّل أنهي طريق اشتغل).
 # v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
