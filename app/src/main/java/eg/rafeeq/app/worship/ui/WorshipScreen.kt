@@ -902,6 +902,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         MutedText(WorshipChrome.tr("الورد اليومي: {pages} صفحة في اليوم (حوالي {per} صفحات بعد كل صلاة).", mapOf("pages" to (Khatma.pagesPerDay(khatmaPlan)), "per" to (Khatma.pagesPerSalah(khatmaPlan)))))
         val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
         MutedText(WorshipChrome.tr("تقدمك الحالي: صفحة {page} من {total} ({pct}%)", mapOf("page" to page, "total" to Khatma.TOTAL_PAGES, "pct" to Khatma.progressPercent(page))) + ".")
+        if (page in 2 until Khatma.TOTAL_PAGES) {
+            // The plan re-spread from where the reader actually is, so a missed day is not a lost plan.
+            val today = LocalDate.parse(state.todayKey)
+            val re = Khatma.rebalance(page, today.plusDays(khatmaPlan - 1L), today)
+            MutedText(WorshipChrome.tr("لو كملت من صفحة {page}: فاضل {left} صفحة، يعني {pages} صفحة في اليوم خلال {days} يوم من النهارده (حوالي {per} بعد كل صلاة).",
+                mapOf("page" to page, "left" to re.pagesLeft, "pages" to re.perDay, "days" to re.daysLeft, "per" to re.perSalah)))
+        }
         val todayKey = state.todayKey
         val marked = todayKey in khatmaDays
         // Marked is a state, not a second primary action: the wash + border +

@@ -446,6 +446,7 @@ object WorshipChrome {
         "ختمة 60 يوماً" to "60-day khatma",
         "ختمة {days} يوماً" to "{days}-day khatma",
         "الورد اليومي:" to "Daily portion:",
+        "لو كملت من صفحة {page}: فاضل {left} صفحة، يعني {pages} صفحة في اليوم خلال {days} يوم من النهارده (حوالي {per} بعد كل صلاة)." to "If you continue from page {page}: {left} pages left, so {pages} pages a day over {days} days from today (about {per} after each prayer).",
         "الورد اليومي: {pages} صفحة في اليوم (حوالي {per} صفحات بعد كل صلاة)." to "Daily portion: {pages} pages a day (about {per} pages after each prayer).",
         "(حوالي {per} صفحات بعد كل صلاة)." to "(about {per} pages after each prayer).",
         "تقدمك الحالي: صفحة {page} من 604 ({pct}%)." to "Your progress: page {page} of 604 ({pct}%).",
