@@ -3,12 +3,6 @@ package eg.rafeeq.app.transit.ui
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
