@@ -122,7 +122,6 @@ private fun AskFab(
     shown: Boolean,
     scrollPulse: Int,
     entryKey: Any,
-    openService: ((String) -> Unit)? = null, allowExpenses: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -257,6 +256,7 @@ fun AskFabHost(
     scrollVisible: Boolean,
     scrollPulse: Int,
     entryKey: Any,
+    openService: ((String) -> Unit)? = null, allowExpenses: Boolean = true,
 ) {
     var askOpen by remember(entryKey) { mutableStateOf(false) }
     var consumedTap by remember { mutableLongStateOf(AskPill.tap) }
