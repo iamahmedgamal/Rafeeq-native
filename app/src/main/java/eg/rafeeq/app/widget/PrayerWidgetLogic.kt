@@ -396,7 +396,6 @@ object PrayerWidgetLogic {
         return when {
             snapshot.isDefaultPlace ->
                 snapshot.copy(place = defaultPlaceLabel(), timezone = "Africa/Cairo")
-            isEgyptPlace(place) -> snapshot.copy(place = place, timezone = "Africa/Cairo")
             // A bare zone label that was written into the snapshot as if it were the person's place. The old
             // healed() did exactly that, so the fact that it was the fallback is already gone from the data; it is
             // recognised by equality with what the zone itself derives. A place the person picked carries the
@@ -406,6 +405,11 @@ object PrayerWidgetLogic {
                 place == placeLabelForZone("Africa/Cairo") -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
             )
+            // It sits ABOVE isEgyptPlace on purpose (review, 28 Dec): that branch also matches a bare «القاهرة»
+            // through PrayerCityTables.CITIES, so below it this branch would never be reached. And when someone did
+            // pick Cairo from a list that stores the bare label, this reads it as the fallback - the rule being
+            // protected (never present the fallback as the person's city) matters more than the other direction.
+            isEgyptPlace(place) -> snapshot.copy(place = place, timezone = "Africa/Cairo")
             place.isNotEmpty() -> snapshot.copy(place = place)
             validZoneId(deviceZoneId) == "Africa/Cairo" -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
