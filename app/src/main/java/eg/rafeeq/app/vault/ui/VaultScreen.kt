@@ -176,6 +176,9 @@ fun VaultScreen(
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     var driveMsg by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
+    // Documents the backup refused to upload because they are stored readable (an older vault shape).
+    // The count drives one button that seals them with the key in hand; zero hides it.
+    var unsealedDocs by remember { mutableStateOf(0) }
     // A second, informed tap, not a dialog. Held as a time so it cannot outlive the moment: leaving the
     // screen and coming back must not leave a restore one tap away from replacing the documents.
     var driveRestoreArmedAt by remember { mutableStateOf(0L) }
@@ -202,6 +205,29 @@ fun VaultScreen(
         rows = emptyList()
         docsUnreadable = true
         false
+    }
+
+    // One place for the backup answer, so the retry after sealing says the same things as the first tap.
+    // A document stored readable is named as what it is, not as a connection problem: «جرّب تاني» on a vault
+    // that will never upload leaves the person retrying something that cannot work.
+    suspend fun driveBackup(driveNow: eg.rafeeq.app.vault.drive.VaultDrive) {
+        driveBusy = true
+        driveMsg = ""
+        unsealedDocs = 0
+        driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(driveNow, services.store, docs)) {
+            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
+                onSignIn?.invoke()
+                VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك.")
+            }
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> VaultChrome.tr("مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول.")
+            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Unsealed -> {
+                unsealedDocs = r.docs
+                VaultChrome.tr(VaultChrome.tr("فيه {count} مستند من نسخة قديمة لسه من غير تشفير، فما عملناش النسخة. دوس «أمّن البيانات» وهنحفظها بعدها."), mapOf("count" to r.docs))
+            }
+            eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
+        }
+        driveBusy = false
     }
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
@@ -697,20 +723,31 @@ fun VaultScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (driveBusy) VaultChrome.tr("بنشتغل…") else VaultChrome.tr("نسخة احتياطية على درايف"), {
                             if (driveBusy) return@RfButton
-                            scope.launch {
-                                driveBusy = true; driveMsg = ""
-                                driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(drive, services.store, docs)) {
-                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
-                                        onSignIn?.invoke()
-                                        VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك.")
-                                    }
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> VaultChrome.tr("مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول.")
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
-                                }
-                                driveBusy = false
-                            }
+                            scope.launch { driveBackup(drive) }
                         }, enabled = !driveBusy)
+                        if (unsealedDocs > 0) {
+                            // The step the message names: seal the readable rows with the key in hand, then back
+                            // up. One tap, and the reason it was needed stops being true.
+                            RfButton(VaultChrome.tr("أمّن البيانات"), {
+                                if (driveBusy) return@RfButton
+                                val active = key
+                                if (active == null) {
+                                    driveMsg = VaultChrome.tr("مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني.")
+                                } else {
+                                    scope.launch {
+                                        driveBusy = true
+                                        val sealed = eg.rafeeq.app.vault.VaultSeal.unsealed(services.store, docs, active)
+                                        driveBusy = false
+                                        refreshRows()
+                                        if (sealed == 0) {
+                                            driveMsg = VaultChrome.tr("مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني.")
+                                        } else {
+                                            driveBackup(drive)
+                                        }
+                                    }
+                                }
+                            }, enabled = !driveBusy)
+                        }
                         if (driveWipeArmedAt != 0L) {
                             // The only path that erases a file the app could not open. Offered only after the
                             // restore said the local vault is unreadable and the Drive copy is fine, and only

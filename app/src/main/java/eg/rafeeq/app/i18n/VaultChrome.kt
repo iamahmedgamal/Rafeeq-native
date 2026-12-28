@@ -325,6 +325,9 @@ object VaultChrome {
         "اتحفظت نسخة فيها {count} مستند في درايفك." to "A copy with {count} document(s) was saved in your Drive.",
         "لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك." to "You need to sign in with Google first so the copy is saved in your Drive.",
         "مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول." to "There are no encrypted documents to save. Lock the vault with your PIN first.",
+        "فيه {count} مستند من نسخة قديمة لسه من غير تشفير، فما عملناش النسخة. دوس «أمّن البيانات» وهنحفظها بعدها." to "There are {count} document(s) from an older copy that are not encrypted yet, so no backup was made. Tap “Protect them” and the backup runs right after.",
+        "أمّن البيانات" to "Protect them",
+        "مقدرناش نأمّن البيانات. اقفل الخزنة وافتحها برقمك السري وجرّب تاني." to "Could not protect them. Lock the vault, open it with your PIN, and try again.",
         "ما قدرناش نوصل لدرايف. جرّب تاني." to "We could not reach Drive. Try again.",
         // The recovery path's own failure line (Claude 26, added 40c68b4e): a Drive copy that cannot be read stops
         // here instead of being swallowed. Same voice as the line above, and the same instruction at the end.

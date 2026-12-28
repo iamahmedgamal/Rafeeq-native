@@ -59,6 +59,20 @@ object VaultSync {
         )
     }
 
+    /**
+     * How many documents are stored readable (no `enc`). The app writes every document sealed - the import
+     * seals on the way in and the editor seals on save - but a vault carried over from an older build can
+     * still hold one, and [snapshotPayload] refuses that vault instead of uploading a filtered copy. The
+     * vault screen offers to seal them with the key already in hand and backs up again.
+     *
+     * Zero when the documents cannot be read at all or a rekey/restore journal is still pending: those are
+     * not a sealing job, and offering one would be another wrong answer.
+     */
+    fun unsealedCount(store: KeyValueStore, docs: VaultDocuments): Int {
+        if (hasPendingJournal(store)) return 0
+        return try { docs.list().count { it["enc"] == null } } catch (_: Exception) { 0 }
+    }
+
     private fun metaOK(meta: VaultMeta): Boolean {
         val iterations = meta.iterations
         return meta.v == 2 && meta.salt.length == 24 &&

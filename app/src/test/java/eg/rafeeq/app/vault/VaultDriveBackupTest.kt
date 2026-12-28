@@ -187,10 +187,10 @@ class VaultDriveBackupTest {
         assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Done)
         val before = drive.stored
         docs.put(mapOf("id" to "plain", "createdAt" to 2L, "title" to "Synthetic"))
-        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Unsealed)
         assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
         docs.delete("d1") // only plaintext with valid lock: used to upload docs:[]
-        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Unsealed)
         assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
         docs.clear()
         assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Done) // genuine empty vault
@@ -206,5 +206,56 @@ class VaultDriveBackupTest {
         store.set(VaultSync.JOURNAL_KEY, """{"v":1,"docs":[]}""")
         assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
         assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
+    }
+
+    @Test
+    fun aReadableLegacyDocumentIsNamedAndSealingItLetsTheBackupCarryIt() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Done)
+        val before = drive.stored
+        docs.put(
+            linkedMapOf<String, Any?>(
+                "id" to "legacy", "createdAt" to 2L, "cat" to "أوراق أخرى", "title" to "قديم",
+                "front" to "data:image/png;base64,QQ==", "future" to mapOf("label" to "keep", "n" to 2.0)
+            )
+        )
+        // The refusal names the reason instead of «جرّب تاني»: a document stored readable is something the
+        // person can seal, and the last good Drive copy is left alone until they do.
+        assertEquals(VaultDriveBackup.Backup.Unsealed(1), VaultDriveBackup.backup(drive, store, docs))
+        assertEquals(1, drive.uploads)
+        assertEquals(before, drive.stored)
+
+        val key = VaultCrypto.openVault("1234", VaultLock(store).meta()!!)!!
+        assertEquals("one readable document is sealed", 1, VaultSeal.unsealed(store, docs, key))
+        assertTrue("nothing readable is left behind", docs.list().all { it["enc"] != null })
+        // The sealed row still holds every field it had, images and unknown fields included.
+        val restored = VaultCrypto.unsealDoc(key, docs.list().first { Json.string(it["id"]) == "legacy" })
+        assertEquals("قديم", restored["title"])
+        assertEquals("data:image/png;base64,QQ==", restored["front"])
+        assertEquals("keep", Json.asObject(restored["future"])?.get("label"))
+
+        val done = VaultDriveBackup.backup(drive, store, docs)
+        assertTrue(done is VaultDriveBackup.Backup.Done)
+        assertEquals(2, (done as VaultDriveBackup.Backup.Done).docs)
+        assertEquals(2, drive.uploads)
+        assertFalse("no readable title travels", drive.stored!!.contains("قديم"))
+    }
+
+    @Test
+    fun sealingNeedsTheKeyTheLockWasMadeWithAndAPendingJournalStopsIt() {
+        val store = MemoryStore()
+        val (key, meta) = VaultCrypto.createVaultMeta("1234")
+        VaultLock(store).saveMeta(meta)
+        val docs = MemoryVaultDocuments()
+        docs.put(linkedMapOf<String, Any?>("id" to "legacy", "createdAt" to 1L, "title" to "قديم"))
+        val (otherKey, _) = VaultCrypto.createVaultMeta("9999")
+        assertEquals("a key the lock does not open seals nothing", 0, VaultSeal.unsealed(store, docs, otherKey))
+        assertNull("the document is untouched", docs.list().single()["enc"])
+        store.set(VaultSync.JOURNAL_KEY, """{"v":1,"docs":[]}""")
+        assertEquals("a half-finished rekey is not a sealing job", 0, VaultSeal.unsealed(store, docs, key))
+        store.remove(VaultSync.JOURNAL_KEY)
+        assertEquals(1, VaultSeal.unsealed(store, docs, key))
+        assertTrue(docs.list().single()["enc"] != null)
     }
 }
