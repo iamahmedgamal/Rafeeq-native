@@ -93,8 +93,25 @@ print(len(out), ' | '.join(out[:6]))
 PYFAB
 }
 
+gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي لقطة
+  local i
+  for i in 1 2 3; do
+    dump
+    if grep -qE 'محتاج تحدّث رفيق|حدّث دلوقتي|You need to update Rafeeq|Update now' /tmp/ui.xml 2>/dev/null; then
+      echo "--- [GATE] ديالوج تحديث ظاهر (محاولة $i) — بندوس إغلاق" >> "$J"
+      if ! { tapx "بعدين" "حاول تاني" "Later" "Try again" "إغلاق" "Close" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; }; then :; fi
+      sleep 3
+    else
+      return 0
+    fi
+  done
+  echo "--- [GATE] الديالوج ماقفلش بعد ٣ محاولات — الفريم اللي جاي هو الدليل" >> "$J"
+  cap "GATE-stuck"
+  return 1
+}
+
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v16 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v17 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -113,7 +130,7 @@ sheet_off || true
 { tapx "^الرئيسية$" "^Home$" "الرئيسية" "Home" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || log "layout: تاب الرئيسية مش اتفتح"
 sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [AR-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
-cap "HOME-ar-${W}dp"
+gate_off || true; cap "HOME-ar-${W}dp"
 
 # ===== ٢) وضع الترتيب — «رتّب» في قسم الأقسام تحت، فبنمرّر لحد ما يبان =====
 found=0; k=0
@@ -129,12 +146,12 @@ if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 
     if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null && grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then
       echo "--- [REORDER-$W] العنصرين موجودين ✔"
     else echo "--- [REORDER-$W] ناقص واحد من العنصرين"; fi; } >> "$J" 2>&1
-  cap "REORDER-ar-${W}dp"
+  gate_off || true; cap "REORDER-ar-${W}dp"
   # نثبّت قسم: «خصّص الرئيسية» → أول «تثبيت فوق» → نقفل الشيت
   if tapx "خصّص الرئيسية" "Customize home" >/dev/null 2>&1; then
     sleep 5; dump
     { echo "--- [PIN-$W] شيت التخصيص: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"; } 2>/dev/null
-    cap "CUSTOMIZE-${W}dp"
+    gate_off || true; cap "CUSTOMIZE-${W}dp"
     if tapx "تثبيت فوق" "Pin to top" >/dev/null 2>&1; then
       echo "--- [PIN-$W] دوسنا «تثبيت فوق»" >> "$J"
       sleep 3; dump
@@ -143,7 +160,7 @@ if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" "Reorder" >/dev/null 2>&1 
       { echo "--- [PIN-$W] بعد التثبيت: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
         if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «مثبّتة فوق» ظاهر ✔"; else echo "--- [PIN-$W] «مثبّتة فوق» لسه مش ظاهر"; fi
         if grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «باقي الأقسام» ظاهر ✔"; else echo "--- [PIN-$W] «باقي الأقسام» لسه مش ظاهر"; fi; } >> "$J" 2>&1
-      cap "REORDER-pinned-${W}dp"
+      gate_off || true; cap "REORDER-pinned-${W}dp"
       # آخر الشاشة: التلميح كامل؟
       k2=0; while [ "$k2" -lt 6 ]; do adb shell input swipe 585 1900 585 1100 300 >/dev/null 2>&1; sleep 2; k2=$((k2+1)); done
       dump; { echo "--- [BOTTOM-$W] آخر الشاشة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"; } 2>/dev/null
@@ -171,7 +188,7 @@ dump
 if ! grep -qE 'رفيق|Rafeeq' /tmp/ui.xml 2>/dev/null; then adb shell input tap "$TX" "$TY" >/dev/null 2>&1; sleep 4; dump; fi
 sleep 3; clear_overlays || true; top_of_home; dump
 { echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
-cap "HOME-en-${W}dp"
+gate_off || true; cap "HOME-en-${W}dp"
 
 # ===== ٤) على ٣٢٠: عربي بخط ١.٣ =====
 if [ "$W" -le 320 ]; then
@@ -181,7 +198,7 @@ if [ "$W" -le 320 ]; then
   { tapx "^الرئيسية$" "^Home$" "الرئيسية" "Home" >/dev/null 2>&1 || navtab home >/dev/null 2>&1; } || true
   sleep 3; clear_overlays || true; top_of_home; dump
   { echo "--- [AR13-$W] صف العنوان بخط ١.٣:"; head_row; } >> "$J" 2>&1
-  cap "HOME-ar-${W}dp-font13"
+  gate_off || true; cap "HOME-ar-${W}dp-font13"
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 fi
 
@@ -203,6 +220,6 @@ while [ "$n" -lt 10 ]; do
   case "$T" in 0*) case "$P" in 0*) break ;; esac ;; esac
   adb shell input swipe 585 700 585 830 300 >/dev/null 2>&1; sleep 3; n=$((n+1))
 done
-cap "AC-clean3"
+gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v16 done: $(date -u +%H:%M:%SZ)"
+log "layout v17 done: $(date -u +%H:%M:%SZ)"
