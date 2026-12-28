@@ -614,6 +614,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
         if (!startAdd) {
         Spacer(Modifier.height(12.dp))
+        SavingsGoalCard(services = services, todayKey = todayKey)
+        }
+
+        if (!startAdd) {
+        Spacer(Modifier.height(12.dp))
         BudgetPanel(
             services = services,
             entries = rows,
