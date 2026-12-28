@@ -92,10 +92,13 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             TransitRepo.load(ctx.applicationContext)
         }
     }
-    var sub by rememberSaveable {
+    val trainDigits = initialSub.orEmpty().substringAfter("trains:", "").takeIf {
+        it.matches(Regex("[0-9]{1,5}"))
+    }.orEmpty()
+    var sub by rememberSaveable(initialSub) {
         // "best" was the metro's old name: an old route still lands on the
         // metro, it just never shows a chip of its own again.
-        mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
+        mutableStateOf(if (trainDigits.isNotEmpty()) "trains" else when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
     }
     // حالة صفحة المواصلات بتتحفظ وهي متغطية بشاشة مرفوعة (البحث الموحّد): القسم المختار نفسه
     // عايش برّه فرع الوجهة، فالسكرول والاختيار بيرجعوا زي ما كانوا.
@@ -170,7 +173,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         ) {
             SectionGuard("trains") {
-                eg.rafeeq.trains.TrainsScreenHost(onBack = { sub = "metro" })
+                eg.rafeeq.trains.TrainsScreenHost(onBack = { sub = "metro" }, initialNumber = trainDigits)
             }
         }
         return

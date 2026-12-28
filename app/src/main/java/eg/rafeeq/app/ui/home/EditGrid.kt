@@ -4,13 +4,16 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import eg.rafeeq.app.storage.HomeLayout
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,16 +62,17 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** View-mode grid: equal tiles, tappable, no badge, no drag; a short last row stretches full width. */
 @Composable
-fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
+fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit,
+    layout: HomeLayout = HomeLayout(), onOptions: ((String) -> Unit)? = null, optionsLabel: String? = null) {
     val g = HomeModel.HomeGrid
     // The column count follows the width and the font scale (review v4): the view grid needs the same value the
     // edit grid uses, and it was referenced here without being declared.
     val columns = gridColumns()
     val labelSize = rememberGridLabelSize(cards, columns)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
-        cards.chunked(columns).forEach { row ->
+        layout.rows(cards, columns) { it.id }.forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
-                row.forEach { c -> HomeGridTile(c, onOpen, labelSize, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { c -> HomeGridTile(c, onOpen, labelSize, Modifier.weight(1f).fillMaxHeight(), onOptions, optionsLabel, c.id in layout.pinned) }
                 // No filler spacers (P3 item 4, 22 Dec): a short last row stretches its tiles across the
                 // full width (one tile = one wide tile, two = half width each) instead of leaving empty
                 // thirds beside them. Edit mode below keeps its equal cells for dragging.
@@ -114,14 +118,27 @@ private fun rememberGridLabelSize(cards: List<HomeCard>, columns: Int): Float {
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, labelSize: Float, modifier: Modifier = Modifier) {
+private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, labelSize: Float, modifier: Modifier,
+                         onOptions: ((String) -> Unit)?, optionsLabel: String?, pinned: Boolean) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Surface(
-        onClick = { onOpen(c.id) }, shape = RoundedCornerShape(HomeModel.HomeGrid.radius),
-        color = eg.rafeeq.app.ui.theme.rafeeqCard(),
-        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier
+    val shape = RoundedCornerShape(HomeModel.HomeGrid.radius)
+    val press = remember(c.id) { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val held by press.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (held) .97f else 1f, tween(115), label = "home press")
+    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+        .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
+        .border(1.dp, if (pinned) { if (dark) p.mint else p.brand } else if (dark) p.nightLine else p.line, shape)
+        .combinedClickable(
+            interactionSource = press,
+            indication = androidx.compose.foundation.LocalIndication.current,
+            role = androidx.compose.ui.semantics.Role.Button,
+            onClick = { onOpen(c.id) },
+            onLongClickLabel = optionsLabel,
+            onLongClick = onOptions?.let { action -> { action(c.id) } },
+        )
     ) {
         HomeGridTileContent(c, showCheck = false, labelSize = labelSize)
     }
@@ -158,7 +175,7 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
  */
 @Composable
 fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDragId: String? = null,
-    scroll: ScrollState? = null, viewport: Rect = Rect.Zero) {
+    scroll: ScrollState? = null, viewport: Rect = Rect.Zero, layout: HomeLayout = HomeLayout()) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val haptic = LocalHapticFeedback.current
@@ -166,7 +183,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     var picked by remember(ids) { mutableStateOf<String?>(null) }
     val columns = gridColumns()
     val centers = remember(ids) { mutableStateMapOf<String, Offset>() }
-    var dragId by remember(ids, columns) { mutableStateOf(previewDragId) }
+    var dragId by remember(ids, columns, layout.wide) { mutableStateOf(previewDragId) }
     var to by remember(ids) { mutableStateOf<Int?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
     var grab by remember { mutableStateOf(Offset.Zero) }
@@ -207,13 +224,13 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     )
     Box(Modifier.fillMaxWidth().onGloballyPositioned { origin = it.positionInRoot() }) {
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
-        cards.chunked(columns).forEachIndexed { rowIdx, row ->
+        layout.rows(cards, columns) { it.id }.forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
-                row.forEachIndexed { colIdx, c ->
-                    val idx = rowIdx * columns + colIdx
+                row.forEach { c ->
+                    val idx = ids.indexOf(c.id)
                     var handle by remember { mutableStateOf(Offset.Zero) }
                     var sizePx by remember { mutableStateOf(Offset.Zero) }
-                    fun Modifier.dragSection(immediate: Boolean) = pointerInput(ids, columns, immediate) {
+                    fun Modifier.dragSection(immediate: Boolean) = pointerInput(ids, columns, immediate, layout.wide, c.id) {
                         var ownsDrag = false
                         val start: (Offset) -> Unit = { off ->
                             ownsDrag = true

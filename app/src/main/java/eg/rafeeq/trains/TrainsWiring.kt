@@ -462,7 +462,7 @@ object TrainsGraph {
 
 /** Mounts the live trains tab (replaces the old static TrainsTab in TransitScreen). */
 @Composable
-fun TrainsScreenHost(header: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null) {
+fun TrainsScreenHost(header: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, initialNumber: String = "") {
     val context = LocalContext.current
     val repository = remember(context) { TrainsGraph.repository(context) }
     val crowd = remember { NoCrowdReportStore }
@@ -472,5 +472,5 @@ fun TrainsScreenHost(header: (@Composable () -> Unit)? = null, onBack: (() -> Un
             return TrainsViewModel(repository, crowd) as T
         }
     })
-    TrainsScreen(vm, onBack)
+    TrainsScreen(vm, onBack, initialNumber)
 }

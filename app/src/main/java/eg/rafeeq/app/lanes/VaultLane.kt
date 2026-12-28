@@ -66,6 +66,7 @@ object VaultLane : LaneEntry {
             picker = eg.rafeeq.app.vault.rememberVaultImagePicker(),
             drive = drive,
             startKey = recoveredKey,
+            requestAdd = route == "add",
             // Always offered (Ahmed, 21 Dec): «زرار نسي الباسورد يدوس عليه، يسجل دخول، يكريت رقم سري جديد».
             // Only a build with no account at all has nowhere to prove, and there the button would lead to a
             // screen that cannot verify anyone.

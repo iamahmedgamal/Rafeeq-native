@@ -30,4 +30,20 @@ object Khatma {
 
     /** The legacy keeps only the newest 400 marked days. */
     fun trim(done: Set<String>): Set<String> = done.sorted().takeLast(400).toSet()
+
+    /** A flexible plan: what is left of the mushaf spread over the days that are left (today included). */
+    data class Rebalanced(val pagesLeft: Int, val daysLeft: Int, val perDay: Int, val perSalah: Int, val finished: Boolean)
+
+    /**
+     * A missed day does not end the plan: the pages still unread are redistributed over the remaining days up to
+     * [endDate]. Pure arithmetic on the stored page and date; the screen offers it and the reader accepts it.
+     * A past or same-day end date counts as one day, so the answer is always a number a person can read today.
+     */
+    fun rebalance(currentPage: Int, endDate: LocalDate, today: LocalDate): Rebalanced {
+        val left = (TOTAL_PAGES - currentPage.coerceIn(0, TOTAL_PAGES)).coerceAtLeast(0)
+        val days = (java.time.temporal.ChronoUnit.DAYS.between(today, endDate) + 1).toInt().coerceAtLeast(1)
+        if (left == 0) return Rebalanced(0, days, 0, 0, true)
+        val perDay = ceil(left.toDouble() / days).toInt()
+        return Rebalanced(left, days, perDay, ceil(perDay / 5.0).toInt(), false)
+    }
 }
