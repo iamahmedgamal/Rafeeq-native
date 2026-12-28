@@ -669,7 +669,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // The Fajr alarm's switch (28 Dec): the screen that has to be satisfied before the alarm stops had no
         // way in - it compiled and could never be reached. The permissions are asked inside the card, at the
         // moment the switch is turned on.
-        DawnAlarmCard(services.store)
+        //
+        // Behind the flag until the verification ladder is in the same tree (main, 28 Dec 2026): the card reached
+        // main without it, and a switch that asks for the camera and exact alarms and then leads to a check nobody
+        // has seen is worse than no switch. DawnFeatureTest holds this guard and the flag together.
+        if (eg.rafeeq.app.dawn.DawnFeature.CARD_VISIBLE) DawnAlarmCard(services.store)
     }
 
     if (onOpenQibla != null) QiblaEntryCard(onOpenQibla)
