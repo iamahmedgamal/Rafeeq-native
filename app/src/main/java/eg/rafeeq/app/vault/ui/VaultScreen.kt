@@ -15,6 +15,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -200,15 +204,37 @@ fun VaultScreen(
     }
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
-    val shownDocs = remember(rows, key) {
-        rows.map { row ->
-            // A row that will not unseal must not draw as a nameless document with 0 photos, and it must not
-            // open the editor either: the editor saves under the same id, over a ciphertext nobody can read.
-            VaultRowView.display(
-                key, row,
-                unreadableTitle = VaultChrome.tr("مستند مش قابل للقراءة"),
-                unreadableReason = VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف"),
-            )
+    // Unsealing every row is AES work over the whole vault, and it used to run inside composition: a big vault
+    // froze the screen before its first frame (review item 23). It runs on a worker now, and the list redraws
+    // when the plain rows are ready.
+    var shownDocs by remember { mutableStateOf(rows) }
+    LaunchedEffect(rows, key) {
+        val active = key
+        val unreadableTitle = VaultChrome.tr("مستند مش قابل للقراءة")
+        val unreadableReason = VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")
+        // A row that will not unseal must not draw as a nameless document with 0 photos, and it must not open
+        // the editor either: the editor saves under the same id, over a ciphertext nobody can read.
+        shownDocs = if (active == null) rows else withContext(Dispatchers.Default) {
+            rows.map { row -> VaultRowView.display(active, row, unreadableTitle, unreadableReason) }
+        }
+    }
+
+    // Pressing «تعديل» or «عرض» opens a panel further down the same scrolling screen. Without this the result
+    // sat below the fold and the press looked like nothing happened (review item 21).
+    val formRequester = remember { BringIntoViewRequester() }
+    val viewerRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(adding, editId) {
+        if (adding) {
+            withFrameNanos { }
+            withFrameNanos { }
+            formRequester.bringIntoView()
+        }
+    }
+    LaunchedEffect(viewDoc) {
+        if (viewDoc != null) {
+            withFrameNanos { }
+            withFrameNanos { }
+            viewerRequester.bringIntoView()
         }
     }
 
@@ -543,7 +569,7 @@ fun VaultScreen(
 
             if (adding) {
                 Spacer(Modifier.height(FusionTokens.gap))
-                RfCard {
+                RfCard(modifier = Modifier.bringIntoViewRequester(formRequester)) {
                     SectionTitle(if (editId.isEmpty()) VaultChrome.tr("مستند جديد") else VaultChrome.tr("تعديل المستند"))
                     // The legacy category control is a select (Vault.jsx:617). Rendered inline rather than as a
                     // popup: Paparazzi captures the popup as an empty rectangle, so the options are in the layout.
@@ -890,7 +916,7 @@ fun VaultScreen(
             val open = viewDoc
             if (open != null) {
                 Spacer(Modifier.height(FusionTokens.gap))
-                RfCard {
+                RfCard(modifier = Modifier.bringIntoViewRequester(viewerRequester)) {
                     // The legacy viewer panel (Vault.jsx, aria-label «عرض المستند»).
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         SectionTitle(VaultChrome.tr("عرض المستند"))
@@ -907,8 +933,13 @@ fun VaultScreen(
                     if (!openExpiry.isNullOrBlank()) MutedText(VaultChrome.tr(VaultChrome.tr("تاريخ الانتهاء: {date}"), mapOf("date" to openExpiry)))
                     Spacer(Modifier.height(8.dp))
                     val pages = VaultCrypto.documentImages(open)
-                    for (page in pages) {
-                        val bitmap = dataUrlBitmap(page)
+                    // Decoding a page is a base64 decode plus a bitmap decode: off the main thread, like the
+                    // unseal above (review item 23).
+                    val pageBitmaps by produceState(emptyList<ImageBitmap?>(), pages) {
+                        value = withContext(Dispatchers.Default) { pages.map { dataUrlBitmap(it) } }
+                    }
+                    for ((pageIndex, page) in pages.withIndex()) {
+                        val bitmap = pageBitmaps.getOrNull(pageIndex)
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap,
@@ -922,8 +953,11 @@ fun VaultScreen(
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("طباعة / حفظ كـ PDF"), onClick = {
                         scope.launch {
-                            val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
-                            val base64 = VaultPdf.base64Pdf(bitmaps)
+                            // Building the PDF was on Main too; the page decode and the PDF bytes are heavy.
+                            val base64 = withContext(Dispatchers.Default) {
+                                val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
+                                VaultPdf.base64Pdf(bitmaps)
+                            }
                             val name = VaultPdf.fileName(open["title"] as? String, services.clock().toString().take(10))
                             // No invented success wording: the share sheet is the feedback. Only the legacy error line is shown.
                             notice = if (base64 != null && pdfIo.share(name, base64)) "" else VaultChrome.tr("تعذر تصدير PDF")

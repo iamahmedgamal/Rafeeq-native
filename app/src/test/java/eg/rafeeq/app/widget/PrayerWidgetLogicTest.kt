@@ -191,19 +191,35 @@ class PrayerWidgetLogicTest {
         )
         assertEquals("القاهرة · افتراضي", healed.place)
         assertTrue(healed.isDefaultPlace)
-        // A place the person actually picked keeps its own name and is never marked default.
+        // A place the person actually picked keeps its own name and is never marked default - EXCEPT Cairo,
+        // which the app writes the same way for its own fallback (PrayerPicker.placeLabel: «مصر · » + Cairo).
+        // Moved on purpose (screens #1362, 28 Dec, main's decision): the light card drew «القاهرة» in the same
+        // minute the dark card drew «القاهرة · افتراضي» because this form was let through as a chosen city.
+        // The guard this test exists for is the governorate case right below, and that is untouched.
         val picked = PrayerWidgetLogic.healed(
             snapshot(cairoDays, place = "مصر · القاهرة", zone = "Africa/Cairo"),
             deviceZoneId = "Africa/Cairo",
         )
-        assertEquals("مصر · القاهرة", picked.place)
-        assertFalse(picked.isDefaultPlace)
+        assertEquals("القاهرة · افتراضي", picked.place)
+        assertTrue("a Cairo the app wrote is the fallback, not a city the person chose", picked.isDefaultPlace)
+        val englishCairo = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "Egypt · Cairo", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("القاهرة · افتراضي", englishCairo.place)
+        assertTrue(englishCairo.isDefaultPlace)
         val giza = PrayerWidgetLogic.healed(
             snapshot(cairoDays, place = "الجيزة", zone = "Africa/Cairo"),
             deviceZoneId = "Africa/Cairo",
         )
         assertEquals("الجيزة", giza.place)
         assertFalse(giza.isDefaultPlace)
+        val prefixedGiza = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "مصر · الجيزة", zone = "Africa/Cairo"),
+            deviceZoneId = "Africa/Cairo",
+        )
+        assertEquals("a governorate is not Cairo and keeps the name the person picked", "مصر · الجيزة", prefixedGiza.place)
+        assertFalse(prefixedGiza.isDefaultPlace)
     }
 
     @Test

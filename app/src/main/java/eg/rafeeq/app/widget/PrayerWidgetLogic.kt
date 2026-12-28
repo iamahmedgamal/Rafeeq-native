@@ -365,6 +365,27 @@ object PrayerWidgetLogic {
      * «الصحراء الغربية»/«تيمور الشرقية» contain governorate labels, and a substring check
      * forced those known world cities onto Africa/Cairo.
      */
+    /**
+     * True when the label names Cairo and nothing else: «القاهرة», «مصر · القاهرة», "Cairo", "Egypt · Cairo".
+     *
+     * The app writes «مصر · القاهرة» for its own fallback and for a Cairo the person picked, through the same
+     * `PrayerPicker.placeLabel`, so a stored snapshot cannot tell the two apart. Main's decision on that
+     * ambiguity (28 Dec): read it as the default. Presenting the fallback as the person's own city is the
+     * defect being fixed - screens #1362 on 3d52b5d8 show the dark card «القاهرة · افتراضي» and the light one
+     * «القاهرة» in the same minute, because the app's writer hands over «مصر · القاهرة», `healed()` let it
+     * through as an Egypt place, and the widget strips the «مصر · » prefix before it draws.
+     *
+     * A governorate label («الجيزة», «الدقهلية») is not Cairo and keeps its own name.
+     */
+    fun isCairoPlace(rawPlace: String): Boolean {
+        val tokens = rawPlace.split("·", "-", ",", "/").map { it.trim() }.filter { it.isNotEmpty() }
+            .filterNot { it == "افتراضي" || it.equals("Default", ignoreCase = true) }
+        if (tokens.isEmpty()) return false
+        fun cairo(token: String) = token == "القاهرة" || token.equals("Cairo", ignoreCase = true)
+        if (tokens.none { cairo(it) }) return false
+        return tokens.all { cairo(it) || it == "مصر" || it.equals("Egypt", ignoreCase = true) }
+    }
+
     fun isEgyptPlace(rawPlace: String): Boolean {
         val place = rawPlace.trim()
         if (place.isEmpty()) return false
@@ -396,13 +417,12 @@ object PrayerWidgetLogic {
         return when {
             snapshot.isDefaultPlace ->
                 snapshot.copy(place = defaultPlaceLabel(), timezone = "Africa/Cairo")
-            // A bare zone label that was written into the snapshot as if it were the person's place. The old
-            // healed() did exactly that, so the fact that it was the fallback is already gone from the data; it is
-            // recognised by equality with what the zone itself derives. A place the person picked carries the
-            // country prefix («مصر · القاهرة») or a governorate name, never this bare form (screens #1360, 28 Dec:
-            // the dark card said «القاهرة · افتراضي» and the light one said «القاهرة» in the same minute).
-            validZoneId(snapshot.timezone) == "Africa/Cairo" &&
-                place == placeLabelForZone("Africa/Cairo") -> snapshot.copy(
+            // A Cairo label with nothing to set it apart from the fallback. Both forms the app writes land here:
+            // the bare «القاهرة» a zone label used to leave in the snapshot, and the «مصر · القاهرة» its own
+            // default writer hands over. The zone is not consulted, because the writer stamps Africa/Cairo on a
+            // picked Cairo too (screens #1362, 28 Dec: dark «القاهرة · افتراضي», light «القاهرة» in the same
+            // minute). Main's decision: when a Cairo cannot be told from the fallback, it is the fallback.
+            isCairoPlace(place) -> snapshot.copy(
                 place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
             )
             // It sits ABOVE isEgyptPlace on purpose (review, 28 Dec): that branch also matches a bare «القاهرة»
