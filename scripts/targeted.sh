@@ -99,7 +99,11 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
     dump
     if grep -qE 'محتاج تحدّث رفيق|حدّث دلوقتي|You need to update Rafeeq|Update now' /tmp/ui.xml 2>/dev/null; then
       echo "--- [GATE] ديالوج تحديث ظاهر (محاولة $i) — بندوس إغلاق" >> "$J"
-      if ! { tapx "بعدين" "حاول تاني" "Later" "Try again" "إغلاق" "Close" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; }; then :; fi
+      # الترتيب: BACK الأول (بيتصرّف زي الإلغاء في Compose)، وبعده «حاول تاني»، وبعده أي إغلاق
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; dump
+      if grep -qE 'محتاج تحدّث رفيق|حدّث دلوقتي|You need to update Rafeeq|Update now' /tmp/ui.xml 2>/dev/null; then
+        tapx "حاول تاني" "Try again" "بعدين" "Later" "إغلاق" "Close" >/dev/null 2>&1 || true
+      fi
       sleep 3
     else
       return 0
@@ -111,7 +115,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v17 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v18 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -119,6 +123,7 @@ adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
   echo "app-sha stamp: $(cat app-sha.txt 2>/dev/null)"
   echo "versionName: $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 versionName | tr -d '\r')"
   echo "debuggable: $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -c DEBUGGABLE)"
+  echo "versionCode: $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 versionCode | tr -d '\r')"
   echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ') density: $(adb shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
   echo "width_dp: $(dp)"; } >> "$J" 2>&1
 ensure_app || log "layout: التطبيق مش راضي يقوم"
@@ -222,4 +227,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v17 done: $(date -u +%H:%M:%SZ)"
+log "layout v18 done: $(date -u +%H:%M:%SZ)"
