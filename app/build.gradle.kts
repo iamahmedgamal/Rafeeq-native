@@ -59,7 +59,11 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // «سجّل المصروف» buttons, the card's focusing the field and the form's saving, so a tap that matched by text saved
 // nothing and said nothing. 543 is dead, never sent. This round takes 545 on the site and 546 on Play, and both
 // buttons now go through one decision (empty amount focuses, anything typed saves). Site 545, Play flavour 546.
-val playVersionCode = 548
+// 549 (28 Dec 2026): the build that carries the Cairo fallback label (the writer's «مصر · القاهرة» read as the
+// default, screens #1367 on df2f1f0f), the vault's unreadable-document guard with its test, and items 21/23 off
+// Main. 548 is spent: it was built in android-release #86 from 6cd6c990 and never published, and a number that
+// was built is never reused. Site 549, Play flavour 550.
+val playVersionCode = 550
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -221,7 +225,7 @@ android {
       // flavour stays one ahead (playVersionCode 538).
       // 547 (28 Dec 2026): 545/546 were built from 6053458d; this head is different code, so it takes a fresh
       // pair and skips 546 (already used as that build's Play flavour). Site 547, Play flavour 548.
-      versionCode = rafeeqVersionCodeOverride ?: 547
+      versionCode = rafeeqVersionCodeOverride ?: 549
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
