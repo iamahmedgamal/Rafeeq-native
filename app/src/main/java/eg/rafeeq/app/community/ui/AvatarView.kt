@@ -152,7 +152,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val face = AvatarFaceLogic.face(avatarImage != null, av)
     val (w, c, offset) = ringFor(frameId, av?.vipOnly == true, isPro)
     val gap = if (offset) 2.dp else 0.dp
-    val animated = isPro && av?.anim != null
+    val animated = isPro && av?.anim != null && !eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
     // Only an avatar that actually animates starts a transition (build review, 25 Dec): every avatar on the
     // screen used to run one forever, VIP or not, which is a running animation per row for nothing.
     val phase = if (animated) {

@@ -127,7 +127,12 @@ private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, labelSize: Float
     val shape = RoundedCornerShape(HomeModel.HomeGrid.radius)
     val press = remember(c.id) { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val held by press.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (held) .97f else 1f, tween(115), label = "home press")
+    val reducePress = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
+    val scale by animateFloatAsState(
+        if (held && !reducePress) .97f else 1f,
+        eg.rafeeq.app.ui.kit.RafeeqMotion.spec(115),
+        label = "home press",
+    )
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }
         .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
         .border(1.dp, if (pinned) { if (dark) p.mint else p.brand } else if (dark) p.nightLine else p.line, shape)
@@ -191,10 +196,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     var width by remember { mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val save by rememberUpdatedState(onReorder)
-    val wobble = rememberInfiniteTransition(label = "edit sections")
-    val tilt = wobble.animateFloat(-.85f, .85f, infiniteRepeatable(
-        tween(185, easing = FastOutSlowInEasing), RepeatMode.Reverse
-    ), label = "lift")
+    val reduceMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
+    val tilt = if (reduceMotion) {
+        remember { mutableFloatStateOf(0f) }
+    } else {
+        val wobble = rememberInfiniteTransition(label = "edit sections")
+        wobble.animateFloat(-.85f, .85f, infiniteRepeatable(
+            tween(185, easing = FastOutSlowInEasing), RepeatMode.Reverse
+        ), label = "lift")
+    }
     fun target() {
         to = OrderEditor.nearest(ids.map { centers[it]?.let { o -> o.x to o.y } }, pointer.x, pointer.y, to ?: 0)
     }
