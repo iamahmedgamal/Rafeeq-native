@@ -386,6 +386,13 @@ dependencies {
   implementation("androidx.camera:camera-camera2:1.4.2")
   implementation("androidx.camera:camera-lifecycle:1.4.2")
   implementation("androidx.camera:camera-view:1.4.2")
+  // LiteRT, for the on-device half of the Fajr photo check (Ahmed's spec via main, 28 Dec 2026): it runs the exact
+  // EfficientNet-Lite0 int8 file main measured, and the two class indices are pinned by DawnAssetsTest. LiteRT and
+  // not tensorflow-lite because its libLiteRt.so is linked with p_align = 0x4000 (16 KB) on arm64-v8a, armeabi-v7a
+  // and x86_64 - read out of the AAR's ELF program headers, the same check that forced camera 1.4.2 - so Play's
+  // «App must support 16 KB memory page sizes» rule cannot reject an update the way it would have rejected a 4 KB
+  // prebuilt. Cost: about 2.6 MB of native code in the APK, against a 5.4 MB model asset that was already budgeted.
+  implementation("com.google.ai.edge.litert:litert:2.5.0")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
   // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this
