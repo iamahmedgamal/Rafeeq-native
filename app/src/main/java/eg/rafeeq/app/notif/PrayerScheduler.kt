@@ -110,6 +110,25 @@ object PrayerScheduler {
      * The zone a day's own rows are in, or the plan's zone when the stored one is not a real id: a stored timezone is
      * data, not a promise, and a bad id must never crash the whole replan.
      */
+    /**
+     * The next Fajr instant from the cached days, by the rules [plan] already applies: the first day that a high
+     * latitude rule leaves usable and whose Fajr is still ahead. The Fajr alarm reads its time from here, so the
+     * alarm and the prayer alarms can never be computed two different ways.
+     *
+     * Null when the cache holds no Fajr ahead of now: the caller schedules nothing rather than inventing a time.
+     * "fajr" is the key [eg.rafeeq.app.worship.Prayers] uses and the same key the plan and the widget read.
+     */
+    fun nextFajrMillis(
+        days: List<PrayerDay>, nowMillis: Long, zone: ZoneId = PrayerCalendar.EGYPT,
+    ): Long? =
+        days.sortedBy { it.dateKey }
+            .filter { eg.rafeeq.app.worship.HighLatitude.dayUsable(it) }
+            .mapNotNull { day ->
+                PrayerCalendar.prayerInstant(day.dateKey, day.timings["fajr"], zoneOfDay(day, zone))
+                    ?.toEpochMilli()
+            }
+            .firstOrNull { it > nowMillis }
+
     private fun zoneOfDay(day: PrayerDay, fallback: ZoneId): ZoneId =
         day.timezone?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallback
 
