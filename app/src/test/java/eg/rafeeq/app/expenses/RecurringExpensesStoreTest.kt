@@ -23,4 +23,13 @@ class RecurringExpensesStoreTest {
         assertEquals(1, parsed.size)
         assertEquals(31, parsed[0].dueDay)
     }
+
+    @Test fun theBillsTravelWithThePerson() {
+        // The list is something a person wrote, not a device setting: a new phone that downloaded the settings
+        // document has to open Expenses and find the rent there (main, 29 Dec 2026).
+        assertEquals(
+            eg.rafeeq.app.sync.SyncDocs.SETTINGS,
+            eg.rafeeq.app.sync.SyncPayloads.docIdForKey(RecurringExpensesStore.KEY),
+        )
+    }
 }
