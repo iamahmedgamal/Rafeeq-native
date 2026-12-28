@@ -19,7 +19,7 @@ class SeatsChipLabelTest {
         // Muse, 20 Dec (trains shell item 9): the last-seats label drops the word «مقعد» - «آخر مقاعد · 9».
         assertEquals("آخر مقاعد · 1", seatsChipLabel(1))
         assertEquals("آخر مقاعد · 9", seatsChipLabel(9))
-        assertEquals("متبقي 10 مقعد", seatsChipLabel(10))
-        assertEquals("متبقي 49 مقعد", seatsChipLabel(49))
+        assertEquals("فاضل 10 مقعد", seatsChipLabel(10))
+        assertEquals("فاضل 49 مقعد", seatsChipLabel(49))
     }
 }

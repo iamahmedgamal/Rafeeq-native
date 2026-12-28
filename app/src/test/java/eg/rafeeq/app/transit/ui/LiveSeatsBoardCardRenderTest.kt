@@ -11,7 +11,7 @@ class LiveSeatsBoardCardRenderTest {
             id = "1", operator = "enr", fromName = "القاهرة", toName = "الإسكندرية",
             departAt = "2026-12-13T08:00:00", seatsLeft = 42,
         )
-        assertEquals("متبقي 42 مقعد", seatsLineAr(trip))
+        assertEquals("فاضل 42 مقعد", seatsLineAr(trip))
         assertEquals("8:00 ص", departClockAr(trip.departAt))
     }
 }

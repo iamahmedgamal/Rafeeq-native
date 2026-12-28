@@ -78,7 +78,7 @@ class LiveSeatsCardsTest {
     }
 
     @Test fun knownCountWesternDigits() {
-        assertEquals("متبقي 49 مقعد", seatsLineAr(trip(49)))
+        assertEquals("فاضل 49 مقعد", seatsLineAr(trip(49)))
     }
 
     @Test fun departClockParsedOrNull() {

@@ -9,7 +9,7 @@ class ProfileSaveErrorsTest {
     @Test fun knownCodeMapsToSpecificMessage() {
         assertEquals("اسم المستخدم مستخدم بالفعل أو ملكيته محتاجة مراجعة.", ProfileSaveErrors.message("username_taken"))
         assertEquals(
-            "الاسم الجديد لازم يكون من 5 إلى 20 حرف أو رقم. الاسم الحالي المخصص من الإدارة ممكن يفضل زي ما هو.",
+            "الاسم الجديد لازم يكون من 5 لـ 20 حرف أو رقم. الاسم الحالي اللي محدداه الإدارة ممكن يفضل زي ما هو.",
             ProfileSaveErrors.message("username_length", 5),
         )
     }
