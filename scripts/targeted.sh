@@ -1,130 +1,84 @@
 #!/usr/bin/env bash
-# ٢٨ ديسمبر ١٩:٠٥ — dawn v3 على بناء ٥٤٩ (d576ba2a، release run 52338831879).
-# الشاشة مش متصدَّرة (exported=false) فمفيش am start: بنشغّل المنبه من كارت «منبه الفجر» في تاب صلاتك،
-# وبعدين بنقدّم ساعة المحاكي لدقيقة قبل أذان الفجر عشان الـAlarmManager يفتحها زي ما بيفتحها للمستخدم.
-# الفريمات: العدّاد قبل أي محاولة (غامق) · ٥ محاولات + الفريم اللي بعدهم والكاميرا شغالة تحت (غامق) ·
-# نفس الشاشة في الفاتح (بعد ما النظام يقلب الثيم والـActivity تتعاد) · رقم التوقيت الخام من logcat (RafeeqDawn judge Nms).
+# ٢٨ ديسمبر ١٩:٢٦ — v12: الرئيسية على ٣٢٠ و٣٦٠ (عربي/إنجليزي) + وضع الترتيب، من بناء debug على f157d872.
+# العرض بييجي من إدخال width_dp في الوركفلو (wm size/density)، والسكربت بيقرا الـdp الفعلي من الجهاز ويسمّي بيه الفريم.
+# اللغة والثيم بيتكتبوا في shared_prefs عن طريق set_lang (بيبني debug فـrun-as شغّال).
 set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
 OUT=${OUT:-shots}; mkdir -p "$OUT"
-J="$OUT/dawn.txt"
+J="$OUT/layout.txt"
 sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qE "تخطّي|Skip" /tmp/ui.xml 2>/dev/null || return 0; tap "تخطّي" "Skip" >/dev/null 2>&1 || true; sleep 4; done; return 0; }
-cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; log "cap $1 $(stat -c %s "$OUT/$1.png" 2>/dev/null || echo 0)"; }
-judge_lines() { adb logcat -d 2>/dev/null | grep -i 'RafeeqDawn' > "$OUT/dawn-judge-$1.txt" 2>&1 || true; echo "--- [$1] RafeeqDawn: $(wc -l < "$OUT/dawn-judge-$1.txt" 2>/dev/null || echo 0) سطر" >> "$J"; cat "$OUT/dawn-judge-$1.txt" >> "$J" 2>/dev/null; }
-allow_dialogs() { local i; for i in 1 2 3; do dump
-    tapx "^السماح$" "^Allow$" "^اسمح$" "السماح" "Allow" >/dev/null 2>&1 || true
-    sleep 2
-  done; }
-on_dawn() { dump; grep -qE 'محاولة [0-9]+ من|صوّر سجادة|خمس محاولات|ولّع النور|قرّب الموبايل' /tmp/ui.xml 2>/dev/null; }
+cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi; }
+dp() { local w d; w=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); d=$(adb shell wm density 2>/dev/null | tr -d '\r' | grep -o '[0-9]*' | tail -1); echo $(( w * 160 / d )); }
+top_of_home() { local i; for i in 1 2 3 4 5; do adb shell input swipe 585 700 585 2000 300 >/dev/null 2>&1; sleep 1; done; }
+head_row() { python3 - /tmp/ui.xml <<'PYH'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+rows = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    y1, y2 = int(m.group(2)), int(m.group(4))
+    if y2 > 700: continue
+    rows.append((y1, y2, t[:40]))
+rows.sort()
+for y1, y2, t in rows:
+    print(f'   y{y1}-{y2} {t}')
+PYH
+}
 
-adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-{ echo "== dawn v3 $(date -u +%H:%M:%SZ)"
+adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
+W=$(dp)
+{ echo "== layout v12 $(date -u +%H:%M:%SZ)"
   echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)"
   echo "apk: $(basename "${RELAPK_PATH:-?}")"
-  echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
-  echo "device time: $(adb shell date 2>/dev/null | tr -d '\r')"
-  echo "installed: $(adb shell dumpsys package eg.rafeeq.app 2>/dev/null | grep -m1 versionName | tr -d '\r')"
-  echo "camera: $(adb shell dumpsys media.camera 2>/dev/null | grep -c 'Camera ID' || echo 0) كاميرا"; } > "$J" 2>&1
+  echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ') density: $(adb shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+  echo "width_dp: $W"
+  echo "installed: $(adb shell dumpsys package eg.rafeeq.app 2>/dev/null | grep -m1 versionName | tr -d '\r')"; } > "$J" 2>&1
 
-adb logcat -c >/dev/null 2>&1 || true
-adb shell cmd uimode night yes >/dev/null 2>&1
-restart_home; sleep 5; sheet_off || true
+# ===== ١) عربي، فاتح، أعلى الرئيسية =====
+set_lang light ar >/dev/null 2>&1 || log "layout: set_lang ar فشل"
+sleep 3; sheet_off || true
+navtab home >/dev/null 2>&1 || log "layout: تاب الرئيسية مش اتفتح"
+sleep 3; clear_overlays || true; top_of_home; dump
+{ echo "--- [AR-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
+cap "HOME-ar-${W}dp"
 
-# ===== ١) كارت «منبه الفجر» في تاب صلاتك =====
-navtab prayer >/dev/null 2>&1 || log "dawn: تاب صلاتك مش اتفتح"
-sleep 6; clear_overlays || true; allow_dialogs; dump
-{ echo "--- [D0] تاب صلاتك: $(texts | tr '\n' ' | ' | cut -c1-700)"; } >> "$J" 2>&1
-cap "D0-prayer-tab"
-# الكارت ممكن يكون تحت — نمرّر لحد ما يبان
-i=0; while [ "$i" -lt 6 ]; do dump; grep -qF 'منبه الفجر' /tmp/ui.xml 2>/dev/null && break
-  adb shell input swipe 585 1900 585 1200 300 >/dev/null 2>&1; sleep 2; i=$((i+1)); done
-if grep -qF 'منبه الفجر' /tmp/ui.xml 2>/dev/null; then
-  echo "--- [D0] كارت «منبه الفجر» ظاهر بعد $i تمريرة" >> "$J"
-else
-  echo "--- [D0] كارت «منبه الفجر» مش في الشجرة بعد $i تمريرة — الشاشة: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
-fi
-cap "D1-card"
-
-# ===== ٢) نشغّل المنبه وندّي الأذونات =====
-if tapx "^شغّال$" >/dev/null 2>&1 || tap "شغّال" >/dev/null 2>&1; then log "dawn: دوسنا «شغّال»"; else log "dawn: مفيش زرار «شغّال»"; fi
-sleep 4; allow_dialogs; dump
-{ echo "--- [D2] بعد التشغيل: $(texts | tr '\n' ' | ' | cut -c1-500)"; } >> "$J" 2>&1
-if grep -qF 'اسمح' /tmp/ui.xml 2>/dev/null; then
-  tapx "^اسمح$" >/dev/null 2>&1 || tap "اسمح" >/dev/null 2>&1 || true
-  sleep 5; dump
-  { echo "--- [D2] شاشة المنبهات الدقيقة: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
-  cap "D2-exact-alarm-screen"
-  # شاشة النظام: مفتاح «السماح بالمنبهات والإشعارات» أو «Allow alarms & reminders»
-  tapx "السماح بالمنبهات والإشعارات" "Allow alarms" "السماح" "Allow" >/dev/null 2>&1 || true
+# ===== ٢) وضع الترتيب =====
+if tapx "^رتّب$" "رتّب" >/dev/null 2>&1 || tap "رتّب" >/dev/null 2>&1; then
+  log "layout: دخلنا وضع الترتيب"
+  sleep 5; clear_overlays || true; dump
+  { echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
+    if grep -qF 'مثبّتة فوق' /tmp/ui.xml 2>/dev/null && grep -qF 'باقي الأقسام' /tmp/ui.xml 2>/dev/null; then
+      echo "--- [REORDER-$W] العنصرين «مثبّتة فوق» و«باقي الأقسام» موجودين ✔" >> "$J"
+    else
+      echo "--- [REORDER-$W] ناقص واحد من العنصرين" >> "$J"
+    fi; } >> "$J" 2>&1
+  cap "REORDER-ar-${W}dp"
+  tapx "تم" "حفظ" "خلصت" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
   sleep 3
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-  dump; { echo "--- [D2] بعد الرجوع: $(texts | tr '\n' ' | ' | cut -c1-300)" >> "$J"; } 2>/dev/null
-fi
-cap "D3-armed"
-
-# ===== ٣) نقدّم ساعة المحاكي لدقيقة قبل الفجر =====
-{ echo "--- [ARMED] AlarmManager قبل التقديم: $(adb shell dumpsys alarm 2>/dev/null | grep -i rafeeq | head -5 | tr '\n' ' ' | cut -c1-500)"; } >> "$J" 2>&1
-adb root >/dev/null 2>&1; sleep 4
-{ echo "--- [CLOCK] adb root: $(adb shell id 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
-adb shell settings put global auto_time 0 >/dev/null 2>&1
-adb shell settings put global auto_time_zone 0 >/dev/null 2>&1
-TARGET="122906002026.00"   # ٢٩ ديسمبر ٠٦:٠٠ — بعد أذان الفجر في القاهرة بأي توقيت للمحاكي، فالمنبه اللي متظبّط لبكرة هيرن فورًا
-adb shell date "$TARGET" >/dev/null 2>&1
-{ echo "--- [CLOCK] بعد التقديم: $(adb shell date 2>/dev/null | tr -d '\r')"; } >> "$J" 2>&1
-sleep 5
-
-# ===== ٤) نستنى شاشة المنبه =====
-fired=0; i=0
-while [ "$i" -lt 60 ]; do
-  if on_dawn; then fired=1; echo "--- [FIRE] الشاشة ظهرت بعد $((i*6)) ثانية" >> "$J"; break; fi
-  sleep 6; i=$((i+1))
-done
-if [ "$fired" = 0 ]; then
-  dump
-  { echo "--- [FIRE] المنبه مافتحش في ٦ دقايق. اللي على الشاشة: $(texts | tr '\n' ' | ' | cut -c1-500)"
-    echo "--- [FIRE] AlarmManager: $(adb shell dumpsys alarm 2>/dev/null | grep -i 'rafeeq' | head -6 | tr '\n' ' ' | cut -c1-600)"; } >> "$J" 2>&1
-  cap "D4-no-alarm"
-  judge_lines nofire
-  adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-  log "dawn v3 done (no fire): $(date -u +%H:%M:%SZ)"
-  exit 0
-fi
-
-# ===== ٥) غامق: العدّاد قبل أي محاولة =====
-sleep 4; clear_overlays || true; dump
-{ echo "--- [C1] العدّاد قبل أي محاولة (غامق): $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
-cap "DAWN-dark-counter"
-judge_lines before
-
-# ===== ٦) خمس محاولات =====
-for n in 1 2 3 4 5; do
-  dump
-  if tapx "صوّر" "التقط" "تصوير" >/dev/null 2>&1 || tap "صوّر" "التقط" "تصوير" >/dev/null 2>&1; then
-    log "dawn: محاولة $n — دوسنا التصوير"
-  else
-    log "dawn: محاولة $n — مفيش زرار تصوير في الشجرة"; break
-  fi
-  sleep 7; clear_overlays || true; dump
-  { echo "--- [A$n] بعد المحاولة $n: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
-  cap "DAWN-dark-attempt$n"
-  judge_lines "p$n"
-done
-sleep 3; dump
-{ echo "--- [C5] بعد خمس محاولات: $(texts | tr '\n' ' | ' | cut -c1-500)"; } >> "$J" 2>&1
-cap "DAWN-dark-after5"
-judge_lines after5
-
-# ===== ٧) الفاتح: نقلب ثيم النظام والـActivity تتعاد =====
-adb shell cmd uimode night no >/dev/null 2>&1
-sleep 8; clear_overlays || true; dump
-if on_dawn; then
-  { echo "--- [C6] الشاشة في الفاتح: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
-  cap "DAWN-light"
 else
-  { echo "--- [C6] بعد قلب الثيم الشاشة اتقفلت أو اتغيرت: $(texts | tr '\n' ' | ' | cut -c1-400)"; } >> "$J" 2>&1
-  cap "DAWN-light-gone"
+  echo "--- [REORDER-$W] مفيش زرار «رتّب» في شجرة الرئيسية: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
 fi
-judge_lines light
 
-adb logcat -d -v threadtime 2>/dev/null | grep -iE 'RafeeqDawn|DawnAlarm|FATAL|AndroidRuntime' > "$OUT/dawn-logcat.txt" 2>&1 || true
-log "dawn v3 done: $(date -u +%H:%M:%SZ)"
+# ===== ٣) إنجليزي، فاتح، أعلى الرئيسية =====
+set_lang light en >/dev/null 2>&1 || log "layout: set_lang en فشل"
+sleep 3; sheet_off || true
+navtab home >/dev/null 2>&1 || log "layout: تاب الرئيسية مش اتفتح (en)"
+sleep 3; clear_overlays || true; top_of_home; dump
+{ echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
+cap "HOME-en-${W}dp"
+
+# ===== ٤) على ٣٢٠ بس: نفس العربي بخط ١.٣ =====
+if [ "$W" -le 320 ]; then
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  set_lang light ar >/dev/null 2>&1 || true
+  sleep 3; sheet_off || true
+  navtab home >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; top_of_home; dump
+  { echo "--- [AR13-$W] صف العنوان بخط ١.٣:"; head_row; } >> "$J" 2>&1
+  cap "HOME-ar-${W}dp-font13"
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+fi
+log "layout v12 done: $(date -u +%H:%M:%SZ)"
