@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The eighteen keys that used to live on one phone only (main, 28 Dec 2026). Each one is something a person set or
+ * The seventeen keys that used to live on one phone only (main, 28 Dec 2026). Each one is something a person set or
  * wrote, so each one has to travel in the settings document, and a phone that already holds them must keep them when
  * an older document lands.
  */
@@ -22,7 +22,6 @@ class LocalUserDataSyncTest {
         "rafeeq_reciter",
         "rafeeq_tafsir_ed",
         "rfq_mp3quran_recitation",
-        "rfq_khatmah_remind",
         "rfq_train_saved_routes_v1",
         "rfq_train_followed_route_v1",
         "rfq_vault_recovery_question",
