@@ -228,7 +228,7 @@ fun TransportPricesView(
         if (shownDay.isNotEmpty() && shownDay < cairoToday) {
             Muted(
                 TransitServicesChrome.tr(
-                    "دي بيانات {date}، وبيانات النهاردة لسه ما وصلتش.",
+                    "دي بيانات {date}، وبيانات النهاردة لسه موصلتش",
                     mapOf("date" to DateFormat.dmy(shownDay)),
                 )
             )

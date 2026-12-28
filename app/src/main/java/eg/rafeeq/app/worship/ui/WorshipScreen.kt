@@ -408,7 +408,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             // the time already gone (pct), Mint is what is left.
             PrayerProgressBar(
                 elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
-                description = WorshipChrome.tr("الوقت الفاضل لحد صلاة {label}", mapOf("label" to (next.label))),
+                description = WorshipChrome.tr("الوقت المتبقي حتى صلاة {label}", mapOf("label" to (next.label))),
             )
         }
         // No second copy of the failure here: the single ErrorStateCompact
@@ -1199,7 +1199,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
-                    if (remaining == 0) WorshipChrome.tr("تم") else WorshipChrome.tr("فاضل {n}", mapOf("n" to (remaining))),
+                    if (remaining == 0) WorshipChrome.tr("تم") else WorshipChrome.tr("متبقي {n}", mapOf("n" to (remaining))),
                     enabled = remaining > 0,
                     onClick = {
                         counts = counts + (d.id to (done + 1))

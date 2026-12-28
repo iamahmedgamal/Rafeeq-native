@@ -159,7 +159,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                     if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare} ج.م", mapOf("fare" to ltr("${solved.fare}"))))
                     Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12, modifier = Modifier.weight(1f))
                 }
-                if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر اللي فوق لتذكرة {operator} لوحدها، ولو كمّلت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
+                if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
                 if (solved.fare != null) {
                     // Same guard as the BRT tab (Claude's review, item 33): one trip, one line, and the button says
                     // it took it instead of quietly taking it again.

@@ -287,7 +287,7 @@ object VaultChrome {
         "استعادة سابقة محتاجة تسوية قبل استيراد جديد." to "An earlier restore needs settling before a new import.",
         "تعذر تأكيد استيراد النسخة." to "Could not confirm the backup import.",
         "المتصفح لا يدعم تنسيق عمليات الخزنة بأمان. التعديل والقفل والاستيراد متوقفين هنا. ملفاتك محفوظة، افتح متصفحًا أحدث لاستخدامها." to "This browser cannot coordinate vault operations safely. Editing, locking and importing are paused here. Your files are kept; open a newer browser to use them.",
-        "النسخة فيها {count} مستند، وباقتك بتسمح بـ {limit}." to "The backup has {count} documents, and your plan opens {limit}.",
+        "النسخة فيها {count} مستند، وباقتك بتفتح {limit}." to "The backup has {count} documents, and your plan opens {limit}.",
         "حجم النسخة أكبر من حدود الباقة." to "The backup size is over your plan limits.",
         "مستند مش قابل للقراءة" to "Unreadable document",
         "البيانات المحفوظة تالفة أو برقم سري مختلف" to "The saved data is damaged or under a different PIN",

@@ -443,7 +443,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"] ?: "")}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
                 leg.stations.forEachIndexed { si, name ->
                     val edge = si == 0 || si == leg.stations.size - 1
-                    if (!expanded && !edge) { if (si == 1) Muted(TransitServicesChrome.tr("محطات في الطريق: {n}", mapOf("n" to (leg.stations.size - 2)))) }
+                    if (!expanded && !edge) { if (si == 1) Muted(TransitServicesChrome.tr("{n} محطات بينية", mapOf("n" to (leg.stations.size - 2)))) }
                     else Body(HamzaFix.fixHamza(name) ?: name, 12, bold = edge)
                 }
             }

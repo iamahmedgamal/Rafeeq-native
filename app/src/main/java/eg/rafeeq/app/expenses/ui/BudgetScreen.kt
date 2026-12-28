@@ -259,7 +259,7 @@ fun BudgetPanel(
         if (remaining != null) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
-                if (remaining >= 0) ExpensesChrome.tr("فاضل من الميزانية: {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(remaining))))
+                if (remaining >= 0) ExpensesChrome.tr("متبقي من الميزانية: {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(remaining))))
                 else ExpensesChrome.tr("عدّيت الميزانية بـ {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(Math.abs(remaining))))),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,

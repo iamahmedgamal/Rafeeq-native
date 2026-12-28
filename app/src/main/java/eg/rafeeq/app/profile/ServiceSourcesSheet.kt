@@ -191,7 +191,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                             }
                             if (row.note.isNotBlank()) Text(row.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                             if (row.lines.isNotEmpty()) {
-                                Text(HomeProfileChrome.tr("بنود الأوراق وصفحة نشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+                                Text(HomeProfileChrome.tr("سطور الأوراق والصفحة اللي بتنشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                                 row.lines.forEachIndexed { lineIndex, line ->
                                     Column(
                                         Modifier.fillMaxWidth()
@@ -212,7 +212,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                             }
                             val fees = row.service.fees.filter { it.sourceUrl.isNotBlank() || it.sourceDate != null || feeState(it) != null }
                             if (fees.isNotEmpty()) {
-                                Text(HomeProfileChrome.tr("الرسوم ومصادرها ({fees_size})", mapOf("fees_size" to (fees.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+                                Text(HomeProfileChrome.tr("الرسوم ومنين اتقرأت ({fees_size})", mapOf("fees_size" to (fees.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                                 // One page, one sentence: a repeated state explanation prints once (web feeSources).
                                 val said = mutableSetOf<String>()
                                 fees.forEachIndexed { feeIndex, fee ->

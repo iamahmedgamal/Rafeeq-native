@@ -291,7 +291,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     elapsedFraction = 1f - barFraction,
                     modifier = Modifier.padding(horizontal = 20.dp),
                     onPhoto = true,
-                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لحد صلاة {next_label}", mapOf("next_label" to (barNext.label))),
+                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (barNext.label))),
                 )
             }
         }

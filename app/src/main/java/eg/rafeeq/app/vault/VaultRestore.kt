@@ -66,7 +66,7 @@ object VaultRestore {
         val rawDocs = Json.asArray(root["docs"]) ?: return fail(VaultChrome.tr("ملف النسخة غير صالح أو خارج حدود الباقة."))
         val limit = if (isPro) policy.proDocuments else policy.freeDocuments
         // Two different facts, two different sentences: a file that is fine but larger than the plan is not corrupt.
-        if (rawDocs.size > limit) return overLimit(VaultChrome.tr("النسخة فيها {count} مستند، وباقتك بتسمح بـ {limit}.", mapOf("count" to rawDocs.size, "limit" to limit)))
+        if (rawDocs.size > limit) return overLimit(VaultChrome.tr("النسخة فيها {count} مستند، وباقتك بتفتح {limit}.", mapOf("count" to rawDocs.size, "limit" to limit)))
         if (fileBytes > policy.vaultMiB.toLong() * 1048576L) return overLimit(VaultChrome.tr("حجم النسخة أكبر من حدود الباقة."))
 
         val meta = root["meta"]?.let { VaultMeta.from(it) }

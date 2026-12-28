@@ -559,7 +559,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                         notice = if (e.message?.contains("البصمة") == true) {
                             HomeProfileChrome.tr("بيانات التحديث المنشور مش متطابقة، ما بدأش التنزيل. جرّب لاحقاً أو تواصل مع الدعم.")
                         } else {
-                            HomeProfileChrome.tr("التحديث ما اتحمّلش جوه التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
+                            HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
                         }
                     }
                 }
@@ -630,7 +630,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                         }
                         r.onFailure { e ->
                             pct = null
-                            notice = HomeProfileChrome.tr("التحديث ما اتحمّلش جوه التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
+                            notice = HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
                         }
                     }
                 })

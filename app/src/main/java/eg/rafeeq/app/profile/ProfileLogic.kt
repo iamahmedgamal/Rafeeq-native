@@ -22,9 +22,9 @@ data class ProfileUser(
 object ProfileLogic {
     /** CommunityDoc writes this literal into `users/{uid}` when no name was chosen; it is data, not UI copy. */
     const val FALLBACK_DISPLAY_NAME = "مستخدم رفيق"
-    val DEFAULT_SHARE get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للخدمات الحكومية والمواصلات، وفيه مصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فورًا:")
+    val DEFAULT_SHARE get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:")
     /** The same invitation with no promise of points, for as long as rewards are not live. */
-    val DEFAULT_SHARE_NO_POINTS get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للخدمات الحكومية والمواصلات، وفيه مصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:")
+    val DEFAULT_SHARE_NO_POINTS get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:")
 
     /**
      * `rewards` decides which text the code is shared with: the legacy one promises gift points, so it is only used
@@ -32,7 +32,7 @@ object ProfileLogic {
      */
     fun shareBase(remote: String?, code: String, rewards: Boolean = false) =
         (if (!remote.isNullOrEmpty()) remote else if (rewards) DEFAULT_SHARE else DEFAULT_SHARE_NO_POINTS).replace("{CODE}", code)
-    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = HomeProfileChrome.tr("صاحبك ياخد {invitee} نقط وإنت تاخد {inviter}", mapOf("invitee" to (invitee), "inviter" to (inviter)))
+    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = HomeProfileChrome.tr("صاحبك ياخد {invitee} نقط وانت تاخد {inviter}", mapOf("invitee" to (invitee), "inviter" to (inviter)))
     fun tier(points: Int) = CommunityProfile.tierForPoints(points)
 
     /**

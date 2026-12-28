@@ -96,7 +96,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // 22dp, not 18/19 (Muse, 2026-12-19: «أيقونات صغيرة على أهداف كبيرة»): a 19dp glyph centred in a
                 // 48dp target read as a speck with a ring of dead space around it. 22dp is the size the section
                 // tiles already draw their icons at, so the home now has one icon size on its big targets.
-                if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم، غير المقروء: {unreadSupport}", mapOf("unreadSupport" to (unreadSupport))) }, contentAlignment = Alignment.Center) {
+                if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم، غير مقروء: {unreadSupport}", mapOf("unreadSupport" to (unreadSupport))) }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.rf_community_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(20.dp))
                     UnreadBadge(unreadSupport, dark)
                 }
