@@ -141,6 +141,7 @@ object HomeProfileChrome {
         "الأقسام الرئيسية" to "Main sections",
         "تم" to "Done",
         "رجّع الترتيب الأصلي" to "Restore the original order",
+        "رتّب" to "Arrange",
         // The edit-mode instructions the v4 grid draws (main, 28 Dec 2026): both were passed to tr() with no entry,
         // so English readers got Arabic - TranslationKeyCoverageTest caught it on build-check 52192354666.
         "اختار قسم، وبعدها اضغط على مكانه الجديد. أو اضغط مطوّل واسحبه." to "Pick a section, then tap where it should go. Or press and hold to drag it.",
