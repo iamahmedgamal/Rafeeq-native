@@ -10064,6 +10064,173 @@ PYB
   log "storealign2: done"
 }
 
+# uxa547 (main، ٢٨ ديسمبر ١١:٢٥): بنود الأفاتار والبرو والتصدير على ٥٤٧ — الفريمات هي الدليل.
+# مفيش حكم من الكود: كل بند بيتصوّر، ولو مش ظاهر في الفريم بيتقال مش ظاهر.
+uxa547_phase() {
+  set_lang light ar
+  local notes="$OUT/uxa547.txt"
+  : > "$notes"
+  note() { { echo "== $1"; texts; } >> "$notes" 2>&1; }
+  install_release_apk
+  measured_theme light
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 2
+  { echo "== uxa547"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)"; } > "$notes" 2>&1
+  restart_home
+  navtab account >/dev/null 2>&1 || log "uxa547: تاب حسابي مش اتفتح"
+  sleep 5; dump; raw_shot "ux-01-account"; note "account"
+  log "uxa547: account — $(texts | cut -c1-400)"
+
+  tap "الملف الشخصي" "تعديل الملف الشخصي" "تعديل البروفايل" >/dev/null 2>&1 || log "uxa547: «الملف الشخصي» مش في الشجرة"
+  sleep 5; dump; raw_shot "ux-02-profile-top"; note "profile-top"
+  sleep 2; dump; raw_shot "ux-03-profile-again"; note "profile-again"
+  log "uxa547: profile — $(texts | cut -c1-500)"
+
+  adb shell input swipe 540 1800 540 700 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-04-profile-scroll1"; note "profile-scroll1"
+  adb shell input swipe 540 1800 540 700 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-05-profile-scroll2"; note "profile-scroll2"
+  adb shell input swipe 540 1800 540 700 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-06-profile-bottom"; note "profile-bottom"
+  log "uxa547: profile bottom — $(texts | cut -c1-500)"
+
+  tap "تصدير" "تصدير بيانات الأسرة" "تصدير البيانات" >/dev/null 2>&1 || log "uxa547: زرار التصدير مش في الشجرة"
+  sleep 4; dump; raw_shot "ux-07-export-tap"; note "export-tap"
+  log "uxa547: export tap — $(texts | cut -c1-400)"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-08-after-export-back"; note "after-export-back"
+  log "uxa547: done"
+}
+
+# uxb547 (main، ٢٨ ديسمبر ١١:٢٥): «جهّز ورقك» والأسعار كأوبشنز — من تاب ورقك لشاشة الخدمة.
+uxb547_phase() {
+  set_lang light ar
+  local notes="$OUT/uxb547.txt"
+  : > "$notes"
+  note() { { echo "== $1"; texts; } >> "$notes" 2>&1; }
+  install_release_apk
+  measured_theme light
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 2
+  { echo "== uxb547"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)"; } > "$notes" 2>&1
+  restart_home
+  navtab paper >/dev/null 2>&1 || log "uxb547: تاب ورقك مش اتفتح"
+  sleep 5; dump; raw_shot "ux-10-papers"; note "papers"
+  log "uxb547: papers — $(texts | cut -c1-500)"
+
+  tap "بطاقة الرقم القومي" >/dev/null 2>&1 || log "uxb547: «بطاقة الرقم القومي» مش في الشجرة"
+  sleep 5; dump; raw_shot "ux-11-service-top"; note "service-top"
+  log "uxb547: service — $(texts | cut -c1-600)"
+  adb shell input swipe 540 1800 540 900 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-12-service-scroll1"; note "service-scroll1"
+  adb shell input swipe 540 1800 540 900 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-13-service-scroll2"; note "service-scroll2"
+  log "uxb547: service scrolled — $(texts | cut -c1-600)"
+
+  tap "بطاقة لأول مرة" "تجديد بطاقة" "بطاقة تالفة" >/dev/null 2>&1 || log "uxb547: مفيش شيب حالة في الشجرة"
+  sleep 4; dump; raw_shot "ux-14-state-picked"; note "state-picked"
+  log "uxb547: state picked — $(texts | cut -c1-600)"
+  adb shell input swipe 540 1800 540 900 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "ux-15-state-steps"; note "state-steps"
+  log "uxb547: state steps — $(texts | cut -c1-600)"
+  log "uxb547: done"
+}
+
+# fresh547 (main، ٢٨ ديسمبر ١١:٢٠): أول تشغيل على حساب جديد فعليًا — مسح كامل للبيانات، من غير أي
+# حقن تفضيلات ومن غير ما نكتب علم الأذونات. الهدف: الترحيب، الأذونات وإمتى، «تخطّي» وبعده إيه،
+# بيتك فاضي على حساب جديد، وصلاتك بتعرف مكانه من أول لحظة ولا لأ.
+fresh547_phase() {
+  set_lang light ar
+  local notes="$OUT/fresh547.txt"
+  : > "$notes"
+  fresh_launch() {
+    adb shell am force-stop "$PKG" >/dev/null 2>&1
+    adb shell pm clear "$PKG" >/dev/null 2>&1
+    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" >/dev/null 2>&1
+    sleep 8
+  }
+  note() { { echo "== $1"; texts; } >> "$notes" 2>&1; }
+  has() { grep -qF "$1" /tmp/ui.xml 2>/dev/null && echo "has:$1=yes" >> "$notes" || echo "has:$1=no" >> "$notes"; }
+  install_release_apk
+  measured_theme light
+  adb shell wm size 1080x2340 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  sleep 2
+  { echo "== fresh547"; echo "sha: $(sha256sum "${RELAPK_PATH:-/dev/null}" 2>/dev/null)";
+    echo "ver: $(adb shell dumpsys package "$PKG" 2>/dev/null | tr -d '\r' | grep -m1 versionName)";
+    echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"; } > "$notes" 2>&1
+
+  # ---- (١) الترحيب كما يظهر أول مرة
+  fresh_launch
+  dump; raw_shot "fresh-01-welcome"; note "welcome"
+  has "تخطّي"; has "ظبط الأذونات"; has "أهلًا بيك"
+  log "fresh547: welcome — $(texts | cut -c1-300)"
+
+  # ---- (٢) «تخطّي» وبعده
+  tap "تخطّي" >/dev/null 2>&1 || log "fresh547: زرار «تخطّي» مش في الشجرة"
+  sleep 6; dump; raw_shot "fresh-02-after-skip"; note "after-skip"
+  log "fresh547: after skip — $(texts | cut -c1-300)"
+  sleep 4; dump; raw_shot "fresh-03-home-settled"; note "home-settled"
+
+  # ---- (٣) بيتك: الشرايط والكروت — نسحب الشريط أفقيًا ونشوف المخفي
+  python3 - /tmp/ui.xml > /tmp/chiprow.txt <<'PYCHIP'
+import re,sys,xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+rows=[]
+for n in root.iter('node'):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    t=(n.get('text') or '').strip()
+    if t and 300<y1<1200 and n.get('clickable')=='true' and (y2-y1)<220:
+        rows.append((y1,y2,t))
+if rows:
+    y=(rows[0][0]+rows[0][1])//2
+    print(y, rows[0][2])
+PYCHIP
+  cat /tmp/chiprow.txt >> "$notes" 2>&1
+  local cy
+  cy=$(awk '{print $1}' /tmp/chiprow.txt 2>/dev/null | head -1)
+  [ -n "${cy:-}" ] || cy=700
+  log "fresh547: chip row y=$cy"
+  adb shell input swipe 950 "$cy" 200 "$cy" 400 >/dev/null 2>&1; sleep 2
+  dump; raw_shot "fresh-04-home-chips-swiped"; note "home-chips-swiped"
+  adb shell input swipe 540 1700 540 800 400 >/dev/null 2>&1; sleep 3
+  dump; raw_shot "fresh-05-home-scrolled"; note "home-scrolled"
+
+  # ---- (٤) صلاتك على حساب جديد
+  navtab prayer >/dev/null 2>&1 || log "fresh547: تاب صلاتك مش اتفتح"
+  sleep 6; dump; raw_shot "fresh-06-prayer-fresh"; note "prayer-fresh"
+  log "fresh547: prayer — $(texts | cut -c1-400)"
+
+  # ---- (٥) مسار الأذونات من الترحيب
+  fresh_launch
+  dump; raw_shot "fresh-07-welcome-again"; note "welcome-again"
+  tap "ظبط الأذونات" >/dev/null 2>&1 || log "fresh547: «ظبط الأذونات» مش في الشجرة"
+  sleep 5; dump; raw_shot "fresh-08-permissions-1"; note "permissions-1"
+  log "fresh547: permissions-1 — $(texts | cut -c1-400)"
+  local i
+  for i in 1 2 3 4; do
+    dump
+    if grep -qE 'السماح|Allow|أثناء استخدام|While using' /tmp/ui.xml 2>/dev/null; then
+      raw_shot "fresh-09-permission-system-$i"; note "permission-system-$i"
+      log "fresh547: system permission dialog $i — $(texts | cut -c1-300)"
+      tap "السماح" "Allow" "أثناء استخدام التطبيق" "While using the app" >/dev/null 2>&1 || true
+      sleep 3
+    else
+      break
+    fi
+  done
+  sleep 4; dump; raw_shot "fresh-10-permissions-end"; note "permissions-end"
+  log "fresh547: permissions end — $(texts | cut -c1-400)"
+  log "fresh547: done"
+}
+
 # storealign4 (main، ٢٨ ديسمبر ٤:٤٠): على ٥٤٧ الحلقة المقفولة وصلت ٢٧px ووقفت زي ٥٤١، والمرحلة مش بتصوّر
 # غير لما تدخل التولّرانص، فمفيش فريم أشوفه. هنا بنصوّر عند أي عمق مهما كان الفرق، وبنطبع اللي واقف في
 # الشريط اللي تحت الهيدر (٢٠٠..٣٣٠) بأبعاده، عشان الحكم يبقى على الصورة مش على رقم.
@@ -12858,6 +13025,9 @@ case "${PHASE:-all}" in
   storealign2) storealign2_phase ;;
   storealign3) storealign3_phase ;;
   storealign4) storealign4_phase ;;
+  fresh547) fresh547_phase ;;
+  uxa547) uxa547_phase ;;
+  uxb547) uxb547_phase ;;
   measured1) measured1_phase ;;
   measured2) measured2_phase ;;
   measured3) measured3_phase ;;
