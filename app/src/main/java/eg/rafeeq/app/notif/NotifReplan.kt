@@ -103,6 +103,10 @@ object NotifReplan {
             if (prayerFailure.isNotEmpty()) AdhanScheduleStatus.recordFailure(ctx, prayerAttempt.display)
             else if (!canSchedule && !allOff) AdhanScheduleStatus.recordFailure(ctx, "NO_FUTURE")
             if (adviceFailure.isNotEmpty()) android.util.Log.w("RafeeqNotif", "advice plan failed: $adviceFailure")
+            // The Fajr alarm rides this same rebuild (28 Dec): every reason to rebuild the prayer window - boot,
+            // launch, a resume, a calendar refresh, a settings change, the six-hourly top-up - is a reason to
+            // re-arm the Fajr alarm from the same days, so there is no second scheduler to fall out of step.
+            eg.rafeeq.app.dawn.DawnScheduler.replan(ctx, days, nowMillis)
             val scheduled = canSchedule && prayerFailure.isEmpty()
             // A pass that failed, or that had nothing to set, leaves the guard alone: the next caller (a resume, the
             // home refresh that just fetched a new month) must be allowed to retry at once instead of being told

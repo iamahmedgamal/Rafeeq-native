@@ -12,6 +12,8 @@
   </queries>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+  <!-- Android 14+ requires this for the Fajr screen to appear over the lock screen. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -94,6 +96,8 @@
     <activity android:name=".dawn.DawnAlarmActivity" android:exported="false" android:excludeFromRecents="true"
       android:launchMode="singleInstance" android:showWhenLocked="true" android:turnScreenOn="true"
       android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
+    <!-- The Fajr alarm's receiver. Nothing started the Fajr screen before 28 Dec; this is its only caller. -->
+    <receiver android:name=".dawn.DawnAlarmReceiver" android:exported="false"/>
     <activity android:name=".widget.ExpenseQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

@@ -63,6 +63,11 @@ class DawnAlarmActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applySavedLang(this)
+        // Which attempt reached this screen: the phone that ran the alarm answers it, not the receiver's guess.
+        android.util.Log.i(
+            "RafeeqDawn",
+            "screen opened via ${intent?.getStringExtra(DawnAlarmReceiver.EXTRA_VIA) ?: "unknown"}",
+        )
         val mode = NightModes.normalise(PrefsStore(applicationContext).get("theme"))
         val lang = Strings.lang
         val store = DawnStore(this)

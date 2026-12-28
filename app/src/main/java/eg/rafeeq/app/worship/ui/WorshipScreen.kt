@@ -1,5 +1,7 @@
 package eg.rafeeq.app.worship.ui
 
+import eg.rafeeq.app.dawn.DawnAlarmCard
+
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.Canvas
@@ -664,6 +666,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 WorshipChrome.tr("افتح الإعدادات")
             ) { services.appSettings.openNotificationSettings() }
         }
+        // The Fajr alarm's switch (28 Dec): the screen that has to be satisfied before the alarm stops had no
+        // way in - it compiled and could never be reached. The permissions are asked inside the card, at the
+        // moment the switch is turned on.
+        DawnAlarmCard(services.store)
     }
 
     if (onOpenQibla != null) QiblaEntryCard(onOpenQibla)
