@@ -90,16 +90,29 @@ class VoiceProbeActivity : ComponentActivity() {
                 val latch = CountDownLatch(1)
                 var answer = "no callback within 8s"
                 runCatching {
-                    recognizer.checkRecognitionSupport(intent, Executors.newSingleThreadExecutor()) { support ->
-                        val installed = support.installedOnDeviceLanguages.joinToString(",")
-                        val pending = support.pendingOnDeviceLanguages.joinToString(",")
-                        val other = support.otherOnDeviceLanguages.joinToString(",")
-                        answer = "SUPPORTED installed=[$installed] pending=[$pending] other=[$other]"
-                        latch.countDown()
-                    }
+                    // An explicit callback, not a lambda: the interface has two methods, and the error one is the
+                    // answer main asked for in words - «error 14» is not an answer.
+                    recognizer.checkRecognitionSupport(
+                        intent,
+                        Executors.newSingleThreadExecutor(),
+                        object : android.speech.RecognitionSupportCallback {
+                            override fun onSupportResult(recognitionSupport: android.speech.RecognitionSupport) {
+                                val installed = recognitionSupport.installedOnDeviceLanguages.joinToString(",")
+                                val pending = recognitionSupport.pendingOnDeviceLanguages.joinToString(",")
+                                val other = recognitionSupport.otherOnDeviceLanguages.joinToString(",")
+                                answer = "SUPPORTED installed=[$installed] pending=[$pending] other=[$other]"
+                                latch.countDown()
+                            }
+
+                            override fun onError(error: Int) {
+                                // The callback carries a code and no message, so the line says exactly that rather
+                                // than inventing text for it.
+                                answer = "ERROR code=$error (RecognitionSupportCallback carries no message)"
+                                latch.countDown()
+                            }
+                        },
+                    )
                 }.onFailure { answer = "checkRecognitionSupport threw $it"; latch.countDown() }
-                // checkRecognitionSupport has no error callback on the public API; a service that refuses simply
-                // never answers, which is itself the finding - so the wait is bounded and recorded.
                 latch.await(8, TimeUnit.SECONDS)
                 say("onDevice[$tag]=$answer")
                 runCatching { recognizer.destroy() }
