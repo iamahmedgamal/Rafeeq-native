@@ -33,7 +33,13 @@ object PublishedDailyCards {
     const val LIMIT = 200
 
     private val PALETTES = setOf("nile", "sand", "sea", "night")
-    private val KINDS = setOf("devotional", "information", "family", "community", "product", "promo")
+    /**
+     * The kinds the published document may carry. `hadith` was missing while the bank being prepared
+     * for publication carries 157 rows of it, and one unrecognised kind rejected the whole document
+     * (main, 29 Dec 2026): every published card would have vanished and the app would have fallen back
+     * to the bundled deck, silently. A hadith is its own kind, never an ayah and never advice.
+     */
+    private val KINDS = setOf("devotional", "information", "family", "community", "product", "promo", "hadith")
     private val ID = Regex("^[a-z0-9_-]{1,40}$")
     private val DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
@@ -42,7 +48,17 @@ object PublishedDailyCards {
         val pin: String = "",
         val pinFrom: String = "",
         val pinThrough: String = "",
-    )
+    ) {
+        /**
+         * A bank big enough to be the year's source rather than a handful of extras (main, 29 Dec 2026):
+         * 365 valid rows means a different card every day for a year, which is what «كل يوم بطاقة جديدة»
+         * asked for. Below it the published rows stay extras on top of the bundled deck.
+         */
+        val isFullBank: Boolean get() = cards.size >= FULL_BANK
+    }
+
+    /** A published bank of at least this many valid rows replaces the bundled rotation. */
+    const val FULL_BANK = 365
 
     /** Parse + validate a pack body. Null = reject whole document, keep bundled/last-good. */
     fun parse(json: JSONObject): Published? {
@@ -54,23 +70,27 @@ object PublishedDailyCards {
         val seen = HashSet<String>()
         val cards = ArrayList<DailyCard>()
         for (i in 0 until templates.length()) {
-            val row = templates.optJSONObject(i) ?: return null
+            val row = templates.optJSONObject(i) ?: continue
             val id = row.optString("id", "").trim()
             val title = row.optString("title", "").trim()
             val body = row.optString("body", "").trim()
             val source = row.optString("source", "").trim()
             val palette = row.optString("palette", "").trim()
             val kind = row.optString("kind", "").trim()
-            if (!ID.matches(id) || !seen.add(id) || id in deckIds) return null
-            // Reject an over-long row whole instead of silently cutting a dua/ayah
-            // or its attribution in the middle (the document gate is all-or-nothing).
-            if (title.isEmpty() || title.length > 64 || body.isEmpty() || body.length > 700 ||
-                source.length > 500 || palette !in PALETTES) return null
-            if (!isHttpsUrl(source)) return null
-            if (kind.isNotEmpty() && kind !in KINDS) return null
+            // One bad row is not a bad bank (main, 29 Dec 2026). This gate used to return null for the
+            // whole document, so a single unrecognised kind or palette threw away every good row with
+            // it - and a 369-row bank would have arrived as nothing at all. A row that cannot be drawn
+            // correctly is skipped; the rest of the document is kept. Structural damage (no schema, no
+            // templates, over the cap, a pin that names a card the document does not carry) still
+            // rejects the document, because that is not a bad row, it is a bad bank.
+            if (!ID.matches(id) || !seen.add(id) || id in deckIds) continue
+            if (title.isEmpty() || title.length > 64 || body.isEmpty() || body.length > 700) continue
+            if (source.length > 500 || !isHttpsUrl(source)) continue
+            if (palette !in PALETTES) continue
+            if (kind.isNotEmpty() && kind !in KINDS) continue
             if (row.optBoolean("published", false)) {
                 val attribution = row.optString("attribution", "").trim()
-                if (attribution.length > 100) return null
+                if (attribution.length > 100) continue
                 cards.add(
                     DailyCard(
                         id = id, title = title, body = body,
@@ -130,6 +150,12 @@ object PublishedDailyCards {
             day >= published.pinFrom && day <= published.pinThrough
         ) {
             published.cards.firstOrNull { it.id == published.pin }?.let { return it }
+        }
+        // A bank of 365+ valid rows is the year's source, not a handful of extras (main, 29 Dec 2026):
+        // the bundled deck stops being the rotation and becomes the floor for the days the document
+        // cannot answer. The rotation rules themselves are untouched - the pool is what changed.
+        if (published != null && published.isFullBank) {
+            return DailyCardDeck.cardForDay(day, personal = emptyList(), deck = published.cards)
         }
         return DailyCardDeck.cardForDay(day, published?.cards ?: emptyList())
     }

@@ -88,6 +88,9 @@ object DailyCardArt {
         // information look (light #F9FCF9, the one non-centered block) made a dua's text sit on the left edge while
         // its own rule and mark sat on the right, and made it a white sheet in dark4.
         "dua" -> "information"
+        // A hadith is drawn like a dua: a sourced religious text, not a one-line tip. Without this
+        // branch it fell through to "information", the look reserved for the non-centered block.
+        "hadith" -> "information"
         "advice", "promo" -> "promo"
         "information", "family", "community", "product" -> card.kind
         else -> if (card.source.startsWith("https://quran.com/")) "devotional" else "information"

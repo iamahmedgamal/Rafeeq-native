@@ -224,9 +224,20 @@ object DailyCardDeck {
         return ((index % DEVOTIONAL_EVERY) + DEVOTIONAL_EVERY) % DEVOTIONAL_EVERY == DEVOTIONAL_EVERY - 1L
     }
 
-    /** The card for a yyyy-MM-dd day. Never null for a valid day: the deck itself is the fallback. */
-    fun cardForDay(day: String, personal: List<DailyCard> = emptyList()): DailyCard? {
-        val pool = rotationPool()
+    /**
+     * The card for a yyyy-MM-dd day. Never null for a valid day: the deck itself is the fallback.
+     *
+     * [deck] lets a published bank stand in for the bundled 114 (main, 29 Dec 2026) while the same
+     * rotation rules run over it: an ayah every fifth day, the rest from the information side. The
+     * rhythm is unchanged; only the pool is bigger, so the card a person sees is new for as long as
+     * the bank lasts instead of repeating every 114 days.
+     */
+    fun cardForDay(
+        day: String,
+        personal: List<DailyCard> = emptyList(),
+        deck: List<DailyCard> = DECK,
+    ): DailyCard? {
+        val pool = rotationPool(deck)
         return pickRotationCard(day, pool, personal) ?: dayCardFallback(day)
     }
 
