@@ -365,7 +365,7 @@ private fun SchoolFilterPicker(title: String, selected: String, options: List<Pa
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(SchoolsCopy.CLOSE) } })
+        confirmButton = { eg.rafeeq.app.ui.kit.RfAction(SchoolsCopy.CLOSE, onClick = { open = false }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true) })
 }
 
 @Composable

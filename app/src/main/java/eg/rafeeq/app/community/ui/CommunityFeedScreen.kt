@@ -697,10 +697,8 @@ private data class CommentRead(
             onDismissRequest = { if (!modBusy) modTarget = null },
             title = { Text(CommunityChrome.tr("إخفاء المحتوى")) },
             text = { Text(CommunityChrome.tr("المحتوى هيختفي من المجتمع. المراجعة والاسترجاع من لوحة التحكم.")) },
-            confirmButton = { TextButton(enabled = canModerate && !modBusy, onClick = { confirmModeration() }) {
-                Text(CommunityChrome.tr(if (modBusy) "جارٍ الإخفاء..." else "إخفاء المحتوى"))
-            } },
-            dismissButton = { TextButton(enabled = !modBusy, onClick = { modTarget = null }) { Text(CommunityChrome.tr("إلغاء")) } },
+            confirmButton = { eg.rafeeq.app.ui.kit.RfAction(CommunityChrome.tr(if (modBusy) "جارٍ الإخفاء..." else "إخفاء المحتوى"), onClick = { confirmModeration() }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Danger, small = true, enabled = canModerate && !modBusy, loading = modBusy) },
+            dismissButton = { eg.rafeeq.app.ui.kit.RfAction(CommunityChrome.tr("إلغاء"), onClick = { modTarget = null }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true, enabled = !modBusy) },
         )
         if (reportTarget != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!reportSending) reportTarget = null }, contentAlignment = Alignment.Center) {

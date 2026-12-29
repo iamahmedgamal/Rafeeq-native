@@ -420,7 +420,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                 }
             } else Column(Modifier.padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(HomeProfileChrome.tr("كود الدعوة لسه مش متأكد. كمّل بروفايلك أو حدّثه لما النت يرجع."), fontSize = RafeeqType.caption, color = pfMuted())
-                TextButton(onClick = actions::refreshReferral) { Text(HomeProfileChrome.tr("تحديث كود الدعوة")) }
+                eg.rafeeq.app.ui.kit.RfAction(HomeProfileChrome.tr("تحديث كود الدعوة"), onClick = actions::refreshReferral, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true)
             }
             key(u.uid) {
                 ReferralClaimCard(u.referredBy.isNotBlank(), actions)

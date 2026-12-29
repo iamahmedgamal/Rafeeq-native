@@ -16,8 +16,8 @@ internal fun ExpenseReview(services: AppServices, draft: EntryDraft, close: () -
         onDismissRequest = close,
         title = { Text(Everyday.review) },
         text = { Text(listOf(day, draft.amount + " EGP", category, draft.note).joinToString("\n")) },
-        dismissButton = { TextButton(onClick = close) { Text(Everyday.cancel) } },
-        confirmButton = { TextButton(onClick = { submit(day) }) { Text(Everyday.save) } }
+        dismissButton = { eg.rafeeq.app.ui.kit.RfAction(Everyday.cancel, onClick = close, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true) },
+        confirmButton = { eg.rafeeq.app.ui.kit.RfAction(Everyday.save, onClick = { submit(day) }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary, small = true) }
     )
 }
 

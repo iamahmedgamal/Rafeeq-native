@@ -560,15 +560,13 @@ fun MushafScreen(
                     }
                 },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
+                    eg.rafeeq.app.ui.kit.RfAction(WorshipChrome.tr("حفظ"), onClick = {
                         labels = BookmarkLabelsStore.setLabel(services.store, targetPage, editText)
                         editingPage = null
-                    }) { Text(WorshipChrome.tr("حفظ")) }
+                    }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary, small = true)
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { editingPage = null }) {
-                        Text(WorshipChrome.tr("إلغاء"))
-                    }
+                    eg.rafeeq.app.ui.kit.RfAction(WorshipChrome.tr("إلغاء"), onClick = { editingPage = null }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
                 },
             )
         }

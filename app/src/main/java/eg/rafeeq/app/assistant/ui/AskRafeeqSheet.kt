@@ -128,17 +128,15 @@ fun AskRafeeqSheet(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                eg.rafeeq.app.ui.kit.RfAction(ProductsSearchAssistantChrome.tr("حفظ التذكير"), onClick = {
                     val ok = eg.rafeeq.app.assistant.ReminderDraft.saveToGoals(services, rem)
                     pendingReminder = null
                     receipt = ProductsSearchAssistantChrome.tr(if (ok) "اتحفظ التذكير في الأهداف." else "مقدرتش أحفظ التذكير دلوقتي.")
                     if (ok) q = ""
-                }) { Text(ProductsSearchAssistantChrome.tr("حفظ التذكير")) }
+                }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary, small = true)
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingReminder = null }) {
-                    Text(ProductsSearchAssistantChrome.tr("إلغاء"))
-                }
+                eg.rafeeq.app.ui.kit.RfAction(ProductsSearchAssistantChrome.tr("إلغاء"), onClick = { pendingReminder = null }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
             },
         )
     }
