@@ -27,8 +27,42 @@ adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
 log "english: التطبيق فتح، بنشوف البوابة"
 
+# ديالوجات النظام بتمنع الوصول (رن 52444825930: «Allow رفيق to send you notifications? | ALLOW | DON'T ALLOW»)
+# وبتتقفل بعنصر موجود في الشجرة بنصّه — مفيش إحداثى ثابت هنا كمان.
+sysdialogs() {
+  local k
+  for k in 1 2 3 4; do
+    dump
+    if grep -qF "DON'T ALLOW" /tmp/ui.xml 2>/dev/null; then
+      tapx "DON'T ALLOW" && log "sysdialogs: اتقفل ديالوج الإشعارات بـ«DON'T ALLOW» ($k)" && sleep 2 && continue
+    fi
+    if grep -qF 'ALLOW' /tmp/ui.xml 2>/dev/null; then
+      tapx "ALLOW" && log "sysdialogs: اتقفل ديالوج النظام بـ«ALLOW» ($k)" && sleep 2 && continue
+    fi
+    return 0
+  done
+  return 0
+}
+tapx() { # tapx <exact text> — الضغط بحدود العنصر من الشجرة، ولو مش موجود بيرجّع 1
+  local xy
+  xy=$(python3 - /tmp/ui.xml "$1" <<'PY' 2>/dev/null || true
+import re,sys
+want=sys.argv[2]
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip()==want:
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PY
+)
+  [ -n "${xy:-}" ] || return 1
+  adb shell input tap $xy >/dev/null 2>&1
+  return 0
+}
+
 i=0
 while [ "$i" -lt 6 ]; do
+  sysdialogs
   dump
   if grep -qE "$TABRE" /tmp/ui.xml 2>/dev/null && ! grep -qE "$WELCOME_RE" /tmp/ui.xml 2>/dev/null; then
     log "english: شريط التابات ظاهر بعد $i محاولة — مفيش بوابة"
