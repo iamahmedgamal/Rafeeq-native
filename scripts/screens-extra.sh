@@ -380,10 +380,84 @@ phase_press() {
   log "press: خلص — $n زرار"
 }
 
+# ---------- transitfilter: شاشة المواصلات — خانة البحث وسطر الفلترة في كادر واحد (طلب الوالد، ٢٩ ديسمبر) ----------
+# الحكم على الشاشة بيتاخد من الكادر نفسه: لازم العنصرين يبانوا مع بعض في صورة واحدة. أي عنصر مش موجود
+# بيتقال بالسطر اللي اتلوّر عليه وبالنص اللي الشجرة فيه فعلًا — مش «مش لاقيه».
+TF_CHIPS='المترو|القطارات|سوبر جيت|النقل العام|مواقف وميكروباص|الترددي BRT|قطار العاصمة|المونوريل'
+tf_screen() { # tf_screen <tag> <theme>
+  local tag="$1" theme="$2" chips="" c n=0
+  set_lang "$theme" ar
+  restart_home
+  navtab transit >/dev/null 2>&1 || log "$tag: تاب مواصلات مش اتفتح"
+  sleep 6; clear_overlays || true
+  home_top
+  dump; texts > "$OUT/$tag-tree.txt"
+  : > "$OUT/$tag-elements.txt"
+  # ١) خانة البحث: EditText، أو نص إرشادي معروف للخانة.
+  if grep -q 'EditText' /tmp/ui.xml; then
+    n=$(grep -c 'EditText' /tmp/ui.xml)
+    echo "SEARCH: موجودة — $n عنصر EditText" >> "$OUT/$tag-elements.txt"
+  else
+    echo "SEARCH: مش موجودة — دوّرت على class=\"android.widget.EditText\" في $OUT/$tag-tree.txt، مفيش ولا واحد" >> "$OUT/$tag-elements.txt"
+    for c in 'اسم المدينة' 'اسم المحطة' 'من مكان لمكان' 'دوّر على'; do
+      grep -qF "$c" /tmp/ui.xml && echo "SEARCH-HINT: «$c» موجود كنص عادي مش خانة" >> "$OUT/$tag-elements.txt"
+    done
+  fi
+  # ٢) سطر الفلترة: شرائح وسائل المواصلات، وكل واحدة بإحداثياتها.
+  local IFS='|'
+  for c in $TF_CHIPS; do
+    if grep -qF "text=\"$c\"" /tmp/ui.xml; then chips="$chips «$c»"; fi
+  done
+  unset IFS
+  if [ -n "$chips" ]; then
+    echo "FILTER: موجود — الشرائح:$chips" >> "$OUT/$tag-elements.txt"
+  else
+    echo "FILTER: مش موجود — دوّرت على «المترو» و«القطارات» و«سوبر جيت» … (٨ شرائح) في $OUT/$tag-tree.txt" >> "$OUT/$tag-elements.txt"
+  fi
+  shot "$tag"
+  log "$tag: $(tr '\n' ' · ' < "$OUT/$tag-elements.txt" | cut -c1-260)"
+}
+
+tf_filter() { # الفلترة بالإيد: الضغط على شريحة، والنص قبل/بعد، والكادر بعد الضغط
+  local before="$OUT/tf-filter-before.txt" after="$OUT/tf-filter-after.txt" pick res fresh marker
+  dump; texts > "$before"
+  pick=$(find_xy tf-filter 'text:القطارات' | sed -n 's/^PICK //p')
+  if [ -z "${pick:-}" ]; then
+    echo "SKIP|القطارات|«القطارات» مش في الشجرة — مفيش ضغط" >> "$OUT/tf.txt"
+    log "tf-filter: SKIP — «القطارات» مش في الشجرة · الشاشة: $(head -c 200 "$before" | tr '\n' ' ')"
+    return 0
+  fi
+  set -- $pick
+  local x="$1" y="$2"
+  adb shell input tap "$x" "$y"
+  sleep 5; clear_overlays || true
+  dump; texts > "$after"
+  res=$(sub_texts_fresh "$after" "$before"); fresh=${res%%|*}; marker=${res#*|}
+  if [ "${fresh:-0}" -lt 1 ]; then
+    echo "NO-CHANGE|القطارات|ضغطت على $x,$y والشاشة ما اتغيّرتش (fresh=0)" >> "$OUT/tf.txt"
+    log "tf-filter: ضغطت «القطارات» على $x,$y — الشاشة ما اتغيّرتش"
+  else
+    echo "CHANGED|القطارات|ضغطت على $x,$y · نصوص جديدة=$fresh · أولها «$marker»" >> "$OUT/tf.txt"
+    log "tf-filter: ضغطت «القطارات» على $x,$y — نصوص جديدة=$fresh أولها «$marker»"
+  fi
+  shot_fast tf-filter-after
+  log "tf-filter: الكادر بعد الضغط محفوظ في $OUT/tf-filter-after.png"
+}
+
+phase_transitfilter() {
+  seed_prefs
+  : > "$OUT/tf.txt"
+  tf_screen 61-transit-dark dark
+  tf_filter
+  tf_screen 63-transit-light light
+  log "transitfilter done"
+}
+
 case "$EXTRA_PHASE" in
   endscroll) phase_endscroll ;;
   press) phase_press ;;
   subs) phase_subs ;;
+  transitfilter) phase_transitfilter ;;
   *) echo "::error::EXTRA_PHASE غير معروف: $EXTRA_PHASE"; exit 1 ;;
 esac
 # ملخّص الرن: مقروء من صفحة الرن من غير تنزيل أرتيفاكت.
