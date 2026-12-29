@@ -11,3 +11,7 @@ schools-dark
 goals-dark
 abroad-dark
 emergency-dark
+inbox-dark
+products-dark
+offices-dark
+cards-dark
