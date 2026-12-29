@@ -466,7 +466,7 @@ lum_gate() {
   for f in "$OUT"/*.png; do
     [ -s "$f" ] || continue
     case "$f" in *-dark.png|*-light.png) ;; *) continue ;; esac
-    m=$(convert "$f" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan")
+    m=$(convert "$f" -alpha off -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan")
     total=$((total+1))
     printf '%s %s\n' "$(basename "$f")" "$m" >> "$OUT/luminance.txt"
     case "$f" in
