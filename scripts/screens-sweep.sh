@@ -331,8 +331,8 @@ ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.s
 print(' / '.join([t for t in ts if 'منتج' in t or 'باركود' in t][:6]))
 PYQ
 )
-  # الاسم المتقاعد «بدّل منتجك» محرّم في كود التطبيق (LiveConfig.kt:24). لو هو اللي على الكارت، بنضغطه
-  # ونسجّل الشاشة اللي فتحت — ده بيثبت العيب بدل ما يداريه.
+  # «بدّل منتجك» هو اسم أحمد للقسم نفسه (HomeModel.kt:25-27 عند 8c4968de) — مش label متقاعد.
+  # بنضغطه ونسجّل الشاشة اللي فتحت: ده اللي بيثبت إن الكارت بيوصّل للمنتجات فعلًا.
   if [ "$card" = "yes" ]; then
     home_top; dump
     if tap_after_scroll 'بدّل منتجك' >/dev/null 2>&1; then
