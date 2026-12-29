@@ -139,7 +139,6 @@ class FabBandReservationTest {
                 home.contains("AskPill.shown = askPillHere") &&
                 home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere || edit).dp"),
         )
-        assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = false || true), 0f)
         assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
         assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
     }
