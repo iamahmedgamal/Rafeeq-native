@@ -3356,27 +3356,35 @@ log "v475 done"
 }
 
 # ============ ٤٦) الكيبورد على شاشة المواصلات الموحّدة (٢٧ ديسمبر) ============
-# الفراغ اللي فوق الكيبورد شافه أحمد في فيديو. الخطوة دي بتصوّره كدليل قبل أي إصلاح: بتفتح
-# البحث الموحّد، بتلمس خانة البحث، وبتتحقق إن الكيبورد مفتوح فعلًا قبل ما تاخد اللقطة.
-# كانت بلوك `if` بعد الـcase، فما كانتش بتتنفّذ كمرحلة: رن 52515764763 نزل بالمسار الافتراضي
-# (day+mushaf+night+english+sheets) وطبع «مش فى مرحلة transportime» على كل خطوة، فطلع ٣ صور بس.
+# الفراغ اللي فوق الكيبورد شافه أحمد في فيديو. الخطوة دي بتصوّره كدليل قبل أي إصلاح.
+# كانت بلوك `if` بعد الـcase فما كانتش بتتنفّذ كمرحلة (رن 52515764763 نزل بالمسار الافتراضي وطلع ٣ صور).
+# وقرار الوالد (٢٩ ديسمبر): الفريم مش دليل إلا لو الأربعة مع بعض — chip_tap نجحت · خانة البحث في الشجرة ·
+# IME mInputShown=true · والفريم نفسه اتكتب. قبل كده كانت بتصوّر وتقول «done» والكيبورد مقفول والخانة مش موجودة.
 transportime_phase() {
   restart_home
   navtab transit >/dev/null 2>&1 || hard_fail "transportime" "تاب مواصلات مش اتفتح"
   sleep 2
-  chip_tap 'مواصلات|Transit' >/dev/null 2>&1 || true
+  local ok_chip=0 ok_field=0 ok_ime=0 ok_shot=0
+  chip_tap 'مواصلات|Transit' >/dev/null 2>&1 && ok_chip=1 || log "transportime: chip_tap ما لقتش «مواصلات»"
   sleep 3
   scroll_top; dump
   if tap 'اسم المدينة|اسم المحطة|من مكان لمكان' 'City name|Station name'; then
-    log "transportime: خانة البحث اتلمست"
+    ok_field=1; log "transportime: خانة البحث اتلمست"
   else
-    log "transportime: خانة البحث مش في الشجرة — اللقطة هتوريك الشاشة اللي وصلناها"
+    log "transportime: خانة البحث مش في الشجرة — دوّرت على «اسم المدينة» و«اسم المحطة» و«من مكان لمكان» و«City name» و«Station name»"
   fi
   sleep 3
   dump; keep 40k-transport-ime
   adb shell dumpsys input_method 2>/dev/null | grep -m2 -E 'mInputShown|mShowRequested' > "$OUT/40k-ime-state.txt" || true
+  grep -q 'mInputShown=true' "$OUT/40k-ime-state.txt" && ok_ime=1
   log "transportime: IME $(tr '\n' ' ' < "$OUT/40k-ime-state.txt" 2>/dev/null)"
   shot 40k-transport-ime
+  [ -s "$OUT/40k-transport-ime.png" ] && ok_shot=1
+  echo "chip=$ok_chip field=$ok_field ime=$ok_ime shot=$ok_shot" >> "$OUT/transportime-proof.txt"
+  log "transportime: chip=$ok_chip field=$ok_field ime=$ok_ime shot=$ok_shot"
+  if [ "$ok_chip" = 0 ] || [ "$ok_field" = 0 ] || [ "$ok_ime" = 0 ] || [ "$ok_shot" = 0 ]; then
+    echo "::error::transportime: الفريم مش دليل — لازم الأربعة مع بعض (chip=$ok_chip · خانة في الشجرة=$ok_field · IME مفتوح=$ok_ime · فريم=$ok_shot)" >&2
+  fi
   report_remaining scripts/expected-transportime.txt
   log "transportime done"
 }
