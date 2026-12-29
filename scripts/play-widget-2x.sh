@@ -106,7 +106,14 @@ PYA
   [ -n "${PT:-}" ] || { log "$name: prayer preview not in the tree"; return 1; }
   set -- $PT
   local pcx=$(( ($1+$3)/2 )) pcy=$(( ($2+$4)/2 ))
-  adb shell input draganddrop "$pcx" "$pcy" 540 800 1800 >/dev/null 2>&1; sleep 6
+  log "$name: preview rect $1,$2..$3,$4 -> drag from $pcx,$pcy"
+  # على خط ٢× القائمة أكبر والسحب بيحتاج وقت أطول، والإفلات عند ٨٠٠ بيقع على شريط البحث.
+  adb shell input draganddrop "$pcx" "$pcy" 540 1000 3000 >/dev/null 2>&1; sleep 6
+  dump
+  if ! grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
+    log "$name: أول سحب مامسكش — محاولة تانية"
+    adb shell input draganddrop "$pcx" "$pcy" 540 900 3500 >/dev/null 2>&1; sleep 6
+  fi
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
   shot "$name"
