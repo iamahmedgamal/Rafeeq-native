@@ -3,10 +3,14 @@ package eg.rafeeq.app.i18n
 /** Home + profile English dictionary (Ahmed, 17 Dec 2026), keyed by the Arabic source string;
  * templates use {name} placeholders filled by [tr] after lookup. An untranslated string stays
  * visibly Arabic and fails the coverage test. Web mirror: src/utils/homeProfileI18n.js.
- * Entries: 795. */
+ * Entries: 799. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         "تعذر تأكيد كود الدعوة. جرّب تاني." to "Could not confirm the referral code. Please try again.",
+        "الحساب ده مش موجود على السيرفر. بياناتك على الجهاز لسه موجودة. تحب تمسحها؟" to "This account is not on the server any more. Your data is still on this phone. Do you want to delete it?",
+        "امسح بيانات الخزنة" to "Delete the vault data",
+        "سيبها" to "Keep it",
+        "اتمسحت مستندات الخزنة من الجهاز ده. مش هينفع ترجع من الجهاز ده تاني." to "The vault documents were deleted from this phone. They cannot be brought back from it.",
         "شارك الكود مع صاحبك عشان يدخّله بعد التسجيل." to "Share the code with a friend so they can enter it after signing in.",
         "كود الدعوة لسه مش متأكد. كمّل بروفايلك أو حدّثه لما النت يرجع." to "Your referral code is not confirmed yet. Complete your profile or refresh when connected.",
         "تحديث كود الدعوة" to "Refresh referral code",

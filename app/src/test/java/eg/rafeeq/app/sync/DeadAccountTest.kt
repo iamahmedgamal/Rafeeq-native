@@ -29,17 +29,41 @@ class DeadAccountTest {
         override fun keys(): Set<String> = values.keys.toSet()
     }
 
-    private fun seededStore() = MemoryStore(
-        mapOf(
-            VaultCrypto.VAULT_META_KEY to "{\"v\":2}",
-            VaultCrypto.ATTEMPTS_KEY to "0",
-            "rfq_expenses_v1" to "[]",
+    /**
+     * A vault the app would actually write, not a placeholder: the old seed put `{"v":2}` in the meta key and an
+     * unsealed row in the documents, so the backup correctly refused it as unreadable and the test failed on its own
+     * fixture rather than on the behaviour it names (build-check 52494733751). The lock and the row are made here
+     * with the app's own crypto, so `snapshotPayload` sees the shape it sees on a real phone.
+     */
+    private val pin = "482913"
+    private fun sealedVault(): Triple<MemoryStore, MemoryVaultDocuments, String> {
+        val (key, meta) = VaultCrypto.createVaultMeta(pin, 20_000)
+        val metaJson = eg.rafeeq.app.expenses.Json.write(meta.toMap())
+        val store = MemoryStore(
+            mapOf(
+                VaultCrypto.VAULT_META_KEY to metaJson,
+                VaultCrypto.ATTEMPTS_KEY to "0",
+                "rfq_expenses_v1" to "[]",
+            )
         )
-    )
-
-    private fun seededDocs() = MemoryVaultDocuments(
-        listOf(mapOf("id" to "doc-1", "createdAt" to 1L, "enc" to mapOf("iv" to "a", "ct" to "b")))
-    )
+        val docs = MemoryVaultDocuments(
+            listOf(
+                VaultCrypto.sealDoc(
+                    key,
+                    mapOf(
+                        "id" to "doc-1",
+                        "createdAt" to 1L,
+                        "cat" to "personal",
+                        "title" to "بطاقة",
+                        "expiry" to "",
+                        "front" to "",
+                        "back" to "",
+                    )
+                )
+            )
+        )
+        return Triple(store, docs, metaJson)
+    }
 
     @Test
     fun onlyTheServersUserNotFoundCounts() {
@@ -52,14 +76,13 @@ class DeadAccountTest {
 
     @Test
     fun aDeadAccountKeepsItsDocumentsUntilThePersonSaysSo() {
-        val store = seededStore()
-        val docs = seededDocs()
+        val (store, docs, metaJson) = sealedVault()
 
         // The signal alone must not delete anything: the question is all it produces.
         val question = DeadAccount.question()
         assertTrue("the person is told what happened", question.contains("مش موجود على السيرفر"))
         assertTrue("and told nothing was deleted", question.contains("لسه موجودة"))
-        assertEquals("the lock is still there", "{\"v\":2}", store.get(VaultCrypto.VAULT_META_KEY))
+        assertEquals("the lock is still there", metaJson, store.get(VaultCrypto.VAULT_META_KEY))
         assertEquals("the attempts counter is still there", "0", store.get(VaultCrypto.ATTEMPTS_KEY))
         assertEquals("the document is still there", 1, docs.list().size)
         assertTrue("and it can still be backed up", VaultSync.snapshotPayload(store, docs) != null)
@@ -68,8 +91,7 @@ class DeadAccountTest {
 
     @Test
     fun theWipeStillWorksWhenThePersonChoosesIt() {
-        val store = seededStore()
-        val docs = seededDocs()
+        val (store, docs, _) = sealedVault()
         val removed = DeadAccount.wipe(store, docs)
 
         assertTrue("the lock and the documents went", removed >= 2)
