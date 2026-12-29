@@ -449,7 +449,7 @@ one emergency   -           "الطوارئ"         "اضغط على الرقم
 one inbox       inbox       -                "مفيش رسائل أو إشعارات دلوقتي"
 one products    -           "بدّل منتجك"       "دوّر على منتج أو براند"
 one offices     -           "دليل المكاتب"    "ابحث في دليل المكاتب"
-one cards       -           "نصيحة من رفيق"    "نصيحة من رفيق"
+one cards       -           "نصيحة من رفيق"    "البطاقة اللي قبلها"
 
 ok_n=$(grep -c '|ok|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 un_n=$(grep -c '|UNVERIFIED|' "$OUT/screens.txt" 2>/dev/null || echo 0)
