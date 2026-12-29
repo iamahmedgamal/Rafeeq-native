@@ -104,13 +104,12 @@ class DeadAccountTest {
 
     @Test
     fun aNetworkFailureLeavesEverythingWhereItIs() {
-        val store = seededStore()
-        val docs = seededDocs()
+        val (store, docs, metaJson) = sealedVault()
         // A read that failed is not the server saying the account is gone, so the handler never runs.
         val failedRead = "ERROR_NETWORK_REQUEST_FAILED"
         assertFalse(DeadAccount.isDeadAccount(failedRead))
         assertEquals(1, docs.list().size)
-        assertEquals("{\"v\":2}", store.get(VaultCrypto.VAULT_META_KEY))
+        assertEquals(metaJson, store.get(VaultCrypto.VAULT_META_KEY))
         assertEquals("0", store.get(VaultCrypto.ATTEMPTS_KEY))
     }
 
