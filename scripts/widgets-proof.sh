@@ -1840,7 +1840,7 @@ for n in root.iter('node'):
     # الحرفية ما بقتش تلاقيه (رن 50331730693: 91/92/93 كلهم وقعوا). بنطابق البداية.
     # الهيدر بيتكتب بصيغتين: «النتائج 6564 · الكل …» في القايمة الكاملة، و«1 نتيجة» لما البحث يرجّع صف
     # واحد — والتانية كانت بتخلي products_sheet يقول «هيدر النتايج مش موجود» وما يدوسش (رن 50610756579).
-    if re.match(r'^(Results|النتايج|النتائج|\d+ نتيجة|\d+ results?)\b', t):
+    if re.match(r'^(Results|النتايج|النتائج|\d+ نتيجة|\d+ results?|All \d+|\d+ products? in the directory)\b', t):
         best = tuple(map(int, m.groups()))
 if not best: raise SystemExit(1)
 x1, y1, x2, y2 = best
@@ -1862,7 +1862,7 @@ for n in root.iter('node'):
     if not t or t.lower() in chips: continue
     # الإنجليزي: اسم المنتج في الكارت عربي، والفلتر اللاتيني كان بيمنعه (رن 52503845577: 91).
     if not re.search(r'[A-Za-z\u0600-\u06FF]', t): continue
-    if t.lower() == q: continue
+    # الاسم اللي بيساوي البحث هو نفسه اسم الكارت في الإنجليزي («Nutella») — كان بيتستبعد فمكانش في دوس.
     if len(t) < 3: continue
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
@@ -1949,7 +1949,10 @@ sleep 8; clear_overlays || true
 probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
 sleep 14; clear_overlays || true
-probe 96-products-en 'Products|Boycott|Search' 20 || true
+probe 96-products-en 'Products directory|Products|Boycott|Search' 20 || {
+  log "96-products-en: العلامة مش موجودة — بنصوّر الشاشة اللي وصلناها وبنحفظ الشجرة"
+  keep 96-products-en-tree; shot 96-products-en
+}
 # الشيتات: كل واحد في subshell، لأن products_sheet بينده hard_fail (exit 1) وده كان بيقتل الدفعة.
 set_lang dark en
 ( products_sheet 91-sheet-en-boycotted "coca" 'Boycotted' ) || log "english: 91 فشل — باقي الدفعة مكمّلة"
