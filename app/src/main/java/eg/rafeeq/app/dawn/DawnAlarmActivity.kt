@@ -164,6 +164,19 @@ private fun DawnAlarmScreen(
         }
     }
 
+    // A queued press that never fires must not hold the shutter: after eight seconds the person gets the button
+    // back with words, not a screen that stays «بنجهّز الكاميرا…» for the rest of the morning.
+    LaunchedEffect(queuedShot) {
+        if (!queuedShot) return@LaunchedEffect
+        delay(8_000)
+        if (queuedShot && !cameraBound) {
+            queuedShot = false
+            busy = false
+            android.util.Log.i("RafeeqDawn", "queued tap abandoned: the camera never bound")
+            line = DawnChrome.tr("مش قادر أشغّل الكاميرا — جرّب تاني")
+        }
+    }
+
     // A press that arrived before the camera was bound fires here, the moment it binds.
     LaunchedEffect(cameraBound, queuedShot) {
         if (!cameraBound || !queuedShot) return@LaunchedEffect
@@ -306,6 +319,10 @@ private fun DawnAlarmScreen(
                 modifier = Modifier.fillMaxWidth().then(
                     if (phaseShown == DawnLadder.Phase.PUZZLE) Modifier.height(120.dp) else Modifier.weight(1f),
                 ),
+                // The screen cannot promise a photo until this says the camera is bound. Without this line a press
+                // that arrives early is queued and never fires, which is what run 52420187349 showed: the counter sat
+                // at 1 of 5 with «بنجهّز الكاميرا…» for the rest of the morning (main, 29 Dec 2026).
+                onBound = { cameraBound = it },
                 onFrame = { bitmap ->
                     if (bitmap == null) {
                         // A press that produced no frame is still a press: it says so instead of doing nothing.
