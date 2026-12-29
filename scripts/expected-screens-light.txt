@@ -11,3 +11,7 @@ schools-light
 goals-light
 abroad-light
 emergency-light
+inbox-light
+products-light
+offices-light
+cards-light
