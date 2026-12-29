@@ -683,6 +683,14 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // what is behind it, with its icon and chevron, instead of two bare half-width buttons.
                     // Both descriptions are strings already in TransitServicesChrome (the checklist's own
                     // line and the offices search hint): no new copy, and the i18n files are not touched.
+                    ServiceJourneyAndCalcSection(
+                        services = services,
+                        service = service,
+                        docs = docs,
+                        steps = steps,
+                        fees = variant?.fees?.ifEmpty { service.fees } ?: service.fees,
+                    )
+                    Spacer(Modifier.height(RafeeqSpacing.sm))
                     Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                         ServiceDoorBox(
                             iconRes = R.drawable.rf_services_file_text,

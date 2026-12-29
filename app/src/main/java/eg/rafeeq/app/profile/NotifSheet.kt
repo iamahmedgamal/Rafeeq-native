@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedOnFill
 import eg.rafeeq.app.ui.theme.selectedText
 import org.json.JSONObject
@@ -431,6 +432,50 @@ fun NotifSheetBody(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(HomeProfileChrome.tr("لحد"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
                         TimeField(qh.to ?: "06:30") { timeEdit = "to" }
+                    }
+                }
+            }
+        }
+
+        if (isNative) {
+            val diagCtx = androidx.compose.ui.platform.LocalContext.current
+            val diag = remember(diagCtx) { NotifDiagnostics.readDevice(diagCtx) }
+            Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.night else p.paper) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        HomeProfileChrome.tr(if (diag.allHealthy) "حالة وصول الإشعارات: ممتازة" else "تشخيص وصول الإشعارات"),
+                        fontSize = RafeeqType.label, fontWeight = FontWeight.Bold,
+                        color = if (diag.allHealthy) p.brandText else (if (dark) p.paper else p.ink),
+                    )
+                    NotifDiagnostics.checks(diag).forEach { c ->
+                        val status = HomeProfileChrome.tr(if (c.ok) "شغّال" else "محتاج ضبط")
+                        Text(
+                            HomeProfileChrome.tr("{item}: {status}", mapOf("item" to HomeProfileChrome.tr(c.titleKey), "status" to status)),
+                            fontSize = RafeeqType.caption,
+                            color = if (c.ok) p.brandText else p.mutedText,
+                        )
+                    }
+                    if (!diag.ignoringBatteryOptimizations) {
+                        Text(
+                            HomeProfileChrome.tr(NotifDiagnostics.oemGuidanceKey(diag.manufacturer)),
+                            fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText,
+                        )
+                        Box(
+                            Modifier.padding(top = 4.dp).heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(RafeeqRadius.control))
+                                .background(if (dark) p.nightLine else p.mintWash)
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                    runCatching {
+                                        diagCtx.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                    }
+                                }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(HomeProfileChrome.tr("إعدادات البطارية للتطبيقات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                        }
                     }
                 }
             }

@@ -360,6 +360,8 @@ object WorshipChrome {
         "معلّمة" to "Bookmarked",
         "من الأول" to "From the start",
         "سطوع" to "Brightness",
+        "وضع التركيز" to "Focus mode",
+        "إنهاء التركيز" to "Exit focus",
         "سطوع الصفحة" to "Page brightness",
         "سطوع صفحة المصحف" to "Mushaf page brightness",
         "تحميل للاستخدام بدون نت" to "Download for offline use",
