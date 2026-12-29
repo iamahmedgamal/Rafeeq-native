@@ -179,9 +179,13 @@ object BrandReference {
                     cleaned.all { counts.containsKey(it) } &&
                     cleaned.all { p -> (counts[p] as? Int)?.let { it >= PREFIX_MIN_PRODUCTS } == true }
                 if (supported) {
+                    // `supported` is a Boolean, so the compiler cannot carry "basisText is not null" out of it:
+                    // the two reads below are what the check above proved.
+                    val source = basisText ?: return null
+                    val countMap = counts ?: return null
                     prefixes = cleaned
-                    basisSource = basisText
-                    basisCounts = cleaned.associateWith { counts!![it] as Int }
+                    basisSource = source
+                    basisCounts = cleaned.associateWith { countMap[it] as Int }
                 }
             }
         }

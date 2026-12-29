@@ -1785,6 +1785,14 @@ object BrandAliases {
         map["florentinefoods"] = listOf("Florentine Foods", "Florentine")
         map["dacobello"] = listOf("Daco Bello", "Dacco bello")
         map["elshamadan"] = listOf("Shamadan red")
+    }
+
+    /** The three Unicode mark categories: `\p{Mn}`, `\p{Me}`, `\p{Mc}`. */
+    private val MARK_TYPES = setOf(
+        Character.NON_SPACING_MARK.toInt(),
+        Character.ENCLOSING_MARK.toInt(),
+        Character.COMBINING_SPACING_MARK.toInt(),
+    )
 
     /** The web's `aliasKey`, line for line: NFKD, `+` reads as «plus», marks stripped, the alef/ya/ta-marbuta
      *  seats folded, lowercased, and everything that is not a letter or a digit dropped. */
@@ -1793,7 +1801,9 @@ object BrandAliases {
             .replace("+", "plus")
         val sb = StringBuilder(folded.length)
         for (ch in folded) {
-            if (java.text.Normalizer.getCombiningClass(ch) != 0) continue
+            // A combining mark is what NFKD left behind after splitting a composed letter: the JVM has no
+            // getCombiningClass, and the three mark categories are exactly what the web's regex `\p{M}` drops.
+            if (Character.getType(ch) in MARK_TYPES) continue
             val mapped = when (ch) {
                 '\u0623', '\u0625', '\u0622', '\u0671' -> '\u0627'
                 '\u0649' -> '\u064A'
