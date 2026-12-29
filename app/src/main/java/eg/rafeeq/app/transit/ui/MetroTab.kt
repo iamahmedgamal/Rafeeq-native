@@ -113,7 +113,11 @@ private const val RECENT_KEY = "rfq_metro_recent"
             // الغامق والفاتح). الكارت اللي تحت بيفتح منتقي محطات بس، فمكانش فيه خانة تتكتب فيها؛ الكارت ده
             // فوقه، ومغيّرش فيه حاجة.
             MetroTypedSearch(
-                stations = repo.metroStations,
+                // The repo hands back station records (name, lat, lng, lines), so the names are read out of them
+                // once here: the typed search only ever needs the name a person types.
+                stations = remember(repo) {
+                    repo.metroStations.mapNotNull { st -> (st["name"] as? String)?.takeIf { it.isNotBlank() } }
+                },
                 onPickFrom = { from = it },
                 onPickTo = { to = it },
             )
