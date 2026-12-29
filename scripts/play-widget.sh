@@ -35,7 +35,18 @@ PYX
 )
   [ -n "${xy:-}" ] || return 1; adb shell input tap $xy; return 0; }
 
-tapscroll() { local i; for i in 1 2 3 4; do dump; tap_label "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
+tapscroll() { # tapscroll <label> [<alt>...] — ٨ سحبات ويسجّل الشاشة كل مرة
+  local i
+  : > "$OUT/scroll-trace.txt"
+  for i in 1 2 3 4 5 6 7 8; do
+    dump
+    echo "--- attempt $i ---" >> "$OUT/scroll-trace.txt"
+    texts >> "$OUT/scroll-trace.txt" 2>/dev/null || true
+    tap_label "$@" && return 0
+    adb shell input swipe 585 1900 585 700 250 >/dev/null 2>&1; sleep 2
+  done
+  return 1
+}
 # نافذة إذن التنبيهات بتظهر أول ما التطبيق يتفتح في الإيموليتور وبتغطي الشجرة كلها (رن 52548471702:
 # «Allow رفيق to send you notifications?» فـ«حسابي» مش موجود). بنقفلها قبل أي تنقّل.
 # شاشة «حسابي» ما بتعرضش «المظهر» غير بعد ما التطبيق يبقى متظبّط: مرحلة المصحف بتكتب البذرة دي
@@ -159,8 +170,8 @@ shoot_amoled() {
   if ! tap_label "حسابي" "حسابى" "Account"; then log "amoled: تاب «حسابي» مش اتضغط"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-account.xml" 2>/dev/null
   # «المظهر» تحت الطيّة في «حسابي» — سحبة واحدة مش كفاية (رن 52548471702).
-  if ! tapscroll "المظهر" "Appearance"; then
-    log "amoled: «المظهر» مش في الشجرة بعد السحب · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
+  if ! tapscroll "المظهر واللغة" "المظهر" "Appearance"; then
+    log "amoled: «المظهر واللغة» مش في الشجرة بعد ٨ سحبات — scroll-trace.txt فيه كل شاشة"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-sheet.xml" 2>/dev/null
   if ! tap_label "أسود" "اسود" "Black"; then
     log "amoled: «أسود» مش في الشجرة · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
