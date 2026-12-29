@@ -40,6 +40,7 @@ object DawnChrome {
         "مش واضحة، جرّب تاني" to "Not clear — try again",
         "بنجهّز التحقق…" to "Preparing the check…",
         "بيصوّر…" to "Taking the photo…",
+        "بنجهّز الكاميرا…" to "Getting the camera ready…",
         "مش قادر أشغّل الكاميرا — جرّب تاني" to "Couldn't start the camera — try again",
         "ده مش المكان المسجّل" to "This isn't the saved place",
         "بنتحقق…" to "Checking…",
