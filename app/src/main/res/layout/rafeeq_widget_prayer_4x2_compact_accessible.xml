@@ -24,7 +24,7 @@
         android:orientation="vertical"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"
-        android:paddingTop="6dp"
+        android:paddingTop="10dp"
         android:paddingBottom="4dp">
 
         <LinearLayout
@@ -223,11 +223,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -238,12 +238,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
@@ -264,11 +264,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -279,12 +279,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
@@ -305,11 +305,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -320,12 +320,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
@@ -346,11 +346,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -361,12 +361,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
@@ -387,11 +387,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -402,12 +402,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
@@ -428,11 +428,11 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="10dp"
                     android:gravity="center"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="10dp"
                     android:autoSizeStepGranularity="1sp" />
 
                 <TextView
@@ -443,12 +443,12 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_strip_text"
-                    android:textSize="10sp"
+                    android:textSize="11dp"
                     android:gravity="center"
                     android:textDirection="ltr"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9dp"
-                    android:autoSizeMaxTextSize="12sp"
+                    android:autoSizeMinTextSize="8dp"
+                    android:autoSizeMaxTextSize="11dp"
                     android:autoSizeStepGranularity="1sp" />
 
             </LinearLayout>
