@@ -553,10 +553,10 @@ mh_set_theme() { # mh_set_theme <light|dark|amoled>
 mh_playing() { adb shell dumpsys media_session 2>/dev/null | grep -cE 'state=PlaybackState \{state=3'; }
 mh_open() {
   # تنبيه «Viewing full screen / GOT IT» بيبلع الشجرة والقارئ بيدخل ملء الشاشة (رن mushaf).
-  adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1 || true
-  navtab worship >/dev/null 2>&1 || log "mh: تاب صلاتك مش اتفتح"
+  adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1 || echo "FAILED: immersive_mode_confirmations rc=$?" >> "$OUT/mh-proof.txt"
+  navtab worship >/dev/null 2>&1 || echo "FAILED: navtab worship rc=$?" >> "$OUT/mh-proof.txt"
   sleep 4; clear_overlays || true
-  tap 'المصحف' >/dev/null 2>&1 || log "mh: «المصحف» مش في الشجرة"
+  tap 'المصحف' >/dev/null 2>&1 || echo "FAILED: tap المصحف rc=$?" >> "$OUT/mh-proof.txt"
   sleep 12; clear_overlays || true
 }
 mh_diff() { convert "$1" "$2" -compose difference -composite -colorspace Gray -alpha off -format "%[fx:mean]" info: 2>/dev/null || echo nan; }
@@ -586,6 +586,10 @@ phase_mushafhighlight() {
   # (رنّين 52530566779 و52532809707: صفر فريم وrun.log مش موجود أصلًا). بنفصل عن -e هنا،
   # والحكم بيطلع من الشروط الصريحة تحت (playing / diff / سطوع) مش من انهيار صامت.
   set +e
+  # الوالد (٢٩ ديسمبر): عايز السطر اللي بيموت عليه بالحرف. الترايس بيتكتب في الأرتيفاكت،
+  # وكل أمر حرج بيسجّل rc بتاعه بدل ما يختفي.
+  exec 2> "$OUT/mh-trace.txt"
+  set -x
   log "mh: بداية mushafhighlight"
   seed_prefs
   : > "$OUT/mh-proof.txt"
@@ -618,6 +622,7 @@ phase_mushafhighlight() {
         awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }' || echo "::error::mh $t: الوضع مش غامق (متوسط السطوع $l)" >&2 ;;
     esac
   done
+  set +x
   log "mushafhighlight done"
 }
 
