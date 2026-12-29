@@ -35,6 +35,7 @@ object DawnScheduler {
     const val KEY_ENABLED = "rfq_dawn_alarm_v1"
 
     private const val REQ_ALARM = 9720
+    private const val REQ_RING = 9721
     private const val TAG = "RafeeqDawn"
 
     fun enabled(ctx: Context): Boolean = PrefsStore(ctx).get(KEY_ENABLED) == "1"
@@ -94,8 +95,85 @@ object DawnScheduler {
     fun replan(ctx: Context, days: List<PrayerDay>, nowMillis: Long = System.currentTimeMillis()) {
         try {
             schedule(ctx, days, nowMillis)
+            // A phone that reboots inside the window - Fajr has rung, the sun is not up, the ladder is unanswered -
+            // must pick the chain back up here, or the reboot would quietly end the alarm's morning.
+            if (enabled(ctx)) armNextRing(ctx, days, nowMillis) else cancelRing(ctx)
         } catch (e: Exception) {
             android.util.Log.w(TAG, "Fajr replan failed", e)
         }
     }
+
+    /**
+     * Sunrise on the day the phone is living, from the same cached rows the alarm reads.
+     *
+     * The backup ring stops here: a Fajr screen at 9am is worse than a quiet morning, and [DawnRing] refuses to arm
+     * anything that would land on or after this instant.
+     */
+    fun sunriseMillis(
+        days: List<PrayerDay>,
+        nowMillis: Long = System.currentTimeMillis(),
+        zone: ZoneId = PrayerCalendar.EGYPT,
+    ): Long? {
+        val dayKey = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate().toString()
+        val day = days.firstOrNull { it.dateKey == dayKey } ?: return null
+        val dayZone = day.timezone?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
+        return PrayerCalendar.prayerInstant(day.dateKey, day.timings[SUNRISE_KEY], dayZone)?.toEpochMilli()
+    }
+
+    /**
+     * Arms one backup ring.
+     *
+     * `setAndAllowWhileIdle` and not `setRepeating`: a repeating alarm is deferred to the next maintenance window in
+     * Doze, which is the one time of day this alarm cannot afford to slip. The chain re-arms itself from
+     * [DawnAlarmReceiver], so one armed ring is the whole schedule.
+     */
+    fun armRing(ctx: Context, atMillis: Long) {
+        // Through AlarmPlan like every other alarm in this app: it is the one place that sets one, it already asks
+        // for `setAndAllowWhileIdle` when the exact grant is missing, and AlarmPlanTest fails the build on a second
+        // caller. A refused ring is reported, never thrown - the morning's alarm must not go down with it.
+        val outcome = AlarmPlan.setResult(ctx, atMillis, ringPending(ctx))
+        android.util.Log.i(TAG, "backup ring $outcome for ${Instant.ofEpochMilli(atMillis)}")
+    }
+
+    fun cancelRing(ctx: Context) {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val pi = ringPending(ctx)
+        am.cancel(pi)
+        pi.cancel()
+    }
+
+    /**
+     * Arms the next ring if the window is open: after Fajr, before sunrise, unproved and switched on.
+     *
+     * Called from three places on purpose - the Fajr alarm itself, every ring, and [replan] (so a phone that reboots
+     * inside the window picks the chain back up). All three ask [DawnRing] the same question.
+     */
+    fun armNextRing(
+        ctx: Context,
+        days: List<PrayerDay>,
+        nowMillis: Long = System.currentTimeMillis(),
+        zone: ZoneId = PrayerCalendar.EGYPT,
+    ): Long? {
+        val sunrise = sunriseMillis(days, nowMillis, zone) ?: return null
+        val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate().toString()
+        val proved = try {
+            DawnStore(ctx).attempts().any { it.day == today && it.proved }
+        } catch (e: Exception) {
+            false
+        }
+        val next = DawnRing.nextRingAt(nowMillis, sunrise, proved, enabled(ctx)) ?: return null
+        armRing(ctx, next)
+        return next
+    }
+
+    private fun ringPending(ctx: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            ctx, REQ_RING,
+            Intent(ctx, DawnAlarmReceiver::class.java).putExtra(DawnAlarmReceiver.EXTRA_RING, true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** The timings key for sunrise, spelled exactly as a day's timings map spells it. */
+    private const val SUNRISE_KEY = "Sunrise"
+
 }
