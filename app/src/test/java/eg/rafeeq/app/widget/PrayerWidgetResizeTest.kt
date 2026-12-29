@@ -157,7 +157,7 @@ class PrayerWidgetResizeTest {
         // The policy alone changed nothing: it was written and tested on 27 Dec but the provider never called
         // it, so a 110x110 card at font 2.0 still clipped its countdown and lost the time (run 52425874477,
         // wmat-prayer-light-110x110-f2.0 internalClip=true). The call sites are the gate.
-        val provider = File(File(root(), "java/eg/rafeeq/app/widget"), "PrayerWidgetProvider.kt").readText()
+        val provider = providerSource()
         assertTrue("the countdown stands down on the small card at enlarged text",
             provider.contains("WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)"))
         assertTrue("the small card drops its date at enlarged text",
