@@ -35,6 +35,18 @@ PYX
 )
   [ -n "${xy:-}" ] || return 1; adb shell input tap $xy; return 0; }
 
+tapscroll() { local i; for i in 1 2 3 4; do dump; tap_label "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
+# نافذة إذن التنبيهات بتظهر أول ما التطبيق يتفتح في الإيموليتور وبتغطي الشجرة كلها (رن 52548471702:
+# «Allow رفيق to send you notifications?» فـ«حسابي» مش موجود). بنقفلها قبل أي تنقّل.
+allow_dialogs() {
+  local i
+  for i in 1 2 3; do
+    dump
+    if tap_label "ALLOW" "Allow" "السماح"; then log "allow dialog: دوسنا ALLOW"; sleep 2; continue; fi
+    return 0
+  done
+}
+
 adb shell wm size 1080x2167 >/dev/null 2>&1
 adb shell wm density 440 >/dev/null 2>&1
 adb shell cmd uimode night yes >/dev/null 2>&1
@@ -43,6 +55,7 @@ sleep 2
 place_and_shoot() { # place_and_shoot <name>
   local name=$1
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+  allow_dialogs
   local opened=0
   for pt in "540 1500" "540 400" "200 2000"; do
     set -- $pt
@@ -118,6 +131,7 @@ shoot_amoled() {
   local ok=0 i
   for i in 1 2 3; do
     adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+    allow_dialogs
     dump; cp /tmp/ui.xml "$OUT/amoled-home-$i.xml" 2>/dev/null
     if grep -q 'حسابي' /tmp/ui.xml; then ok=1; log "amoled: التطبيق فتح على محاولة $i"; break; fi
     log "amoled: «حسابي» مش في الشجرة (محاولة $i) — الشجرة: $(texts | head -c 150 | tr '\n' ' ')"
@@ -126,11 +140,9 @@ shoot_amoled() {
   if [ "$ok" != 1 ]; then log "amoled: التطبيق مش راضي يفتح — مفيش فريم أموليد"; return 1; fi
   if ! tap_label "حسابي" "حسابى" "Account"; then log "amoled: تاب «حسابي» مش اتضغط"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-account.xml" 2>/dev/null
-  if ! tap_label "المظهر" "Appearance"; then
-    adb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 2; dump
-  fi
-  if ! tap_label "المظهر" "Appearance"; then
-    log "amoled: «المظهر» مش في الشجرة · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
+  # «المظهر» تحت الطيّة في «حسابي» — سحبة واحدة مش كفاية (رن 52548471702).
+  if ! tapscroll "المظهر" "Appearance"; then
+    log "amoled: «المظهر» مش في الشجرة بعد السحب · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-sheet.xml" 2>/dev/null
   if ! tap_label "أسود" "اسود" "Black"; then
     log "amoled: «أسود» مش في الشجرة · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
