@@ -13,6 +13,14 @@
 # اسم أحمد للقسم نفسه (HomeModel.kt:25-27) ومش في BANNED_LABELS (LiveConfig.kt:24). قبل أي حكم في تقرير:
 # اقرا الملف من raw.githubusercontent.com/<owner>/<repo>/<app_sha>/<path>، واذكر الكوميت اللي قريت عليه.
 set -u
+# حارس التكرار (٢٩ ديسمبر): bash بينفّذ **آخر** تعريف للدالة بصمت، فسكربت فيه دالة متكررة بيشتغل بنسخة
+# مش اللي في دماغك — رن v8 طلع بجدول products_probe قديم بسبب ده. لو أي اسم اتكرر: اخرج بخطأ، متكملش.
+dups=$(grep -oE '^[A-Za-z_][A-Za-z0-9_]*\(\)' "$0" 2>/dev/null | sort | uniq -d | tr '\n' ' ')
+if [ -n "${dups:-}" ]; then
+  echo "::error::function defined twice: $dups"
+  echo "function defined twice: $dups" >&2
+  exit 1
+fi
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
 OUT=${OUT:-shots}; mkdir -p "$OUT"
 
@@ -47,12 +55,15 @@ fx1,fy1,fx2,fy2=fab
 hits=[]
 for n in root.iter('node'):
     t=(n.get('text') or '').strip()
-    if len(t)<3: continue
+    d=(n.get('content-desc') or '').strip()
+    label = t if len(t) >= 3 else (('desc:' + d) if len(d) >= 3 else '')
+    if not label: continue
     bb=bx(n)
     if not bb: continue
+    if bb == fab: continue
     x1,y1,x2,y2=bb
     if x1<fx2 and fx1<x2 and y1<fy2 and fy1<y2:
-        hits.append('%s [%d,%d][%d,%d]' % (t[:26], x1,y1,x2,y2))
+        hits.append('%s [%d,%d][%d,%d]' % (label[:26], x1,y1,x2,y2))
 if hits:
     print('OVERLAP(%d) fab=[%d,%d][%d,%d] «%s» :: %s' % (len(hits), fx1,fy1,fx2,fy2, fabwhy, ' · '.join(hits[:6])))
 else:
@@ -295,8 +306,21 @@ reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شج
   done)
   if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
 }
+HOME_CARDS='الطوارئ|اسأل مجرب|المصروفات|بدّل منتجك|خلّص ورقك|أروح إزاي؟|صلاتك|فاتورتك بكام؟|الخزنة|مدارس ولادك|دليل المكاتب|أهدافك|سفر وفلوس'
+card_count() { python3 - "$HOME_TREE" "$HOME_CARDS" <<'PYC'
+import sys,re
+ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore')]
+pat=re.compile(sys.argv[2])
+print(len([t for t in ts if pat.search(t)]))
+PYC
+}
 reach_table() { # reach_table — جدول الوصول؛ ونفس النص لو بيفتح أكتر من وجهة يبقى ambiguous
-  local ids id r rows="" n others
+  local ids id r rows="" n others cards
+  cards=$(card_count 2>/dev/null || echo 0)
+  if [ "${cards:-0}" -lt 8 ]; then
+    echo "REFERENCE INCOMPLETE ($cards cards)"
+    return 0
+  fi
   ids="home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile"
   for id in $ids; do
     r=$(reach_of "$id")
