@@ -402,7 +402,10 @@ private fun UnifiedTransportContent(
             start = RafeeqSpacing.md,
             end = RafeeqSpacing.md,
             top = RafeeqSpacing.md,
-            bottom = 96.dp,
+            // One number, the pill's own reserve (main, 29 Dec 2026): this list owned its scroll and carried a
+            // fixed 96dp that happened to be enough. The reserve is the same function every other scroll owner
+            // uses, so it follows the pill instead of drifting from it.
+            bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(
             RafeeqSpacing.md,
