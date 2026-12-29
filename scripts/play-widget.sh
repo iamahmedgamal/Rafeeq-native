@@ -105,5 +105,22 @@ adb shell cmd uimode night no >/dev/null 2>&1; sleep 2
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
 shot playwidget-light
+
+# AMOLED (main, 29 Dec 2026): the third theme, and the one the card is drawn darkest in. The widget takes its
+# theme from the app's own setting (WidgetPalette reads the sealed `theme` key), so this walks the app's picker
+# rather than touching the pref: SharedPreferences is sealed, and writing plaintext over it would leave the app
+# unable to read its own setting. «أسود» is the AMOLED segment in ProfileScreen.
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6; dump
+tap_label "حسابي" >/dev/null 2>&1 || true
+sleep 3; dump
+if tap_label "أسود"; then
+  sleep 3
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 5
+  shot playwidget-amoled
+  dump; log "playwidget-amoled: home says $(texts | head -c 160 | tr '\n' ' ')"
+else
+  # Not a silent skip: the phase expects this frame, and a missing one is reported by the run, not swallowed here.
+  log "playwidget-amoled: «أسود» not in the tree - theme left as it was"
+fi
 log "done"
 exit 0
