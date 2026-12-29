@@ -528,9 +528,16 @@ private fun PuzzlePanel(
 
 @Composable
 private fun KeypadKey(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val p = eg.rafeeq.app.ui.theme.LocalRafeeq.current
+    val dark = eg.rafeeq.app.ui.theme.LocalIsDark.current
+    val shape = RoundedCornerShape(RafeeqRadius.card)
     Surface(
-        shape = RoundedCornerShape(RafeeqRadius.card),
-        color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+        shape = shape,
+        // A key has to look like a key. `colorScheme.surface` in dark was the same colour as the screen behind it, so
+        // the digits floated with nothing to press, and AMOLED would be worse (main, 29 Dec 2026). The card colour
+        // and a hairline are what every other tappable surface in the app uses.
+        color = p.card,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line),
         // A minimum, not a height: at 2x text a fixed 52dp key clipped its own label (main, 28 Dec 2026).
         modifier = modifier.heightIn(min = 52.dp).clickableNoRipple(onClick),
     ) {
