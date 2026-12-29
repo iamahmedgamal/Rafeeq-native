@@ -203,6 +203,120 @@ one() { # one <id> <route|-> <tile|-> <marker|->
   log "SCREEN $id OK ($name) grid=$n"
 }
 
+home_full_tree() { # الرئيسية كلها: تمرير لتحت وجمع النصوص — أول شاشة بس مش «شجرة الرئيسية»
+  local i
+  : > /tmp/home_all.txt
+  home_top; dump; all_tree_texts >> /tmp/home_all.txt
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell input swipe $((WP_WIDTH_DP * 3 / 2)) 1800 $((WP_WIDTH_DP * 3 / 2)) 900 250 >/dev/null 2>&1
+    sleep 1
+    dump
+    all_tree_texts >> /tmp/home_all.txt
+  done
+  python3 - <<'PYH'
+seen=[]
+for l in open('/tmp/home_all.txt',encoding='utf-8',errors='ignore'):
+    t=l.strip()
+    if t and t not in seen: seen.append(t)
+open('/tmp/home_tree_full.txt','w',encoding='utf-8').write('\n'.join(seen)+'\n')
+print(len(seen))
+PYH
+}
+
+# الوصول مش التصوير (قاعدة الأب، ٢٩ ديسمبر): الراوت بيثبت إن الشاشة بترسم، مش إن المستخدم يوصلها.
+# لكل وجهة: فيه عنصر في شجرة الرئيسية بيفتحها؟ نعم/لأ + النص اللي بيفتحها. ده بيتسجّل reachable، مش ok.
+REACH_MAP='home:البحث في رفيق
+services:خلّص ورقك
+transit:أروح إزاي؟
+worship:صلاتك
+bills:فاتورتك بكام؟
+vault:الخزنة
+schools:مدارس ولادك
+offices:دليل المكاتب
+goals:أهدافك
+expenses:المصروفات
+community:اسأل مجرب
+abroad:سفر وفلوس
+products:دليل المنتجات
+emergency:الطوارئ
+cards:بطاقة اليوم|نصيحة من رفيق
+inbox:الإشعارات والأخبار|الإشعارات
+profile:حسابي'
+reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شجرة الرئيسية المحفوظة
+  local id="$1" line alts res
+  line=$(printf '%s\n' "$REACH_MAP" | grep -F -- "$id:" | head -1)
+  if [ -z "$line" ]; then echo "no|-"; return 0; fi
+  alts=${line#*:}
+  res=$(printf '%s\n' "$alts" | tr '|' '\n' | while IFS= read -r a; do
+    [ -n "$a" ] || continue
+    if grep -qF -- "$a" "$HOME_TREE" 2>/dev/null; then echo "yes|$a"; break; fi
+  done)
+  if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
+}
+reach_table() { # reach_table — جدول الوصول؛ ونفس النص لو بيفتح أكتر من وجهة يبقى ambiguous
+  local ids id r rows="" n others
+  ids="home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile"
+  for id in $ids; do
+    r=$(reach_of "$id")
+    rows="$rows$id|${r%%|*}|${r#*|}"$'\n'
+  done
+  printf '%s' "$rows" | while IFS='|' read -r id yes label; do
+    [ -n "${id:-}" ] || continue
+    if [ "$yes" = "yes" ]; then
+      n=$(printf '%s' "$rows" | awk -F'|' -v L="$label" '$2=="yes" && $3==L' | wc -l)
+      if [ "$n" -ge 2 ]; then
+        others=$(printf '%s' "$rows" | awk -F'|' -v L="$label" -v I="$id" '$2=="yes" && $3==L && $1!=I {printf "%s ", $1}')
+        echo "$id|ambiguous|$label — كمان: ${others% }"
+      else
+        echo "$id|yes|$label"
+      fi
+    else
+      echo "$id|no|-"
+    fi
+  done
+}
+products_probe() { # products_probe — «دليل المنتجات» في الرئيسية كلها؟ وإيه اللي فيه «منتج»/«باركود»؟ والاسم المتقاعد؟
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" -f 0x10008000 >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  home_full_tree > /dev/null
+  cp /tmp/home_tree_full.txt "$HOME_TREE" 2>/dev/null || : > "$HOME_TREE"
+  local tile=no n=0 seen retired=no alias_title="-"
+  grep -qF 'دليل المنتجات' "$HOME_TREE" 2>/dev/null && tile=yes
+  grep -qF 'بدّل منتجك' "$HOME_TREE" 2>/dev/null && retired=yes
+  n=$(python3 - "$HOME_TREE" <<'PYP'
+import sys
+ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore')]
+print(len([t for t in ts if 'منتج' in t or 'باركود' in t]))
+PYP
+)
+  seen=$(python3 - "$HOME_TREE" <<'PYQ'
+import sys
+ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
+print(' / '.join([t for t in ts if 'منتج' in t or 'باركود' in t][:6]))
+PYQ
+)
+  # الاسم المتقاعد «بدّل منتجك» محرّم في كود التطبيق (LiveConfig.kt:24). لو هو اللي على الكارت، بنضغطه
+  # ونسجّل الشاشة اللي فتحت — ده بيثبت العيب بدل ما يداريه.
+  if [ "$retired" = "yes" ]; then
+    home_top; dump
+    if tap_after_scroll 'بدّل منتجك' >/dev/null 2>&1; then
+      sleep 5; dump
+      alias_title=$(texts 2>/dev/null | head -6 | tr '\n' '|' | cut -c1-200)
+    else
+      alias_title="مش اتضغط"
+    fi
+  fi
+  {
+    echo "products_probe: tile «دليل المنتجات» في شجرة الرئيسية الكاملة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]"
+    echo "products_probe: الاسم المتقاعد «بدّل منتجك» في الشجرة=$retired · الضغط عليه فتح: $alias_title"
+    echo ""
+    echo "--- كل نصوص الرئيسية بعد التمرير (مرجع علامات الهوية والوصول) ---"
+    cat "$HOME_TREE"
+  } > "$OUT/products-probe.txt"
+  log "products_probe: tile=$tile nodes=$n retired=$retired"
+}
+
 # الوصول مش التصوير (قاعدة الأب، ٢٩ ديسمبر): الراوت بيثبت إن الشاشة بترسم، مش إن المستخدم يوصلها.
 # لكل وجهة: فيه عنصر في شجرة الرئيسية بيفتحها؟ نعم/لأ + النص اللي بيفتحها. ده بيتسجّل reachable، مش ok.
 REACH_MAP='home:البحث في رفيق
@@ -291,7 +405,7 @@ products_probe
 one home        -           -                "البحث في رفيق"
 one services    services    -                "دوّر على خدمة أو إجراء"
 one transit     transit     -                "من الباب للباب"
-one worship     worship     -                "المسبحة"
+one worship     worship     -                "افتح البوصلة واعرف اتجاه الكعبة من مكانك"
 one profile     profile     -                "باقات Pro"
 one expenses    expenses    -                "صرفت الشهر ده"
 one community   community   -                "سجّل دخولك عشان تشوف مشاركات المجتمع"
@@ -300,13 +414,13 @@ one vault       -           "الخزنة"          "عيّن رقم سري لل
 one schools     -           "مدارس ولادك"     "أقسام المدارس"
 one goals       -           "أهدافك"          "لسه ما حددتش أهداف"
 one abroad      -           "سفر وفلوس"       "أسعار العملات"
-one emergency   emergency   -                "اضغط على الرقم للاتصال على طول"
-# الأربعة دول: راوت صريح (NavTargets.allowed) بدل الضغط بالمنسوب — الضغط وقع في مكان تاني في رن 52472829434.
-# ولو العلامة مش موجودة في نص الشاشة نفسها، الحالة NO-MARKER مش ok (قاعدة الأب، ٢٩ ديسمبر).
-one inbox       inbox       -                -
-one products    products    -                "دليل المنتجات"
-one offices     offices     -                "ابحث في دليل المكاتب"
-one cards       cards       -                "بطاقة اليوم"
+# الأربعة دول مش بيتفتحوا براوت: AppHost.kt:88 knownRoutes = worship/expenses/community/inbox/services/transit/profile بس.
+# فأي راوت تاني بيرجع الرئيسية (رن 52477317822) — الفتح بالضغط على الكارت مع تمرير لحد ما يظهر.
+one emergency   -           "الطوارئ"         "اضغط على الرقم للاتصال على طول"
+one inbox       inbox       -                "مفيش رسائل أو إشعارات دلوقتي"
+one products    -           "دليل المنتجات"   "دليل المنتجات"
+one offices     -           "دليل المكاتب"    "ابحث في دليل المكاتب"
+one cards       -           "بطاقة اليوم"     "بطاقة اليوم"
 
 ok_n=$(grep -c '|ok|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 un_n=$(grep -c '|UNVERIFIED|' "$OUT/screens.txt" 2>/dev/null || echo 0)
