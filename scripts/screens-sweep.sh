@@ -457,7 +457,7 @@ nm_n=$(grep -c '|NO-MARKER|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 ur_n=$(grep -c '|UNREACHABLE|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $nm_n NO-MARKER، $ur_n UNREACHABLE، $un_n UNVERIFIED"
 
-# بوابة السطوع (الوالد، ٢٩ ديسمبر): اسم الفريم مش دليل على وضعه. الغامق لازم يعدّي ٠٫٤٥ والفاتح لازم
+# بوابة السطوع (الوالد، ٢٩ ديسمبر): اسم الفريم مش دليل على وضعه. الغامق لازم يعدّي ٠٫٣٠ والفاتح لازم
 # يبقى فوق ٠٫٦٠، وكل رقم بيتكتب في luminance.txt — أي إثبات بصري معاه رقم مش «شوفت الفريم».
 # السبب: جولة transitfilter طلعت فيها «61-transit-dark» بمتوسط سطوع 237.8 من 255 (= فاتح) واتسمّت غامق.
 lum_gate() {
@@ -470,7 +470,7 @@ lum_gate() {
     total=$((total+1))
     printf '%s %s\n' "$(basename "$f")" "$m" >> "$OUT/luminance.txt"
     case "$f" in
-      *-dark.png) awk -v m="$m" 'BEGIN{ exit !(m+0 < 0.45) }' || { bad=$((bad+1)); echo "::error::$(basename "$f"): الوضع الغامق مش متطبّق — متوسط السطوع $m (لازم < 0.45)"; } ;;
+      *-dark.png) awk -v m="$m" 'BEGIN{ exit !(m+0 < 0.30) }' || { bad=$((bad+1)); echo "::error::$(basename "$f"): الوضع الغامق مش متطبّق — متوسط السطوع $m (لازم < 0.30)"; } ;;
       *-light.png) awk -v m="$m" 'BEGIN{ exit !(m+0 > 0.60) }' || { bad=$((bad+1)); echo "::error::$(basename "$f"): الوضع الفاتح مش متطبّق — متوسط السطوع $m (لازم > 0.60)"; } ;;
     esac
   done
