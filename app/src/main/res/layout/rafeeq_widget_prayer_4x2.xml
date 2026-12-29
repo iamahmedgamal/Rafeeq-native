@@ -46,11 +46,24 @@
 <ImageView android:id="@+id/widget_ramadan" android:layout_width="160dp" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null"/>
 </LinearLayout>
 <FrameLayout android:id="@+id/widget_horizon" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" android:paddingStart="16dp" android:paddingEnd="16dp">
-<!-- The progress bar and its knob are in the same row (main, 27 Dec 2026): the bar used to be a path inside
-     the stretched background at a share of the height, so at a phone's card it sat 7dp above the knob it belongs
-     to and crossed the Ramadan line's ink. Same row, same centre, and the colour comes from the palette. -->
+<!-- A real progress bar (main, 29 Dec 2026). It was a 2dp line whose visible width was the share REMAINING plus a
+     sun on its edge, so at a phone's card it read as a horizon under the mosque, not as progress: 5 per cent and
+     100 per cent looked the same. Now there are two weights - a 2dp track across the whole width and a 6dp fill
+     that starts at the start edge and stops at the elapsed share - so empty, half and full cannot be confused.
+     A 6dp marker rides the fill's leading edge - the fill's own height, so it is the bar's end and not a badge on
+     it - and that is what makes a 5 per cent fill read as 5.
+     The row is 12/168 of the card, 13.6dp on the real 288.7 x 190.5dp widget, which holds a 6dp fill with 3.8dp
+     above and below it. -->
 <ImageView android:id="@+id/widget_horizon_line" android:layout_width="match_parent" android:layout_height="2dp" android:layout_gravity="center_vertical" android:background="#00000000" android:contentDescription="@null"/>
-<ImageView android:id="@+id/widget_sun" android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="start|center_vertical" android:src="@drawable/widget_sun" android:contentDescription="@null"/>
+<FrameLayout android:id="@+id/widget_progress_box" android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:id="@+id/widget_progress_fill" android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:background="#00000000" android:contentDescription="@null"/>
+<!-- The marker sits on the fill's leading edge, which is the box's END edge: the box is padded on that side by
+     what is left of the wait, so the dot lands exactly where the fill stops (main, 29 Dec 2026). 6dp - the fill's
+     own height, not more (main, 29 Dec 2026): a marker taller than the bar it caps reads as something bolted on
+     rather than as the bar's end. At zero the box has no width and no dot is drawn - the track alone is the picture
+     of "just started". -->
+<ImageView android:id="@+id/widget_sun" android:layout_width="6dp" android:layout_height="6dp" android:layout_gravity="end|center_vertical" android:src="@drawable/widget_progress_dot" android:contentDescription="@null"/>
+</FrameLayout>
 </FrameLayout>
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:baselineAligned="false" android:id="@+id/widget_strip_group" android:paddingStart="8dp" android:paddingEnd="8dp" android:layout_weight="36">
