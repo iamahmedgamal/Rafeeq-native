@@ -992,14 +992,22 @@ fun MushafReaderScreen(
                             // graphicsLayer so a pinch moves the boxes with the paper instead of leaving them
                             // behind.
                             val sel = selection
-                            if (sel != null && shown.page == state.page && state.highlightsAvailable &&
+                            // The ayah being recited, not just the one the person selected (main, 29 Dec 2026): the
+                            // reader tracked activeAyahIndex all along - the list marks it and the tafsir opens on it
+                            // - but the page itself drew nothing for it, so a person listening had no line to follow.
+                            // Same boxes the tap hit-test reads, same canvas as the selection, so a pinch moves both.
+                            val playingAyah = if (state.isPlaying) {
+                                state.meta?.ayahs?.getOrNull(state.activeAyahIndex)?.let { it.sura to it.numberInSurah }
+                            } else null
+                            if ((sel != null || playingAyah != null) && shown.page == state.page &&
+                                state.highlightsAvailable &&
                                 highlightSpaceMatches(shown.fullWidth, shown.fullHeight)
                             ) {
                                 val wanted = remember(sel, state.meta) {
                                     val ayahs = state.meta?.ayahs ?: emptyList()
-                                    sel.mapNotNull { i -> ayahs.getOrNull(i)?.let { it.sura to it.numberInSurah } }.toSet()
+                                    (sel ?: emptyList()).mapNotNull { i -> ayahs.getOrNull(i)?.let { it.sura to it.numberInSurah } }.toSet()
                                 }
-                                if (wanted.isNotEmpty()) {
+                                if (wanted.isNotEmpty() || playingAyah != null) {
                                     Canvas(
                                         Modifier.fillMaxSize().fillMaxWidth(0.9f)
                                             .padding(if (effectiveChromeVisible) 8.dp else 0.dp)
@@ -1015,7 +1023,9 @@ fun MushafReaderScreen(
                                         val placement = pagePlacement(w, hgt, shown.shown.width, shown.shown.height)
                                             ?: return@Canvas
                                         for (h in pageHighlights) {
-                                            if ((h.sura to h.ayah) !in wanted) continue
+                                            val key = h.sura to h.ayah
+                                            val isPlaying = key == playingAyah
+                                            if (key !in wanted && !isPlaying) continue
                                             for (box in h.lines) {
                                                 val cropped = cropAyahinfoLineBox(
                                                     box, shown.cropLeft, shown.cropTop,
@@ -1024,14 +1034,20 @@ fun MushafReaderScreen(
                                                 // The graphics layer above applies the image transform ONCE.
                                                 val r = highlightRectOnScreen(cropped, placement, w, hgt, 1f, 0f, 0f)
                                                     ?: continue
+                                                // The selection and the recitation are two different states and must
+                                                // read as two: the selection keeps the wash it had, and the ayah
+                                                // being heard is the stronger of the two, with a thicker rule under
+                                                // it. Both use the theme's accent, so the three themes carry the same
+                                                // pair of weights. (The exact colour and weight are Ahmed's call;
+                                                // these are the reasonable values main asked for as a first frame.)
                                                 drawRect(
-                                                    color = colors.accentText.copy(alpha = 0.18f),
+                                                    color = colors.accentText.copy(alpha = if (isPlaying) 0.26f else 0.18f),
                                                     topLeft = Offset(r.left, r.top),
                                                     size = Size(r.width, r.height),
                                                 )
-                                                val underline = minOf(2f, r.height)
+                                                val underline = minOf(if (isPlaying) 2.5f else 2f, r.height)
                                                 drawRect(
-                                                    color = colors.accentText.copy(alpha = 0.55f),
+                                                    color = colors.accentText.copy(alpha = if (isPlaying) 0.8f else 0.55f),
                                                     topLeft = Offset(r.left, r.bottom - underline),
                                                     size = Size(r.width, underline),
                                                 )
