@@ -57,11 +57,13 @@ fun DawnPhotoSurface(
     modifier: Modifier = Modifier,
     onFrame: (Bitmap?) -> Unit,
     onUnavailable: () -> Unit,
+    onBound: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestFrame by rememberUpdatedState(onFrame)
     val latestUnavailable by rememberUpdatedState(onUnavailable)
+    val latestBound by rememberUpdatedState(onBound)
 
     // A provider future that lands after the screen is gone must not bind a camera into a dead composition.
     val disposed = remember { AtomicBoolean(false) }
@@ -83,6 +85,7 @@ fun DawnPhotoSurface(
         onDispose {
             disposed.set(true)
             runCatching { provider.get()?.unbind(*bound.get().toTypedArray()) }
+            mainExecutor.execute { latestBound(false) }
             camera.set(null)
             capture.set(null)
             executor.shutdown()
@@ -159,9 +162,14 @@ fun DawnPhotoSurface(
                         bound.set(listOf(preview, imageCapture))
                         camera.set(boundCamera)
                         capture.set(imageCapture)
+                        // The screen may now promise a photo. Before this line a press has nothing to take one with,
+                        // and saying «الكاميرا مش متاحة» while the preview is live is the lie main caught on the
+                        // first press (29 Dec 2026).
+                        mainExecutor.execute { latestBound(true) }
                         runCatching { boundCamera.cameraControl.enableTorch(torch) }
                     }.onFailure {
                         android.util.Log.i("RafeeqDawn", "camera bind failed: ${it.javaClass.simpleName} ${it.message ?: ""}")
+                        mainExecutor.execute { latestBound(false) }
                         fail()
                     }
                 }, mainExecutor)
