@@ -102,6 +102,7 @@ fun AskRafeeqSheet(
 
     val owner = services.auth.user?.uid
     var pending by remember(owner) { mutableStateOf<eg.rafeeq.app.product.EntryDraft?>(null) }
+    var pendingReminder by remember(owner) { mutableStateOf<eg.rafeeq.app.assistant.ReminderDraft.Draft?>(null) }
     var receipt by remember(owner) { mutableStateOf("") }
     pending?.let { draft ->
         eg.rafeeq.app.product.ExpenseReview(services, draft, { pending = null }) { day ->
@@ -114,6 +115,34 @@ fun AskRafeeqSheet(
         }
     }
 
+    pendingReminder?.let { rem ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingReminder = null },
+            title = { Text(ProductsSearchAssistantChrome.tr("تأكيد إضافة تذكير")) },
+            text = {
+                Text(
+                    ProductsSearchAssistantChrome.tr("{title}\nالموعد: {date}", mapOf(
+                        "title" to rem.title,
+                        "date" to rem.dueDate.toString(),
+                    ))
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val ok = eg.rafeeq.app.assistant.ReminderDraft.saveToGoals(services, rem)
+                    pendingReminder = null
+                    receipt = ProductsSearchAssistantChrome.tr(if (ok) "اتحفظ التذكير في الأهداف." else "مقدرتش أحفظ التذكير دلوقتي.")
+                    if (ok) q = ""
+                }) { Text(ProductsSearchAssistantChrome.tr("حفظ التذكير")) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingReminder = null }) {
+                    Text(ProductsSearchAssistantChrome.tr("إلغاء"))
+                }
+            },
+        )
+    }
+
     fun ask(override: String? = null, retry: Boolean = false) {
         val query = AssistantGuidance.maskPrivateQuestion((override ?: q).trim())
         if (query.isEmpty() || busy || deleting) return
@@ -121,6 +150,15 @@ fun AskRafeeqSheet(
         if (!retry) Everyday.draft(query, explicit = true)?.let {
             if (allowExpenses) pending = it else receipt = Everyday.failed
             return
+        }
+        if (!retry) {
+            val todayCairo = runCatching {
+                java.time.LocalDate.parse(eg.rafeeq.app.expenses.ExpensesLog.cairoDateKey(services.clock()))
+            }.getOrElse { java.time.LocalDate.now() }
+            eg.rafeeq.app.assistant.ReminderDraft.parse(query, todayCairo)?.let {
+                pendingReminder = it
+                return
+            }
         }
         val requestId = chatId
         view = "chat"
