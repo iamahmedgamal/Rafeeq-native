@@ -180,6 +180,8 @@ class PrayerWidgetResizeTest {
         val provider = providerSource()
         assertTrue("the strip stays when the date line stands down",
             provider.contains("fontScale >= 1.3f && !compactKeepsTimes"))
+        assertTrue("largeText alone must not hide the strip on the card that keeps its times",
+            provider.contains("(largeText && !accessibleGrid) && !compactKeepsTimes"))
         assertTrue("the date line stands down at double text",
             provider.contains("dateLine.isEmpty() || dateStandsDown || compactKeepsTimes"))
         assertTrue("the label keeps its full sentence",

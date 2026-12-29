@@ -587,8 +587,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     } else {
                         if (size.isStrip()) {
                             renderRows(palette, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
-                            if ((largeText && !accessibleGrid) || omitCompactStrip) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
-                            views.setViewVisibility(R.id.widget_strip_group, if ((largeText && !accessibleGrid) || omitCompactStrip) View.GONE else View.VISIBLE)
+                            if (((largeText && !accessibleGrid) && !compactKeepsTimes) || omitCompactStrip) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
+                            // largeText hid the strip on every non-grid card, which is the other half of why the
+                            // 250x144 frame at font 2.0 showed no times (run 52435740855: only widget_countdown,
+                            // widget_next_label, widget_next_time and widget_place reached the log). The compact
+                            // card that keeps its times must keep its strip too.
+                            views.setViewVisibility(R.id.widget_strip_group, if (((largeText && !accessibleGrid) && !compactKeepsTimes) || omitCompactStrip) View.GONE else View.VISIBLE)
                         }
                         // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
                         // 9 رجب 1448» ellipsised there. It carries the Ramadan
