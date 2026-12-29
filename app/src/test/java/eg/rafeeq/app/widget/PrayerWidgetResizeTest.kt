@@ -197,6 +197,9 @@ class PrayerWidgetResizeTest {
                 smallBar.contains("layout_marginEnd=\"8dp\""))
         val compact = File(layouts, "rafeeq_widget_prayer_4x2_compact_accessible.xml").readText()
         val bar = compact.substringAfter("@+id/widget_progress").substringBefore("/>")
+        val place = compact.substringAfter("@+id/widget_place").substringBefore("/>")
+        assertTrue("the place line keeps its font padding so the ascender is not cut at double text",
+            place.contains("android:includeFontPadding=\"true\""))
         assertTrue("the progress line stays inside the rounded corners",
             bar.contains("layout_marginBottom=\"2dp\"") && bar.contains("layout_marginStart=\"8dp\"") &&
                 bar.contains("layout_marginEnd=\"8dp\""))
