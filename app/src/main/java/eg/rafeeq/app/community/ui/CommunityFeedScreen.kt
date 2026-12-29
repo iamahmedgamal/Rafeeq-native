@@ -600,7 +600,7 @@ private data class CommentRead(
                     // button looked like it did nothing. While a reload is in flight the button shows it,
                     // whether or not the list already has rows.
                     val refreshing = if (savedMode) savedLoading else loading
-                    if (modBusy || refreshing) {
+                    if (FeedRefresh.showsSpinner(modBusy, refreshing)) {
                         androidx.compose.material3.CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,

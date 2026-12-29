@@ -579,8 +579,8 @@ private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 90),
+        targetValue = DawnPress.scale(pressed),
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = DawnPress.ANIM_MS),
         label = "dawn-key-press",
     )
     return this
