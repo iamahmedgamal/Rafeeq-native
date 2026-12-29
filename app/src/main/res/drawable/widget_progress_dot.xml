@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The marker on the leading edge of the prayer card's progress fill (main, 29 Dec 2026): without it a 5 per
+     cent fill is 8dp of colour that reads as a rendering slip rather than as progress. Same ink as the sun that
+     used to ride the old horizon line, a thinner ring because this one is 10dp and not 14. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFF3CF"/>
+    <stroke android:width="1.5dp" android:color="#D9A441"/>
+</shape>

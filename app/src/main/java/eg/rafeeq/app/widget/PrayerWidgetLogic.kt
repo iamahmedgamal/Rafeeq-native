@@ -293,6 +293,20 @@ object PrayerWidgetLogic {
         return WorshipDateFormat.hijriApiToWords(value)
     }
 
+    /**
+     * How far the fill has to be pulled back from the END of the track, in pixels (main, 29 Dec 2026).
+     *
+     * The bar was a 2dp line whose visible width was the share REMAINING, with a sun riding its edge, so on a
+     * phone's card it read as a horizon line under the mosque rather than as progress. A progress bar is a track
+     * at full width plus a fill that starts at the start edge and stops at [fraction]; the fill's box is padded on
+     * the end side by what is left. Full -> 0, empty -> the whole track.
+     */
+    fun progressTravelPx(fraction: Float, trackPx: Int): Int {
+        if (trackPx <= 0) return 0
+        val f = fraction.coerceIn(0f, 1f)
+        return ((1f - f) * trackPx).toInt().coerceIn(0, trackPx)
+    }
+
     /** 0..1: how much of the gap between the last prayer and the next one has passed. */
     fun progressFraction(previousAtMillis: Long, nextAtMillis: Long, nowMillis: Long): Float {
         if (previousAtMillis <= 0L || nextAtMillis <= previousAtMillis) return 0f

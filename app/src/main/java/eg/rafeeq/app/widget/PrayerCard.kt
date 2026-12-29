@@ -98,7 +98,7 @@ internal object PrayerCard {
         if (ready == null) {
             views.text(context, R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"), 14f, false, ink.sub, half, 24f, 2)
             listOf(R.id.widget_date, R.id.widget_countdown, R.id.widget_countdown_tick, R.id.widget_ramadan,
-                R.id.widget_sun, R.id.widget_strip_group).forEach { views.setViewVisibility(it, View.GONE) }
+                R.id.widget_progress_box, R.id.widget_strip_group).forEach { views.setViewVisibility(it, View.GONE) }
             return views
         }
         val label = if (ready.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to ready.nextLabel)) else ready.nextLabel
@@ -157,28 +157,32 @@ internal object PrayerCard {
         val density = context.resources.displayMetrics.density
         val fraction = PrayerWidgetLogic.progressFraction(ready.previousAtMillis, ready.nextAtMillis, now).toFloat()
         val side = (16 * density).toInt()
-        val travel = (fraction * (bounds.widthDp - 44) * density).toInt()
         val rtl = widgetLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-        views.setViewVisibility(R.id.widget_sun, View.VISIBLE)
-        // On the light card the sun's #D9A441 ring measured 1.6:1 against the cream (Claude, 27 Dec 2026): the same
-        // sun, a darker ring, so it reads without changing what the drawing is.
-        views.setImageViewResource(R.id.widget_sun,
-            if (ink.theme == "light") R.drawable.widget_sun_light else R.drawable.widget_sun)
-        // The filled part grows from the START edge (main, 28 Dec 2026): in Arabic that is the right, and the
-        // padding was growing on the right instead, so the bar appeared to fill leftwards away from the sun and the
-        // rest of the track was invisible. Padding on the end side, travel on the start side.
         // The bar stops short of the mosque (main, 28 Dec 2026): it ran the full width and crossed the silhouette's
         // base, which is what made the drawing read as clip art with a rule through it. The mosque is drawn into the
-        // background at 28 per cent of the card's width from the END edge, so the bar keeps clear of that share on
-        // the end side and still travels from the start edge.
+        // background at 28 per cent of the card's width from the END edge, so the track keeps clear of that share.
         val mosqueInset = (bounds.widthDp * 0.28f * density).toInt()
-        views.setViewPadding(R.id.widget_horizon,
-            if (rtl) side + travel else side + mosqueInset, 0,
-            if (rtl) side + mosqueInset else side + travel, 0)
-        // The bar rides the same row as the knob now, at the palette's accent with the background's old 70 per
-        // cent alpha, so the two cannot drift apart at any card height.
-        views.setInt(R.id.widget_horizon_line, "setBackgroundColor",
-            (palette.color(R.color.widget_accent) and 0x00FFFFFF) or (0xB3 shl 24))
+        views.setViewPadding(R.id.widget_horizon, side, 0, side + mosqueInset, 0)
+        // A real bar (main, 29 Dec 2026): the track spans the width and the fill starts at the start edge and stops
+        // at the elapsed share, so the bar's length IS the progress. It used to be a 2dp line whose visible width was
+        // the share REMAINING, with a sun riding that edge - at a phone's card it read as a horizon under the mosque
+        // and 5 per cent looked like 100. The fill's box is padded on the end side by what is left, and the sun is
+        // gone: it was 14dp tall in a 13.6dp row.
+        val trackPx = ((bounds.widthDp - 32) * density).toInt() - mosqueInset
+        val travel = PrayerWidgetLogic.progressTravelPx(fraction, trackPx)
+        views.setViewPadding(R.id.widget_progress_box,
+            if (rtl) travel else 0, 0, if (rtl) 0 else travel, 0)
+        // Two weights, one hue: the track is the accent at a fifth of its alpha and 2dp, the fill is the accent at
+        // full strength and 6dp. Both from the palette, so a theme change moves them together.
+        // The marker that makes a small share legible (main, 29 Dec 2026): at 5 per cent the fill is 8dp of colour,
+        // which without a mark on its edge reads as a rendering slip. Same ink as the sun the old horizon line
+        // carried, chosen for the card's theme as before.
+        views.setViewVisibility(R.id.widget_sun, View.VISIBLE)
+        views.setImageViewResource(R.id.widget_sun,
+            if (ink.theme == "light") R.drawable.widget_progress_dot_light else R.drawable.widget_progress_dot)
+        val accent = palette.color(R.color.widget_accent)
+        views.setInt(R.id.widget_horizon_line, "setBackgroundColor", (accent and 0x00FFFFFF) or (0x33 shl 24))
+        views.setInt(R.id.widget_progress_fill, "setBackgroundColor", accent or (0xFF shl 24))
 
         views.setViewVisibility(R.id.widget_strip_group, if (large) View.GONE else View.VISIBLE)
         val column = (bounds.widthDp - 24) / 6f - 4

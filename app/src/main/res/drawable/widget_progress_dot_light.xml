@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same marker on the light card: #D9A441 measured 1.6:1 against the cream, so the ring is the darker one
+     the light sun already uses. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#F5E4B8"/>
+    <stroke android:width="1.5dp" android:color="#7A5209"/>
+</shape>
