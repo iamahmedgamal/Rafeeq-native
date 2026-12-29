@@ -101,3 +101,84 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
         RfTextAction(HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"), onAcknowledge)
     }
 }
+
+
+/**
+ * Full sync-health card (Item 33): shows last successful sync, pending unsynced edits,
+ * on-device-only items, and a manual "Sync now" action without altering [SyncStatusCard]'s
+ * silent-when-healthy behavior.
+ */
+@Composable
+fun SyncHealthOverviewCard(
+    report: eg.rafeeq.app.sync.SyncHealthSummary.Report,
+    nowMs: Long,
+    syncing: Boolean = false,
+    onSyncNow: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalRafeeq.current
+    val (ageKey, ageNum) = eg.rafeeq.app.sync.SyncHealthSummary.lastSyncAge(report.lastSyncedAtMs, nowMs)
+    val ageText = if (ageNum == null) HomeProfileChrome.tr(ageKey)
+    else HomeProfileChrome.tr(ageKey, mapOf("n" to ageNum.toString()))
+
+    val headlineKey = when (report.state) {
+        eg.rafeeq.app.sync.SyncHealthSummary.State.HEALTHY -> "المزامنة محدّثة"
+        eg.rafeeq.app.sync.SyncHealthSummary.State.PENDING_CHANGES -> "في تعديلات لسه مترفعتش"
+        eg.rafeeq.app.sync.SyncHealthSummary.State.ATTENTION_NEEDED -> "المزامنة محتاجة انتباهك"
+        eg.rafeeq.app.sync.SyncHealthSummary.State.NEVER_SYNCED -> "لم تتم مزامنة بعد"
+    }
+
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RafeeqRadius.row))
+            .background(palette.cardSurface)
+            .padding(RafeeqSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+    ) {
+        Text(
+            HomeProfileChrome.tr("صحة المزامنة"),
+            fontSize = RafeeqType.title,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+            fontWeight = FontWeight.Bold,
+            color = palette.onCardText,
+        )
+        Text(
+            HomeProfileChrome.tr(headlineKey),
+            fontSize = RafeeqType.body,
+            fontWeight = FontWeight.SemiBold,
+            color = if (report.state == eg.rafeeq.app.sync.SyncHealthSummary.State.ATTENTION_NEEDED) palette.failureText else palette.onCardText,
+        )
+        Text(
+            HomeProfileChrome.tr("آخر مزامنة ناجحة: {age}", mapOf("age" to ageText)),
+            fontSize = RafeeqType.caption,
+            color = palette.mutedText,
+        )
+        if (report.pendingCount > 0) {
+            Text(
+                HomeProfileChrome.tr("تعديلات بانتظار الرفع: {count}", mapOf("count" to report.pendingCount.toString())),
+                fontSize = RafeeqType.caption,
+                color = palette.mutedText,
+            )
+        }
+        report.attentionMessage?.let { msg ->
+            Text(HomeProfileChrome.tr(msg), fontSize = RafeeqType.caption, color = palette.failureText)
+        }
+        Text(
+            HomeProfileChrome.tr("محفوظ على الجهاز ده فقط:"),
+            fontSize = RafeeqType.caption,
+            fontWeight = FontWeight.SemiBold,
+            color = palette.onCardText,
+            modifier = Modifier.padding(top = RafeeqSpacing.xs),
+        )
+        report.deviceOnlyKeys.forEach { key ->
+            Text("• " + HomeProfileChrome.tr(key), fontSize = RafeeqType.caption, color = palette.mutedText)
+        }
+        if (onSyncNow != null) {
+            RfTextAction(
+                text = HomeProfileChrome.tr(if (syncing) "جارٍ المزامنة..." else "مزامنة الآن"),
+                onClick = { if (!syncing) onSyncNow() },
+            )
+        }
+    }
+}

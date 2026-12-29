@@ -1456,6 +1456,8 @@ object TransitServicesChrome {
         "قطار معروض للبيع دلوقتي" to "trains on sale now",
         "ورقة" to "documents",
         "ورق" to "documents",
+        "مشاويري المتكررة" to "My frequent trips",
+        "نقطة البداية: {s} — اختر محطة الوصول لحفظ المشوار" to "Start: {s} — pick destination to save trip",
         "خريطة المترو" to "Metro map",
         "ابحث عن محطة في الخريطة..." to "Search for a station on the map...",
         "ركوب من هنا" to "Board here",
