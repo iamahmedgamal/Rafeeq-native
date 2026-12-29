@@ -612,69 +612,85 @@ mh_set_amoled() { # الأموليد بيتظبط من الشاشة: حسابي 
   fi
 }
 
+mh_select_and_play() { # mh_select_and_play <tag> [<seconds-before-second-frame>]
+  local tag=$1 second=${2:-} sel=0 pt d l play i
+  for pt in "585 1240" "585 1000"; do
+    set -- $pt
+    adb shell input swipe "$1" "$2" "$1" "$2" 800 >/dev/null 2>&1 || true
+    sleep 3; clear_overlays || true
+    dump || true
+    if grep -q 'استمع من هنا' /tmp/ui.xml; then
+      sel=1; echo "select[$tag]: long-press $1,$2 -> actions row ظهر" >> "$OUT/mh-proof.txt"
+      log "mh $tag: صف الإجراءات ظهر عند $1,$2"; break
+    fi
+  done
+  [ "$sel" = 1 ] || { echo "FAILED[$tag]: صف الإجراءات مش ظاهر — «استمع من هنا» مش في الشجرة" >> "$OUT/mh-proof.txt"; log "mh $tag: مفيش صف إجراءات"; }
+  shot_fast "mh-$tag-before"
+  if tap 'استمع من هنا' >/dev/null 2>&1; then log "mh $tag: دوسنا «استمع من هنا»"
+  else log "mh $tag: «استمع من هنا» مش في الشجرة"; fi
+  i=0; play=0
+  while [ "$i" -lt 10 ]; do sleep 2; [ "$(mh_playing)" -gt 0 ] && { play=1; break; }; i=$((i+1)); done
+  echo "tag=$tag msession=$play" >> "$OUT/mh-proof.txt"
+  shot "mh-$tag-playing" || log "mh $tag: shot فشل — الاسم مش في القائمة أو الختم فشل"
+  # الدليل الحقيقى على التشغيل مش MediaSession (التطبيق مش بيسجّلها): «إيقاف» فى الشجرة.
+  dump || true
+  if grep -q 'إيقاف' /tmp/ui.xml; then
+    echo "tag=$tag playback=«إيقاف» ظاهر (شغال)" >> "$OUT/mh-proof.txt"; log "mh $tag: التشغيل مؤكد"
+  else
+    echo "::error::mh $tag: التشغيل مش مؤكد — مفيش «إيقاف» فى الشجرة" >&2
+    echo "tag=$tag playback=مفيش «إيقاف»" >> "$OUT/mh-proof.txt"
+  fi
+  d=$(mh_diff "$OUT/mh-$tag-before.png" "$OUT/mh-$tag-playing.png")
+  echo "tag=$tag diff=$d" >> "$OUT/mh-proof.txt"; log "mh $tag: فرق قبل/بعد = $d"
+  awk -v d="$d" 'BEGIN{ exit !(d+0 > 0.002) }' || echo "::error::mh $tag: مفيش تغيير باين — الفريمين متطابقين تقريبًا (فرق $d)" >&2
+  l=$(tf_lum "$OUT/mh-$tag-playing.png"); echo "tag=$tag lum=$l" >> "$OUT/mh-proof.txt"; log "mh $tag: lum=$l"
+  case "$tag" in
+    dark|amoled) awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }' || echo "::error::mh $tag: الوضع مش غامق (متوسط السطوع $l)" >&2 ;;
+    light) awk -v l="$l" 'BEGIN{ exit !(l+0 > 0.60) }' || echo "::error::mh light: الفريم مش فاتح (متوسط السطوع $l)" >&2 ;;
+  esac
+  if [ -n "$second" ]; then sleep "$second"; shot "mh-$tag-playing2" || log "mh $tag: الفريم التانى فشل"; fi
+}
+
 phase_mushafhighlight() {
-  # الخطوة بتتنفّذ بـsh -e، وأي أمر بيرجع غير صفر بيقتل المرحلة قبل ما تكتب أي سطر
-  # (رنّين 52530566779 و52532809707: صفر فريم وrun.log مش موجود أصلًا). بنفصل عن -e هنا،
-  # والحكم بيطلع من الشروط الصريحة تحت (playing / diff / سطوع) مش من انهيار صامت.
+  # الخطوة بتتنفّذ بـsh -e؛ بنفصل عنها ونحكم من الشروط الصريحة تحت.
   set +e
-  # الوالد (٢٩ ديسمبر): عايز السطر اللي بيموت عليه بالحرف. الترايس بيتكتب في الأرتيفاكت،
-  # وكل أمر حرج بيسجّل rc بتاعه بدل ما يختفي.
   exec 2> "$OUT/mh-trace.txt"
   set -x
   log "mh: بداية mushafhighlight"
   seed_prefs
   : > "$OUT/mh-proof.txt"
-  local t play i d l sel pt
-  for t in light dark amoled; do
-    # الأموليد مالوش طريق من الـprefs (مختومة) ولا من uimode (بيدّي غامق) — بيتظبط من الشاشة.
-    if [ "$t" = amoled ]; then mh_set_amoled; else mh_set_theme "$t"; fi
-    mh_open
-    # dump ممكن يفشل والقارئ في ملء الشاشة، والخطوة بتتنفّذ بـbash -e، فـdump فاشل كان بيقتل
-    # المرحلة بعد أول سطر (رن 52530566779: صفر فريم). بنسجّل وبنكمّل.
-    dump || log "mh $t: dump فشل (القارئ غالبًا في ملء الشاشة) — بنكمّل بالبكسل"
-    texts > "$OUT/mh-$t-tree.txt" || true
-    shot_fast "mh-$t-before"
-    # التحديد ضغطة مطوّلة مش نقرة (widgets-proof.sh:990-998): النقرة بتفتح الشريط بس، وصف
-    # «استمع من هنا» بيظهر بعد ضغط مطوّل على الآية.
-    sel=0
-    for pt in "585 1240" "585 1000"; do
-      set -- $pt
-      adb shell input swipe "$1" "$2" "$1" "$2" 800 >/dev/null 2>&1 || true
-      sleep 3; clear_overlays || true
-      dump || true
-      if grep -q 'استمع من هنا' /tmp/ui.xml; then
-        sel=1; echo "select: long-press $1,$2 -> actions row ظهر" >> "$OUT/mh-proof.txt"
-        log "mh $t: صف الإجراءات ظهر عند $1,$2"; break
-      fi
-    done
-    [ "$sel" = 1 ] || echo "FAILED: صف الإجراءات مش ظاهر — «استمع من هنا» مش في الشجرة" >> "$OUT/mh-proof.txt"
-    dump || log "mh $t: dump فشل بعد التحديد"
-    texts > "$OUT/mh-$t-selected.txt" || true
-    if tap 'استمع من هنا' >/dev/null 2>&1; then log "mh $t: دوسنا «استمع من هنا»"
-    else log "mh $t: «استمع من هنا» مش في الشجرة · الشجرة: $(head -c 260 "$OUT/mh-$t-selected.txt" | tr '\n' ' ')"; fi
-    play=0; i=0
-    while [ "$i" -lt 10 ]; do sleep 2; [ "$(mh_playing)" -gt 0 ] && { play=1; break; }; i=$((i+1)); done
-    echo "theme=$t msession=$play" >> "$OUT/mh-proof.txt"; log "mh $t: media_session state=3 count=$play"
-    shot "mh-$t-playing" || log "mh $t: shot فشل — الاسم مش في القائمة أو الختم فشل"
-    d=$(mh_diff "$OUT/mh-$t-before.png" "$OUT/mh-$t-playing.png")
-    echo "theme=$t diff=$d" >> "$OUT/mh-proof.txt"; log "mh $t: فرق البكسلات قبل/بعد = $d"
-    # الدليل الحقيقى على التشغيل مش MediaSession (التطبيق مش بيسجّلها — رن 52545728082: msession=0
-    # والفريم فيه «إيقاف» وشريط «آية ١»). البوابة على وجود «إيقاف» فى الشجرة.
-    dump || true
-    if grep -q 'إيقاف' /tmp/ui.xml; then
-      echo "theme=$t playback=«إيقاف» ظاهر (شغال)" >> "$OUT/mh-proof.txt"; log "mh $t: التشغيل مؤكد — «إيقاف» فى الشجرة"
-    else
-      echo "::error::mh $t: التشغيل مش مؤكد — مفيش «إيقاف» فى الشجرة بعد ٢٠ ثانية" >&2
-      echo "theme=$t playback=مفيش «إيقاف»" >> "$OUT/mh-proof.txt"
-    fi
-    # فريم تانى للغامق بعد ٨ ثوانى: لو التظليل بيتحرك مع التلاوة يبقى ده تظليل التلاوة مش التحديد.
-    if [ "$t" = dark ]; then sleep 8; shot mh-dark-playing2 || log "mh dark: الفريم التانى فشل"; fi
-    awk -v d="$d" 'BEGIN{ exit !(d+0 > 0.002) }' || echo "::error::mh $t: مفيش تظليل باين — الفريمين متطابقين تقريبًا (فرق $d)" >&2
-    case "$t" in
-      dark|amoled) l=$(tf_lum "$OUT/mh-$t-playing.png"); echo "theme=$t lum=$l" >> "$OUT/mh-proof.txt"; log "mh $t: lum=$l"
-        awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }' || echo "::error::mh $t: الوضع مش غامق (متوسط السطوع $l)" >&2 ;;
-    esac
-  done
+  local l
+
+  # ---------- (١) فاتح: التطبيق فاتح، وبعده القارئ أول فتح — بيتبع ثيم التطبيق ولا فاضل غامق؟ ----------
+  mh_set_theme light
+  dump || true; shot mh-light-home || log "mh light: shot الصفحة الرئيسية فشل"
+  l=$(tf_lum "$OUT/mh-light-home.png"); echo "light home lum=$l" >> "$OUT/mh-proof.txt"; log "mh light home: lum=$l"
+  awk -v l="$l" 'BEGIN{ exit !(l+0 > 0.60) }' || echo "::error::mh light: شاشة التطبيق نفسها مش فاتحة (lum $l) — المشكلة فى الثيم مش فى القارئ" >&2
+  mh_open
+  dump || true; shot mh-light-reader || log "mh light: shot القارئ فشل"
+  l=$(tf_lum "$OUT/mh-light-reader.png"); echo "light reader first-open lum=$l" >> "$OUT/mh-proof.txt"; log "mh light reader: lum=$l"
+  if awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }'; then
+    echo "ANSWER: التطبيق فاتح (lum>0.60) والقارئ فتح غامق (lum $l) — القارئ مش بيتبع ثيم التطبيق" >> "$OUT/mh-proof.txt"
+    log "mh light: القارئ فتح غامق تحت ثيم فاتح — بنطفي «ليلي»"
+    tap 'ليلي' >/dev/null 2>&1 || echo "FAILED: «ليلي» مش فى الشجرة" >> "$OUT/mh-proof.txt"
+    sleep 5; clear_overlays || true
+    dump || true; shot_fast mh-light-after-nightoff
+    l=$(tf_lum "$OUT/mh-light-after-nightoff.png"); echo "light reader after «ليلي» lum=$l" >> "$OUT/mh-proof.txt"; log "mh light reader after ليلي: lum=$l"
+  else
+    echo "ANSWER: التطبيق فاتح والقارئ فتح فاتح (lum $l) — القارئ بيتبع ثيم التطبيق" >> "$OUT/mh-proof.txt"
+  fi
+  mh_select_and_play light
+
+  # ---------- (٢) غامق: + فريم تانى بعد ٨ ثوانى يحكم إذا كان التظليل بيتحرك مع التلاوة ----------
+  mh_set_theme dark
+  mh_open
+  mh_select_and_play dark 8
+
+  # ---------- (٣) أموليد من شاشة التطبيق ----------
+  mh_set_amoled
+  mh_open
+  mh_select_and_play amoled
+
   set +x
   log "mushafhighlight done"
 }
