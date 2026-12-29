@@ -95,7 +95,10 @@ object PublishedDailyCards {
             lastProblem = "document has ${templates.length()} rows, the safety ceiling is $LIMIT"
             return null
         }
-        val deckIds = DailyCardDeck.DECK.map { it.id }.toSet()
+        // A published row may carry an id the bundled deck also has (main, 29 Dec 2026). The bank and
+        // the deck are the same card in two places, not a conflict: when a full bank wins, the bundled
+        // deck is never drawn. Refusing those ids would have quietly dropped 19 rows from the 369-row
+        // bank - 350 left, under the 365 rule, so the bank could never become the source at all.
         val seen = HashSet<String>()
         val cards = ArrayList<DailyCard>()
         for (i in 0 until templates.length()) {
@@ -112,7 +115,7 @@ object PublishedDailyCards {
             // correctly is skipped; the rest of the document is kept. Structural damage (no schema, no
             // templates, over the cap, a pin that names a card the document does not carry) still
             // rejects the document, because that is not a bad row, it is a bad bank.
-            if (!ID.matches(id) || !seen.add(id) || id in deckIds) continue
+            if (!ID.matches(id) || !seen.add(id)) continue
             if (title.isEmpty() || title.length > 64 || body.isEmpty() || body.length > 700) continue
             if (source.length > 500 || !isHttpsUrl(source)) continue
             if (palette !in PALETTES) continue

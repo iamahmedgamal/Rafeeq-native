@@ -104,6 +104,28 @@ class PublishedCardsRowSkipTest {
         assertNull("an accepted document clears the reason", PublishedDailyCards.lastProblem)
     }
 
+    /**
+     * Main's ruling (29 Dec 2026): a published row may reuse a bundled deck id. The bank and the deck
+     * are the same card in two places, not a conflict - and refusing those ids would have cut the
+     * 369-row bank to 350, under the 365 rule, so the bank could never have become the source.
+     */
+    @Test
+    fun rowsThatReuseBundledIdsStillCount() {
+        val deckIds = DailyCardDeck.DECK.map { it.id }.take(19)
+        val rows = mutableListOf<JSONObject>()
+        deckIds.forEach { rows.add(row(it)) }
+        repeat(369 - deckIds.size) { rows.add(row("own-$it")) }
+        assertEquals(369, rows.size)
+        val parsed = PublishedDailyCards.parse(doc(rows))
+        assertNotNull(parsed)
+        assertEquals("all 369 rows are usable", 369, parsed!!.cards.size)
+        assertTrue("the bank is full", parsed.isFullBank)
+        assertTrue(
+            "the reused ids are kept, not dropped",
+            parsed.cards.map { it.id }.containsAll(deckIds),
+        )
+    }
+
     @Test
     fun structuralDamageStillRejectsTheDocument() {
         assertNull(
