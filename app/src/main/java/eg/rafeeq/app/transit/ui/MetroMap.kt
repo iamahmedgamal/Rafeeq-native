@@ -214,6 +214,9 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
     // zoomed), but a 2676x4000 ARGB bitmap is ~42MB. RGB_565 halves that
     // with no visible loss on flat map artwork.
     val map = rememberMetroBitmap(sampleSize = 1)
+    // Where the finger is, while it is down. Null the rest of the time.
+    var pressAt by remember { mutableStateOf<Offset?>(null) }
+    val pressRing = LocalRafeeq.current.brand
 
     Box(
         modifier
@@ -230,17 +233,37 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
                 }
             }
             .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { tap ->
-                    if (scale > 1f) { scale = 1f; setOffset(Offset.Zero) }
-                    else {
-                        // Zoom toward the tapped point, not the centre:
-                        // the tap sits at p from centre unscaled, and
-                        // centre + p*scale + offset must stay at the tap.
-                        scale = 2.5f
-                        val p = Offset(tap.x - boxSize.width / 2f, tap.y - boxSize.height / 2f)
-                        setOffset(clamp(p * (1f - scale), scale))
-                    }
-                })
+                detectTapGestures(
+                    // A tap on the map used to answer only if it was the second one (main, 29 Dec 2026):
+                    // the single tap had no handler at all, so a person pressing the map saw nothing and
+                    // could not tell a dead map from a slow one. The ring is drawn on the press itself,
+                    // inside one frame, so the response never waits for the double-tap timeout.
+                    onPress = { at ->
+                        pressAt = at
+                        tryAwaitRelease()
+                        pressAt = null
+                    },
+                    onTap = { tap ->
+                        // A single tap does the one thing a map can do at that point: zoom in toward it,
+                        // and never past the ceiling pinch already enforces.
+                        if (scale < 2.5f) {
+                            scale = 2.5f
+                            val p = Offset(tap.x - boxSize.width / 2f, tap.y - boxSize.height / 2f)
+                            setOffset(clamp(p * (1f - scale), scale))
+                        }
+                    },
+                    onDoubleTap = { tap ->
+                        if (scale > 1f) { scale = 1f; setOffset(Offset.Zero) }
+                        else {
+                            // Zoom toward the tapped point, not the centre:
+                            // the tap sits at p from centre unscaled, and
+                            // centre + p*scale + offset must stay at the tap.
+                            scale = 2.5f
+                            val p = Offset(tap.x - boxSize.width / 2f, tap.y - boxSize.height / 2f)
+                            setOffset(clamp(p * (1f - scale), scale))
+                        }
+                    },
+                )
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -249,6 +272,14 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
             translationX = offsetX, translationY = offsetY,
         )
         MetroBitmapContent(map, layer)
+        // The press ring lives outside the transformed layer: it marks the point on the glass the finger
+        // touched, not a point on the artwork, so it must not scale or pan with the map.
+        pressAt?.let { at ->
+            Canvas(Modifier.fillMaxSize()) {
+                drawCircle(pressRing.copy(alpha = 0.18f), radius = 22.dp.toPx(), center = at)
+                drawCircle(pressRing, radius = 22.dp.toPx(), center = at, style = Stroke(width = 2.dp.toPx()))
+            }
+        }
         // Marker on the marked station's documented point, in the same
         // transformed layer as the artwork so pinch/pan carry it along.
         // Coordinates are image pixels scaled by the fit factor that
