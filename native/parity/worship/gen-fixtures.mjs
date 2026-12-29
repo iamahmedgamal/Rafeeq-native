@@ -23,7 +23,25 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 // tree can rerun the comparison without the full legacy repo. Point RAFEEQ_LEGACY_ROOT at a legacy
 // checkout to compare against the live source instead.
 const repo = path.resolve(here, '../../..')
-const legacyRoot = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : repo
+// Which tree the fixtures come from is a decision, not a default (main, 29 Dec 2026). This used to fall back to
+// the repository root, where `src/utils/prayerCalendar.js` does not exist, so the documented command died at the
+// first import with ERR_MODULE_NOT_FOUND - and the fixtures aged in silence. The fallback is NOT replaced with the
+// vendored copy beside this harness: that tree is older than the one the committed fixture was generated from
+// (dab2811c, "the fixture is generated from the live web tree again"), and regenerating from it rewrites 102
+// accepted values and drops 46 cases - including the three deliberate divergences WorshipParityTest documents.
+// A run that cannot find the legacy source now stops before it writes anything.
+const legacyRoot = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : null
+const legacyCalendar = legacyRoot ? path.join(legacyRoot, 'src/utils/prayerCalendar.js') : null
+if (!legacyRoot || !fs.existsSync(legacyCalendar)) {
+  console.error(
+    'gen-fixtures: no legacy source.\n' +
+    '  RAFEEQ_LEGACY_ROOT is ' + (legacyRoot ? legacyRoot + ' but ' + legacyCalendar + ' is missing' : 'not set') + '.\n' +
+    '  Point it at the legacy web checkout that carries src/utils/prayerCalendar.js, for example:\n' +
+    '    RAFEEQ_LEGACY_ROOT=/path/to/Rafeeq node native/parity/worship/gen-fixtures.mjs\n' +
+    '  Nothing was written: WorshipCases.kt, MushafTables.kt, PrayerCityTables.kt and out/js.json are untouched.'
+  )
+  process.exit(1)
+}
 const outDir = path.join(here, 'out')
 // The generated case literals live in the test source set so Gradle compiles them with the tests.
 const genDir = path.resolve(repo, 'app/src/test/java/parity/worship')
