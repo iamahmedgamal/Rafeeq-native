@@ -34,7 +34,7 @@ welcome_guard() {
   return 0
 }
 seed_prefs() {
-  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">system</string><string name="rfq_lang">ar</string></map>' > /tmp/rafeeq_local.xml
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">system</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -559,8 +559,32 @@ mh_open() {
   # `+ navtab worship` في رن 52538752323، والخطوة عاشت دقيقتين بس). التاب اسمه prayer.
   navtab prayer >/dev/null 2>&1 || echo "FAILED: navtab prayer rc=$?" >> "$OUT/mh-proof.txt"
   sleep 4; clear_overlays || true
+  # رن 52541940795: الضغط على تاب «المصحف» جوه «صلاتك» مش بيفتح القارئ — بيفضل على الكارت
+  # (٣ فريمات لتاب «صلاتك» نفسه، و«استمع من هنا» مكانش في الشجرة أصلًا). القارئ بيفتح بـ«كمّل من هنا»
+  # (widgets-proof.sh:920-940)، والهوية من نص «صفحة N من المصحف».
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
+  navtab prayer >/dev/null 2>&1 || echo "FAILED: navtab prayer rc=$?" >> "$OUT/mh-proof.txt"
+  sleep 4; clear_overlays || true
   tap 'المصحف' >/dev/null 2>&1 || echo "FAILED: tap المصحف rc=$?" >> "$OUT/mh-proof.txt"
-  sleep 12; clear_overlays || true
+  sleep 4; clear_overlays || true
+  tap 'كمّل من هنا' >/dev/null 2>&1 || echo "FAILED: tap كمّل من هنا rc=$?" >> "$OUT/mh-proof.txt"
+  sleep 8; clear_overlays || true
+  dump || true
+  if ! grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml; then
+    log "mh: القارئ مفتحش من أول مرة — محاولة تانية"
+    tap 'صلاتك' >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    tap 'المصحف' >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+    tap 'كمّل من هنا' >/dev/null 2>&1 || true; sleep 8; clear_overlays || true
+    dump || true
+  fi
+  if grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml; then
+    echo "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)" >> "$OUT/mh-proof.txt"
+    log "mh: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+  else
+    echo "FAILED: القارئ مفتحش — الشجرة: $(texts 2>/dev/null | head -c 200 | tr '\n' ' ')" >> "$OUT/mh-proof.txt"
+    log "mh: القارئ مفتحش"
+  fi
 }
 mh_diff() { convert "$1" "$2" -compose difference -composite -colorspace Gray -alpha off -format "%[fx:mean]" info: 2>/dev/null || echo nan; }
 mh_set_amoled() { # الأموليد بيتظبط من الشاشة: حسابي ← المظهر ← أسود (HomeProfileChrome.kt:352-359)
@@ -596,7 +620,7 @@ phase_mushafhighlight() {
   log "mh: بداية mushafhighlight"
   seed_prefs
   : > "$OUT/mh-proof.txt"
-  local t play i d l
+  local t play i d l sel pt
   for t in light dark amoled; do
     # الأموليد مالوش طريق من الـprefs (مختومة) ولا من uimode (بيدّي غامق) — بيتظبط من الشاشة.
     if [ "$t" = amoled ]; then mh_set_amoled; else mh_set_theme "$t"; fi
@@ -606,8 +630,20 @@ phase_mushafhighlight() {
     dump || log "mh $t: dump فشل (القارئ غالبًا في ملء الشاشة) — بنكمّل بالبكسل"
     texts > "$OUT/mh-$t-tree.txt" || true
     shot_fast "mh-$t-before"
-    adb shell input tap 585 1200 >/dev/null 2>&1 || true
-    sleep 3; clear_overlays || true
+    # التحديد ضغطة مطوّلة مش نقرة (widgets-proof.sh:990-998): النقرة بتفتح الشريط بس، وصف
+    # «استمع من هنا» بيظهر بعد ضغط مطوّل على الآية.
+    sel=0
+    for pt in "585 1240" "585 1000"; do
+      set -- $pt
+      adb shell input swipe "$1" "$2" "$1" "$2" 800 >/dev/null 2>&1 || true
+      sleep 3; clear_overlays || true
+      dump || true
+      if grep -q 'استمع من هنا' /tmp/ui.xml; then
+        sel=1; echo "select: long-press $1,$2 -> actions row ظهر" >> "$OUT/mh-proof.txt"
+        log "mh $t: صف الإجراءات ظهر عند $1,$2"; break
+      fi
+    done
+    [ "$sel" = 1 ] || echo "FAILED: صف الإجراءات مش ظاهر — «استمع من هنا» مش في الشجرة" >> "$OUT/mh-proof.txt"
     dump || log "mh $t: dump فشل بعد التحديد"
     texts > "$OUT/mh-$t-selected.txt" || true
     if tap 'استمع من هنا' >/dev/null 2>&1; then log "mh $t: دوسنا «استمع من هنا»"
