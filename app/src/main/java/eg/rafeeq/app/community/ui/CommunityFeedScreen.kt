@@ -541,8 +541,7 @@ private data class CommentRead(
     if (!canRead) {
         // Guest (or an account without an email): the rules would refuse the
         // read, so say what is needed and offer the sign-in, nothing else.
-        ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
-            CommunityGuest(signInBusy) {
+        val guestSignIn: () -> Unit = {
                 if (!signInBusy) {
                     signInBusy = true
                     scope.launch {
@@ -556,6 +555,9 @@ private data class CommentRead(
                     }
                 }
             }
+        ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
+            CommunityGuest(signInBusy, onSignIn = guestSignIn)
+            CommunityGuestFeed(services.http, onSignIn = guestSignIn)
         }
         return
     }

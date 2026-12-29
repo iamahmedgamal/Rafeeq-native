@@ -52,7 +52,9 @@ fun CommunityGuest(signInBusy: Boolean, onSignIn: () -> Unit) {
     Column(
         // At least the visible height, so the card centres in the screen it is the only content of; inside a
         // scrolling column a plain fillMaxSize would collapse to the content's own height.
-        Modifier.fillMaxWidth().heightIn(min = 520.dp),
+        // 280dp, not the 520 that centred it alone (29 Dec): the guest's read-only feed sits under it now, and a card
+        // floating in half a screen would push the posts below the fold.
+        Modifier.fillMaxWidth().heightIn(min = 280.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
