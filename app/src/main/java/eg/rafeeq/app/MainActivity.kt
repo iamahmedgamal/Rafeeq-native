@@ -145,10 +145,22 @@ class MainActivity : ComponentActivity() {
                   java.io.File(applicationContext.filesDir, "vault_docs.json"),
                   eg.rafeeq.app.storage.seal.LocalSealProvider.of(applicationContext),
                 )
-                deadAccountScope.launch {
-                  eg.rafeeq.app.sync.DeadAccount.handle(syncStore, docs) { message ->
-                    runOnUiThread { android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show() }
-                  }
+                // Ask, never act (main, 28 Dec 2026): the vault is sealed with the person's own PIN and deleting it
+                // cannot be undone, so one signal from an outside service is not a reason to delete it. The dialog is
+                // the only place the wipe can start, and it starts only on the button that says so.
+                runOnUiThread {
+                  android.app.AlertDialog.Builder(this)
+                    .setMessage(eg.rafeeq.app.sync.DeadAccount.question())
+                    .setPositiveButton(eg.rafeeq.app.sync.DeadAccount.wipeLabel()) { _, _ ->
+                      deadAccountScope.launch {
+                        eg.rafeeq.app.sync.DeadAccount.wipe(syncStore, docs)
+                        runOnUiThread {
+                          android.widget.Toast.makeText(applicationContext, eg.rafeeq.app.sync.DeadAccount.wipedNotice(), android.widget.Toast.LENGTH_LONG).show()
+                        }
+                      }
+                    }
+                    .setNegativeButton(eg.rafeeq.app.sync.DeadAccount.keepLabel(), null)
+                    .show()
                 }
                 Unit
               },
