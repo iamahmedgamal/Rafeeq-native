@@ -49,6 +49,8 @@ class ReplanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 store.get(eg.rafeeq.app.goals.GoalsStore.DELETED_KEY),
             )
             eg.rafeeq.app.goals.GoalReminders.sync(store, goals, AndroidDailyNotifier(app))
+            // Vault expiry reminders are one-off alarms: a reboot clears them, so they come back from their registry.
+            eg.rafeeq.app.vault.VaultExpiryReminders.rearm(store, AndroidDailyNotifier(app))
             Result.success()
         } catch (e: Exception) {
             Result.retry()

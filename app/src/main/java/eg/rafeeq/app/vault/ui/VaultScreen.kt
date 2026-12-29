@@ -729,6 +729,12 @@ fun VaultScreen(
                                             original, cat, name, WorshipDateFormat.dmyToIso(expiry).ifBlank { null }, images
                                         )
                                         docs.put(VaultCrypto.sealDoc(active, plain))
+                                        // A month, a week and the day before the expiry (29 Dec): the reminder names the
+                                        // document's kind only, never its title, since it shows on a locked screen.
+                                        eg.rafeeq.app.vault.VaultExpiryReminders.arm(
+                                            services.store, services.notifier, Json.string(plain["id"]),
+                                            VaultChrome.tr(cat), WorshipDateFormat.dmyToIso(expiry).ifBlank { null },
+                                        )
                                     }
                                     refreshRows()
                                     adding = false
@@ -1148,6 +1154,7 @@ fun VaultScreen(
                                                 if (eg.rafeeq.app.sync.VaultSync.hasPendingJournal(services.store))
                                                     throw VaultDocumentsUnreadableException()
                                                 docs.delete(id)
+                                                eg.rafeeq.app.vault.VaultExpiryReminders.cancel(services.store, services.notifier, id)
                                             }
                                             refreshRows()
                                         } catch (_: VaultDocumentsUnreadableException) {

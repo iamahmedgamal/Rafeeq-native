@@ -18,6 +18,10 @@ object VaultChrome {
         // Native mirror of the web dictionary (main, 23 Dec).
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
+        "{kind} بتنتهي النهارده" to "{kind} expires today",
+        "{kind} هتنتهي بعد أسبوع" to "{kind} expires in a week",
+        "{kind} هتنتهي بعد شهر" to "{kind} expires in a month",
+        "افتح الخزنة وابدأ التجديد بدري." to "Open the vault and start the renewal early.",
         "سؤال الأمان" to "Security question",
         "اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك." to "Pick a question and write its answer. This answer is the only way back into the vault if you forget the PIN. There is no recovery without it, and nobody can restore it for you.",
         "إجابتك" to "Your answer",
