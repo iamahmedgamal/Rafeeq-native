@@ -30,7 +30,12 @@ import java.time.LocalDate
 object PublishedDailyCards {
 
     const val PACK_ID = "cardTemplates"
-    const val LIMIT = 200
+    /**
+     * The most rows one document may carry. It was 200, which would have rejected the 369-row bank on
+     * the cap alone even after every row validated (main, 29 Dec 2026) - the cap has to sit above the
+     * 365-row rule that makes a bank the year's source, not below it.
+     */
+    const val LIMIT = 400
 
     private val PALETTES = setOf("nile", "sand", "sea", "night")
     /**
@@ -94,9 +99,16 @@ object PublishedDailyCards {
                 cards.add(
                     DailyCard(
                         id = id, title = title, body = body,
-                        // Native kinds: dua | devotional | advice. Dashboard kinds map
-                        // onto them; devotional stays devotional, the rest read as advice.
-                        kind = if (kind == "devotional") "devotional" else "advice",
+                        // Native kinds: dua | devotional | advice | hadith. A dashboard kind keeps its
+                        // own meaning where the app has one, and only the kinds the app cannot name fall
+                        // back to advice (main, 29 Dec 2026): a hadith mapped to advice would have been
+                        // labelled «نصيحة من رفيق» on the card, which is the one thing it must never say.
+                        kind = when (kind) {
+                            "devotional" -> "devotional"
+                            "hadith" -> "hadith"
+                            "dua" -> "dua"
+                            else -> "advice"
+                        },
                         palette = palette,
                         source = if (attribution.isEmpty()) source else "$attribution — $source",
                         // نفس سطر المصدر بس لوحده، للرسم على صورة الكارت (DailyCardArt).
