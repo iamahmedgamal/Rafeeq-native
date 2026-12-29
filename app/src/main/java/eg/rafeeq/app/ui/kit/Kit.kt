@@ -366,16 +366,14 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     drawContent()
     val edge = width.toPx()
     if (edge <= 0f || size.width <= edge * 2) return@drawWithContent
-    // Only the side that has something behind it fades: at the start of the list the first chip must not be dimmed,
-    // and at the end the last one must not be. (21 Dec: the first version faded both edges always, so «الكل» carried
-    // a dark band at rest.)
-    val atStart = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
-    val atEnd = !state.canScrollForward
-    // RTL (21 Dec, Claude pass): the list starts on the right, so the "start" fade belongs at the right
-    // edge. Before this, an Arabic row faded the wrong side and dimmed the chip the eye starts from.
-    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val fadeStart = if (rtl) !atEnd else !atStart
-    val fadeEnd = if (rtl) !atStart else !atEnd
+    // Both edges fade as soon as the row has anything hidden (main, 29 Dec 2026, on the review pass over the trains
+    // screen): a row that scrolls must read as scrollable from either end, and a row where everything fits must not
+    // be dimmed at all. This replaces the 21 Dec rule that faded only the side with something behind it - that rule
+    // kept «الكل» clean at rest, and it is why a row whose hidden chips sat to the right still looked complete from
+    // the left edge.
+    val hasHidden = state.canScrollBackward || state.canScrollForward
+    val fadeStart = hasHidden
+    val fadeEnd = hasHidden
     if (fadeStart) drawRect(
         // DstOut erases where the brush is opaque: the OUTER edge must be black and the inner edge
         // transparent, or the fade is a hard cut one pixel inside the row (21 Dec, Claude pass).
