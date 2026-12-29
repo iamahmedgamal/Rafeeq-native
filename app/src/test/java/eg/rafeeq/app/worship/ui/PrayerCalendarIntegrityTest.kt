@@ -91,4 +91,14 @@ class PrayerCalendarIntegrityTest {
         val cairo = PrayerDay("2026-12-26", "Africa/Cairo")
         assertEquals(cairo, PrayerCalendarCoverage.currentDay(listOf(cairo), now))
     }
+
+    @Test fun noAnswerAtAllIsComputedOnThePhoneForAnEgyptianCity() = runBlocking {
+        val days = HttpPrayerTimesSource(Fixture(null)).month("Cairo", 2026, 12)!!
+        assertEquals(31 + 31, days.size)
+        assertEquals("Africa/Cairo", days.first().timezone)
+    }
+
+    @Test fun noAnswerAbroadStaysMissing() = runBlocking {
+        assertNull(HttpPrayerTimesSource(Fixture(null), byGps = true, lat = 51.5, lng = -0.1).month(null, 2026, 12))
+    }
 }

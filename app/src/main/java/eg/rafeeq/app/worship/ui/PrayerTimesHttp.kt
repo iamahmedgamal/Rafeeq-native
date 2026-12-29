@@ -20,9 +20,15 @@ import java.time.YearMonth
 class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null, private val method: Int? = null, private val asrSchool: AsrSchool = AsrSchool.SHAFI, private val hlRule: HighLatitudeRule = HighLatitudeRule.SEVENTH) : PrayerTimesSource {
 
     override suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>? {
-        val first = fetch(city, year, month) ?: return null
         val nextMonth = if (month == 12) 1 else month + 1
         val nextYear = if (month == 12) year + 1 else year
+        // The provider gave nothing for the current month: the phone computes both months itself (localMonth)
+        // instead of leaving the screen with no times. A provider answer for the current month is never mixed with
+        // computed days, so a failed next month stays empty exactly as before.
+        unreachable = false
+        val first = fetch(city, year, month)
+            ?: return if (!unreachable) null
+                else localMonth(city, year, month)?.let { it + (localMonth(city, nextYear, nextMonth) ?: emptyList()) }
         val second = fetch(city, nextYear, nextMonth) ?: emptyList()
         val days = first + second
         if (days.isEmpty()) return null
@@ -38,6 +44,9 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
         )
     }
 
+    /** True when the last fetch got no answer at all (no signal, timeout), as opposed to an answer it rejected. */
+    private var unreachable = false
+
     private suspend fun fetch(city: String?, year: Int, month: Int): List<PrayerDay>? {
         val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month, method, asrSchool) ?: return null
         // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
@@ -48,8 +57,8 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
             throw e
         } catch (e: Exception) {
             null
-        } ?: return localMonth(city, year, month)
-        val data = payload.optJSONArray("data") ?: return localMonth(city, year, month)
+        } ?: run { unreachable = true; return null }
+        val data = payload.optJSONArray("data") ?: return null
         val requested = YearMonth.of(year, month)
         val days = ArrayList<PrayerDay>(data.length())
         val dates = HashSet<LocalDate>()
