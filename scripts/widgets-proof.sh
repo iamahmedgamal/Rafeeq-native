@@ -2732,6 +2732,24 @@ sub_shot 90-sub-en dark en
 # Helpers the sheet and language steps share. They used to be defined INSIDE english_phase, so any
 # phase that did not run english_phase first died with «set_lang: command not found» — run 50569359768
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
+welcome_guard() { # welcome_guard — بوابة الترحيب الأول بتتقفل هنا، مش بتوقف المرحلة
+  local i=0
+  while [ "$i" -lt 3 ]; do
+    dump
+    if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions' /tmp/ui.xml 2>/dev/null; then
+      log "welcome_guard: بوابة الترحيب مفتوحة — بنضغط «تخطّي» (محاولة $((i+1))/3)"
+      tap "تخطّي" >/dev/null 2>&1 || tap "Skip" >/dev/null 2>&1 || log "welcome_guard: مفيش «تخطّي» في الشجرة"
+      sleep 3; i=$((i+1)); continue
+    fi
+    return 0
+  done
+  dump
+  if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions' /tmp/ui.xml 2>/dev/null; then
+    hard_fail "welcome" "بوابة الترحيب ما اتقفلتش بعد ٣ محاولات — الشاشة: $(texts | cut -c1-200)"
+  fi
+  return 0
+}
+
 set_lang() { # set_lang <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   # THEME_INPUT (main، ٢٤ ديسمبر): لما الرن يحدد light|dark، التطبيق بيتحط على theme=system والنظام هو
@@ -2744,11 +2762,20 @@ set_lang() { # set_lang <theme> <lang>
     esac
     echo "theme_input=$THEME_INPUT uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r') theme_written=$theme_val lang=$2" >> "$OUT/theme-proof.txt"
   fi
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
+  # (٢٩ ديسمبر) بذرة الـprefs كانت بتقع من غير ما حد يقول: رن 52435743103 (english على 65d3b2c9) طلع
+  # prefs-written.txt فاضي والتطبيق واقف على شاشة الترحيب بالعربي، فأول فريم 91-sheet-en-boycotted
+  # وقف على «مفيش خانة بحث» — صفر فريم إنجليزي، والسبب مش الأسماء. بنتحقق من اللي على الجهاز
+  # بعد الكتابة، وبنكسر بوابة الترحيب نفسها لو ظهرت.
+  local seed_keys
+  seed_keys=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="[a-z_]*"' | sed 's/name="//;s/"//' | tr '\n' ',')
+  echo "seed keys on device: $seed_keys" >> "$OUT/theme-proof.txt"
+  log "prefs seed on device: [$seed_keys]"
+  welcome_guard
   local stored
   stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)
   echo "stored=$stored" >> "$OUT/theme-proof.txt"
