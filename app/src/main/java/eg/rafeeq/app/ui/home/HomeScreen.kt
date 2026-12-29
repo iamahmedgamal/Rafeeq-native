@@ -470,7 +470,7 @@ private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: M
             ),
         ).size.width.toFloat()
         var sizeSp = maxSize.value
-        var value = text
+        var value = countedAmount(text, empty)
         if (!empty && widthAt(sizeSp, value) > limit) {
             value = abbreviateAmount(text)
             while (sizeSp > floorSize.value && widthAt(sizeSp, value) > limit) sizeSp *= 0.92f
@@ -488,6 +488,29 @@ private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: M
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/**
+ * The figure counts to its new value when it changes (29 Dec, studio pass): adding 150 to 350 runs 350 → 500 over
+ * 600ms instead of swapping one number for another, so the person sees the expense land. The first draw is the value
+ * itself - nothing counts up from zero on opening the app - and reduce motion snaps it. Only the number moves; the
+ * text around it (the currency, the grouping, the decimals) is the stored text's own.
+ */
+@Composable
+private fun countedAmount(text: String, empty: Boolean): String {
+    val match = if (empty) null else Regex("[0-9][0-9,]*(?:\\.[0-9]+)?").find(text)
+    val target = match?.value?.replace(",", "")?.toDoubleOrNull()
+    val shown by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = (target ?: 0.0).toFloat(),
+        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(600),
+        label = "expense-count",
+    )
+    if (match == null || target == null || target >= 10_000_000) return text
+    val decimals = match.value.substringAfter('.', "").length
+    val grouped = match.value.contains(',')
+    val pattern = (if (grouped) "%,." else "%.") + decimals + "f"
+    val now = String.format(java.util.Locale.US, pattern, shown.toDouble())
+    return text.replaceRange(match.range, now)
 }
 
 /** «1,234,567.89 ج.م» -> «1.23 مليون ج.م»; anything under a thousand is left exactly as it is. */
