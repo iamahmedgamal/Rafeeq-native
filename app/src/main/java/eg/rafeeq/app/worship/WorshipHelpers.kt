@@ -52,7 +52,7 @@ object WorshipHelpers {
      * Hijri date already reads after Maghrib. Callers that cannot know the
      * Maghrib time leave it false and keep the old all-day behaviour.
      */
-    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false): FastingReminder? {
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false, aboutTomorrow: Boolean = false): FastingReminder? {
         val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
         val hDay = parts.getOrElse(0) { 0 }
         val hMonth = parts.getOrElse(1) { 0 }
@@ -66,14 +66,15 @@ object WorshipHelpers {
         // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
         if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
             return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
-        // Ramadan, in the web's own order (main, 29 Dec 2026). The line «بكرة أول يوم رمضان» is right on the
-        // first day and wrong on every other one, which is why the port used to answer «شهر رمضان المبارك» for the
-        // whole month - and that made the two sides disagree on 4 cases the fixture already carries. The port now
-        // says what the web says, case for case, so the parity gate can hold the family again: day 1 the web's
-        // eve line, day 12 the white days that start tomorrow, and the month's own line in between.
-        if (hMonth == 9 && hDay == 1) return FastingReminder("ramadan", WorshipChrome.tr("بكرة أول يوم رمضان"), WorshipChrome.tr("جهّز سحورك، وتقبل الله صيامكم وقيامكم."))
+        // Ramadan, and the one reminder that is about TOMORROW (main, 29 Dec 2026, from the live web's
+        // `opts.about === 'tomorrow'`). The nightly notice hands over tomorrow's Hijri date, so «بكرة أول يوم
+        // رمضان» can only be right when the date it was given is 1 Ramadan AND the call says it is about tomorrow -
+        // which is the last night of Sha'ban. Every other caller passes today's date, and then day 1 of Ramadan is
+        // simply Ramadan. Encoding it the short way («always say the month's line on day 1») would have matched the
+        // cases and deleted the notice a person actually needs the night before.
+        if (hMonth == 9 && hDay == 1 && aboutTomorrow) return FastingReminder("ramadan", WorshipChrome.tr("بكرة أول يوم رمضان"), WorshipChrome.tr("جهّز سحورك، وتقبل الله صيامكم وقيامكم."))
         if (hMonth == 9 && hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
-        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
+        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("تقبل الله صيامك وقيامك."))
         if (hMonth == 12 && hDay == 9 && !unresolved && !afterMaghrib) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
         if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
         if (hMonth == 1 && hDay == 10 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
