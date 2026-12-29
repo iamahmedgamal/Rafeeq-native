@@ -95,6 +95,14 @@ internal fun MetroMapDialog(
     var marked by rememberSaveable { mutableStateOf<String?>(null) }
     // Tapping "mark" again on the same station recentres it after a pan.
     var markRequest by rememberSaveable { mutableIntStateOf(0) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember(ctx) { ctx.getSharedPreferences("rfq_metro_prefs", android.content.Context.MODE_PRIVATE) }
+    var savedTrips by remember { mutableStateOf(eg.rafeeq.app.transit.MetroSavedTripsStore.parse(prefs.getString(eg.rafeeq.app.transit.MetroSavedTripsStore.KEY, null))) }
+    var draftFrom by rememberSaveable { mutableStateOf<String?>(null) }
+    fun persistTrips(next: List<eg.rafeeq.app.transit.MetroSavedTripsStore.Trip>) {
+        savedTrips = next
+        prefs.edit().putString(eg.rafeeq.app.transit.MetroSavedTripsStore.KEY, eg.rafeeq.app.transit.MetroSavedTripsStore.encode(next)).apply()
+    }
     // repo is stable for the dialog's life; keying on repo.metroStations
     // rebuilt the list (and re-ran the filter) on every recomposition,
     // because the accessor constructs a fresh list per call.
@@ -121,6 +129,27 @@ internal fun MetroMapDialog(
             }
             // No station data in this build means no search box promising
             // one; the artwork itself is still fully usable.
+            if (savedTrips.isNotEmpty() || draftFrom != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (savedTrips.isNotEmpty()) {
+                        Muted(TransitServicesChrome.tr("مشاويري المتكررة"))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            savedTrips.forEach { trip ->
+                                val title = if (trip.label.isNotEmpty()) "${trip.label}: ${trip.from} ← ${trip.to}" else "${trip.from} ← ${trip.to}"
+                                eg.rafeeq.app.ui.kit.RfChip(text = title, selected = false) {
+                                    onPickFrom(trip.from); onPickTo(trip.to); onClose()
+                                }
+                            }
+                        }
+                    }
+                    draftFrom?.let { start ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Muted(TransitServicesChrome.tr("نقطة البداية: {s} — اختر محطة الوصول لحفظ المشوار", mapOf("s" to start)))
+                            SmallButton(TransitServicesChrome.tr("إلغاء"), onClick = { draftFrom = null })
+                        }
+                    }
+                }
+            }
             if (repo.metroStations.isNotEmpty()) {
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث عن محطة في الخريطة..."))
                 if (q.isNotBlank()) {
@@ -143,8 +172,8 @@ internal fun MetroMapDialog(
                                 // FlowRow: three 44dp buttons wrap instead of
                                 // squeezing at 320dp / enlarged font.
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    SmallButton(TransitServicesChrome.tr("ركوب من هنا"), { onPickFrom(name) })
-                                    SmallButton(TransitServicesChrome.tr("نزول هنا"), { onPickTo(name) }, filled = true)
+                                    SmallButton(TransitServicesChrome.tr("ركوب من هنا"), { draftFrom = name; onPickFrom(name) })
+                                    SmallButton(TransitServicesChrome.tr("نزول هنا"), { draftFrom?.let { f -> if (f != name) persistTrips(eg.rafeeq.app.transit.MetroSavedTripsStore.add(savedTrips, f, name)) }; onPickTo(name) }, filled = true)
                                     // Only a station the drawing actually marks
                                     // can be marked; line 4 says so instead of
                                     // getting an invented point.
