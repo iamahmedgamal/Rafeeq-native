@@ -216,7 +216,7 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
     val map = rememberMetroBitmap(sampleSize = 1)
     // Where the finger is, while it is down. Null the rest of the time.
     var pressAt by remember { mutableStateOf<Offset?>(null) }
-    val pressRing = LocalRafeeq.current.brandText
+    val pressRing = LocalRafeeq.current.brand
 
     Box(
         modifier
