@@ -1,2 +1,3 @@
 playwidget-dark
 playwidget-light
+playwidget-amoled
