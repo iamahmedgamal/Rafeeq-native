@@ -50,15 +50,17 @@ class VaultRestoreRoundTripTest {
         assertTrue("the backup must open with the pin that sealed it: ${result.error}", result.ok)
         assertEquals(2, result.docs.size)
         assertEquals(listOf("بطاقة", "رخصة"), result.docs.map { Json.string(it["title"]) })
-        assertNotNull("a restore has to hand back the key it opened", result.key)
+        // A local, because VaultRestoreResult.key is a public property from another module and cannot be smart-cast
+        // (compile-check 52492799439 said so at line 61).
+        val key = result.key ?: throw AssertionError("a restore has to hand back the key it opened")
         // validateVaultBackup hands back PLAIN rows - VaultScreen seals them again before storing, and the reason
         // is that a plain row would leave readable documents behind a lock. The test walks that second half too,
         // so the round trip is the whole one: sealed file -> plain row -> sealed row -> same row back.
         result.docs.forEach { row ->
             assertTrue("row ${Json.string(row["id"])} came back still sealed", row["enc"] == null)
-            val resealed = VaultCrypto.sealDoc(result.key!!, row)
+            val resealed = VaultCrypto.sealDoc(key, row)
             assertNotNull("row ${Json.string(row["id"])} did not seal", Json.asObject(resealed["enc"]))
-            assertEquals(row, VaultCrypto.unsealDoc(result.key, resealed))
+            assertEquals(row, VaultCrypto.unsealDoc(key, resealed))
         }
     }
 
