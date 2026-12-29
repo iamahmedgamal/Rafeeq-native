@@ -334,6 +334,8 @@ PYD
     if grep -qF 'Main sections' /tmp/ui.xml 2>/dev/null && ! grep -qF 'Sign in to see community posts' /tmp/ui.xml 2>/dev/null; then return 0; fi
     sleep 2
   done
+  # (٢٩ ديسمبر) لما ترجّع false، قول الشاشة اللي شافتها — عشان السبب يبقى مقروء من اللوج مش بالتخمين.
+  echo "--- [EN] en_home=false — الشاشة اللي شافها: $(texts 2>/dev/null | tr '\n' '|' | cut -c1-300)" >> "$J" 2>&1
   return 1
 }
 my_lang light en
