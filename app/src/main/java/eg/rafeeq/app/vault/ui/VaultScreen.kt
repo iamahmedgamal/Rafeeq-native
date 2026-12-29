@@ -282,6 +282,14 @@ fun VaultScreen(
         shownDocs = if (active == null) rows else withContext(Dispatchers.Default) {
             rows.map { row -> VaultRowView.display(active, row, unreadableTitle, unreadableReason) }
         }
+        // Documents saved before expiry reminders existed get theirs the first time the vault is opened (29 Dec);
+        // arming is idempotent, so opening it again changes nothing.
+        if (active != null) for (doc in shownDocs) {
+            val id = doc["id"] as? String ?: continue
+            val exp = (doc["expiry"] as? String)?.takeIf { it.isNotBlank() } ?: continue
+            val kind = VaultChrome.tr((doc["cat"] as? String).orEmpty().ifBlank { "مستند" })
+            runCatching { eg.rafeeq.app.vault.VaultExpiryReminders.arm(services.store, services.notifier, id, kind, exp) }
+        }
     }
 
     // Pressing «تعديل» or «عرض» opens a panel further down the same scrolling screen. Without this the result
