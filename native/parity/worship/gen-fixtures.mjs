@@ -466,6 +466,9 @@ fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive:
 // fills out/ and the tree stays untouched.
 for (const line of carryReport) console.log('carry —', line)
 // Families where the port is deliberately AHEAD of the web (WorshipParityMain.PORT_AHEAD_FAMILIES, main 28 Dec):
+// `fasting` was on this list until 29 Dec: the committed fixture held the port's «شهر رمضان المبارك» for a Ramadan
+// day, but the web fixed that line on 28 Dec and the fixture was the stale side. The committed fixture is a
+// snapshot, not the source of truth (main, 29 Dec 2026), so fasting takes the new tree's answer now.
 // the web carries a bug the port fixed, and the committed fixture holds the port's answer. A plain regeneration
 // would write the web's bug back over it and the parity test would go green on the bug - so these families are
 // held back from the fixture and named on every run (main, 29 Dec 2026).
@@ -473,7 +476,6 @@ const PORT_AHEAD_FAMILIES = new Set([
   'readWirdResume',   // the web trusts a stored surahNum; the port derives the surah from the page
   'wirdSurahLabel',   // same
   'arTime',           // 24:00 and an invalid input, which the port answers «12:00 ص» and «—» for
-  'fasting',          // «بكرة أول يوم رمضان» on every Ramadan day, and the dropped «تاسوعاء»
   'surahAudioUrls',   // the port returns the mirror beside the primary
   'ayahAudioUrls',    // same
 ])
