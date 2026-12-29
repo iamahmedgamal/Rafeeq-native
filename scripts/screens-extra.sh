@@ -411,7 +411,7 @@ tf_theme_gate() { # بعد الفريمين: الغامق لازم يبقى أغ
   d=$(tf_lum "$OUT/61-transit-dark.png"); l=$(tf_lum "$OUT/63-transit-light.png")
   echo "mean 61-transit-dark=$d 63-transit-light=$l" >> "$OUT/tf.txt"
   log "tf-lum: dark=$d light=$l"
-  if ! awk -v d="$d" -v l="$l" 'BEGIN{ exit !(d+0 < 0.45 && d+0 < l-0.15) }'; then
+  if ! awk -v d="$d" -v l="$l" 'BEGIN{ exit !(d+0 < 0.30 && d+0 < l-0.15) }'; then
     echo "::error::الوضع الغامق مش متطبّق: متوسط سطوع 61-transit-dark=$d مقابل 63-transit-light=$l — الفريم مش دليل على الوضع الغامق" >&2
     return 1
   fi
