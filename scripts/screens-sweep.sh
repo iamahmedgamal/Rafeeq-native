@@ -71,15 +71,35 @@ else:
 PYFAB
 }
 
+norm_has() { # norm_has <needle> <file> — مطابقة بعد شيل الحركات والتطويل: «بدّل» و«بدل» مش نفس البايتات،
+  # وgrep -F بيفشل بينهم. الرن v10 قال products=no في reachable وyes في products_probe على نفس الملف بسبب ده.
+  python3 - "$1" "$2" <<'PYN2'
+import sys,re,unicodedata
+def norm(s):
+    s=unicodedata.normalize('NFC', s)
+    s=re.sub('[\u064B-\u0652\u0670\u0640]','',s)
+    return re.sub(r'\s+',' ',s).strip()
+needle=norm(sys.argv[1])
+try:
+    text=open(sys.argv[2],encoding='utf-8',errors='ignore').read()
+except OSError:
+    sys.exit(1)
+for l in text.split('\n'):
+    if needle and needle in norm(l):
+        print(l.strip()); sys.exit(0)
+sys.exit(1)
+PYN2
+}
+
 marker_ok() { # marker_ok <marker> <screen-text> [self] — العلامة: في نص الشاشة نفسها، ≥٨ حروف، مش ترقيم، ومش علامة رئيسية
   local m="$1" f="$2" self="${3:-}" len fresh
   [ -n "$m" ] && [ "$m" != "-" ] || return 1
   len=$(printf '%s' "$m" | python3 -c 'import sys;print(len(sys.stdin.read().strip()))' 2>/dev/null || echo 0)
   [ "${len:-0}" -ge 8 ] || return 1
   printf '%s' "$m" | grep -qE '^[[:punct:][:space:]]+$' && return 1
-  grep -qF -- "$m" "$f" 2>/dev/null || return 1
+  norm_has "$m" "$f" >/dev/null 2>&1 || return 1
   [ "$self" = "self" ] && return 0
-  if grep -qF -- "$m" "$HOME_TREE" 2>/dev/null; then
+  if norm_has "$m" "$HOME_TREE" >/dev/null 2>&1; then
     # العلامة دي موجودة على الرئيسية كمان — مش مميزة لوحدها، فلازم الشاشة تختلف عن شجرة الرئيسية
     fresh=$(python3 - "$f" "$HOME_TREE" <<'PYF'
 import sys
@@ -224,7 +244,7 @@ one() { # one <id> <route|-> <tile|-> <marker|->
   # الرئيسية هي الشبكة نفسها — فحص «لسه على الشبكة» مش عليها. والفحص بقى تشخيص بس، مش فيتو (رن 52472829434).
   [ "$id" = "home" ] && n=0
   texts > "$OUT/$name-text.txt" 2>&1
-  if [ -n "$marker" ] && [ "$marker" != "-" ] && ! grep -qF -- "$marker" /tmp/ui.xml; then
+  if [ -n "$marker" ] && [ "$marker" != "-" ] && ! norm_has "$marker" "$OUT/$name-text.txt" >/dev/null 2>&1; then
     status=UNVERIFIED; why="الشاشة مفتحتش"
   elif [ "$id" = "home" ]; then
     marker_ok "$marker" "$OUT/$name-text.txt" self || { status=NO-MARKER; why="مفيش علامة"; }
@@ -302,7 +322,7 @@ reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شج
   alts=${line#*:}
   res=$(printf '%s\n' "$alts" | tr '|' '\n' | while IFS= read -r a; do
     [ -n "$a" ] || continue
-    if grep -qF -- "$a" "$HOME_TREE" 2>/dev/null; then echo "yes|$a"; break; fi
+    if norm_has "$a" "$HOME_TREE" >/dev/null 2>&1; then echo "yes|$a"; break; fi
   done)
   if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
 }
@@ -348,8 +368,8 @@ products_probe() { # products_probe — كارت «بدّل منتجك» في ا
   home_full_tree > /dev/null
   cp /tmp/home_tree_full.txt "$HOME_TREE" 2>/dev/null || : > "$HOME_TREE"
   local tile=no n=0 seen card=no opened="-"
-  grep -qF 'دليل المنتجات' "$HOME_TREE" 2>/dev/null && tile=yes
-  grep -qF 'بدّل منتجك' "$HOME_TREE" 2>/dev/null && card=yes
+  norm_has 'دليل المنتجات' "$HOME_TREE" >/dev/null 2>&1 && tile=yes
+  norm_has 'بدّل منتجك' "$HOME_TREE" >/dev/null 2>&1 && card=yes
   n=$(python3 - "$HOME_TREE" <<'PYP'
 import sys
 ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore')]
@@ -421,9 +441,9 @@ one abroad      -           "سفر وفلوس"       "أسعار العملات
 # فأي راوت تاني بيرجع الرئيسية (رن 52477317822) — الفتح بالضغط على الكارت مع تمرير لحد ما يظهر.
 one emergency   -           "الطوارئ"         "اضغط على الرقم للاتصال على طول"
 one inbox       inbox       -                "مفيش رسائل أو إشعارات دلوقتي"
-one products    -           "بدّل منتجك"       "دليل المنتجات"
+one products    -           "بدّل منتجك"       "دوّر على منتج أو براند"
 one offices     -           "دليل المكاتب"    "ابحث في دليل المكاتب"
-one cards       -           "بطاقة اليوم"     "بطاقة اليوم"
+one cards       -           "نصيحة من رفيق"    "نصيحة من رفيق"
 
 ok_n=$(grep -c '|ok|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 un_n=$(grep -c '|UNVERIFIED|' "$OUT/screens.txt" 2>/dev/null || echo 0)
