@@ -92,6 +92,14 @@ object DataPacks {
         // appContent, prayerCard, brandReference, services, cardTemplates, transitData), so the app was waiting for
         // two publishes that never come while dropping the two that do. They are out of the set.
         "services", "transitData", "officesData", "appContent", "productVerdicts",
+        // 29 Dec 2026: the server publishes brandReference and the site reads it (packClient.js, a six-hour TTL), and this
+        // set did not name it - so the publish reached the server and stopped here.
+        //
+        // What this line does NOT do: no Kotlin reads a brandReference pack yet (checked 29 Dec: the only mention of
+        // the id in app/src/main is this comment). Naming it here means the app fetches and installs the document;
+        // the brand a screen draws still comes from the bundled assets until something reads it. So the brand still
+        // will not change on the app when it changes on the web - that needs a reader, not an id.
+        "brandReference",
     )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
