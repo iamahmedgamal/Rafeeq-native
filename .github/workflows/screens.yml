@@ -35,7 +35,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | playwidget | expensesave | pickerproof | transportime"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | playwidget | playwidget2x | expensesave | pickerproof | transportime"
         required: false
         default: "all"
       app_sha:
@@ -194,7 +194,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; elif [ "${{ inputs.shots }}" = "playwidget" ]; then echo play-widget.sh; elif [ "${{ inputs.shots }}" = "expensesave" ]; then echo expenses-save.sh; else echo widgets-proof.sh; fi )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; elif [ "${{ inputs.shots }}" = "playwidget" ]; then echo play-widget.sh; elif [ "${{ inputs.shots }}" = "playwidget2x" ]; then echo play-widget-2x.sh; elif [ "${{ inputs.shots }}" = "expensesave" ]; then echo expenses-save.sh; else echo widgets-proof.sh; fi )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
@@ -243,6 +243,10 @@ jobs:
             # 1080x2167 @440, status and nav bars present, dark first. The wmat frames are drawn by the QA activity
             # with its own label above the card, which cannot go in a Play listing.
             playwidget) LIST=scripts/expected-playwidget.txt ;;
+            # playwidget2x (main, 29 Dec 2026): the prayer widget at 110x110dp on font scale 2.0, on a real
+            # launcher - the frame that decides whether «م» is clipped and whether the stray bar under the
+            # capsule is gone (branch fix/widget-seconds-countdown, c6f831fd).
+            playwidget2x) LIST=scripts/expected-playwidget2x.txt ;;
             # expensesave (main, 28 Dec 2026): the card's «سجّل المصروف» used to focus only while the form's saved,
             # under the same label, so a text-matched tap wrote nothing and said nothing. This phase writes 125 and
             # fails unless the number and the row appear.
