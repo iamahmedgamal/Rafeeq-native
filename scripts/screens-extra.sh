@@ -537,11 +537,63 @@ phase_transitfilter() {
   log "transitfilter done"
 }
 
+# ---------- mushafhighlight: آية متظللة أثناء التلاوة، ٣ ثيمات (طلب الوالد، ٢٩ ديسمبر) ----------
+# من الكود (MushafReaderScreen.kt:250-252): «selected ayah(s) are marked in the list (◆) — the screen draws
+# no highlight overlay on the page itself yet» و«sound starts only from the actions row («استمع من هنا»)».
+# فالفريم مش دليل إلا لو: الصوت شغال فعلًا (media_session state=3) **و** الصفحة اتغيّرت بعد التحديد.
+mh_set_theme() { # mh_set_theme <light|dark|amoled>
+  local t="$1"
+  if [ "$t" = light ]; then adb shell cmd uimode night no >/dev/null 2>&1
+  else adb shell cmd uimode night yes >/dev/null 2>&1; fi
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  echo "theme=$t uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')" >> "$OUT/mh-proof.txt"
+}
+mh_playing() { adb shell dumpsys media_session 2>/dev/null | grep -cE 'state=PlaybackState \{state=3'; }
+mh_open() {
+  navtab worship >/dev/null 2>&1 || log "mh: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tap 'المصحف' >/dev/null 2>&1 || log "mh: «المصحف» مش في الشجرة"
+  sleep 12; clear_overlays || true
+}
+mh_diff() { convert "$1" "$2" -compose difference -composite -colorspace Gray -alpha off -format "%[fx:mean]" info: 2>/dev/null || echo nan; }
+phase_mushafhighlight() {
+  seed_prefs
+  : > "$OUT/mh-proof.txt"
+  local t play i d l
+  for t in light dark amoled; do
+    mh_set_theme "$t"
+    mh_open
+    dump; texts > "$OUT/mh-$t-tree.txt"
+    shot_fast "mh-$t-before"
+    adb shell input tap 585 1200 >/dev/null 2>&1 || true
+    sleep 3; clear_overlays || true
+    dump; texts > "$OUT/mh-$t-selected.txt"
+    if tap 'استمع من هنا' >/dev/null 2>&1; then log "mh $t: دوسنا «استمع من هنا»"
+    else log "mh $t: «استمع من هنا» مش في الشجرة · الشجرة: $(head -c 260 "$OUT/mh-$t-selected.txt" | tr '\n' ' ')"; fi
+    play=0; i=0
+    while [ "$i" -lt 10 ]; do sleep 2; [ "$(mh_playing)" -gt 0 ] && { play=1; break; }; i=$((i+1)); done
+    echo "theme=$t playing=$play" >> "$OUT/mh-proof.txt"; log "mh $t: playing=$play"
+    shot "mh-$t-playing"
+    d=$(mh_diff "$OUT/mh-$t-before.png" "$OUT/mh-$t-playing.png")
+    echo "theme=$t diff=$d" >> "$OUT/mh-proof.txt"; log "mh $t: فرق البكسلات قبل/بعد = $d"
+    if [ "$play" = 0 ]; then echo "::error::mh $t: الصوت ما اشتغلش — media_session مافيهوش state=3 بعد ٢٠ ثانية" >&2; fi
+    awk -v d="$d" 'BEGIN{ exit !(d+0 > 0.002) }' || echo "::error::mh $t: مفيش تظليل باين — الفريمين متطابقين تقريبًا (فرق $d)" >&2
+    case "$t" in
+      dark|amoled) l=$(tf_lum "$OUT/mh-$t-playing.png"); echo "theme=$t lum=$l" >> "$OUT/mh-proof.txt"; log "mh $t: lum=$l"
+        awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }' || echo "::error::mh $t: الوضع مش غامق (متوسط السطوع $l)" >&2 ;;
+    esac
+  done
+  log "mushafhighlight done"
+}
+
 case "$EXTRA_PHASE" in
   endscroll) phase_endscroll ;;
   press) phase_press ;;
   subs) phase_subs ;;
   transitfilter) phase_transitfilter ;;
+  mushafhighlight) phase_mushafhighlight ;;
   *) echo "::error::EXTRA_PHASE غير معروف: $EXTRA_PHASE"; exit 1 ;;
 esac
 # ملخّص الرن: مقروء من صفحة الرن من غير تنزيل أرتيفاكت.
