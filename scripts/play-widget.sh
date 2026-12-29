@@ -6,6 +6,10 @@ OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
 log() { echo "[playwidget] $*"; printf '%s\n' "[playwidget] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 shot() { adb shell screencap -p /sdcard/pw.png >/dev/null 2>&1 && adb pull /sdcard/pw.png "$OUT/$1.png" >/dev/null 2>&1 && log "shot $1"; }
+# بصمة الفريم: الصورة المطابقة للتانية مش دليل على حاجة، فهي فشل صريح (main، ٢٩ ديسمبر).
+sha() { sha256sum "$OUT/$1.png" 2>/dev/null | cut -d' ' -f1; }
+# الفشل بيوقف المرحلة: الرن 52496079693 كمّل وصوّر بعد ما place_and_shoot رجعت 1، فطلع فريمين مش بتوع الودجت.
+die() { log "$*"; echo "[playwidget] FAIL: $*" >&2; exit 1; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 texts() { python3 - /tmp/ui.xml <<'PYT' 2>/dev/null || true
 import sys, xml.etree.ElementTree as ET
@@ -70,6 +74,10 @@ place_and_shoot() { # place_and_shoot <name>
     adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
   done
   cp /tmp/ui.xml "$OUT/$name-previews.xml" 2>/dev/null
+  # على الليشر مفيش منتقي: الشجرة فيها «Search Gallery» وأيقونات الهوم. التصوير هنا بيكدب، فبنفشل.
+  if texts | grep -q "Search Gallery"; then
+    die "$name: على الليشر مش على منتقي الودجت — الشجرة فيها Search Gallery"
+  fi
   log "$name: preview texts: $(texts | head -c 200 | tr '\n' ' ')"
   local PT
   PT=$(python3 - /tmp/ui.xml <<'PYA' 2>/dev/null || true
@@ -98,13 +106,14 @@ PYA
   return 0
 }
 
-place_and_shoot playwidget-dark
+place_and_shoot playwidget-dark || die "playwidget-dark: الودجت ما اتحطش — مش بنصوّر حاجة بعده"
 # الودجت بياخد ثيمه من التطبيق (WidgetPalette) وبيتعاد رسمه لما التطبيق ييجي للمقدمة، فتبديل وضع
 # النظام لوحده ما بيلمسش الكارت (شوفنا ده في الرن 52170409677: الشوت اللايت طلع غامق).
 adb shell cmd uimode night no >/dev/null 2>&1; sleep 2
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
 shot playwidget-light
+LIGHT_SHA=$(sha playwidget-light)
 
 # AMOLED (main, 29 Dec 2026): the third theme, and the one the card is drawn darkest in. The widget takes its
 # theme from the app's own setting (WidgetPalette reads the sealed `theme` key), so this walks the app's picker
@@ -126,13 +135,20 @@ for i in 1 2 3 4 5; do
   adb shell input swipe 540 1500 540 800 300 >/dev/null 2>&1; sleep 2; dump
 done
 if tap_label "أسود"; then
-  sleep 3
+  sleep 4; dump
+  # الاختيار لازم يبان في الشجرة قبل ما نسيب الشاشة: «أسود» المختار بيتحط في content-desc/selected.
+  log "playwidget-amoled: بعد اختيار الثيم، على الشاشة: $(texts | head -c 160 | tr '\n' ' ')"
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 5
   shot playwidget-amoled
   dump; log "playwidget-amoled: home says $(texts | head -c 160 | tr '\n' ' ')"
+  AMOLED_SHA=$(sha playwidget-amoled)
+  # الثيم ما اتغيرش لو الفريم مطابق لللايت بايت ببايت: ده مش فريم، ده نفس الفريم باسم تاني.
+  if [ -n "${LIGHT_SHA:-}" ] && [ "$AMOLED_SHA" = "$LIGHT_SHA" ]; then
+    die "الثيم ما اتغيرش: playwidget-amoled.png مطابق لـplaywidget-light.png ($AMOLED_SHA)"
+  fi
 else
   # Not a silent skip: the phase expects this frame, and a missing one is reported by the run, not swallowed here.
-  log "playwidget-amoled: «أسود» not in the tree - theme left as it was; on screen: $(texts | head -c 200 | tr '\n' ' ')"
+  die "playwidget-amoled: «أسود» مش في الشجرة — على الشاشة: $(texts | head -c 200 | tr '\n' ' ')"
 fi
 log "done"
 exit 0
