@@ -32,8 +32,14 @@ import eg.rafeeq.app.i18n.DawnChrome
 class DawnAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
-        val at = intent.getLongExtra(EXTRA_AT, 0L)
         val now = System.currentTimeMillis()
+        // A backup ring is the same screen asked again, so it takes the same path; what differs is the decision to
+        // ring at all, which [DawnRing] answers instead of the grace window.
+        if (intent.getBooleanExtra(EXTRA_RING, false)) {
+            onBackupRing(ctx, now)
+            return
+        }
+        val at = intent.getLongExtra(EXTRA_AT, 0L)
         if (!DawnAlarmPolicy.shouldSurface(at, now)) {
             android.util.Log.i(TAG, "late by ${(now - at) / 1000}s: no screen, no sound")
             return
@@ -49,6 +55,58 @@ class DawnAlarmReceiver : BroadcastReceiver() {
             android.util.Log.w(TAG, "startActivity refused", e)
         }
         postFullScreen(ctx)
+        // The morning is not proved yet - the ladder has not been answered - so the chain's first link is armed now.
+        // A phone that never gets there (the person proves it, or the sun rises) simply stops at the next link.
+        armNext(ctx, now)
+    }
+
+    /**
+     * A backup ring: ring again only while the morning is unproved and the sun is down, then arm the next one.
+     *
+     * Everything it needs is asked, not remembered: the switch, today's sunrise from the cached days, and whether
+     * the ladder already proved this morning. That is what makes a ring armed before a reboot still correct after
+     * one, and a ring armed before the person got up silent after they did.
+     */
+    private fun onBackupRing(ctx: Context, now: Long) {
+        val days = eg.rafeeq.app.worship.ui.WorshipCache.calendar(eg.rafeeq.app.storage.PrefsStore(ctx))
+        val sunrise = DawnScheduler.sunriseMillis(days, now)
+        if (sunrise == null) {
+            android.util.Log.i(TAG, "no sunrise for today in the cache: ring chain stops")
+            DawnScheduler.cancelRing(ctx)
+            return
+        }
+        val today = java.time.Instant.ofEpochMilli(now)
+            .atZone(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toLocalDate().toString()
+        val proved = try {
+            DawnStore(ctx).attempts().any { it.day == today && it.proved }
+        } catch (e: Exception) {
+            false
+        }
+        if (!DawnRing.shouldRing(now, sunrise, proved, DawnScheduler.enabled(ctx))) {
+            android.util.Log.i(TAG, "ring not surfaced: proved=$proved sunrise=$sunrise")
+            DawnScheduler.cancelRing(ctx)
+            return
+        }
+        val direct = Intent(ctx, DawnAlarmActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(EXTRA_VIA, VIA_ACTIVITY)
+        try {
+            ctx.startActivity(direct)
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "ring startActivity refused", e)
+        }
+        postFullScreen(ctx)
+        armNext(ctx, now)
+    }
+
+    /** Arms the next ring from the same cached days; a failure here must never stop the screen that just went up. */
+    private fun armNext(ctx: Context, now: Long) {
+        try {
+            val days = eg.rafeeq.app.worship.ui.WorshipCache.calendar(eg.rafeeq.app.storage.PrefsStore(ctx))
+            DawnScheduler.armNextRing(ctx, days, now)
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "arming the next ring failed", e)
+        }
     }
 
     private fun postFullScreen(ctx: Context) {
@@ -104,6 +162,9 @@ class DawnAlarmReceiver : BroadcastReceiver() {
         const val REQ_SCREEN = 9711
 
         const val EXTRA_AT = "dawn_at_millis"
+
+        /** True on a backup ring: the chain asking the same question again, not the Fajr instant itself. */
+        const val EXTRA_RING = "dawn_ring"
 
         /** Which attempt created the screen; [DawnAlarmActivity] logs it so the phone answers the question. */
         const val EXTRA_VIA = "dawn_via"
