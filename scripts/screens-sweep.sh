@@ -247,10 +247,12 @@ home_full_tree() { # الرئيسية كلها: تمرير لتحت وجمع ا�
   local i
   : > /tmp/home_all.txt
   home_top; dump; all_tree_texts >> /tmp/home_all.txt
-  for i in 1 2 3 4 5 6 7 8; do
+  # ١٢ تمريرة ووقفة ٢ث، وdump مرتين في كل موضع: uiautomator بيرجع شجرة فاضية/قديمة وقت الـfling،
+  # والنتيجة إن نصوص كروت كاملة تغيب من «شجرة الرئيسية» — ده اللي خلّى reachable يقول no لكروت مفتوحة فعلًا.
+  for i in $(seq 1 12); do
     adb shell input swipe $((WP_WIDTH_DP * 3 / 2)) 1800 $((WP_WIDTH_DP * 3 / 2)) 900 250 >/dev/null 2>&1
-    sleep 1
-    dump
+    sleep 2
+    dump; dump
     all_tree_texts >> /tmp/home_all.txt
   done
   python3 - <<'PYH'
@@ -376,69 +378,6 @@ emergency:الطوارئ
 cards:بطاقة اليوم|نصيحة من رفيق
 inbox:الإشعارات والأخبار|الإشعارات
 profile:حسابي'
-reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شجرة الرئيسية المحفوظة
-  local id="$1" line alts res
-  line=$(printf '%s\n' "$REACH_MAP" | grep -F -- "$id:" | head -1)
-  if [ -z "$line" ]; then echo "no|-"; return 0; fi
-  alts=${line#*:}
-  res=$(printf '%s\n' "$alts" | tr '|' '\n' | while IFS= read -r a; do
-    [ -n "$a" ] || continue
-    if grep -qF -- "$a" "$HOME_TREE" 2>/dev/null; then echo "yes|$a"; break; fi
-  done)
-  if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
-}
-reach_table() { # reach_table — جدول الوصول؛ ونفس النص لو بيفتح أكتر من وجهة يبقى ambiguous
-  local ids id r rows="" n others
-  ids="home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile"
-  for id in $ids; do
-    r=$(reach_of "$id")
-    rows="$rows$id|${r%%|*}|${r#*|}"$'\n'
-  done
-  printf '%s' "$rows" | while IFS='|' read -r id yes label; do
-    [ -n "${id:-}" ] || continue
-    if [ "$yes" = "yes" ]; then
-      n=$(printf '%s' "$rows" | awk -F'|' -v L="$label" '$2=="yes" && $3==L' | wc -l)
-      if [ "$n" -ge 2 ]; then
-        others=$(printf '%s' "$rows" | awk -F'|' -v L="$label" -v I="$id" '$2=="yes" && $3==L && $1!=I {printf "%s ", $1}')
-        echo "$id|ambiguous|$label — كمان: ${others% }"
-      else
-        echo "$id|yes|$label"
-      fi
-    else
-      echo "$id|no|-"
-    fi
-  done
-}
-products_probe() { # products_probe — «دليل المنتجات» موجود ولا لأ، وإيه اللي فيه «منتج» في الشجرة كلها
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  adb shell am start -n "$PKG/.MainActivity" -f 0x10008000 >/dev/null 2>&1; sleep 8
-  clear_overlays || true
-  home_top; dump
-  local tile=no n=0 seen
-  grep -qF 'دليل المنتجات' /tmp/ui.xml 2>/dev/null && tile=yes
-  n=$(python3 - <<'PYP'
-import re
-s = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
-print(len([t for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s) if 'منتج' in t or 'باركود' in t]))
-PYP
-)
-  seen=$(python3 - <<'PYP'
-import re
-s = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
-ts = [t for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s) if 'منتج' in t or 'باركود' in t]
-print(' / '.join(ts[:6]))
-PYP
-)
-  {
-    echo "products_probe: tile «دليل المنتجات» في الشجرة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]"
-    echo ""
-    echo "--- كل نصوص شجرة الرئيسية (مرجع علامات الهوية) ---"
-    all_tree_texts
-  } > "$OUT/products-probe.txt"
-  all_tree_texts > "$HOME_TREE" 2>/dev/null
-  log "products_probe: tile=$tile nodes=$n [$seen]"
-}
-
 # الترتيب: الرئيسية الأول، وبعدها التابات (راوت صريح)، وبعدها الأقسام اللي بتتفتح من كارت.
 # العلامات دي من نص الشاشة الحقيقي (ملخّص رن 52462913568)، مش من أوصاف HomeModel.
 products_probe
