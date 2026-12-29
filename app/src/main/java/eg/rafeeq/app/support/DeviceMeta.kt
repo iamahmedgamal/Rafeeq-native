@@ -8,6 +8,10 @@ import org.json.JSONObject
  * Legacy read these out of the browser's user agent and a `/api/ip` lookup. Two of them have no native source and
  * stay empty on purpose rather than being guessed: the IP and the country/city it resolved to. Everything else is
  * read from Android itself.
+ *
+ * Empty here does not mean empty everywhere: the web build fills `ip`, `country`, `countryName` and `city` from
+ * `/api/ip` (App.jsx:842-850), so a ticket written on the site does describe where it came from. A native ticket
+ * leaves those four blank by decision, not because the fields are unused.
  */
 data class DeviceMeta(
     val appType: String,
