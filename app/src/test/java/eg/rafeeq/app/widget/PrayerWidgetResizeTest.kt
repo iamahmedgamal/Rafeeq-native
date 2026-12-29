@@ -150,5 +150,51 @@ class PrayerWidgetResizeTest {
         assertTrue("the time sits in a weighted box", box.contains("layout_weight=\"1\""))
         val label = small.substringAfter("@+id/widget_next_label").substringBefore("/>")
         assertTrue("the label must stay on one line", label.contains("maxLines=\"1\""))
+        val countdown = small.substringAfter("@+id/widget_countdown").substringBefore("/>")
+        assertTrue("the countdown shrinks instead of clipping when it does show",
+            countdown.contains("android:autoSizeTextType=\"uniform\""))
+
+        // The policy alone changed nothing: it was written and tested on 27 Dec but the provider never called
+        // it, so a 110x110 card at font 2.0 still clipped its countdown and lost the time (run 52425874477,
+        // wmat-prayer-light-110x110-f2.0 internalClip=true). The call sites are the gate.
+        val provider = providerSource()
+        assertTrue("the countdown stands down on the small card at enlarged text",
+            provider.contains("WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)"))
+        assertTrue("the small card drops its date at enlarged text",
+            provider.contains("WidgetLayoutPolicy.prayerSmallDropsDate(bounds, fontScale)"))
+    }
+
+    /**
+     * Main (29 Dec 2026), on the 250x144 frame at font 2.0: the six times vanished, «باقي على الفجر»
+     * shrank to «الفجر», the capsule was cut by the frame edge and the progress line sat outside the
+     * rounded corners. «متسقطش معلومة قبل ما تسقط ديكور»: at double text this card keeps the strip and
+     * the counter and drops the Hijri/Gregorian line instead.
+     */
+    @Test
+    fun compactCardAtDoubleTextKeepsTheTimesAndDropsTheDateLine() {
+        assertTrue(WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 144), 2.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 144), 1.5f))
+        assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 144), 1.0f))
+        assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(286, 249), 2.0f))
+
+        val provider = providerSource()
+        assertTrue("the strip stays when the date line stands down",
+            provider.contains("fontScale >= 1.3f && !compactKeepsTimes"))
+        assertTrue("the date line stands down at double text",
+            provider.contains("dateLine.isEmpty() || dateStandsDown || compactKeepsTimes"))
+        assertTrue("the label keeps its full sentence",
+            provider.contains("accessibleCompact && !compactKeepsTimes"))
+        assertTrue("the brand badge leaves the place line its room",
+            provider.contains("if (accessibleCompact && compactKeepsTimes) views.setViewVisibility(R.id.widget_logo, View.GONE)"))
+
+        val layouts = listOf(File("src/main/res/layout"), File("app/src/main/res/layout")).first { it.isDirectory }
+        val small = File(layouts, "rafeeq_widget_prayer_2x2.xml").readText()
+        val smallBar = small.substringAfter("@+id/widget_progress").substringBefore("/>")
+        assertTrue("the progress line never touches the frame edge", smallBar.contains("layout_marginBottom=\"2dp\""))
+        val compact = File(layouts, "rafeeq_widget_prayer_4x2_compact_accessible.xml").readText()
+        val bar = compact.substringAfter("@+id/widget_progress").substringBefore("/>")
+        assertTrue("the progress line stays inside the rounded corners",
+            bar.contains("layout_marginBottom=\"2dp\"") && bar.contains("layout_marginStart=\"8dp\"") &&
+                bar.contains("layout_marginEnd=\"8dp\""))
     }
 }

@@ -500,7 +500,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             palette.progress(views, R.id.widget_progress)
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
             val largeText = fontScale >= 1.5f
-            val omitCompactStrip = size == WidgetSize.COMPACT && fontScale >= 1.3f
+            // At double text the compact card keeps its six times and its counter and drops the date line
+            // instead (main, 29 Dec 2026: drop decoration before information). Below that it keeps the
+            // behaviour it shipped with.
+            val compactKeepsTimes = size == WidgetSize.COMPACT && WidgetLayoutPolicy.prayerCompactKeepsTimes(bounds, fontScale)
+            val omitCompactStrip = size == WidgetSize.COMPACT && fontScale >= 1.3f && !compactKeepsTimes
+            // The brand badge is decoration too: at double text the place line needs the room the badge held,
+            // and a badge drawn over «افتراضي» is worse than no badge (250x144 at font 2.0).
+            if (accessibleCompact && compactKeepsTimes) views.setViewVisibility(R.id.widget_logo, View.GONE)
 
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
@@ -566,7 +573,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(
                         R.id.widget_next_label,
-                        if (size == WidgetSize.ROW || accessibleCompact) nextLabel else WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
+                        if (size == WidgetSize.ROW || (accessibleCompact && !compactKeepsTimes)) nextLabel else WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
                     )
                     // The approved 4x2 carries the next prayer twice on purpose: the hero's label beside the
                     // countdown and the gold capsule. Hiding the capsule on DEFAULT because the strip repeats
@@ -593,12 +600,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                             WidgetSize.ROW -> ""
                             else -> hijriWithRamadan(state.hijri)
                         }
-                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty()) View.GONE else View.VISIBLE)
+                        // The smallest card keeps the prayer, its time and the progress line; the Hijri date is
+                        // the one line it can afford to lose once the text is enlarged.
+                        val dateStandsDown = WidgetLayoutPolicy.prayerSmallDropsDate(bounds, fontScale)
+                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty() || dateStandsDown || compactKeepsTimes) View.GONE else View.VISIBLE)
                         views.setTextViewText(R.id.widget_hijri, dateLine)
                     }
                     if (size.isStrip() || size.isTall()) {
                         views.setTextViewText(R.id.widget_gregorian, state.gregorian)
-                        views.setViewVisibility(R.id.widget_gregorian, if (state.gregorian.isBlank()) View.GONE else View.VISIBLE)
+                        views.setViewVisibility(R.id.widget_gregorian,
+                            if (state.gregorian.isBlank() || compactKeepsTimes) View.GONE else View.VISIBLE)
                     }
                     val remaining = state.nextAtMillis - now
                     // One label, never a Chronometer. Android's count-down Chronometer prefixes the
@@ -619,7 +630,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // any font size).
                     val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown, if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
+                    // The smallest card (under 250dp wide) at enlarged text stands the countdown down so the
+                    // prayer time stays on screen (Ahmed, 27 Dec: the time wins over the counter). The policy was
+                    // written and tested for this on 27 Dec but never called from here, so a 110x110 card at
+                    // font 2.0 still wrapped «بعد 1 س 36 د» into three lines inside a two-line box and clipped the
+                    // third (wmat-prayer-light-110x110-f2.0, run 52425874477: internalClip=true, textEnd 12/12)
+                    // while the time capsule left the frame entirely.
+                    val countdownStandsDown = heroTicks ||
+                        WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale) ||
+                        WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)
+                    views.setViewVisibility(R.id.widget_countdown, if (countdownStandsDown) View.GONE else View.VISIBLE)
                     if (heroTicks) {
                         // A Chronometer counts inside the launcher with no wake-up from the app, so the seconds
                         // move: base is the prayer moment on the elapsedRealtime clock, and countDown makes it
