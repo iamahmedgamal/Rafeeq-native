@@ -37,6 +37,12 @@ internal object WidgetLayoutPolicy {
     fun prayerSmallDropsDate(bounds: WidgetBounds, fontScale: Float): Boolean =
         fontScale >= 1.3f && bounds.widthDp < 250 && bounds.heightDp <= 160
 
+    /** The 250dp compact card at double text keeps the six times and the counter both: the
+     *  Hijri/Gregorian line is the decoration that stands down so they fit. Main (29 Dec 2026):
+     *  «متسقطش معلومة قبل ما تسقط ديكور» — the date is decoration, the counter is information. */
+    fun prayerCompactKeepsTimes(bounds: WidgetBounds, fontScale: Float): Boolean =
+        fontScale >= 1.8f && bounds.widthDp >= 250 && bounds.heightDp in 130..160
+
     /** The next prayer and its time are drawn once: in the strip when the strip shows, else in the capsule.
      * A large font hides the strip, so the capsule must carry the time there - the two are never both off. */
     fun prayerTimeInStripOnly(strip: Boolean, omitStrip: Boolean, largeText: Boolean, accessibleGrid: Boolean): Boolean =
