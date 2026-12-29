@@ -108,6 +108,11 @@ private fun DawnAlarmScreen(
     val ladder = remember { DawnLadder() }
     var line by remember { mutableStateOf(DawnChrome.tr("صوّر سجادة الصلاة أو الحوض")) }
     var shotRequest by remember { mutableIntStateOf(0) }
+    // The first press of the morning used to be spent on «الكاميرا مش متاحة» while the preview was already drawing
+    // (main, 29 Dec 2026). A press with no camera yet is kept and fired the moment the camera binds, and the screen
+    // says it is getting ready instead of refusing.
+    var cameraBound by remember { mutableStateOf(false) }
+    var queuedShot by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Bitmap?>(null) }
     // The judge effect is keyed on this, not on `pending`: keying it on the bitmap and then setting `pending = null`
     // inside cancelled the effect the moment it started, so the verdict never reached the ladder and «بيصوّر…» stayed
@@ -157,6 +162,17 @@ private fun DawnAlarmScreen(
             busy = false
             line = DawnChrome.tr("مش قادر أشغّل الكاميرا — جرّب تاني")
         }
+    }
+
+    // A press that arrived before the camera was bound fires here, the moment it binds.
+    LaunchedEffect(cameraBound, queuedShot) {
+        if (!cameraBound || !queuedShot) return@LaunchedEffect
+        queuedShot = false
+        tapAtMs = SystemClock.elapsedRealtime()
+        android.util.Log.i("RafeeqDawn", "queued tap fired attempt=${attemptsShown + 1}")
+        line = DawnChrome.tr("بيصوّر…")
+        busy = true
+        shotRequest++
     }
 
     // The classification runs off the main thread: two forward passes plus two bitmap scalings are 60-150ms, and the
