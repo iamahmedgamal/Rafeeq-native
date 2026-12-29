@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ٢٩ ديسمبر ٠٤:٣٠ — v24: حارس الأقسام يقبل «Main sections» كمان، والرئيسية الإنجليزية بتتفتح بالـcontent-desc مع تحقق «Search Rafeeq» — والفريم مايتسمّاش HOME لو مش الرئيسية.
 # ٢٩ ديسمبر ٠٤:٠٠ — v23: نسخة نظيفة بمقدمة واحدة (النسخة اللي على الفرع كان فيها المقدمة مرتين، والنسخة التانية بلعت probs2 فـsections_wait ماتعرّفش أبدًا — عشان كده مفيش سطر [SECTIONS-]) + علامة وضع الترتيب «تم»/«خصّص الرئيسية» + سطر «مش في الشجرة» لما found=0 بس.
 # ٢٨ ديسمبر ٢٢:٣٥ — v21: حارس أقسام قبل أي فريم رئيسية (سطر صريح لو الرئيسية بأقسام صفر) + «رتّب» الأول.
 # v20: «رتّب» الأول، ولو مش موجود ضغط مطوّل على «الأقسام الرئيسية» (وبيسجّل أنهي طريق اشتغل).
@@ -20,19 +21,19 @@ sections_wait() { # sections_wait <tag> — يستنى نزول الأقسام �
   local tag=$1 i
   for i in 1 2 3 4 5 6 7 8 9 10; do
     dump
-    if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null; then
-      echo "--- [SECTIONS-$tag] «الأقسام الرئيسية» ظاهر بعد $((i-1)) محاولة (~$(( (i-1)*6 ))s)" >> "$J"
+    if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null || grep -qF 'Main sections' /tmp/ui.xml 2>/dev/null; then
+      echo "--- [SECTIONS-$tag] العنوان («الأقسام الرئيسية» أو «Main sections») ظاهر بعد $((i-1)) محاولة (~$(( (i-1)*6 ))s)" >> "$J"
       return 0
     fi
     adb shell input swipe 585 1800 585 1200 300 >/dev/null 2>&1
     sleep 6
   done
   dump
-  if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null; then
-    echo "--- [SECTIONS-$tag] «الأقسام الرئيسية» ظاهر في آخر محاولة" >> "$J"
+  if grep -qF 'الأقسام الرئيسية' /tmp/ui.xml 2>/dev/null || grep -qF 'Main sections' /tmp/ui.xml 2>/dev/null; then
+    echo "--- [SECTIONS-$tag] العنوان ظاهر في آخر محاولة" >> "$J"
     return 0
   fi
-  echo "--- [SECTIONS-$tag] home rendered with zero sections — config not loaded" >> "$J"
+  echo "--- [SECTIONS-$tag] home rendered with zero sections — config not loaded (بحثت عن «الأقسام الرئيسية» و«Main sections»)" >> "$J"
   top_of_home
   dump
   return 1
@@ -141,7 +142,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v23 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v24 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -215,18 +216,44 @@ elif [ "$found" = 0 ]; then
 fi
 
 # ===== ٣) إنجليزي فاتح =====
+# التاب بار في الإنجليزي بيسمّي الرئيسية «Home» (HomeProfileChrome.kt:45)، والبحث «Search Rafeeq» (سطر ٥٠).
+# بنضغط بالـcontent-desc بتاع التاب — مش بإحداثيات ثابتة (الرن 52376377023 طبع «دوسة تاب بإحداثيات (864,2140)»
+# وطلع على تاب تاني، والفريم اتسمّى HOME-en وهو مش الرئيسية).
+en_home() { # en_home — يرجّع 0 بس لو إحنا فعلًا على الرئيسية الإنجليزية
+  local i xy
+  for i in 1 2 3; do
+    dump
+    xy=$(python3 - /tmp/ui.xml <<'PYD' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'content-desc="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    d=m.group(1).strip()
+    if d in ('Home','الرئيسية'):
+        x1,y1,x2,y2=map(int,m.groups()[1:])
+        if y1>1900:
+            print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PYD
+)
+    if [ -n "${xy:-}" ]; then adb shell input tap $xy >/dev/null 2>&1; sleep 4; dump; fi
+    if grep -qF 'Search Rafeeq' /tmp/ui.xml 2>/dev/null || grep -qF 'Ask Rafeeq' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
 my_lang light en
 sheet_off || true
-HW=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1)
-TX=$(( HW * 9 / 10 )); TY=2140
-adb shell input tap "$TX" "$TY" >/dev/null 2>&1; sleep 4
-dump
-{ echo "--- [EN-$W] دوسة تاب بإحداثيات ($TX,$TY): $(texts | head -4 | tr '\n' ' | ')"; } >> "$J" 2>&1
-if ! grep -qE 'رفيق|Rafeeq' /tmp/ui.xml 2>/dev/null; then adb shell input tap "$TX" "$TY" >/dev/null 2>&1; sleep 4; dump; fi
-sleep 3; clear_overlays || true; top_of_home; dump
-sections_wait "EN-$W" || true
-{ echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
-gate_off || true; cap "HOME-en-${W}dp"
+if en_home; then
+  echo "--- [EN-$W] على الرئيسية الإنجليزية («Search Rafeeq» في الشجرة)" >> "$J"
+  sleep 2; clear_overlays || true; top_of_home; dump
+  sections_wait "EN-$W" || true
+  { echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
+  gate_off || true; cap "HOME-en-${W}dp"
+else
+  dump
+  echo "--- [EN-$W] مش قادر أوصل الرئيسية الإنجليزية — الفريم مش هيتسمّى HOME · اللي على الشاشة: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
+  gate_off || true; cap "EN-other-${W}dp"
+fi
 
 # ===== ٤) على ٣٢٠: عربي بخط ١.٣ =====
 if [ "$W" -le 320 ]; then
@@ -260,4 +287,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v23 done: $(date -u +%H:%M:%SZ)"
+log "layout v24 done: $(date -u +%H:%M:%SZ)"
