@@ -231,7 +231,25 @@ shoot_presets() {
   done
 }
 
+# ---------- تحقق الساعة الحقيقية (قرار الوالد، ٢٩ ديسمبر) ----------
+# فريمات الخلفيات الأربعة اتصوّرت بعد ما نقلنا ساعة الجهاز، ونقل الساعة بيغيّر حساب شريط التقدّم.
+# هنا: نرجّع الساعة، نشيل الودجت ونحطه تانى (RemoteViews من الصفر)، ونصوّر على الوقت الحقيقي.
+shoot_realclock() {
+  adb shell "date $(date +%m%d%H%M%Y.%S)" >/dev/null 2>&1
+  sleep 2
+  log "realclock: device date = $(adb shell date 2>/dev/null | tr -d '\r')"
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+  # شيل الودجت: ضغط مطوّل عليه وبعدين سحب لفوق ناحية «إزالة»
+  adb shell input swipe 440 800 440 800 900 >/dev/null 2>&1; sleep 2
+  adb shell input swipe 440 800 440 120 1200 >/dev/null 2>&1; sleep 3
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  dump; log "realclock: بعد الشيل — $(texts | head -c 120 | tr '\n' ' ')"
+  # رجّعه من المنتقي من جديد
+  place_and_shoot playwidget-realclock || log "realclock: إعادة الوضع فشلت"
+}
+
 shoot_amoled || log "amoled: المرحلة رجعت غير صفر"
 shoot_presets || log "presets: المرحلة رجعت غير صفر"
+shoot_realclock || log "realclock: المرحلة رجعت غير صفر"
 log "done"
 exit 0
