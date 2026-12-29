@@ -422,7 +422,10 @@ fun BusBoardScreen(vm: BusViewModel) {
                                             color = p.actionSoftText,
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            // A cut date says nothing (review, 29 Dec 2026): at a phone width «يوم السفر:
+                                            // الخميس 1 يناير» lost the day it was naming. Two lines, and the ellipsis is
+                                            // only the last resort past that.
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
                                         Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
@@ -440,7 +443,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                                             color = p.actionSoftText,
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            // Same as the travel-day chip beside it (review, 29 Dec 2026): «بعد ١٢:٣٠ م»
+                                            // was cut to «بعد ١٢:٣٠ …», a time with no meridiem.
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
                                         Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))

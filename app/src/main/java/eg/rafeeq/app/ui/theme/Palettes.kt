@@ -61,12 +61,17 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         warningFill = Color(0xFFB45309),
         offlineInk = Color(0xFFA7F3D0),
         brandDeep = Color(0xFF168B78),
-        hairlineSoft = Color(0xFFDFE9E6),   // the same in both: it is a hairline on a card, not on the page
+        // A dark hairline, not the light one (review, 29 Dec 2026): #DFE9E6 is the light theme's value and drew a
+        // bright rule inside a night card. It is a hairline on a card, not on the page, so it follows the card.
+        hairlineSoft = Color(0xFF24454B),
         surfaceMuted = Color(0xFF0F292D),
         inkMuted = Color(0xFFC4D6D2),
         warning = Color(0xFFFCD34D),   // amber-300
-        muted = Color(0xFFB0C7CA),   // brand grey, higher legibility on dark4 cards (~8.4:1 on night2)
-        subtle = Color(0xFFC4D6D2),   // brand grey, slate-300 tier
+        // The hierarchy, not just the values (review, 29 Dec 2026): on light [muted] is DARKER than [subtle] because
+        // the secondary tone is the stronger one; on dark the stronger tone has to be the LIGHTER one, and the two
+        // were the wrong way round, so «subtle» outranked «muted» on every dark card.
+        muted = Color(0xFFC4D6D2),   // brand grey, slate-300 tier: the stronger secondary ink on night2
+        subtle = Color(0xFFB0C7CA),   // brand grey, the weaker tertiary ink (~8.4:1 on night2)
         card = night2,
         onCard = paper,
         divider = nightLine,
@@ -75,6 +80,9 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         failureWash = Color(0xFF4C0519),   // rose-950
         failureDeep = Color(0xFFFECDD3),   // rose-100
         failureLine = Color(0xFF881337),   // rose-900
+        // The mint wash the light palettes carry (review, 29 Dec 2026): it was the one surface role with no dark
+        // value, so a night card took the pale #E4F2EE and the text on it disappeared.
+        mintWash = Color(0xFF123B37),
         accentText = mint
     )
 }
