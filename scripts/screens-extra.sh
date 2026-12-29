@@ -168,8 +168,15 @@ endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|->
 # ---------- subs: التبويبات الفرعية (دفعة ١: صلاتك + المواصلات) ----------
 sub_texts_fresh() { python3 - "$1" "$2" <<'PYSUB'
 import sys
-scr=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
-par=set(l.strip() for l in open(sys.argv[2],encoding='utf-8',errors='ignore') if l.strip())
+def load(p):
+    out=[]
+    for l in open(p,encoding='utf-8',errors='ignore'):
+        for x in l.split('|'):
+            x=x.strip()
+            if x: out.append(x)
+    return out
+scr=load(sys.argv[1])
+par=set(load(sys.argv[2]))
 new=[x for x in scr if x not in par and len(x)>=8]
 print('%d|%s' % (len(new), new[0] if new else ''))
 PYSUB
@@ -252,12 +259,14 @@ import re, sys, xml.etree.ElementTree as ET
 name, sel, out = sys.argv[1], sys.argv[2], sys.argv[3]
 kind, _, val = sel.partition(':')
 root = ET.parse('/tmp/ui.xml').getroot()
+def norm(s):  # الشجرة بتحط نقطة/فاصلة في آخر الجملة والسبيك مش — بنطابق من غيرها
+    return s.strip().rstrip(' .،,؛:').strip()
 cands = []
 for n in root.iter('node'):
     t = (n.get('text') or '').strip()
     d = (n.get('content-desc') or '').strip()
     if kind == 'text':
-        ok = (t == val)
+        ok = (t == val) or (norm(t) == norm(val))
     elif kind == 'desc':
         ok = bool(d) and bool(re.search(val, d))
     else:
