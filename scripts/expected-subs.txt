@@ -1,0 +1,13 @@
+sub-worship-quran
+sub-worship-adhkar
+sub-worship-listen
+sub-worship-tasbih
+sub-worship-qibla
+sub-transit-metro
+sub-transit-trains
+sub-transit-intercity
+sub-transit-buses
+sub-transit-stands
+sub-transit-brt
+sub-transit-lrt
+sub-transit-monorail
