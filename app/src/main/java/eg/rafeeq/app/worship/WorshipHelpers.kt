@@ -66,6 +66,13 @@ object WorshipHelpers {
         // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
         if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
             return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
+        // Ramadan, in the web's own order (main, 29 Dec 2026). The line «بكرة أول يوم رمضان» is right on the
+        // first day and wrong on every other one, which is why the port used to answer «شهر رمضان المبارك» for the
+        // whole month - and that made the two sides disagree on 4 cases the fixture already carries. The port now
+        // says what the web says, case for case, so the parity gate can hold the family again: day 1 the web's
+        // eve line, day 12 the white days that start tomorrow, and the month's own line in between.
+        if (hMonth == 9 && hDay == 1) return FastingReminder("ramadan", WorshipChrome.tr("بكرة أول يوم رمضان"), WorshipChrome.tr("جهّز سحورك، وتقبل الله صيامكم وقيامكم."))
+        if (hMonth == 9 && hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
         if (hMonth == 12 && hDay == 9 && !unresolved && !afterMaghrib) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
         if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
@@ -79,12 +86,14 @@ object WorshipHelpers {
             // white days are over — fall through, an eve reminder may apply.
             if (!afterMaghrib || hDay < 15) {
                 val shownDay = if (afterMaghrib) hDay + 1 else hDay
-                return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
+                return FastingReminder("white", WorshipChrome.tr("الأيام البيض (يوم {day} من الشهر الهجري)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
             }
         }
-        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
+        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            // «صيام غدًا الاثنين», the web's own title (fixture fasting#14/58): the port dropped the word that
+            // says what the line is about, which reads as a reminder to do something unnamed.
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }

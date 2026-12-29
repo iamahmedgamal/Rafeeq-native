@@ -115,14 +115,13 @@ val KNOWN_GAP_FAMILIES: Set<String> =
  * still exactly this and still present, so a silent catch-up on either side is caught.
  */
 val PORT_AHEAD_FAMILIES: Map<String, String> = mapOf(
-    "readWirdResume" to "the port derives the surah from the page; the web trusts the stored surahNum",
-    "wirdSurahLabel" to "the port derives the surah from the page; the web trusts the stored surahNum",
+    // Three families left this list on 29 Dec 2026, on measurement rather than on argument:
+    // - readWirdResume and wirdSurahLabel: the web derives the surah from the page now (wirdResume.js:135-140,
+    //   «the stored one wins when it really is the surah of this page»), so both sides agree.
+    // - fasting: the port now reproduces the web case for case - the eve line on day 1 of Ramadan, the white days
+    //   on day 12, and the web's own wording for the white-day and Monday titles. The fixture carries the same.
     "arTime" to "24:00 stays 12:00 ص, and an invalid or empty input is «—»; the web prints «24:00», «abc» and " +
         "the empty string onto the prayer-times card (main, 28 Dec: the port is right, the web has the bug)",
-    "fasting" to "the web's ramadan line says «بكرة أول يوم رمضان» (Ramadan starts tomorrow) under hMonth === 9, " +
-        "so it says that on every day of Ramadan; the port says «شهر رمضان المبارك», which is true every day. " +
-        "The web also drops «تاسوعاء» from the Ashura line. The remaining fasting differences are wording only " +
-        "(«(يوم 13 من الشهر الهجري)» vs «(13 هجرياً)», «صيام غدًا الاثنين» vs «غدًا الاثنين»)",
     "surahAudioUrls" to "the port returns a primary URL AND its mirror so playback survives the first host " +
         "failing; the web returns one (main, 28 Dec: the mirror is a fallback, not an extra)",
     "ayahAudioUrls" to "same: primary plus mirror, where the web returns the primary alone",
