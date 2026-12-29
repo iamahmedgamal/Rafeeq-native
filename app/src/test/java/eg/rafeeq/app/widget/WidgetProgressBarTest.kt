@@ -33,13 +33,15 @@ class WidgetProgressBarTest {
 
     @Test
     fun theBarOnlyEverGrowsAsTheWaitPasses() {
+        // Twenty-one steps by division, not by adding 0.05: accumulating a float stops short of 1.0 and the last
+        // sample was 0.95, so the bar never reached its end and this test failed on its own arithmetic (build-check
+        // 52486058708). i / 20f lands on exactly 1.0 at i = 20.
         var previous = Int.MAX_VALUE
-        var fraction = 0f
-        while (fraction <= 1f) {
+        for (i in 0..20) {
+            val fraction = i / 20f
             val travel = PrayerWidgetLogic.progressTravelPx(fraction, track)
             assertTrue("travel grew at $fraction: $travel after $previous", travel <= previous)
             previous = travel
-            fraction += 0.05f
         }
         assertEquals(0, previous)
     }
