@@ -457,6 +457,29 @@ nm_n=$(grep -c '|NO-MARKER|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 ur_n=$(grep -c '|UNREACHABLE|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $nm_n NO-MARKER، $ur_n UNREACHABLE، $un_n UNVERIFIED"
 
+# بوابة السطوع (الوالد، ٢٩ ديسمبر): اسم الفريم مش دليل على وضعه. الغامق لازم يعدّي ٠٫٤٥ والفاتح لازم
+# يبقى فوق ٠٫٦٠، وكل رقم بيتكتب في luminance.txt — أي إثبات بصري معاه رقم مش «شوفت الفريم».
+# السبب: جولة transitfilter طلعت فيها «61-transit-dark» بمتوسط سطوع 237.8 من 255 (= فاتح) واتسمّت غامق.
+lum_gate() {
+  local f m bad=0 total=0
+  : > "$OUT/luminance.txt"
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    case "$f" in *-dark.png|*-light.png) ;; *) continue ;; esac
+    m=$(convert "$f" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan")
+    total=$((total+1))
+    printf '%s %s\n' "$(basename "$f")" "$m" >> "$OUT/luminance.txt"
+    case "$f" in
+      *-dark.png) awk -v m="$m" 'BEGIN{ exit !(m+0 < 0.45) }' || { bad=$((bad+1)); echo "::error::$(basename "$f"): الوضع الغامق مش متطبّق — متوسط السطوع $m (لازم < 0.45)"; } ;;
+      *-light.png) awk -v m="$m" 'BEGIN{ exit !(m+0 > 0.60) }' || { bad=$((bad+1)); echo "::error::$(basename "$f"): الوضع الفاتح مش متطبّق — متوسط السطوع $m (لازم > 0.60)"; } ;;
+    esac
+  done
+  log "luminance gate: $total فريم، $bad فشلوا"
+  return "$bad"
+}
+SWEEP_LUM_BAD=0
+lum_gate || SWEEP_LUM_BAD=1
+
 # ملخّص الرن: بيتعرض على صفحة الرن نفسها، مقروء من غير ما حد ينزّل الأرتيفاكت.
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
@@ -497,5 +520,14 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     done
     echo ""
     echo "wm: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ') · font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r') · uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+    if [ -f "$OUT/luminance.txt" ]; then
+      echo ""
+      echo "#### luminance (غامق < 0.45 · فاتح > 0.60)"
+      echo "| فريم | متوسط السطوع |"
+      echo "|---|---|"
+      awk '{printf "| %s | %s |\n", $1, $2}' "$OUT/luminance.txt"
+    fi
   } >> "$GITHUB_STEP_SUMMARY"
 fi
+
+if [ "${SWEEP_LUM_BAD:-0}" = 1 ]; then exit 1; fi
