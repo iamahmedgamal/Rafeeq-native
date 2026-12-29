@@ -1,6 +1,2 @@
 press-metro-map-down
 press-metro-map-up
-press-dawn-key-down
-press-dawn-key-up
-press-community-refresh-down
-press-community-refresh-up
