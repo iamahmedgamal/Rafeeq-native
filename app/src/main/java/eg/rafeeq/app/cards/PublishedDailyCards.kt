@@ -31,6 +31,13 @@ object PublishedDailyCards {
 
     const val PACK_ID = "cardTemplates"
     /**
+     * A published bank of at least this many valid rows replaces the bundled rotation (main, 29 Dec 2026).
+     * Declared above [LIMIT] because a `const` may only refer to one already declared - the compiler refuses
+     * a forward reference, and this file shipped that refusal once.
+     */
+    const val FULL_BANK = 365
+
+    /**
      * A safety ceiling, not a product limit (main, 29 Dec 2026). The product rule is [FULL_BANK]: 365
      * valid rows make a published bank the year's source. This number exists only to refuse a document
      * that is broken rather than large, so it is derived from that rule and never shown to anyone. It
@@ -74,9 +81,6 @@ object PublishedDailyCards {
          */
         val isFullBank: Boolean get() = cards.size >= FULL_BANK
     }
-
-    /** A published bank of at least this many valid rows replaces the bundled rotation. */
-    const val FULL_BANK = 365
 
     /** Parse + validate a pack body. Null = reject whole document, keep bundled/last-good. */
     fun parse(json: JSONObject): Published? {
