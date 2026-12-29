@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ٢٩ ديسمبر ٠٠:٢٠ — v22: علامة وضع الترتيب بقت «تم»/«خصّص الرئيسية» بدل «رجّع الترتيب الأصلي» (اللي بيظهر بس لما المستخدم عنده ترتيب مخصص)، وسطر «مش في الشجرة» بقى مايطلعش لما الطريق الأول ينجح.
 # ٢٨ ديسمبر ٢٢:٣٥ — v20: «رتّب» الأول، ولو مش موجود ضغط مطوّل على «الأقسام الرئيسية» (وبيسجّل أنهي طريق اشتغل).
 # v19: وضع الترتيب بقى ضغط مطوّل على «الأقسام الرئيسية» (زر «رتّب» اتشال من الكود)، وشيت التثبيت مش موجود.
 # v14: التصوير على build الـdebug المبني من app_sha (f157d872)، مع
@@ -218,7 +219,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v21 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v22 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -255,7 +256,7 @@ done
 if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" >/dev/null 2>&1 || tap "رتّب" >/dev/null 2>&1; }; then
   echo "--- [REORDER-$W] دخلنا وضع الترتيب من زر «رتّب»" >> "$J"
   sleep 4; dump
-  if grep -qF 'رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ (من «رتّب»)" >> "$J"; else echo "--- [REORDER-$W] دوسنا «رتّب» بس «رجّع الترتيب الأصلي» مش ظاهر" >> "$J"; fi
+  if grep -qE 'text="تم"|خصّص الرئيسية|رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ (من «رتّب» — «تم» ظاهر)" >> "$J"; else echo "--- [REORDER-$W] دوسنا «رتّب» بس علامات وضع الترتيب («تم»/«خصّص الرئيسية») مش ظاهرة" >> "$J"; fi
   echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
   gate_off || true; cap "REORDER-ar-${W}dp"
   tapx "^تم$" "تم" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
@@ -276,10 +277,10 @@ PYH
   set -- ${HXY:-0 0}
   adb shell input swipe "$1" "$2" "$1" "$2" 900 >/dev/null 2>&1
   sleep 4; dump
-  if grep -qF 'رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then
-    echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ («رجّع الترتيب الأصلي» ظاهر)" >> "$J"
+  if grep -qE 'text="تم"|خصّص الرئيسية|رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then
+    echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ (ضغط مطوّل — «تم» ظاهر)" >> "$J"
   else
-    echo "--- [REORDER-$W] الضغط المطوّل مافتحش وضع الترتيب — «رجّع الترتيب الأصلي» مش في الشجرة" >> "$J"
+    echo "--- [REORDER-$W] الضغط المطوّل مافتحش وضع الترتيب — «تم»/«خصّص الرئيسية» مش في الشجرة" >> "$J"
   fi
   echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
   gate_off || true; cap "REORDER-ar-${W}dp"
@@ -287,7 +288,7 @@ PYH
   sleep 3; dump
   echo "--- [REORDER-$W] بعد الخروج: $(texts | tr '\n' ' | ' | cut -c1-300)" >> "$J"
   if grep -qF 'خصّص الرئيسية' /tmp/ui.xml 2>/dev/null; then echo "--- [PIN-$W] «خصّص الرئيسية» موجود" >> "$J"; else echo "--- [PIN-$W] «خصّص الرئيسية» مش في الشجرة عند الهيد ده (شيت التثبيت اتشال)" >> "$J"; fi
-else
+elif [ "$found" = 0 ]; then
   echo "--- [REORDER-$W] «الأقسام الرئيسية» مش في الشجرة بعد $k تمريرة: $(texts | tr '\n' ' | ' | cut -c1-500)" >> "$J"
 fi
 
@@ -337,4 +338,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v21 done: $(date -u +%H:%M:%SZ)"
+log "layout v22 done: $(date -u +%H:%M:%SZ)"
