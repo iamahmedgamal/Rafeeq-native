@@ -384,6 +384,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         /**
+         * HARNESS ONLY (29 Dec, main's call): the picture's share of the ground tone drops from 20% to
+         * 25%-photo / 75%-deep so the widget reads as one surface instead of a maroon sky over a teal
+         * panel. This file is the harness branch only - the published widget is untouched.
+         *
          * The 4x3 lower ground, generated from the selected picture itself (Ahmed, 16 Dec): the
          * sky tone sampled from the picture's empty upper corner, darkened for legibility, running
          * down into Nile Night. Changing the dashboard picture changes this gradient with it; it
@@ -408,7 +412,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 if (count > 0) {
                     // Blend 80% toward the deep ground; even a white photo stays behind the caption contrast floor.
                     fun mix(channel: Long, deep: Int): Int =
-                        (((channel / count) * 0.20) + deep * 0.80).toInt().coerceIn(0, 255)
+                        (((channel / count) * 0.25) + deep * 0.75).toInt().coerceIn(0, 255)
                     start = if (night) Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20)) else {
                         // A light photo-derived tint retains at least 96% of the light ground.
                         fun pale(channel: Long, ground: Int) = (((channel / count) * 0.04) + ground * 0.96).toInt()
