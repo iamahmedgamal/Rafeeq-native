@@ -11,8 +11,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * A deleted account must not leave its sealed documents on the phone for the next account to upload (main, 27 Dec),
- * and a phone that simply lost the network must not lose anything at all.
+ * A deleted account keeps everything it left on the phone (main, 28 Dec 2026): the vault is sealed with the person's
+ * own PIN and deleting it cannot be undone, so one signal from an outside service asks the question instead of
+ * deciding it. A phone that simply lost the network does not even get the question.
+ *
+ * These replace the 27 Dec tests, which asserted the opposite - that the handler wiped first and told afterwards.
+ * The behaviour was reversed by an explicit decision, not to make a test pass: the assertions below are the new
+ * contract, and the wipe still has to happen when the person asks for it.
  */
 class DeadAccountTest {
 
@@ -24,17 +29,41 @@ class DeadAccountTest {
         override fun keys(): Set<String> = values.keys.toSet()
     }
 
-    private fun seededStore() = MemoryStore(
-        mapOf(
-            VaultCrypto.VAULT_META_KEY to "{\"v\":2}",
-            VaultCrypto.ATTEMPTS_KEY to "0",
-            "rfq_expenses_v1" to "[]",
+    /**
+     * A vault the app would actually write, not a placeholder: the old seed put `{"v":2}` in the meta key and an
+     * unsealed row in the documents, so the backup correctly refused it as unreadable and the test failed on its own
+     * fixture rather than on the behaviour it names (build-check 52494733751). The lock and the row are made here
+     * with the app's own crypto, so `snapshotPayload` sees the shape it sees on a real phone.
+     */
+    private val pin = "482913"
+    private fun sealedVault(): Triple<MemoryStore, MemoryVaultDocuments, String> {
+        val (key, meta) = VaultCrypto.createVaultMeta(pin, 20_000)
+        val metaJson = eg.rafeeq.app.expenses.Json.write(meta.toMap())
+        val store = MemoryStore(
+            mapOf(
+                VaultCrypto.VAULT_META_KEY to metaJson,
+                VaultCrypto.ATTEMPTS_KEY to "0",
+                "rfq_expenses_v1" to "[]",
+            )
         )
-    )
-
-    private fun seededDocs() = MemoryVaultDocuments(
-        listOf(mapOf("id" to "doc-1", "createdAt" to 1L, "enc" to mapOf("iv" to "a", "ct" to "b")))
-    )
+        val docs = MemoryVaultDocuments(
+            listOf(
+                VaultCrypto.sealDoc(
+                    key,
+                    mapOf(
+                        "id" to "doc-1",
+                        "createdAt" to 1L,
+                        "cat" to "personal",
+                        "title" to "بطاقة",
+                        "expiry" to "",
+                        "front" to "",
+                        "back" to "",
+                    )
+                )
+            )
+        )
+        return Triple(store, docs, metaJson)
+    }
 
     @Test
     fun onlyTheServersUserNotFoundCounts() {
@@ -46,31 +75,41 @@ class DeadAccountTest {
     }
 
     @Test
-    fun aDeadAccountsDocumentsAreGoneSoTheNextAccountUploadsNothing() {
-        val store = seededStore()
-        val docs = seededDocs()
-        var said = ""
-        val removed = DeadAccount.handle(store, docs, { said = it })
+    fun aDeadAccountKeepsItsDocumentsUntilThePersonSaysSo() {
+        val (store, docs, metaJson) = sealedVault()
 
-        assertTrue("the person is told what happened", said.contains("اتمسح من السيرفر"))
+        // The signal alone must not delete anything: the question is all it produces.
+        val question = DeadAccount.question()
+        assertTrue("the person is told what happened", question.contains("مش موجود على السيرفر"))
+        assertTrue("and told nothing was deleted", question.contains("لسه موجودة"))
+        assertEquals("the lock is still there", metaJson, store.get(VaultCrypto.VAULT_META_KEY))
+        assertEquals("the attempts counter is still there", "0", store.get(VaultCrypto.ATTEMPTS_KEY))
+        assertEquals("the document is still there", 1, docs.list().size)
+        assertTrue("and it can still be backed up", VaultSync.snapshotPayload(store, docs) != null)
+        assertEquals("the rest of the phone is untouched", "[]", store.get("rfq_expenses_v1"))
+    }
+
+    @Test
+    fun theWipeStillWorksWhenThePersonChoosesIt() {
+        val (store, docs, _) = sealedVault()
+        val removed = DeadAccount.wipe(store, docs)
+
         assertTrue("the lock and the documents went", removed >= 2)
         assertNull(store.get(VaultCrypto.VAULT_META_KEY))
         assertNull(store.get(VaultCrypto.ATTEMPTS_KEY))
         assertTrue("no documents left", docs.list().isEmpty())
-        // The leak, closed: with no lock and no rows there is nothing for the next sign-in to upload.
         assertNull("nothing to sync into the next account", VaultSync.snapshotPayload(store, docs))
-        assertEquals("the rest of the phone is not touched", "[]", store.get("rfq_expenses_v1"))
+        assertTrue("and the person is told the documents are gone", DeadAccount.wipedNotice().contains("مش هينفع ترجع"))
     }
 
     @Test
     fun aNetworkFailureLeavesEverythingWhereItIs() {
-        val store = seededStore()
-        val docs = seededDocs()
+        val (store, docs, metaJson) = sealedVault()
         // A read that failed is not the server saying the account is gone, so the handler never runs.
         val failedRead = "ERROR_NETWORK_REQUEST_FAILED"
         assertFalse(DeadAccount.isDeadAccount(failedRead))
         assertEquals(1, docs.list().size)
-        assertEquals("{\"v\":2}", store.get(VaultCrypto.VAULT_META_KEY))
+        assertEquals(metaJson, store.get(VaultCrypto.VAULT_META_KEY))
         assertEquals("0", store.get(VaultCrypto.ATTEMPTS_KEY))
     }
 
@@ -83,31 +122,18 @@ class DeadAccountTest {
     }
 
     @Test
-    fun thePersonIsToldAfterTheDocumentsAreGoneNotBefore() {
-        val store = seededStore()
-        val docs = seededDocs()
-        var documentsLeftWhenTold = -1
-        var lockLeftWhenTold: String? = "unset"
-        DeadAccount.handle(store, docs) {
-            documentsLeftWhenTold = docs.list().size
-            lockLeftWhenTold = store.get(VaultCrypto.VAULT_META_KEY)
-        }
-        assertEquals("nothing to announce while the files are still there", 0, documentsLeftWhenTold)
-        assertNull("and no lock left that could open them", lockLeftWhenTold)
-    }
-
-    @Test
-    fun theWipeRunsOffTheCallersThreadAndOnlyTheToastComesBack() {
+    fun theScreenOffersTheWipeAndTheKeepAndWipesOnNeitherOfThemByItself() {
         val main = mainSource("eg/rafeeq/app/MainActivity.kt")
-        val scope = main.substringAfter("private val deadAccountScope", "")
-        assertTrue("the wipe has a scope of its own", scope.isNotEmpty())
-        assertTrue("and it is the IO dispatcher, not whatever thread the token refresh used",
-            scope.take(400).contains("Dispatchers.IO"))
-        val wiring = main.substringAfter("onDeadAccount = {").substringBefore("Unit")
-        assertTrue("the wipe is launched, not called inline", wiring.contains("deadAccountScope.launch"))
-        assertTrue("the handle call sits inside that launch",
-            wiring.indexOf("DeadAccount.handle") > wiring.indexOf("deadAccountScope.launch"))
-        assertTrue("and the telling is posted back to the UI thread", wiring.contains("runOnUiThread"))
+        val wiring = main.substringAfter("onDeadAccount = {").substringBefore("Unit\n              },")
+        assertTrue("the person is asked, not told", wiring.contains("AlertDialog.Builder"))
+        assertTrue("with the question", wiring.contains("DeadAccount.question()"))
+        assertTrue("a button that deletes", wiring.contains("DeadAccount.wipeLabel()"))
+        assertTrue("and a button that keeps", wiring.contains("DeadAccount.keepLabel()"))
+        assertTrue("the wipe sits inside the button, not beside it",
+            wiring.indexOf("DeadAccount.wipe(syncStore, docs)") > wiring.indexOf("setPositiveButton"))
+        assertTrue("and it runs off the UI thread", wiring.contains("deadAccountScope.launch"))
+        assertTrue("the telling is posted back to the UI thread", wiring.contains("runOnUiThread"))
+        assertFalse("nothing wipes on the way in", wiring.substringBefore("setPositiveButton").contains("DeadAccount.wipe("))
     }
 
     @Test
