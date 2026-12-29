@@ -233,9 +233,12 @@ fun buildResults(): Map<String, String> {
     WorshipCases.wirdResumePage.forEach { c ->
         emit("wirdResumePage", WirdResumeReader.wirdResumePage(WStore(seedMap(c[0])), Instant.ofEpochMilli(c[1].toLong())).toString())
     }
+    // The home card's own line: «سورة البقرة» or «تابع من حيث وقفت». It is a different function from
+    // wirdResumeLabel («صفحة 42 · سورة البقرة»), and the harness emitted the second one under the first one's name
+    // until 29 Dec, which is why this family read red while the port had no wirdSurahLabel at all.
     WorshipCases.wirdSurahLabel.forEach { c ->
         val store = WStore(seedMap(c[0]))
-        emit("wirdSurahLabel", WirdResumeReader.wirdResumeLabel(WirdResumeReader.readWirdResume(store, Instant.ofEpochMilli(c[1].toLong()))))
+        emit("wirdSurahLabel", WirdResumeReader.wirdSurahLabel(WirdResumeReader.readWirdResume(store, Instant.ofEpochMilli(c[1].toLong()))))
     }
     WorshipCases.surahAudioUrls.forEach { c ->
         val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])

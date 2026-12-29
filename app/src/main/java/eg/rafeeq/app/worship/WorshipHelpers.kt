@@ -92,9 +92,12 @@ object WorshipHelpers {
         }
         if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if (wd == 0 || wd == 3) {
-            // «صيام غدًا الاثنين», the web's own title (fixture fasting#14/58): the port dropped the word that
-            // says what the line is about, which reads as a reminder to do something unnamed.
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            // The eve title names the day alone («غدًا الاثنين» / «غدًا الخميس»), not the fast: the detail line
+            // already says «سُنة مستحبة — انوِ الصيام قبل الفجر», and repeating «صيام» in the title is the third
+            // naming of one fast that the 19 Dec decision (Muse) removed. Measured against the vendored legacy on
+            // 29 Dec: src/utils/worshipHelpers.js prints «غداً الاثنين» with no prefix. The committed fixture still
+            // carried the older «صيام غدًا …»; it follows the port here (WorshipParityTest, note 4).
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }

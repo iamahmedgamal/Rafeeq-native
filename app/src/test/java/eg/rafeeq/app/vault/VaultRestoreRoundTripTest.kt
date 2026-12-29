@@ -38,7 +38,7 @@ class VaultRestoreRoundTripTest {
 
     /** The backup file the export writes: version, lock and sealed rows. */
     private fun backup(meta: VaultMeta, sealed: List<Map<String, Any?>>): String =
-        Json.write(linkedMapOf("v" to 2, "meta" to Json.asObject(Json.parse(Json.write(meta))), "docs" to sealed))
+        Json.write(linkedMapOf("v" to 2, "meta" to meta.toMap(), "docs" to sealed))
 
     @Test
     fun aSealedBackupOpensWithItsOwnPinAndComesBackWhole() {
