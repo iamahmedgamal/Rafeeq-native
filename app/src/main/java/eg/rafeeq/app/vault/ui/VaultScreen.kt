@@ -732,7 +732,7 @@ fun VaultScreen(
                                         // A month, a week and the day before the expiry (29 Dec): the reminder names the
                                         // document's kind only, never its title, since it shows on a locked screen.
                                         eg.rafeeq.app.vault.VaultExpiryReminders.arm(
-                                            services.store, services.notifier, Json.string(plain["id"]),
+                                            services.store, services.notifier, Json.string(plain["id"]).orEmpty(),
                                             VaultChrome.tr(cat), WorshipDateFormat.dmyToIso(expiry).ifBlank { null },
                                         )
                                     }
