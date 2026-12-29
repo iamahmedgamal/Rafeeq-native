@@ -149,6 +149,13 @@ shoot_amoled() {
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   done
   if [ "$ok" != 1 ]; then log "amoled: التطبيق مش راضي يفتح — مفيش فريم أموليد"; return 1; fi
+  # رن 52554101000: «حسابي» في أول تشغيل مافيهاش «المظهر» خالص (سجّل دخولك… باقات Pro… تنبيهات).
+  # مرحلة المصحف بتوصله لأن التطبيق بيكون اتفتح واستُخدم قبلها — فبنمرّ على «صلاتك» الأول.
+  tap_label "صلاتك" "Prayer" >/dev/null 2>&1 || log "amoled: تاب صلاتك مش اتفتح"
+  sleep 3
+  tap_label "المصحف" "Quran" >/dev/null 2>&1 || true
+  sleep 4
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   if ! tap_label "حسابي" "حسابى" "Account"; then log "amoled: تاب «حسابي» مش اتضغط"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-account.xml" 2>/dev/null
   # «المظهر» تحت الطيّة في «حسابي» — سحبة واحدة مش كفاية (رن 52548471702).
@@ -174,6 +181,34 @@ shoot_amoled() {
   dump; log "amoled: home says $(texts | head -c 160 | tr '\n' ' ')"
   return 0
 }
+# ---------- الأربع خلفيات بالساعة (فجر · نهار · مغرب · ليل) ----------
+# الخلفية بتتغيّر بالساعة (PrayerCard.kt:36-46)، فمفيش طريقة تصوّر الأربعة غير إننا نظبط ساعة الجهاز.
+shoot_presets() {
+  local spec name hour ep
+  adb root >/dev/null 2>&1; sleep 3
+  for spec in "fajr:5" "dark:10" "maghrib:18" "night:22"; do
+    name=${spec%%:*}; hour=${spec##*:}
+    ep=$(date -u -d "2026-12-29 $hour:00:00" +%s 2>/dev/null || echo "")
+    if [ -z "$ep" ]; then log "preset $name: مفيش epoch — بنسيب الساعة زي ما هي"; else adb shell "date @$ep" >/dev/null 2>&1; fi
+    log "preset $name: device date = $(adb shell date 2>/dev/null | tr -d '\r')"
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
+    allow_dialogs
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 6
+    shot "widget-preset-$name" || log "preset $name: shot فشل"
+    dump
+    if grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
+      log "preset $name: الودجت على الشاشة"
+    else
+      log "preset $name: الودجت مش على الشاشة — الفريم مش إثبات"
+    fi
+    if [ -s "$OUT/widget-preset-$name.png" ]; then
+      log "preset $name: lum=$(convert "$OUT/widget-preset-$name.png" -alpha off -colorspace Gray -format '%[fx:mean]' info: 2>/dev/null || echo nan)"
+    fi
+  done
+}
+
 shoot_amoled || log "amoled: المرحلة رجعت غير صفر"
+shoot_presets || log "presets: المرحلة رجعت غير صفر"
 log "done"
 exit 0
