@@ -1,3 +1,7 @@
 playwidget-dark
 playwidget-light
 playwidget-amoled
+widget-preset-fajr
+widget-preset-dark
+widget-preset-maghrib
+widget-preset-night
