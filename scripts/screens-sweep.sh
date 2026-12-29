@@ -272,7 +272,7 @@ goals:أهدافك
 expenses:المصروفات
 community:اسأل مجرب
 abroad:سفر وفلوس
-products:دليل المنتجات
+products:بدّل منتجك
 emergency:الطوارئ
 cards:بطاقة اليوم|نصيحة من رفيق
 inbox:الإشعارات والأخبار|الإشعارات
@@ -310,15 +310,15 @@ reach_table() { # reach_table — جدول الوصول؛ ونفس النص لو
     fi
   done
 }
-products_probe() { # products_probe — «دليل المنتجات» في الرئيسية كلها؟ وإيه اللي فيه «منتج»/«باركود»؟ والاسم المتقاعد؟
+products_probe() { # products_probe — كارت «بدّل منتجك» في الرئيسية كلها؟ وهيدر «دليل المنتجات»؟ وإيه اللي فيه «منتج»/«باركود»؟
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell am start -n "$PKG/.MainActivity" -f 0x10008000 >/dev/null 2>&1; sleep 8
   clear_overlays || true
   home_full_tree > /dev/null
   cp /tmp/home_tree_full.txt "$HOME_TREE" 2>/dev/null || : > "$HOME_TREE"
-  local tile=no n=0 seen retired=no alias_title="-"
+  local tile=no n=0 seen card=no opened="-"
   grep -qF 'دليل المنتجات' "$HOME_TREE" 2>/dev/null && tile=yes
-  grep -qF 'بدّل منتجك' "$HOME_TREE" 2>/dev/null && retired=yes
+  grep -qF 'بدّل منتجك' "$HOME_TREE" 2>/dev/null && card=yes
   n=$(python3 - "$HOME_TREE" <<'PYP'
 import sys
 ts=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore')]
@@ -333,23 +333,23 @@ PYQ
 )
   # الاسم المتقاعد «بدّل منتجك» محرّم في كود التطبيق (LiveConfig.kt:24). لو هو اللي على الكارت، بنضغطه
   # ونسجّل الشاشة اللي فتحت — ده بيثبت العيب بدل ما يداريه.
-  if [ "$retired" = "yes" ]; then
+  if [ "$card" = "yes" ]; then
     home_top; dump
     if tap_after_scroll 'بدّل منتجك' >/dev/null 2>&1; then
       sleep 5; dump
-      alias_title=$(texts 2>/dev/null | head -6 | tr '\n' '|' | cut -c1-200)
+      opened=$(texts 2>/dev/null | head -6 | tr '\n' '|' | cut -c1-200)
     else
-      alias_title="مش اتضغط"
+      opened="مش اتضغط"
     fi
   fi
   {
-    echo "products_probe: tile «دليل المنتجات» في شجرة الرئيسية الكاملة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]"
-    echo "products_probe: الاسم المتقاعد «بدّل منتجك» في الشجرة=$retired · الضغط عليه فتح: $alias_title"
+    echo "products_probe: كارت «بدّل منتجك» في شجرة الرئيسية الكاملة=$card · نص «دليل المنتجات» (هيدر الشاشة) في الشجرة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]"
+    echo "products_probe: الضغط على كارت «بدّل منتجك» فتح: $opened"
     echo ""
     echo "--- كل نصوص الرئيسية بعد التمرير (مرجع علامات الهوية والوصول) ---"
     cat "$HOME_TREE"
   } > "$OUT/products-probe.txt"
-  log "products_probe: tile=$tile nodes=$n retired=$retired"
+  log "products_probe: card=$card tile=$tile nodes=$n"
 }
 
 # الوصول مش التصوير (قاعدة الأب، ٢٩ ديسمبر): الراوت بيثبت إن الشاشة بترسم، مش إن المستخدم يوصلها.
@@ -453,7 +453,7 @@ one abroad      -           "سفر وفلوس"       "أسعار العملات
 # فأي راوت تاني بيرجع الرئيسية (رن 52477317822) — الفتح بالضغط على الكارت مع تمرير لحد ما يظهر.
 one emergency   -           "الطوارئ"         "اضغط على الرقم للاتصال على طول"
 one inbox       inbox       -                "مفيش رسائل أو إشعارات دلوقتي"
-one products    -           "دليل المنتجات"   "دليل المنتجات"
+one products    -           "بدّل منتجك"       "دليل المنتجات"
 one offices     -           "دليل المكاتب"    "ابحث في دليل المكاتب"
 one cards       -           "بطاقة اليوم"     "بطاقة اليوم"
 
