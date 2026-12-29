@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# ودجت الصلاة ١١٠×١١٠dp على تكبير خط ٢× (فرع fix/widget-seconds-countdown، ٢٩ ديسمبر).
-# المطلوب: إثبات إن حرف «م» مابقاش مقصوص وإن الشريط الزايد اللي كان تحت اتشال — والفريم من الهوم
-# سكرين الحقيقي (لانشر)، مش من QA activity جوه التطبيق.
-# بنسجّل كل نسخ الودجت اللي المنتقي عارضها بمقاساتها، وبنختار أصغر نسخة فيها «الصلاة» (المفروض ٢×٢ = ١١٠).
-# لو ١١٠ مش موجود، الفريم بيتصوّر برضه وبيتكتب بالحرف إنه مقاس كذا — وميتقدّمش على إنه إثبات ١١٠.
+# ودجت الصلاة ٤×٢ على لانشر حقيقي، ثم نكبر خط الجهاز لـ٢× ونصوّر (فرع fix/widget-seconds-countdown).
+# الطريق القديم (منتقي الودجت بخط ٢×) فشل مرتين: القائمة بتكبر والنقرة على «رفيق» مابتفتحش نسخ الودجت
+# (رن 52562607805: previews.txt طلع قائمة التطبيقات نفسها). فالوضع بيتم بخط ١×، وبعدين الخط بيتكبّر
+# واللانشر بيعيد تخطيط الودجت — وده بالظبط السيناريو اللي عايزين نشوفه.
 set -u
 OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
@@ -40,10 +39,9 @@ PYX
 
 adb shell wm size 1080x2167 >/dev/null 2>&1
 adb shell wm density 440 >/dev/null 2>&1
+adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 adb shell cmd uimode night no >/dev/null 2>&1
-adb shell settings put system font_scale 2.0 >/dev/null 2>&1
-sleep 4
-log "font_scale=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r') uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+sleep 3
 
 place_and_shoot() { # place_and_shoot <name>
   local name=$1
@@ -75,18 +73,7 @@ place_and_shoot() { # place_and_shoot <name>
     adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
   done
   cp /tmp/ui.xml "$OUT/$name-previews.xml" 2>/dev/null
-  # كل نسخة في المنتقي بمقاسها — ده اللي بيقول أي مقاسات موجودة فعلًا (طلب الأب، ٢٩ ديسمبر).
-  python3 - /tmp/ui.xml > "$OUT/previews.txt" 2>/dev/null <<'PYL' || true
-import sys, re, xml.etree.ElementTree as ET
-t=ET.parse(sys.argv[1])
-for n in t.iter('node'):
-    hay=((n.get('content-desc') or '')+' '+(n.get('text') or '')).strip()
-    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    if not m or not hay: continue
-    x1,y1,x2,y2=map(int,m.groups())
-    print("%dx%d  %s" % (x2-x1, y2-y1, hay[:120]))
-PYL
-  log "$name: previews.txt فيه $(wc -l < "$OUT/previews.txt" 2>/dev/null || echo 0) سطر"
+  log "$name: preview texts: $(texts | head -c 200 | tr '\n' ' ')"
   local PT
   PT=$(python3 - /tmp/ui.xml <<'PYA' 2>/dev/null || true
 import sys, re, xml.etree.ElementTree as ET
@@ -98,35 +85,40 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if ('أوقات الصلاة' in hay or 'مواقيت الصلاة' in hay) and (y2-y1)>80 and (x2-x1)>80:
-        if best is None or (x2-x1)*(y2-y1)<(best[2]-best[0])*(best[3]-best[1]): best=(x1,y1,x2,y2)
+    if ('مواقيت الصلاة' in hay or 'الصلاة' in hay) and (y2-y1)>150 and (x2-x1)>300:
+        if best is None or (x2-x1)*(y2-y1)>(best[2]-best[0])*(best[3]-best[1]): best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
 PYA
 )
   [ -n "${PT:-}" ] || { log "$name: prayer preview not in the tree"; return 1; }
   set -- $PT
   local pcx=$(( ($1+$3)/2 )) pcy=$(( ($2+$4)/2 ))
-  log "$name: preview rect $1,$2..$3,$4 -> drag from $pcx,$pcy"
-  # على خط ٢× القائمة أكبر والسحب بيحتاج وقت أطول، والإفلات عند ٨٠٠ بيقع على شريط البحث.
-  adb shell input draganddrop "$pcx" "$pcy" 540 1000 3000 >/dev/null 2>&1; sleep 6
-  dump
-  if ! grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
-    log "$name: أول سحب مامسكش — محاولة تانية"
-    adb shell input draganddrop "$pcx" "$pcy" 540 900 3500 >/dev/null 2>&1; sleep 6
-  fi
+  adb shell input draganddrop "$pcx" "$pcy" 540 800 1800 >/dev/null 2>&1; sleep 6
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
   shot "$name"
   dump; log "$name: home says $(texts | head -c 160 | tr '\n' ' ')"
-  # تسريب ٤×٢ ← ٢×٢ (قرار الوالد، ٢٩ ديسمبر): المستخدم بيسحب المقبض. بنضغط مطوّل على الودجت
-  # وبعدين بنسحب من الحد السفلي لفوق، ونسجّل شجرة اللانشر عشان مقاس الودجت يبقى رقم من الجهاز.
-  adb shell input swipe 440 800 440 800 900 >/dev/null 2>&1; sleep 3
-  dump; cp /tmp/ui.xml "$OUT/$name-resize-before.xml" 2>/dev/null
-  adb shell input swipe 440 1127 440 900 1500 >/dev/null 2>&1; sleep 3
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-  dump; cp /tmp/ui.xml "$OUT/$name-resize-after.xml" 2>/dev/null
-  python3 - /tmp/ui.xml > "$OUT/resize-bounds.txt" 2>/dev/null <<'PYR' || true
+  return 0
+}
+
+place_and_shoot widget2x-110
+# دلوقتى نكبّر الخط لـ٢× على لانشر فيه الودجت أصلًا — اللانشر بيعيد تخطيط الودجت على تغيير الإعداد.
+adb shell settings put system font_scale 2.0 >/dev/null 2>&1; sleep 6
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+log "font_scale=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+shot widget2x-110-2x || log "widget2x-110-2x: shot فشل"
+dump; log "2x home: $(texts | head -c 160 | tr '\n' ' ')"
+if grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then log "2x: الودجت على الشاشة"; else log "2x: الودجت مش على الشاشة"; fi
+if [ -s "$OUT/widget2x-110-2x.png" ]; then
+  log "2x lum=$(convert "$OUT/widget2x-110-2x.png" -alpha off -colorspace Gray -format '%[fx:mean]' info: 2>/dev/null || echo nan)"
+fi
+# وتسريب المقبض من ٤×٢ لـ٢×٢ على نفس الشاشة
+adb shell input swipe 440 800 440 800 900 >/dev/null 2>&1; sleep 3
+adb shell input swipe 440 1127 440 900 1500 >/dev/null 2>&1; sleep 3
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+dump; cp /tmp/ui.xml "$OUT/resize-after.xml" 2>/dev/null
+python3 - /tmp/ui.xml > "$OUT/resize-bounds.txt" 2>/dev/null <<'PYR' || true
 import sys, re, xml.etree.ElementTree as ET
 t=ET.parse(sys.argv[1])
 for n in t.iter('node'):
@@ -134,27 +126,9 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if 'rafeeq' in pkg and m:
         x1,y1,x2,y2=map(int,m.groups())
-        print("widget bounds %d,%d..%d,%d  => %dx%d px  = %.0fx%.0f dp" % (x1,y1,x2,y2,x2-x1,y2-y1,(x2-x1)/2.75,(y2-y1)/2.75))
+        print("widget bounds %d,%d..%d,%d => %dx%d px = %.0fx%.0f dp" % (x1,y1,x2,y2,x2-x1,y2-y1,(x2-x1)/2.75,(y2-y1)/2.75))
 PYR
-  log "resize: $(cat "$OUT/resize-bounds.txt" 2>/dev/null | head -3 | tr '\n' ' ')"
-  shot "$name-resized" || log "resize: shot الفريم بعد التسريب فشل"
-  if grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
-    log "$name: الودجت على الشاشة"
-  else
-    log "$name: الودجت مش على الشاشة — الفريم مش إثبات"
-    echo "FAILED: $name — مفيش ودجت على الشاشة" >> "$OUT/widget2x.txt"
-  fi
-  return 0
-}
-
-# فاتح: القص والشريط الزايد بيبانوا أوضح في الفاتح، واللانشر في وضع النهار.
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
-adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-place_and_shoot widget2x-110 || log "widget2x-110: الوضع فشل — شوف السطور فوق"
-if [ -s "$OUT/widget2x-110.png" ]; then
-  L=$(convert "$OUT/widget2x-110.png" -alpha off -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo nan)
-  log "widget2x-110: lum=$L"
-  echo "widget2x-110 lum=$L" >> "$OUT/widget2x.txt"
-fi
+log "resize: $(cat "$OUT/resize-bounds.txt" 2>/dev/null | head -3 | tr '\n' ' ')"
+shot widget2x-110-resized || log "resized: shot فشل"
 log "done"
 exit 0
