@@ -75,7 +75,18 @@ place_and_shoot() { # place_and_shoot <name>
     adb shell input swipe 540 1700 540 700 300 >/dev/null 2>&1
   done
   cp /tmp/ui.xml "$OUT/$name-previews.xml" 2>/dev/null
-  log "$name: preview texts: $(texts | head -c 200 | tr '\n' ' ')"
+  # كل نسخة في المنتقي بمقاسها — ده اللي بيقول أي مقاسات موجودة فعلًا (طلب الأب، ٢٩ ديسمبر).
+  python3 - /tmp/ui.xml > "$OUT/previews.txt" 2>/dev/null <<'PYL' || true
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+for n in t.iter('node'):
+    hay=((n.get('content-desc') or '')+' '+(n.get('text') or '')).strip()
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m or not hay: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    print("%dx%d  %s" % (x2-x1, y2-y1, hay[:120]))
+PYL
+  log "$name: previews.txt فيه $(wc -l < "$OUT/previews.txt" 2>/dev/null || echo 0) سطر"
   local PT
   PT=$(python3 - /tmp/ui.xml <<'PYA' 2>/dev/null || true
 import sys, re, xml.etree.ElementTree as ET
@@ -87,7 +98,7 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if ('مواقيت الصلاة' in hay or 'الصلاة' in hay) and (y2-y1)>80 and (x2-x1)>80:
+    if ('مواقيت الصلاة' in hay) and (y2-y1)>80 and (x2-x1)>80:
         if best is None or (x2-x1)*(y2-y1)<(best[2]-best[0])*(best[3]-best[1]): best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
 PYA
@@ -100,6 +111,12 @@ PYA
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
   shot "$name"
   dump; log "$name: home says $(texts | head -c 160 | tr '\n' ' ')"
+  if grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
+    log "$name: الودجت على الشاشة"
+  else
+    log "$name: الودجت مش على الشاشة — الفريم مش إثبات"
+    echo "FAILED: $name — مفيش ودجت على الشاشة" >> "$OUT/widget2x.txt"
+  fi
   return 0
 }
 
