@@ -83,6 +83,19 @@ class MushafSettings(
 
     // ---- Reading mode (night is the default: a white page at night was the
     // complaint that started this; «day» is a choice, not the default) -------
+    /**
+     * The mode the reader opens on. A stored choice is the person's own and always wins. With nothing stored the
+     * reader follows the app's theme (main, 29 Dec 2026, from the harness pass: the app was light at brightness
+     * 0.767 and the reader opened at 0.162, i.e. dark, because night was the hard default). «ليلي» stays a real
+     * choice - it is just no longer the assumption.
+     */
+    fun modeFollowingAppTheme(appIsDark: Boolean): ReaderMode = when (store.get(KEY_MODE)) {
+        "day" -> ReaderMode.DAY
+        "sepia" -> ReaderMode.SEPIA
+        "night" -> ReaderMode.NIGHT
+        else -> if (appIsDark) ReaderMode.NIGHT else ReaderMode.DAY
+    }
+
     var mode: ReaderMode
         get() = when (store.get(KEY_MODE)) {
             "day" -> ReaderMode.DAY
