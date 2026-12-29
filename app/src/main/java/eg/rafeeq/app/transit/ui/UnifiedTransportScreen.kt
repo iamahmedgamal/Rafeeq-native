@@ -1377,7 +1377,7 @@ private fun UnifiedDepartureCard(
         bookingFailed = false
 
         runCatching {
-            uri.openUri(booking.url)
+            runCatching { uri.openUri(booking.url) }
         }.onFailure {
             bookingFailed = true
         }

@@ -52,7 +52,7 @@ object WorshipHelpers {
      * Hijri date already reads after Maghrib. Callers that cannot know the
      * Maghrib time leave it false and keep the old all-day behaviour.
      */
-    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false): FastingReminder? {
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false, aboutTomorrow: Boolean = false): FastingReminder? {
         val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
         val hDay = parts.getOrElse(0) { 0 }
         val hMonth = parts.getOrElse(1) { 0 }
@@ -66,7 +66,15 @@ object WorshipHelpers {
         // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
         if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
             return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
-        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
+        // Ramadan, and the one reminder that is about TOMORROW (main, 29 Dec 2026, from the live web's
+        // `opts.about === 'tomorrow'`). The nightly notice hands over tomorrow's Hijri date, so «بكرة أول يوم
+        // رمضان» can only be right when the date it was given is 1 Ramadan AND the call says it is about tomorrow -
+        // which is the last night of Sha'ban. Every other caller passes today's date, and then day 1 of Ramadan is
+        // simply Ramadan. Encoding it the short way («always say the month's line on day 1») would have matched the
+        // cases and deleted the notice a person actually needs the night before.
+        if (hMonth == 9 && hDay == 1 && aboutTomorrow) return FastingReminder("ramadan", WorshipChrome.tr("بكرة أول يوم رمضان"), WorshipChrome.tr("جهّز سحورك، وتقبل الله صيامكم وقيامكم."))
+        if (hMonth == 9 && hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
+        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("تقبل الله صيامك وقيامك."))
         if (hMonth == 12 && hDay == 9 && !unresolved && !afterMaghrib) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
         if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
         if (hMonth == 1 && hDay == 10 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
@@ -79,11 +87,16 @@ object WorshipHelpers {
             // white days are over — fall through, an eve reminder may apply.
             if (!afterMaghrib || hDay < 15) {
                 val shownDay = if (afterMaghrib) hDay + 1 else hDay
-                return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
+                return FastingReminder("white", WorshipChrome.tr("الأيام البيض (يوم {day} من الشهر الهجري)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
             }
         }
-        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
+        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (يوم 13 من الشهر الهجري)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if (wd == 0 || wd == 3) {
+            // The eve title names the day alone («غدًا الاثنين» / «غدًا الخميس»), not the fast: the detail line
+            // already says «سُنة مستحبة — انوِ الصيام قبل الفجر», and repeating «صيام» in the title is the third
+            // naming of one fast that the 19 Dec decision (Muse) removed. Measured against the vendored legacy on
+            // 29 Dec: src/utils/worshipHelpers.js prints «غداً الاثنين» with no prefix. The committed fixture still
+            // carried the older «صيام غدًا …»; it follows the port here (WorshipParityTest, note 4).
             return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null

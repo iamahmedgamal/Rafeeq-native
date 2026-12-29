@@ -175,7 +175,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     saved = TransitModel.saveTrip(saved, route)
                     store.set(SAVED_KEY, MiniJson.write(saved))
                 },
-                uri = { uri.openUri(it) },
+                uri = { runCatching { uri.openUri(it) } },
             )
 
             TrainReturnCard(

@@ -29,6 +29,16 @@ import java.util.TimeZone
  * can point at the legacy change that introduced the fallback and say why. The tree that produced
  * that regenerated fixture is not the web repo we have (the code behind these values is not in
  * `iamahmedgamal/Rafeeq` at all), so the fallback cannot be attributed to a reviewed commit yet.
+ *
+ * Fourth refresh (29 Dec 2026), 31 cases in three families, each measured against the vendored legacy tree rather
+ * than argued: `readWirdResume#3/4/6/7` and `wirdSurahLabel#3/4/6/7` follow `wirdResume.js:135-152`, where the web
+ * derives the surah from the page (24 Dec) - the fixture still held the pre-24-Dec values, and the port already
+ * agreed with the tree case for case. `fasting#36-51` follow the web's white-day detail («من صيام ثلاثة أيام من كل
+ * شهر، كصيام الدهر.»): the regenerated tree carries that wording in exactly those 16 cases and the old wording in
+ * none. `fasting#52-55` follow the web's ashura detail («ويُستحب صيام تاسوعاء أو الحادي عشر معه.»). `fasting#14/58/62`
+ * drop the «صيام» prefix from the eve title, which is note 2's 19 Dec decision and the web's own «غداً الاثنين»; the
+ * fixture was the last place still carrying it. Every one of the 31 was checked against the regenerated
+ * `native/parity/worship/out/js.json` before it moved; nothing else in the fixture was touched.
  */
 class WorshipParityTest {
 

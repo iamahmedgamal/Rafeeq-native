@@ -111,7 +111,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات الخط من الدليل — اتأكد من الشركة قبل التحرك."))
                 superJetNoteText(T.jmap(repo.extra["SUPERJET_APP_NOTES"])[it.s("id")] as? JMap, T.jmap(T.jmap(repo.extra["SUPERJET_SAMPLE_24"])["meta"]))?.let { t -> Inner { Muted(t) } }
-                if (httpsOk(it.s("url"))) SmallButton(TransitServicesChrome.tr("موقع الشركة المذكور"), { uri.openUri(it.s("url")) }) }
+                if (httpsOk(it.s("url"))) SmallButton(TransitServicesChrome.tr("موقع الشركة المذكور"), { runCatching { uri.openUri(it.s("url")) } }) }
         }
         TransportPricesPanel("bus")
     }
@@ -262,8 +262,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                        if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) }, Modifier.weight(1f))
-                        if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) }, Modifier.weight(1f))
+                        if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { runCatching { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) } }, Modifier.weight(1f))
+                        if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { runCatching { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) } }, Modifier.weight(1f))
                     }
                 }
                 // Ahmed 2026-12-14: fare source/date/note live in «حسابي» > «مصادر المعلومات», not on the card.
@@ -368,9 +368,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Muted(TransitServicesChrome.tr("الأجرة غير موثقة — اسأل في الموقف"), Modifier.weight(1f))
                 if (T.hasCatalogCoordinates(h["lat"], h["lng"]))
-                    SmallButton(TransitServicesChrome.tr("الاتجاهات ↗"), { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
+                    SmallButton(TransitServicesChrome.tr("الاتجاهات ↗"), { runCatching { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") } })
                 else if (h.s("hub").isNotEmpty())
-                    SmallButton(TransitServicesChrome.tr("الموقف على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) })
+                    SmallButton(TransitServicesChrome.tr("الموقف على الخرائط"), { runCatching { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) } })
             }
             if (routes.isEmpty()) Muted(TransitServicesChrome.tr("الخطوط اللي بتطلع من الموقف ده مش مسجلة عندنا."))
             else {
@@ -381,7 +381,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Body(destination, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
                             Spacer(Modifier.width(8.dp))
-                            SmallButton(TransitServicesChrome.tr("الوجهة على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
+                            SmallButton(TransitServicesChrome.tr("الوجهة على الخرائط"), { runCatching { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) } })
                         }
                     }
                 }
@@ -409,7 +409,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (y.s("statusText").isNotEmpty()) Amber(y.s("statusText"))
                 if (y.s("note").isNotEmpty()) Muted(y.s("note"))
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                    if (y.s("name").isNotEmpty()) SmallButton(TransitServicesChrome.tr("المكان على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(y.s("name") + " " + y.s("address"))) })
+                    if (y.s("name").isNotEmpty()) SmallButton(TransitServicesChrome.tr("المكان على الخرائط"), { runCatching { uri.openUri(PublicTransitLogic.mapsSearchUrl(y.s("name") + " " + y.s("address"))) } })
                 }
             }
         }

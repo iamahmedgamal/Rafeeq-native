@@ -614,7 +614,7 @@ private fun PortalsBlock(ink: Color) {
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
         portals.forEach { portal ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { uri.openUri(portal.url) }.padding(vertical = 12.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { runCatching { uri.openUri(portal.url) } }.padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)

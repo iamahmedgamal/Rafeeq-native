@@ -898,7 +898,14 @@ fun VaultScreen(
                             }
                         }, enabled = !driveBusy)
                     }
-                    if (driveMsg.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MutedText(driveMsg) }
+                    if (driveMsg.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        // The sentence that stands between the person and a deleted row is not a side note (review,
+                        // 29 Dec 2026): «دوس «امسح الصف التالف» تانى لو متأكد» was drawn with MutedText, the same
+                        // weight as «تم النسخ». While an arm is live the message is a warning, and the words are
+                        // unchanged - only how loudly they are said.
+                        if (damageArmedAt != 0L || driveWipeArmedAt != 0L) RfAmberNote(driveMsg) else MutedText(driveMsg)
+                    }
                 }
             }
 

@@ -20,6 +20,9 @@ data class AudioResume(
     val reciter: String
 )
 
+/** The Arabic marks `stripSurahPrefix` drops before it compares the first word (wirdResume.js:170). */
+private val AR_MARKS = Regex("[\\u064B-\\u0652\\u0670\\u0640\\u06D6-\\u06ED]")
+
 data class WirdResume(
     val page: Int,
     val surahNum: Int,
@@ -207,13 +210,40 @@ object WirdResumeReader {
      */
     fun wirdResumePage(store: WorshipStore?, now: Instant): Int = readWirdResume(store, now)?.page ?: 0
 
+    /**
+     * The web's `stripSurahPrefix` (wirdResume.js:170-176): a stored name often arrives as «سورة البقرة», and both
+     * labels below print the word «سورة» themselves. The comparison runs on the mark-stripped first word, because
+     * the stored copy can carry a diacritic on the س.
+     */
+    private fun stripSurahPrefix(name: String): String {
+        val text = cleanText(name).trim()
+        if (text.isEmpty()) return ""
+        val words = text.split(Regex("\\s+"))
+        val first = words.first().replace(AR_MARKS, "")
+        return if (first == "سورة" && words.size > 1) words.drop(1).joinToString(" ") else text
+    }
+
+    /**
+     * The line under the home card's title: «سورة البقرة», or «تابع من حيث وقفت» when there is no name. The card
+     * prints the page in its own badge, so the number never appears a second time here (wirdResume.js:181-188,
+     * Ahmed 8 Dec: the card showed 294 as a badge and «صفحة 294» under it).
+     */
+    fun wirdSurahLabel(resume: WirdResume?): String {
+        if (resume == null || resume.page == 0) return ""
+        val surah = stripSurahPrefix(cleanText(resume.surahName, 40))
+        // Both strings come from the chrome dictionary, so the English home gets «Surah …» and «Continue where you
+        // left off» instead of an Arabic line in an English card; the Arabic output is unchanged.
+        return if (surah.isNotEmpty()) WorshipChrome.tr("سورة {name}", mapOf("name" to surah))
+        else WorshipChrome.tr("تابع من حيث وقفت")
+    }
+
     /** Short label for the home card, e.g. «صفحة 42 · سورة البقرة». */
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""
         // The stored name sometimes arrives as «سورة البقرة», so the label is stripped before it goes into a
         // template that already says «سورة» — otherwise the line reads «صورة سورة البقرة». Both dictionaries
         // carry these two keys with the same placeholders; the lane decides, and this file is the worship lane.
-        val surah = cleanText(resume.surahName, 40).removePrefix("سورة ").trim()
+        val surah = stripSurahPrefix(cleanText(resume.surahName, 40))
         return if (surah.isNotEmpty()) {
             WorshipChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah))
         } else {

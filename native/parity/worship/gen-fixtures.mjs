@@ -23,7 +23,25 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 // tree can rerun the comparison without the full legacy repo. Point RAFEEQ_LEGACY_ROOT at a legacy
 // checkout to compare against the live source instead.
 const repo = path.resolve(here, '../../..')
-const legacyRoot = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : repo
+// Which tree the fixtures come from is a decision, not a default (main, 29 Dec 2026). This used to fall back to
+// the repository root, where `src/utils/prayerCalendar.js` does not exist, so the documented command died at the
+// first import with ERR_MODULE_NOT_FOUND - and the fixtures aged in silence. The fallback is NOT replaced with the
+// vendored copy beside this harness: that tree is older than the one the committed fixture was generated from
+// (dab2811c, "the fixture is generated from the live web tree again"), and regenerating from it rewrites 102
+// accepted values and drops 46 cases - including the three deliberate divergences WorshipParityTest documents.
+// A run that cannot find the legacy source now stops before it writes anything.
+const legacyRoot = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : null
+const legacyCalendar = legacyRoot ? path.join(legacyRoot, 'src/utils/prayerCalendar.js') : null
+if (!legacyRoot || !fs.existsSync(legacyCalendar)) {
+  console.error(
+    'gen-fixtures: no legacy source.\n' +
+    '  RAFEEQ_LEGACY_ROOT is ' + (legacyRoot ? legacyRoot + ' but ' + legacyCalendar + ' is missing' : 'not set') + '.\n' +
+    '  Point it at the legacy web checkout that carries src/utils/prayerCalendar.js, for example:\n' +
+    '    RAFEEQ_LEGACY_ROOT=/path/to/Rafeeq node native/parity/worship/gen-fixtures.mjs\n' +
+    '  Nothing was written: WorshipCases.kt, MushafTables.kt, PrayerCityTables.kt and out/js.json are untouched.'
+  )
+  process.exit(1)
+}
 const outDir = path.join(here, 'out')
 // The generated case literals live in the test source set so Gradle compiles them with the tests.
 const genDir = path.resolve(repo, 'app/src/test/java/parity/worship')
@@ -447,9 +465,39 @@ fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive:
 // values) without anyone noticing. So the overwrite is opt-in: pass --write. Without it the run only
 // fills out/ and the tree stays untouched.
 for (const line of carryReport) console.log('carry —', line)
+// Families where the port is deliberately AHEAD of the web (WorshipParityMain.PORT_AHEAD_FAMILIES, main 28 Dec):
+// `fasting`, `readWirdResume` and `wirdSurahLabel` left this list on 29 Dec 2026: the port was changed to match the
+// web case for case (the eve line on day 1 of Ramadan, the white days on day 12, the web's own titles), and the web
+// derives the surah from the page now. Nothing is held back for them any more.
+// the web carries a bug the port fixed, and the committed fixture holds the port's answer. A plain regeneration
+// would write the web's bug back over it and the parity test would go green on the bug - so these families are
+// held back from the fixture and named on every run (main, 29 Dec 2026).
+const PORT_AHEAD_FAMILIES = new Set([
+  'arTime',           // 24:00 and an invalid input, which the port answers «12:00 ص» and «—» for
+  'surahAudioUrls',   // the port returns the mirror beside the primary
+  'ayahAudioUrls',    // same
+])
+const heldFamilies = new Set()
 const write = process.argv.includes('--write')
-if (write) fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
-else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
+const fixturePath = path.resolve(repo, 'app/src/test/resources/worship/js.json')
+if (write) {
+  // Merge, do not copy: the new tree wins for every family that is not held back, and the committed answer
+  // stays for the ones that are. A held family that is absent from the committed fixture is reported rather
+  // than invented.
+  const committed = fs.existsSync(fixturePath) ? JSON.parse(fs.readFileSync(fixturePath, 'utf8')) : {}
+  const merged = {}
+  for (const [k, v] of Object.entries(committed)) {
+    const fam = k.split('#')[0]
+    if (PORT_AHEAD_FAMILIES.has(fam)) { merged[k] = v; heldFamilies.add(fam) }
+  }
+  for (const [k, v] of Object.entries(js)) {
+    const fam = k.split('#')[0]
+    if (!PORT_AHEAD_FAMILIES.has(fam)) merged[k] = v
+  }
+  fs.writeFileSync(fixturePath, JSON.stringify(merged, null, 0) + '\n')
+  console.log(`fixture written: ${Object.keys(merged).length} cases; held back: ${[...heldFamilies].sort().join(', ') || 'none'}`)
+} else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
+console.log(`port-ahead families held back from the fixture: ${[...PORT_AHEAD_FAMILIES].sort().join(', ')}`)
 const familiesSummary = families.map(f => `${f}=${cases.filter(c => c.family === f).length}`).join(' ')
 fs.writeFileSync(path.join(outDir, 'families.txt'), familiesSummary + '\n')
 console.log(`wrote ${Object.keys(js).length} cases: ${familiesSummary}`)

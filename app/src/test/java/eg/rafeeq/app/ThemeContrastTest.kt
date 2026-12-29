@@ -147,4 +147,34 @@ class ThemeContrastTest {
         assertTrue("control contrast under its minimum:\n$failures", failures.isEmpty())
     }
 
+
+    /**
+     * The text hierarchy, not only the contrast (review, 29 Dec 2026). [muted] is the secondary tone and [subtle]
+     * the tertiary one: on a light surface the secondary is DARKER, on a dark surface it is LIGHTER, and the dark
+     * palette had them the other way round, so «subtle» outranked «muted» on every night card. A contrast gate
+     * cannot see this - both values pass on their own - so the ordering is asserted separately, per theme.
+     */
+    @Test
+    fun theSecondaryToneOutranksTheTertiaryOneInEveryTheme() {
+        RafeeqThemes.all.forEach { (name, light) ->
+            val lightMuted = lum(light.muted)
+            val lightSubtle = lum(light.subtle)
+            assertTrue("$name light: muted must be darker than subtle", lightMuted < lightSubtle)
+
+            val dark = light.forDark()
+            val darkMuted = lum(dark.muted)
+            val darkSubtle = lum(dark.subtle)
+            assertTrue("$name dark: muted must be lighter than subtle", darkMuted > darkSubtle)
+        }
+    }
+
+    /** A surface role that keeps its light value on a dark card paints pale-on-pale (review, 29 Dec 2026). */
+    @Test
+    fun everySurfaceRoleMovesWithTheTheme() {
+        RafeeqThemes.all.forEach { (name, light) ->
+            val dark = light.forDark()
+            assertTrue("$name: mintWash keeps its light value on a dark card", lum(dark.mintWash) < lum(light.mintWash))
+            assertTrue("$name: hairlineSoft keeps its light value on a dark card", lum(dark.hairlineSoft) < lum(light.hairlineSoft))
+        }
+    }
 }

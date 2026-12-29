@@ -234,7 +234,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .then(
                                     if (has) Modifier.clickable(role = Role.Button) {
-                                        uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}")
+                                        runCatching { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }
                                     } else Modifier
                                 )
                                 .padding(horizontal = 4.dp),
