@@ -10,7 +10,10 @@ package eg.rafeeq.app.products.brands
  *
  * Regenerate from the web tree:
  *   node --input-type=module -e "import {BRAND_ALIASES} from './src/data/brandAliases.js'; console.log(JSON.stringify(BRAND_ALIASES))"
- * then run scripts/gen-brand-aliases.py (kept beside this file) over that JSON.
+ * then fold every Arabic-Indic digit in it to a Western one (the app prints no Arabic-Indic digits, and
+ * WesternDigitsTest fails the build on one) and split it into the chunks below. The generator is not in this
+ * repository; the five digits it folded on 29 Dec 2026 were in five alias strings, and folding them changed no
+ * brand's key.
  *
  * Split into chunks on purpose: one mapOf with every entry is a single method over the JVM's 64 KB bytecode limit.
  */
@@ -974,7 +977,7 @@ object BrandAliases {
         map["droetker"] = listOf("دكتور أوتكر", "دكتور اوتكر", "Dr Oetker")
         map["bonnemaman"] = listOf("بون مامان", "بون مامان مربى", "Bonne Maman")
         map["bettycrocker"] = listOf("بيتي كروكر", "بيتي كروكر كيك", "Betty Crocker")
-        map["7days"] = listOf("سفن دايز", "٧ دايز", "7days", "Seven Days")
+        map["7days"] = listOf("سفن دايز", "7 دايز", "7days", "Seven Days")
         map["melitta"] = listOf("ميليتا", "ميليتا قهوة", "Melitta")
         map["dilmah"] = listOf("ديلماه", "دلمه شاي", "Dilmah")
         map["elvan"] = listOf("إلفان", "الفان", "توفيكس", "Toffix", "Elvan", "Ibon")
@@ -1448,7 +1451,7 @@ object BrandAliases {
         map["clorox"] = listOf("Clorox", "كلوركس")
         map["kettlecookedpotatoesjalapeno"] = listOf("kettle cooked potatoes", "Raw Kettle Cooked potatoes")
         map["هايبروتينشوكولاته"] = listOf("Ehrmann", "Ehrmann هاي بروتين شوكولاته")
-        map["حليبخاليالدسم٠٥"] = listOf("Juhayna جهينه حليب خالي الدسم ٠", "٥%")
+        map["حليبخاليالدسم05"] = listOf("Juhayna جهينه حليب خالي الدسم 0", "5%")
         map["Flamin' Hot أشكيف"] = listOf("فلامين هوت أشكيف", "Doritos Flamin' Hot أشكيف")
         map["كريمهفطر"] = listOf("كنور كريمة فطر")
         map["وجبهالدجاجمعبطاطس"] = listOf("كوكي وجبة الدجاج مع بطاطس")
