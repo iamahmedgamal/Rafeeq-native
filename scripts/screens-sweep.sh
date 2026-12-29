@@ -11,6 +11,40 @@ set -u
 eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
 OUT=${OUT:-shots}; mkdir -p "$OUT"
 
+# شجرة الرئيسية المرجعية (قاعدة الأب، ٢٩ ديسمبر): أي علامة موجودة في شجرة الرئيسية مش علامة هوية لأي شاشة.
+HOME_TREE="$OUT/home-tree.txt"
+all_tree_texts() { python3 - /tmp/ui.xml <<'PYT'
+import re,sys
+s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+seen=[]
+for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s):
+    if t and t not in seen: seen.append(t)
+print('\n'.join(seen))
+PYT
+}
+marker_ok() { # marker_ok <marker> <screen-text> [self] — العلامة: في نص الشاشة نفسها، ≥٨ حروف، مش ترقيم، ومش علامة رئيسية
+  local m="$1" f="$2" self="${3:-}" len fresh
+  [ -n "$m" ] && [ "$m" != "-" ] || return 1
+  len=$(printf '%s' "$m" | python3 -c 'import sys;print(len(sys.stdin.read().strip()))' 2>/dev/null || echo 0)
+  [ "${len:-0}" -ge 8 ] || return 1
+  printf '%s' "$m" | grep -qE '^[[:punct:][:space:]]+$' && return 1
+  grep -qF -- "$m" "$f" 2>/dev/null || return 1
+  [ "$self" = "self" ] && return 0
+  if grep -qF -- "$m" "$HOME_TREE" 2>/dev/null; then
+    # العلامة دي موجودة على الرئيسية كمان — مش مميزة لوحدها، فلازم الشاشة تختلف عن شجرة الرئيسية
+    fresh=$(python3 - "$f" "$HOME_TREE" <<'PYF'
+import sys
+scr=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
+home=set(l.strip() for l in open(sys.argv[2],encoding='utf-8',errors='ignore') if l.strip())
+print(len([x for x in scr if x not in home]))
+PYF
+)
+    log "marker_ok: «$m» موجودة على الرئيسية كمان — نصوص جديدة على الشاشة=$fresh"
+    [ "${fresh:-0}" -ge 3 ] || return 1
+  fi
+  return 0
+}
+
 WP_WIDTH_DP=${WP_WIDTH_DP:-360}
 SWEEP_THEME=${SWEEP_THEME:-light}
 ONLY=${ONLY:-}
@@ -118,38 +152,37 @@ open_lane() { # open_lane <route|-> <tile-label|->
   return 0
 }
 
-one() { # one <id> <route|-> <tile|-> <marker|-> [<mode>]
-  local id="$1" route="$2" tile="$3" marker="$4" mode="${5:-}"
-  local name="$id-$SWEEP_THEME" why=""
+one() { # one <id> <route|-> <tile|-> <marker|->
+  local id="$1" route="$2" tile="$3" marker="$4"
+  local name="$id-$SWEEP_THEME" status="ok" why="" n=0
   [ -n "$ONLY" ] && case " $ONLY " in *" $id "*) ;; *) return 0 ;; esac
   if ! open_lane "$route" "$tile"; then
     dump; texts > "$OUT/$name-text.txt" 2>&1
     shot "$name-UNVERIFIED"
-    echo "$id|$SWEEP_THEME|UNVERIFIED|tile «$tile» مش موجود في الشجرة|$(texts 2>/dev/null | tr '\n' ' ' | cut -c1-160)" >> "$OUT/screens.txt"
-    log "SCREEN $id UNVERIFIED: عنصر الفتح «$tile» مش في الشجرة"
+    echo "$id|$SWEEP_THEME|UNVERIFIED|الضغط وقع فى مكان تانى|$(texts 2>/dev/null | tr '\n' ' ' | cut -c1-160)" >> "$OUT/screens.txt"
+    log "SCREEN $id UNVERIFIED: الفتح فشل (route=$route tile=$tile) · الشاشة: $(texts 2>/dev/null | tr '\n' '|' | cut -c1-180)"
     return 0
   fi
   dump
-  local n; n=$(still_home 2>/dev/null || echo 0)
-  # الرئيسية هي الشبكة نفسها — فحص «لسه على الشبكة» مش عليها.
+  n=$(still_home 2>/dev/null || echo 0)
+  # الرئيسية هي الشبكة نفسها — فحص «لسه على الشبكة» مش عليها. والفحص بقى تشخيص بس، مش فيتو (رن 52472829434).
   [ "$id" = "home" ] && n=0
+  texts > "$OUT/$name-text.txt" 2>&1
   if [ -n "$marker" ] && [ "$marker" != "-" ] && ! grep -qF -- "$marker" /tmp/ui.xml; then
-    why="marker «$marker» مش في الشجرة"
-  elif [ "$n" -ge 3 ] 2>/dev/null; then
-    why="لسه على شبكة الرئيسية ($n عناوين)"
+    status=UNVERIFIED; why="الشاشة مفتحتش"
+  elif [ "$id" = "home" ]; then
+    marker_ok "$marker" "$OUT/$name-text.txt" self || { status=NO-MARKER; why="مفيش علامة"; }
+  elif ! marker_ok "$marker" "$OUT/$name-text.txt"; then
+    status=NO-MARKER; why="مفيش علامة"
   fi
-  if [ -n "$why" ]; then
-    texts > "$OUT/$name-text.txt" 2>&1
-    # الفريم بيتحفظ بس باسم UNVERIFIED: الشاشة اللي ما أثبتتش هويتها ما بتتسمّاش باسم الشاشة.
-    shot "$name-UNVERIFIED"
-    echo "$id|$SWEEP_THEME|UNVERIFIED|$why|$(texts 2>/dev/null | tr '\n' ' ' | cut -c1-160)" >> "$OUT/screens.txt"
-    log "SCREEN $id UNVERIFIED: $why · الشاشة: $(texts 2>/dev/null | tr '\n' '|' | cut -c1-180)"
+  if [ "$status" != "ok" ]; then
+    shot "$name-$status"
+    echo "$id|$SWEEP_THEME|$status|$why|$(texts 2>/dev/null | tr '\n' ' ' | cut -c1-160)" >> "$OUT/screens.txt"
+    log "SCREEN $id $status: $why · الشاشة: $(texts 2>/dev/null | tr '\n' '|' | cut -c1-180)"
     return 0
   fi
-  if [ "$mode" = "unverified" ]; then name="$name-UNVERIFIED"; fi
   shot "$name"
   keep "$name"
-  texts > "$OUT/$name-text.txt" 2>&1
   echo "$id|$SWEEP_THEME|ok|marker [$marker] grid=$n|" >> "$OUT/screens.txt"
   log "SCREEN $id OK ($name) grid=$n"
 }
@@ -174,7 +207,13 @@ ts = [t for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s) if 'منتج'
 print(' / '.join(ts[:6]))
 PYP
 )
-  echo "products_probe: tile «دليل المنتجات» في الشجرة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]" >> "$OUT/products-probe.txt"
+  {
+    echo "products_probe: tile «دليل المنتجات» في الشجرة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]"
+    echo ""
+    echo "--- كل نصوص شجرة الرئيسية (مرجع علامات الهوية) ---"
+    all_tree_texts
+  } > "$OUT/products-probe.txt"
+  all_tree_texts > "$HOME_TREE" 2>/dev/null
   log "products_probe: tile=$tile nodes=$n [$seen]"
 }
 
@@ -193,16 +232,18 @@ one vault       -           "الخزنة"          "عيّن رقم سري لل
 one schools     -           "مدارس ولادك"     "أقسام المدارس"
 one goals       -           "أهدافك"          "لسه ما حددتش أهداف"
 one abroad      -           "سفر وفلوس"       "أسعار العملات"
-one emergency   -           "الطوارئ"         "اضغط على الرقم للاتصال على طول"
-# الأربعة دول لسه من غير علامة حقيقية: بيتصوّروا باسم UNVERIFIED + نص الشاشة، ومن النص تتحدد علامتهم.
-one inbox       inbox       -                -                unverified
-one products    -           "دليل المنتجات"   -                unverified
-one offices     -           "دليل المكاتب"    -                unverified
-one cards       -           "بطاقة اليوم"     -                unverified
+one emergency   emergency   -                "اضغط على الرقم للاتصال على طول"
+# الأربعة دول: راوت صريح (NavTargets.allowed) بدل الضغط بالمنسوب — الضغط وقع في مكان تاني في رن 52472829434.
+# ولو العلامة مش موجودة في نص الشاشة نفسها، الحالة NO-MARKER مش ok (قاعدة الأب، ٢٩ ديسمبر).
+one inbox       inbox       -                -
+one products    products    -                "دليل المنتجات"
+one offices     offices     -                "ابحث في دليل المكاتب"
+one cards       cards       -                "بطاقة اليوم"
 
 ok_n=$(grep -c '|ok|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 un_n=$(grep -c '|UNVERIFIED|' "$OUT/screens.txt" 2>/dev/null || echo 0)
-log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $un_n UNVERIFIED"
+nm_n=$(grep -c '|NO-MARKER|' "$OUT/screens.txt" 2>/dev/null || echo 0)
+log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $nm_n NO-MARKER، $un_n UNVERIFIED"
 
 # ملخّص الرن: بيتعرض على صفحة الرن نفسها، مقروء من غير ما حد ينزّل الأرتيفاكت.
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
