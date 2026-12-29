@@ -247,6 +247,14 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      ndk {
+        // The shipped ABIs, and no x86_64 (main, 28 Dec 2026). LiteRT 1.0.1's x86_64 native library is linked
+        // p_align = 0x1000 (4 KB) and Play's «16 KB memory page sizes» rule is checked on the 64-bit libraries that
+        // ship; arm64-v8a is 0x4000, armeabi-v7a is 32-bit and exempt. Debug keeps every ABI, so the emulator test
+        // (expenses-save) still runs on x86_64 exactly as before - the filter is about what is published, not about
+        // what is developed on.
+        abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+      }
     }
   }
   buildFeatures { compose = true; buildConfig = true }
@@ -386,6 +394,25 @@ dependencies {
   implementation("androidx.camera:camera-camera2:1.4.2")
   implementation("androidx.camera:camera-lifecycle:1.4.2")
   implementation("androidx.camera:camera-view:1.4.2")
+  // LiteRT 1.0.1, for the on-device half of the Fajr photo check (Ahmed's spec via main, 28 Dec 2026): it runs the
+  // exact EfficientNet-Lite0 int8 file main measured, and DawnAssetsTest pins that file by size and sha256.
+  //
+  // 1.0.1 and not 2.5.0, decided on measurement rather than on being newest. 2.5.0 ships litert-api built with Kotlin
+  // metadata 2.4.0 while this tree compiles with 1.9 (compile-check #426), and it has no Java-only variant; the only
+  // ways to take it were a project-wide -Xskip-metadata-version-check or a Kotlin/AGP upgrade, both refused (main,
+  // 28 Dec 2026) because they cost the whole project for one inference library. 1.0.1 carries no Kotlin metadata at
+  // all, and its libtensorflowlite_jni.so is linked p_align = 0x4000 on arm64-v8a - the 64-bit ABI that ships.
+  //
+  // The other half of that choice is the release ABI filter in buildTypes below: 1.0.1's x86_64 library is 4 KB
+  // aligned, so x86_64 is kept out of RELEASE only. Play checks the 16 KB rule on the 64-bit libraries that ship,
+  // armeabi-v7a is 32-bit and exempt, and debug keeps every ABI so the emulator test stays exactly as it was.
+  implementation("com.google.ai.edge.litert:litert:1.0.1") {
+    // The AAR carries both the interpreter and the native library; its transitive graph is not used here.
+    isTransitive = false
+  }
+  implementation("com.google.ai.edge.litert:litert-api:1.0.1") {
+    isTransitive = false
+  }
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
   // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this

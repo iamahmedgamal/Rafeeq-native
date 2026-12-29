@@ -10,6 +10,10 @@ name: compile-check
 # compile is fixed on a branch and pushed there, never on the head.
 on:
   push:
+    # Every branch, not a whitelist of prefixes (main, 28 Dec 2026). The whitelist is exactly how `feat/**` shipped
+    # three pushes with no verdict: the branch that adds a model, a new screen and a 1,500-line deletion had no gate,
+    # and nothing said so. This job is a compile - a minute - so the universal rule costs nothing and the question
+    # "is this branch gated?" stops existing.
     branches:
       - "**"
   workflow_dispatch:
