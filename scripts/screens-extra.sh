@@ -552,18 +552,42 @@ mh_set_theme() { # mh_set_theme <light|dark|amoled>
 }
 mh_playing() { adb shell dumpsys media_session 2>/dev/null | grep -cE 'state=PlaybackState \{state=3'; }
 mh_open() {
+  # تنبيه «Viewing full screen / GOT IT» بيبلع الشجرة والقارئ بيدخل ملء الشاشة (رن mushaf).
+  adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1 || true
   navtab worship >/dev/null 2>&1 || log "mh: تاب صلاتك مش اتفتح"
   sleep 4; clear_overlays || true
   tap 'المصحف' >/dev/null 2>&1 || log "mh: «المصحف» مش في الشجرة"
   sleep 12; clear_overlays || true
 }
 mh_diff() { convert "$1" "$2" -compose difference -composite -colorspace Gray -alpha off -format "%[fx:mean]" info: 2>/dev/null || echo nan; }
+mh_set_amoled() { # الأموليد بيتظبط من الشاشة: حسابي ← المظهر ← أسود (HomeProfileChrome.kt:352-359)
+  # قرار الوالد (٢٩ ديسمبر): الطريق الحقيقي هو شاشة التطبيق، مش uimode — والأموليد مش غامق.
+  navtab account >/dev/null 2>&1 || log "mh amoled: تاب حسابي مش اتفتح"
+  sleep 4; clear_overlays || true
+  dump || true
+  tapscroll 'المظهر' 'Appearance' >/dev/null 2>&1 || log "mh amoled: «المظهر» مش في الشجرة"
+  sleep 3; clear_overlays || true
+  dump || true
+  if tap 'أسود' 'Black' >/dev/null 2>&1; then log "mh amoled: دوسنا «أسود»"
+  else log "mh amoled: «أسود» مش في الشجرة · الشجرة: $(texts 2>/dev/null | head -c 200 | tr '\n' ' ')"; fi
+  sleep 3; clear_overlays || true
+  dump || true; texts > "$OUT/mh-amoled-picker.txt" || true
+  if grep -qE 'text="أسود"[^>]*selected="true"|selected="true"[^>]*text="أسود"' /tmp/ui.xml; then
+    echo "amoled picker: «أسود» مختار (من الشجرة)" >> "$OUT/mh-proof.txt"; log "mh amoled: «أسود» مختار من الشجرة"
+  elif grep -qF 'أسود' /tmp/ui.xml; then
+    echo "amoled picker: «أسود» ظاهر — الاختيار مش مؤكد من الشجرة" >> "$OUT/mh-proof.txt"
+  else
+    echo "amoled picker: «أسود» مش في الشجرة" >> "$OUT/mh-proof.txt"
+  fi
+}
+
 phase_mushafhighlight() {
   seed_prefs
   : > "$OUT/mh-proof.txt"
   local t play i d l
   for t in light dark amoled; do
-    mh_set_theme "$t"
+    # الأموليد مالوش طريق من الـprefs (مختومة) ولا من uimode (بيدّي غامق) — بيتظبط من الشاشة.
+    if [ "$t" = amoled ]; then mh_set_amoled; else mh_set_theme "$t"; fi
     mh_open
     # dump ممكن يفشل والقارئ في ملء الشاشة، والخطوة بتتنفّذ بـbash -e، فـdump فاشل كان بيقتل
     # المرحلة بعد أول سطر (رن 52530566779: صفر فريم). بنسجّل وبنكمّل.
