@@ -192,7 +192,9 @@ class PrayerWidgetResizeTest {
         val layouts = listOf(File("src/main/res/layout"), File("app/src/main/res/layout")).first { it.isDirectory }
         val small = File(layouts, "rafeeq_widget_prayer_2x2.xml").readText()
         val smallBar = small.substringAfter("@+id/widget_progress").substringBefore("/>")
-        assertTrue("the progress line never touches the frame edge", smallBar.contains("layout_marginBottom=\"2dp\""))
+        assertTrue("the progress line never touches the frame edge",
+            smallBar.contains("layout_marginBottom=\"2dp\"") && smallBar.contains("layout_marginStart=\"8dp\"") &&
+                smallBar.contains("layout_marginEnd=\"8dp\""))
         val compact = File(layouts, "rafeeq_widget_prayer_4x2_compact_accessible.xml").readText()
         val bar = compact.substringAfter("@+id/widget_progress").substringBefore("/>")
         assertTrue("the progress line stays inside the rounded corners",
