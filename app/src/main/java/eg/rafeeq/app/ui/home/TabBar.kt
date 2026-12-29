@@ -212,9 +212,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 label = "tab-pill",
             )
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth / tabs.size.coerceAtLeast(1)).toPx() }
+            val cellWidth = maxWidth / tabs.size.coerceAtLeast(1)
+            val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { cellWidth.toPx() }
             Box(Modifier.matchParentSize().padding(vertical = 4.dp)) {
-                Box(Modifier.fillMaxHeight().width(maxWidth / tabs.size.coerceAtLeast(1))
+                Box(Modifier.fillMaxHeight().width(cellWidth)
                     .offset { androidx.compose.ui.unit.IntOffset((pillIndex * cellPx).toInt(), 0) }
                     .padding(horizontal = 1.dp)
                     .background(pal.selectedFill, RoundedCornerShape(RafeeqRadius.control)))
