@@ -1,1 +1,2 @@
 widget2x-110
+widget2x-110-resized
