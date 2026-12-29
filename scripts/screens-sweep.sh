@@ -41,6 +41,13 @@ PYF
 )
     log "marker_ok: «$m» موجودة على الرئيسية كمان — نصوص جديدة على الشاشة=$fresh"
     [ "${fresh:-0}" -ge 3 ] || return 1
+    python3 - "$f" "$HOME_TREE" "$m" "$OUT/marker-fresh.txt" <<'PYN'
+import sys
+scr=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
+home=set(l.strip() for l in open(sys.argv[2],encoding='utf-8',errors='ignore') if l.strip())
+fresh=[x for x in scr if x not in home][:3]
+open(sys.argv[4],'a',encoding='utf-8').write(sys.argv[3]+' >> '+' · '.join(fresh)+'\n')
+PYN
   fi
   return 0
 }
@@ -181,10 +188,57 @@ one() { # one <id> <route|-> <tile|-> <marker|->
     log "SCREEN $id $status: $why · الشاشة: $(texts 2>/dev/null | tr '\n' '|' | cut -c1-180)"
     return 0
   fi
+  if [ "$id" = "products" ]; then
+    local rr; rr=$(reach_of products)
+    if [ "${rr%%|*}" = "no" ]; then
+      shot "$name-UNREACHABLE"
+      echo "$id|$SWEEP_THEME|UNREACHABLE|الكارت مش موجود في الشجرة، والباك مش متشاف|$(texts 2>/dev/null | tr '\n' ' ' | cut -c1-160)" >> "$OUT/screens.txt"
+      log "SCREEN $id UNREACHABLE: الشاشة اترسمت بالراوت، بس مفيش عنصر في شجرة الرئيسية بيفتحها"
+      return 0
+    fi
+  fi
   shot "$name"
   keep "$name"
   echo "$id|$SWEEP_THEME|ok|marker [$marker] grid=$n|" >> "$OUT/screens.txt"
   log "SCREEN $id OK ($name) grid=$n"
+}
+
+# الوصول مش التصوير (قاعدة الأب، ٢٩ ديسمبر): الراوت بيثبت إن الشاشة بترسم، مش إن المستخدم يوصلها.
+# لكل وجهة: فيه عنصر في شجرة الرئيسية بيفتحها؟ نعم/لأ + النص اللي بيفتحها. ده بيتسجّل reachable، مش ok.
+REACH_MAP='home:البحث في رفيق
+services:خلّص ورقك
+transit:أروح إزاي؟
+worship:صلاتك
+bills:فاتورتك بكام؟
+vault:الخزنة
+schools:مدارس ولادك
+offices:دليل المكاتب
+goals:أهدافك
+expenses:المصروفات
+community:اسأل مجرب
+abroad:سفر وفلوس
+products:دليل المنتجات
+emergency:الطوارئ
+cards:بطاقة اليوم|نصيحة من رفيق
+inbox:الإشعارات والأخبار|الإشعارات
+profile:حسابي'
+reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شجرة الرئيسية المحفوظة
+  local id="$1" line alts res
+  line=$(printf '%s\n' "$REACH_MAP" | grep -F -- "$id:" | head -1)
+  if [ -z "$line" ]; then echo "no|-"; return 0; fi
+  alts=${line#*:}
+  res=$(printf '%s\n' "$alts" | tr '|' '\n' | while IFS= read -r a; do
+    [ -n "$a" ] || continue
+    if grep -qF -- "$a" "$HOME_TREE" 2>/dev/null; then echo "yes|$a"; break; fi
+  done)
+  if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
+}
+reach_table() { # reach_table — جدول الوصول من شجرة الرئيسية
+  local id r
+  for id in home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile; do
+    r=$(reach_of "$id")
+    echo "$id|${r%%|*}|${r#*|}"
+  done
 }
 
 products_probe() { # products_probe — «دليل المنتجات» موجود ولا لأ، وإيه اللي فيه «منتج» في الشجرة كلها
@@ -243,7 +297,8 @@ one cards       cards       -                "بطاقة اليوم"
 ok_n=$(grep -c '|ok|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 un_n=$(grep -c '|UNVERIFIED|' "$OUT/screens.txt" 2>/dev/null || echo 0)
 nm_n=$(grep -c '|NO-MARKER|' "$OUT/screens.txt" 2>/dev/null || echo 0)
-log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $nm_n NO-MARKER، $un_n UNVERIFIED"
+ur_n=$(grep -c '|UNREACHABLE|' "$OUT/screens.txt" 2>/dev/null || echo 0)
+log "sweep $SWEEP_THEME خلص: $ok_n متحقَّقة، $nm_n NO-MARKER، $ur_n UNREACHABLE، $un_n UNVERIFIED"
 
 # ملخّص الرن: بيتعرض على صفحة الرن نفسها، مقروء من غير ما حد ينزّل الأرتيفاكت.
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
@@ -253,6 +308,18 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "| شاشة | نتيجة | السبب | أول النص اللي كان على الشاشة |"
     echo "|---|---|---|---|"
     awk -F'|' '{printf "| %s | %s | %s | %s |\n", $1, $3, $4, substr($5,1,110)}' "$OUT/screens.txt"
+    echo ""
+    echo "#### reachable — فيه عنصر في شجرة الرئيسية بيفتح الوجهة؟ (الراوت بيصوّر، الوصول بيتقاس لوحده)"
+    echo ""
+    echo "| وجهة | reachable | النص اللي بيفتحها |"
+    echo "|---|---|---|"
+    reach_table | awk -F'|' '{printf "| %s | %s | %s |\n", $1, $2, $3}'
+    if [ -f "$OUT/marker-fresh.txt" ]; then
+      echo ""
+      echo "#### العلامات اللي عدّت بشرط الـ٣ نصوص مختلفة (الثلاثة نفسهم)"
+      echo ""
+      sed 's/^/- /' "$OUT/marker-fresh.txt"
+    fi
     echo ""
     echo "#### نص كل شاشة (أول ١٠ أسطر من الشجرة — منه بتتحدد علامة الهوية)"
     echo ""
