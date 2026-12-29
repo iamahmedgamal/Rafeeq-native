@@ -589,6 +589,10 @@ mh_open() {
 mh_diff() { convert "$1" "$2" -compose difference -composite -colorspace Gray -alpha off -format "%[fx:mean]" info: 2>/dev/null || echo nan; }
 mh_set_amoled() { # الأموليد بيتظبط من الشاشة: حسابي ← المظهر ← أسود (HomeProfileChrome.kt:352-359)
   # قرار الوالد (٢٩ ديسمبر): الطريق الحقيقي هو شاشة التطبيق، مش uimode — والأموليد مش غامق.
+  # رن 52545728082: التطبيق كان لسه جوّه القارئ (مفيش شريط تحتاني) فـ«حسابي» مش موجود والثيم فضل غامق.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
+  clear_overlays || true
   navtab account >/dev/null 2>&1 || log "mh amoled: تاب حسابي مش اتفتح"
   sleep 4; clear_overlays || true
   dump || true
@@ -650,11 +654,21 @@ phase_mushafhighlight() {
     else log "mh $t: «استمع من هنا» مش في الشجرة · الشجرة: $(head -c 260 "$OUT/mh-$t-selected.txt" | tr '\n' ' ')"; fi
     play=0; i=0
     while [ "$i" -lt 10 ]; do sleep 2; [ "$(mh_playing)" -gt 0 ] && { play=1; break; }; i=$((i+1)); done
-    echo "theme=$t playing=$play" >> "$OUT/mh-proof.txt"; log "mh $t: playing=$play"
+    echo "theme=$t msession=$play" >> "$OUT/mh-proof.txt"; log "mh $t: media_session state=3 count=$play"
     shot "mh-$t-playing" || log "mh $t: shot فشل — الاسم مش في القائمة أو الختم فشل"
     d=$(mh_diff "$OUT/mh-$t-before.png" "$OUT/mh-$t-playing.png")
     echo "theme=$t diff=$d" >> "$OUT/mh-proof.txt"; log "mh $t: فرق البكسلات قبل/بعد = $d"
-    if [ "$play" = 0 ]; then echo "::error::mh $t: الصوت ما اشتغلش — media_session مافيهوش state=3 بعد ٢٠ ثانية" >&2; fi
+    # الدليل الحقيقى على التشغيل مش MediaSession (التطبيق مش بيسجّلها — رن 52545728082: msession=0
+    # والفريم فيه «إيقاف» وشريط «آية ١»). البوابة على وجود «إيقاف» فى الشجرة.
+    dump || true
+    if grep -q 'إيقاف' /tmp/ui.xml; then
+      echo "theme=$t playback=«إيقاف» ظاهر (شغال)" >> "$OUT/mh-proof.txt"; log "mh $t: التشغيل مؤكد — «إيقاف» فى الشجرة"
+    else
+      echo "::error::mh $t: التشغيل مش مؤكد — مفيش «إيقاف» فى الشجرة بعد ٢٠ ثانية" >&2
+      echo "theme=$t playback=مفيش «إيقاف»" >> "$OUT/mh-proof.txt"
+    fi
+    # فريم تانى للغامق بعد ٨ ثوانى: لو التظليل بيتحرك مع التلاوة يبقى ده تظليل التلاوة مش التحديد.
+    if [ "$t" = dark ]; then sleep 8; shot mh-dark-playing2 || log "mh dark: الفريم التانى فشل"; fi
     awk -v d="$d" 'BEGIN{ exit !(d+0 > 0.002) }' || echo "::error::mh $t: مفيش تظليل باين — الفريمين متطابقين تقريبًا (فرق $d)" >&2
     case "$t" in
       dark|amoled) l=$(tf_lum "$OUT/mh-$t-playing.png"); echo "theme=$t lum=$l" >> "$OUT/mh-proof.txt"; log "mh $t: lum=$l"
