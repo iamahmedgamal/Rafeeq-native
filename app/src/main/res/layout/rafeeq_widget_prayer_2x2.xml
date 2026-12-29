@@ -122,7 +122,7 @@
             android:gravity="center"
             android:maxLines="2"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="12sp" />
+            android:textSize="12sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
 
         <Chronometer
             style="@style/RafeeqWidgetTextBold"
