@@ -1,0 +1,16 @@
+home-dark
+services-dark
+transit-dark
+worship-dark
+profile-dark
+expenses-dark
+community-dark
+products-dark
+bills-dark
+vault-dark
+schools-dark
+offices-dark
+goals-dark
+abroad-dark
+emergency-dark
+cards-dark
