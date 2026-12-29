@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -564,13 +566,27 @@ private fun KeypadKey(label: String, modifier: Modifier = Modifier, onClick: () 
     }
 }
 
-/** A tap with no ripple: the screen is a 4am surface, and a ripple on a keypad reads as a loading state. */
-private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.clickable(
-        interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource(),
-        indication = null,
-        onClick = onClick,
+/**
+ * A tap with no ripple: the screen is a 4am surface, and a ripple on a keypad reads as a loading state.
+ *
+ * No ripple is not no answer (main, 29 Dec 2026). Without one the key was completely silent: the only
+ * thing that moved was the digit in the field, which is the result, not the acknowledgement, so a press
+ * that did not register looked exactly like one that did. The key now sinks to 96% and back on the press
+ * itself - one frame, no ripple, nothing that reads as loading.
+ */
+@Composable
+private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier {
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 90),
+        label = "dawn-key-press",
     )
+    return this
+        .graphicsLayer { scaleX = press; scaleY = press }
+        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+}
 
 /** How long a press waits for a frame before the screen says so instead of staying silent. */
 private const val SHOT_TIMEOUT_MS = 10_000L

@@ -594,7 +594,22 @@ private data class CommentRead(
                         if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
                         else { afterId = null; feedAnchor = null; reload++ }
                     },
-                ) { Icon(androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_refresh_cw), CommunityChrome.tr("تحديث"), tint = LocalRafeeq.current.mutedText) }
+                ) {
+                    // The press answered only when the feed was empty (main, 29 Dec 2026): the loading
+                    // state is drawn only for an empty list, so on a feed that already had posts the
+                    // button looked like it did nothing. While a reload is in flight the button shows it,
+                    // whether or not the list already has rows.
+                    val refreshing = if (savedMode) savedLoading else loading
+                    if (modBusy || refreshing) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = LocalRafeeq.current.brandText,
+                        )
+                    } else {
+                        Icon(androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_refresh_cw), CommunityChrome.tr("تحديث"), tint = LocalRafeeq.current.mutedText)
+                    }
+                }
             }
             if (canModerate) Text(CommunityChrome.tr("أدوات الإشراف متاحة · الإخفاء فقط"), fontSize = RafeeqType.caption, color = LocalRafeeq.current.brandText)
             // The ask button is the screen's one action, so it takes the full width instead of half of it.
