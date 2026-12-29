@@ -632,7 +632,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // A Chronometer cannot autosize, so at a large font scale it would clip the hero: the text
                     // label takes over there and shrinks into the box instead (Ahmed's rule: no text is cut at
                     // any font size).
-                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid
+                    // Ahmed's voice note (29 Dec 2026): the countdown on the launcher ticks in seconds, not
+                    // «3 ساعات و20 دقيقة». The Chronometer is native to the launcher — no app refresh, so the
+                    // ~30-minute widget update limit never touches it — and it cannot autosize, so an enlarged
+                    // font keeps the minute label. That fallback is the documented exception, not the rule.
+                    val heroTicks = remaining > 60_000L && !largeText && !accessibleGrid
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
                     // The smallest card (under 250dp wide) at enlarged text stands the countdown down so the
                     // prayer time stays on screen (Ahmed, 27 Dec: the time wins over the counter). The policy was
@@ -694,7 +698,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_progress, View.GONE)
                 views.setViewVisibility(R.id.widget_note, View.GONE)
             }
-            if (size == WidgetSize.SMALL && largeText) views.setViewVisibility(R.id.widget_hijri, View.GONE)
+            if (size == WidgetSize.SMALL && largeText) {
+                views.setViewVisibility(R.id.widget_hijri, View.GONE)
+                // The capsule fills the card at 2x (wmat-prayer-light-110x110-f2.0, run 52542391511): the progress
+                // line had nowhere left to sit and peeked out under it as a loose bar. Progress is decoration, the
+                // time is information — the decoration goes.
+                views.setViewVisibility(R.id.widget_progress, View.GONE)
+            }
             val summary = when (state) {
                 WidgetState.NoPlace -> WorshipChrome.tr("افتح رفيق لتحديث المواقيت")
                 is WidgetState.NoTimes -> state.place + " · " + WorshipChrome.tr("افتح رفيق لتحديث المواقيت")

@@ -209,6 +209,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // Animate the value only when the displayed minutes actually change,
             // not on every 1-second clock tick; a small optical settle, not a loop.
             val countdownWords = HomeTime.countdownWords(nowMs, target)
+            val countdownSeconds = HomeTime.countdownSeconds(nowMs, target)
             val environment = eg.rafeeq.app.ui.kit.rememberMotionEnvironment()
             val suppressMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced() ||
                 !environment.resumed || environment.powerSave || environment.touchExploration
@@ -224,9 +225,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 if (changed) settle.animateTo(1f, settleSpec)
             }
             Text(
-                // In words, not a stopwatch (main, 25 Dec): «5 س 56 د». The full hh:mm:ss stays in the
-                // accessibility description below, where it costs nobody a second of decoding.
-                countdownWords,
+                // By the second (Ahmed's voice note, 29 Dec 2026, through main): the card counts down «5:22» and
+                // moves every second, the same as the launcher widget. This replaces the 25 Dec words-only rule -
+                // the motion below still keys on the minute, so the card ticks without settling every second.
+                countdownSeconds,
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
                 fontWeight = FontWeight.SemiBold, color = p.mint,
                 // No forced LTR here any more: the line is Arabic words with numbers in it («5 س 56 د»), and a

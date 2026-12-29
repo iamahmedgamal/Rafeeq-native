@@ -28,6 +28,23 @@ object HomeTime {
         return if (hours > 0) "$hours س $rest د" else "$rest د"
     }
 
+    /**
+     * The countdown to the second (Ahmed's voice note, 29 Dec 2026, relayed by main): «عد تنازلى بالثوانى» on the
+     * home card, not «5 س 56 د». Hours are dropped below the hour, so the number is «5:22» most of the day and
+     * «1:05:22» only when there is an hour left. Western digits, one leading zero on the seconds.
+     */
+    fun countdownSeconds(now: Long, target: Long): String {
+        val left = (target - now).coerceAtLeast(0L) / 1000L
+        val hours = left / 3600L
+        val minutes = (left % 3600L) / 60L
+        val seconds = left % 60L
+        return if (hours > 0) {
+            java.lang.String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            java.lang.String.format(Locale.US, "%d:%02d", minutes, seconds)
+        }
+    }
+
     fun countdownMinutes(now: Long, target: Long): String {
         val minutes = ((target - now).coerceAtLeast(0L) + 59_999L) / 60_000L
         return "%d:%02d".format(Locale.US, minutes / 60, minutes % 60)
