@@ -128,15 +128,18 @@ class FabBandReservationTest {
             eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp,
             eg.rafeeq.app.ui.kit.contentBottomReserve(imeOpen = false, bottomClearance = true),
         )
-        // Home now reserves the tested 80dp only when eligible to draw the pill (24dp when the
-        // assistant is disabled or the grid is in edit mode). Assert both the reserve and the
-        // shared eligibility used by the shell: reverting to any unconditional band breaks this.
+        // Home reserves the tested 80dp whenever it can draw the pill AND whenever the grid is in edit
+        // mode: the reorder block's last control sat under the tab bar at the 24dp no-pill gap and was
+        // cut in half at 320dp (REORDER-ar-320dp.png, run 52429900443). The pill itself stays tied to
+        // askPillHere; only the clearance widens in edit mode. Reverting to a clearance that ignores
+        // edit mode, or to an unconditional band, breaks this.
         assertTrue(
-            "home uses a single eligibility decision for the pill and its scroll clearance",
+            "home reserves the band for the pill and for the reorder block",
             home.contains("""val askPillHere = "ask" !in disabledTabs && !edit""") &&
                 home.contains("AskPill.shown = askPillHere") &&
-                home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere).dp"),
+                home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere || edit).dp"),
         )
+        assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = false || true), 0f)
         assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
         assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
     }

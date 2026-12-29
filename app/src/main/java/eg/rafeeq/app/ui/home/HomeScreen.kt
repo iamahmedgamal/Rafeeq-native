@@ -139,7 +139,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // reorder hint can always scroll clear of FAB + tab bar.
             // The shell's band is gone (main, 23 Dec), so home carries the clearance in its own scroll: the last
             // grid row and the reorder hint can still scroll clear of the floating pill and the tab bar.
-            bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere).dp),
+            // Edit mode reserves the band even though it hides the pill: the reorder block's last
+            // control («رجّع الترتيب الأصلي» and the «تم» pill beside the section title) sat under the
+            // tab bar at the 24dp no-pill gap, and at 320dp it was cut in half
+            // (REORDER-ar-320dp.png, layout run 52429900443, harness v23). The band is the one
+            // clearance in the app that clears the tab bar, so a control that never scrolls past it
+            // reserves the same number the pill does.
+            bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere || edit).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
