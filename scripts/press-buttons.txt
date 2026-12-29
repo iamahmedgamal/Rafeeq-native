@@ -1,0 +1,3 @@
+metro-map|desc:خريطة المترو
+dawn-key|text:1
+community-refresh|desc:تحديث
