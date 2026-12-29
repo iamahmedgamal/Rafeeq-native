@@ -111,6 +111,26 @@ PYA
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
   shot "$name"
   dump; log "$name: home says $(texts | head -c 160 | tr '\n' ' ')"
+  # تسريب ٤×٢ ← ٢×٢ (قرار الوالد، ٢٩ ديسمبر): المستخدم بيسحب المقبض. بنضغط مطوّل على الودجت
+  # وبعدين بنسحب من الحد السفلي لفوق، ونسجّل شجرة اللانشر عشان مقاس الودجت يبقى رقم من الجهاز.
+  adb shell input swipe 440 800 440 800 900 >/dev/null 2>&1; sleep 3
+  dump; cp /tmp/ui.xml "$OUT/$name-resize-before.xml" 2>/dev/null
+  adb shell input swipe 440 1127 440 900 1500 >/dev/null 2>&1; sleep 3
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+  dump; cp /tmp/ui.xml "$OUT/$name-resize-after.xml" 2>/dev/null
+  python3 - /tmp/ui.xml > "$OUT/resize-bounds.txt" 2>/dev/null <<'PYR' || true
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+for n in t.iter('node'):
+    pkg=n.get('package') or ''
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if 'rafeeq' in pkg and m:
+        x1,y1,x2,y2=map(int,m.groups())
+        print("widget bounds %d,%d..%d,%d  => %dx%d px  = %.0fx%.0f dp" % (x1,y1,x2,y2,x2-x1,y2-y1,(x2-x1)/2.75,(y2-y1)/2.75))
+PYR
+  log "resize: $(cat "$OUT/resize-bounds.txt" 2>/dev/null | head -3 | tr '\n' ' ')"
+  shot "$name-resized" || log "resize: shot الفريم بعد التسريب فشل"
   if grep -q 'القاهرة\|باقي على' /tmp/ui.xml; then
     log "$name: الودجت على الشاشة"
   else
