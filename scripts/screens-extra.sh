@@ -65,6 +65,60 @@ open_any() { # open_any <route|-> <tile|->
 
 tree_sig() { md5sum /tmp/ui.xml 2>/dev/null | cut -d' ' -f1; }
 
+tab_clip_check() { # tab_clip_check <name> — آخر عنصر في الشجرة مايتداخلش مع شريط التابات
+  local name="$1" res
+  res=$(python3 - "$name" <<'PYTAB'
+import re, sys, xml.etree.ElementTree as ET
+TABS = {'\u0631\u0626\u064a\u0633\u064a\u0629', '\u0648\u0631\u0642', '\u0645\u0648\u0627\u0635\u0644\u0627\u062a', '\u0635\u0644\u0627\u062a\u0643', '\u062d\u0633\u0627\u0628\u064a'}
+SKIP = {'\u0627\u0633\u0623\u0644 \u0631\u0641\u064a\u0642'}
+root = ET.parse('/tmp/ui.xml').getroot()
+def rect(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+tabs = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if t in TABS:
+        r = rect(n)
+        if r:
+            tabs.append(r)
+if not tabs:
+    print('NOTABS'); raise SystemExit
+tabtop = min(r[1] for r in tabs)
+last = None
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    d = (n.get('content-desc') or '').strip()
+    if not t and not d:
+        continue
+    if t in TABS or t in SKIP or d in SKIP:
+        continue
+    r = rect(n)
+    if not r:
+        continue
+    if r[1] >= tabtop:
+        continue
+    if last is None or r[3] > last[3]:
+        last = r
+if last is None:
+    print('NOELEM'); raise SystemExit
+print('CLIP %d %d' % (last[3], tabtop) if last[3] > tabtop else 'OK %d %d' % (last[3], tabtop))
+PYTAB
+)
+  case "$res" in
+    CLIP*)
+      set -- $res
+      echo "::error::endscroll $name: آخر عنصر مقطوع بالتابات (bottom=$2 tabtop=$3)"
+      log "endscroll $name: مقطوع بالتابات — bottom=$2 tabtop=$3"
+      echo "$name CLIP bottom=$2 tabtop=$3" >> "$OUT/endscroll.txt" ;;
+    OK*)
+      set -- $res
+      log "endscroll $name: آخر عنصر bottom=$2 فوق tabtop=$3" ;;
+    *)
+      log "endscroll $name: فحص التابات مش متاح ($res)" ;;
+  esac
+}
+
 endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|-> 
   local name="$1" route="$2" tile="$3" marker="$4" i prev="" cur
   open_any "$route" "$tile" || { log "endscroll $name: الشاشة مافتحتش"; return 1; }
@@ -83,6 +137,14 @@ endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|->
   done
   shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt" 2>&1
   echo "$name ok at-end" >> "$OUT/endscroll.txt"
+  tab_clip_check "$name"
+  # الزر العائم بيختفي مع السكرول لتحت — لو مش على الشاشة بنقول كده، مش بنحسبها نجاح ولا فشل.
+  if grep -q 'content-desc="[^"]*اسأل رفيق' /tmp/ui.xml 2>/dev/null; then
+    fabcheck "$name" >/dev/null 2>&1 || true
+    log "endscroll $name: fab=visible (fabcheck)"
+  else
+    log "endscroll $name: fab=hidden"
+  fi
   log "endscroll $name: اتصوّرت"
 }
 
