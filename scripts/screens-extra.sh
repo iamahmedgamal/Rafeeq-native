@@ -109,6 +109,7 @@ PYTAB
     CLIP*)
       set -- $res
       echo "::error::endscroll $name: آخر عنصر مقطوع بالتابات (bottom=$2 tabtop=$3)"
+      echo "::error::endscroll $name: وقفت قبل الآخر (last bottom=$2 viewport=$3)"
       log "endscroll $name: مقطوع بالتابات — bottom=$2 tabtop=$3"
       echo "$name CLIP bottom=$2 tabtop=$3" >> "$OUT/endscroll.txt" ;;
     OK*)
@@ -120,7 +121,7 @@ PYTAB
 }
 
 endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|-> 
-  local name="$1" route="$2" tile="$3" marker="$4" i prev="" cur
+  local name="$1" route="$2" tile="$3" marker="$4" i
   open_any "$route" "$tile" || { log "endscroll $name: الشاشة مافتحتش"; return 1; }
   dump
   if [ -n "$marker" ] && [ "$marker" != "-" ] && ! grep -qF -- "$marker" /tmp/ui.xml; then
@@ -128,13 +129,14 @@ endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|->
     log "endscroll $name: العلامة «$marker» مش في الشجرة — مفيش لقطة · $(texts | tr '\n' '|' | cut -c1-160)"
     return 1
   fi
-  for i in 1 2 3 4 5 6 7 8; do
-    adb shell input swipe 585 1750 585 650 300 >/dev/null 2>&1
-    sleep 2; dump
-    cur=$(tree_sig)
-    if [ "$cur" = "$prev" ]; then log "endscroll $name: آخر الشاشة بعد $((i-1)) سحبة (الشجرة ما اتغيّرتش)"; break; fi
-    prev="$cur"
+  # سحب ثابت عميق: ١٠ سحبات × ٨٠٠px. «الشجرة ما اتغيّرتش» مش دليل إننا في الآخر — رن 52466159539
+  # وقف عند كارت المدارس الرابع والتالت لسه تحت (٥ كروت، ٤ زراير في الشجرة). السحب الزيادة مش بيأذي.
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb shell input swipe 585 1700 585 900 220 >/dev/null 2>&1
+    sleep 0.7
   done
+  sleep 1; dump
+  log "endscroll $name: ١٠ سحبات خلصوا"
   shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt" 2>&1
   echo "$name ok at-end" >> "$OUT/endscroll.txt"
   tab_clip_check "$name"
