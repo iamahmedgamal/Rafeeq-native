@@ -418,7 +418,8 @@ fun MushafReaderScreen(
     // could never be changed from inside the reader).
     // Follows the app's theme until the person picks a mode themselves (main, 29 Dec 2026): the app was light and
     // the reader opened dark, so the night page read as a setting the app had forced rather than a choice.
-    var mode by remember { mutableStateOf(settings.modeFollowingAppTheme(eg.rafeeq.app.ui.theme.LocalIsDark.current)) }
+    val appIsDark = eg.rafeeq.app.ui.theme.LocalIsDark.current
+    var mode by remember { mutableStateOf(settings.modeFollowingAppTheme(appIsDark)) }
     // Night background = the page's own transformed white, so the sheet
     // edge never shows as an empty frame around the enlarged page in dark
     // mode (Ahmed, 2026-12-17). Recomputed with brightness, like the page.
