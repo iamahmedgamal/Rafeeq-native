@@ -48,8 +48,8 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
             throw e
         } catch (e: Exception) {
             null
-        } ?: return null
-        val data = payload.optJSONArray("data") ?: return null
+        } ?: return localMonth(city, year, month)
+        val data = payload.optJSONArray("data") ?: return localMonth(city, year, month)
         val requested = YearMonth.of(year, month)
         val days = ArrayList<PrayerDay>(data.length())
         val dates = HashSet<LocalDate>()
@@ -67,6 +67,21 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
             days += parsed.copy(timezone = (zone ?: PrayerCalendar.EGYPT).id)
         }
         return days.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * The provider did not answer (no signal, a timeout, a refused request). An Egyptian city, or coordinates that
+     * ask for the Survey Authority method, is computed on the phone with the same angles (LocalPrayerTimes) rather
+     * than leaving the person with no times at all. A coordinate pick abroad with another country's method stays a
+     * missing month: computing it with Egypt's angles would be a wrong time, and a wrong time is worse than none.
+     */
+    private fun localMonth(city: String?, year: Int, month: Int): List<PrayerDay>? {
+        val egyptianMethod = if (byGps) method == eg.rafeeq.app.worship.LocalPrayerTimes.METHOD_ID else (method == null || method == eg.rafeeq.app.worship.LocalPrayerTimes.METHOD_ID)
+        if (!egyptianMethod) return null
+        val coords = if (byGps) (if (lat != null && lng != null) lat to lng else null) else PrayerCities.coordsOf(city ?: "Cairo")
+        coords ?: return null
+        return eg.rafeeq.app.worship.LocalPrayerTimes.month(coords.first, coords.second, YearMonth.of(year, month), PrayerCalendar.EGYPT, asrSchool.shadowFactor.toDouble(), city.orEmpty())
+            .takeIf { it.isNotEmpty() }
     }
 
     private fun parseDay(day: JSONObject): PrayerDay? {
