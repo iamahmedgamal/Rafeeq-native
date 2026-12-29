@@ -22,6 +22,39 @@ for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s):
 print('\n'.join(seen))
 PYT
 }
+fab_overlap() { # fab_overlap — زر R العائم: تقاطعه مع أي عقدة نص، بالحدود (مش ذوق، قياس)
+  python3 - /tmp/ui.xml <<'PYFAB'
+import re, sys, xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+def bx(n):
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int,m.groups())) if m else None
+fab=None; fabwhy=''
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip(); d=(n.get('content-desc') or '').strip(); rid=(n.get('resource-id') or '').lower()
+    if t=='R' or 'askfab' in rid or 'ask_fab' in rid or d.startswith('اسأل رفيق'):
+        bb=bx(n)
+        if bb and (bb[2]-bb[0])<=240 and (bb[3]-bb[1])<=240:
+            fab=bb; fabwhy=(t or d or rid)[:30]; break
+if not fab:
+    print('clean'); sys.exit(0)
+fx1,fy1,fx2,fy2=fab
+hits=[]
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip()
+    if len(t)<3: continue
+    bb=bx(n)
+    if not bb: continue
+    x1,y1,x2,y2=bb
+    if x1<fx2 and fx1<x2 and y1<fy2 and fy1<y2:
+        hits.append('%s [%d,%d][%d,%d]' % (t[:26], x1,y1,x2,y2))
+if hits:
+    print('OVERLAP(%d) fab=[%d,%d][%d,%d] «%s» :: %s' % (len(hits), fx1,fy1,fx2,fy2, fabwhy, ' · '.join(hits[:6])))
+else:
+    print('clean fab=[%d,%d][%d,%d] «%s»' % (fx1,fy1,fx2,fy2,fabwhy))
+PYFAB
+}
+
 marker_ok() { # marker_ok <marker> <screen-text> [self] — العلامة: في نص الشاشة نفسها، ≥٨ حروف، مش ترقيم، ومش علامة رئيسية
   local m="$1" f="$2" self="${3:-}" len fresh
   [ -n "$m" ] && [ "$m" != "-" ] || return 1
@@ -197,10 +230,12 @@ one() { # one <id> <route|-> <tile|-> <marker|->
       return 0
     fi
   fi
+  local fab; fab=$(fab_overlap 2>/dev/null || echo "clean")
+  echo "$id|fab|$fab" >> "$OUT/fab.txt"
   shot "$name"
   keep "$name"
-  echo "$id|$SWEEP_THEME|ok|marker [$marker] grid=$n|" >> "$OUT/screens.txt"
-  log "SCREEN $id OK ($name) grid=$n"
+  echo "$id|$SWEEP_THEME|ok|marker [$marker] grid=$n fab=$fab|" >> "$OUT/screens.txt"
+  log "SCREEN $id OK ($name) grid=$n fab=$fab"
 }
 
 home_full_tree() { # الرئيسية كلها: تمرير لتحت وجمع النصوص — أول شاشة بس مش «شجرة الرئيسية»
@@ -436,6 +471,14 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "| شاشة | نتيجة | السبب | أول النص اللي كان على الشاشة |"
     echo "|---|---|---|---|"
     awk -F'|' '{printf "| %s | %s | %s | %s |\n", $1, $3, $4, substr($5,1,110)}' "$OUT/screens.txt"
+    if [ -f "$OUT/fab.txt" ]; then
+      echo ""
+      echo "#### fab_overlap — زر R العائم فوق نص؟ (تقاطع حدود، مش ذوق)"
+      echo ""
+      echo "| شاشة | الحالة |"
+      echo "|---|---|"
+      awk -F'|' '{printf "| %s | %s |\n", $1, $3}' "$OUT/fab.txt"
+    fi
     echo ""
     echo "#### reachable — فيه عنصر في شجرة الرئيسية بيفتح الوجهة؟ (الراوت بيصوّر، الوصول بيتقاس لوحده)"
     echo ""
