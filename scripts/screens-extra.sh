@@ -401,8 +401,9 @@ tf_theme_proof() { # tf_theme_proof <dark|light> — الوضع بيتطبّق �
   log "theme-proof: want=$want uimode=$uimode theme_pref=${stored:-}"
 }
 
-tf_lum() { # tf_lum <file> — متوسط السطوع 0..1، الحكم منه مش من الهاش (الساعة بتغيّر البايتات)
-  convert "$1" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan"
+tf_lum() { # tf_lum <file> — متوسط سطوع RGB 0..1، الحكم منه مش من الهاش (الساعة بتغيّر البايتات)
+  # -alpha off مهم: من غيره القياس بيحسب قناة الشفافية (١.٠) فالفريم الغامق طلع 0.58 بدل 0.15.
+  convert "$1" -alpha off -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan"
 }
 
 tf_theme_gate() { # بعد الفريمين: الغامق لازم يبقى أغمق بفرق واضح، وإلا الرن أحمر
@@ -483,11 +484,12 @@ tf_metro() { # فريم المترو نفسه: المترو هو التبويب 
   local pick
   # بعد ضغط «القطارات» الشريط بيتحرّك، فـ«المترو» خرج من الشجرة (رن 52510482544: SKIP).
   # بنرجّع الشاشة لأعلى الأول، وبنقبل «مترو» من غير «ال» كمان.
-  home_top
-  dump
+  home_top; sleep 2
+  dump; texts > "$OUT/tf-metro-before.txt"
   pick=$(find_xy tf-metro 'text:المترو' | sed -n 's/^PICK //p')
-  if [ -z "${pick:-}" ]; then dump; pick=$(find_xy tf-metro 'text:مترو' | sed -n 's/^PICK //p'); fi
+  if [ -z "${pick:-}" ]; then sleep 2; dump; pick=$(find_xy tf-metro 'text:مترو' | sed -n 's/^PICK //p'); fi
   if [ -z "${pick:-}" ]; then
+    log "tf-metro: الشجرة اللي شوفتها: $(head -c 300 "$OUT/tf-metro-before.txt" | tr '\n' ' ')"
     echo "SKIP|المترو|«المترو» مش في الشجرة" >> "$OUT/tf.txt"
     log "tf-metro: SKIP — «المترو» مش في الشجرة"
     return 0
