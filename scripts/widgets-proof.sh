@@ -1715,13 +1715,30 @@ sub_shot 90-sub-en dark en
 # phase that did not run english_phase first died with «set_lang: command not found» — run 50569359768
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
 set_lang() { # set_lang <theme> <lang>
+  # ٢٩ ديسمبر: على تثبيت جديد مجلد shared_prefs مش موجود، فـrun-as cp كان بيفشل **بصمت** والتطبيق
+  # بيقوم على شاشة الترحيب بالعربي (رن 52435743103: prefs-written.txt فاضي). بنعمل المجلد الأول،
+  # وبنقرا الملف بعد الكتابة، ولو مالقيناش المفتاح بنعيد مرة واحدة بعد تشغيل واحد.
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
-  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1
+  local try=0 ok=0
+  while [ "$try" -lt 2 ]; do
+    adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+    if adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -q 'rfq_perms_done'; then ok=1; break; fi
+    log "set_lang: prefs مش مكتوبة (محاولة $((try+1))) — تشغيل واحد وبعدين إعادة الكتابة"
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1
+    try=$((try+1))
+  done
+  if [ "$ok" -ne 1 ]; then
+    echo "::error::set_lang: rfq_perms_done=1 مش مكتوب في prefs — الشاشة هتطلع ترحيب مش الشاشة المطلوبة"
+    log "set_lang: PREFS FAILED theme=$1 lang=$2"
+  fi
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  log "lang=$2 theme=$1"
+  log "lang=$2 theme=$1 prefs_ok=$ok"
 }
 
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
@@ -1742,7 +1759,7 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
     up=$((up+1))
   done
   app_up || log "products_sheet $1: التطبيق لسه مش في المقدمة — اللقطة دي مش هتتحسب"
-  tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+  tapscroll "Swap your product" "بدّل منتجك" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
   # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا
   # والبروب قال «الخانة فاضية» — وده كان بيتحسب عيب تطبيق وهو مش عيب تطبيق.
@@ -1925,7 +1942,8 @@ products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — no
 # — so a flipped layout or a translated proper noun shows up in the frame instead of in an argument.
 set_lang light en
 restart_home
-probe 94-home-en 'Rafeeq|Home|Prayer|Ask' 20 || true
+# العلامة على «Search Rafeeq» بس: «Ask Rafeeq» موجودة في «حسابي» كمان، فمش بتميّز الرئيسية (٢٩ ديسمبر).
+probe 94-home-en 'Search Rafeeq' 20 || true
 navtab transit >/dev/null 2>&1 || log "94-transit-en: transit tab did not open"
 sleep 8; clear_overlays || true
 probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
