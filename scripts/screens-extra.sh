@@ -384,9 +384,23 @@ phase_press() {
 # الحكم على الشاشة بيتاخد من الكادر نفسه: لازم العنصرين يبانوا مع بعض في صورة واحدة. أي عنصر مش موجود
 # بيتقال بالسطر اللي اتلوّر عليه وبالنص اللي الشجرة فيه فعلًا — مش «مش لاقيه».
 TF_CHIPS='المترو|القطارات|سوبر جيت|النقل العام|مواقف وميكروباص|الترددي BRT|قطار العاصمة|المونوريل'
+tf_theme_proof() { # tf_theme_proof <theme> — الوضع لازم يبقى مكتوب في prefs **ومقروء بعد إعادة تشغيل كاملة**
+  local want="$1" stored
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "want=$want stored=${stored:-}" >> "$OUT/theme-proof.txt"
+  log "theme-proof: want=$want stored=${stored:-}"
+  if [ "${stored:-}" != "$want" ]; then
+    echo "::error::theme-proof: المطلوب $want والمكتوب ${stored:-مفيش} في prefs — الشاشة مش هتطلع بالوضع المطلوب" >&2
+  fi
+}
+
 tf_screen() { # tf_screen <tag> <theme>
   local tag="$1" theme="$2" chips="" c n=0
   set_lang "$theme" ar
+  tf_theme_proof "$theme"
   restart_home
   navtab transit >/dev/null 2>&1 || log "$tag: تاب مواصلات مش اتفتح"
   sleep 6; clear_overlays || true
@@ -475,6 +489,19 @@ phase_transitfilter() {
   tf_filter
   tf_metro
   tf_screen 63-transit-light light
+  # الفريم المطابق مش دليل (قرار الوالد، ٢٩ ديسمبر): لو الغامق والفاتح طلعوا نفس البكسلات، الرن يبقى أحمر
+  # بالسطر بدل ما يعدّي بفريمين بيكدبوا.
+  if [ -s "$OUT/61-transit-dark.png" ] && [ -s "$OUT/63-transit-light.png" ]; then
+    local h1 h2
+    h1=$(md5sum "$OUT/61-transit-dark.png" | cut -d' ' -f1)
+    h2=$(md5sum "$OUT/63-transit-light.png" | cut -d' ' -f1)
+    echo "md5 61-transit-dark=$h1 63-transit-light=$h2" >> "$OUT/tf.txt"
+    log "tf-md5: 61=$h1 63=$h2"
+    if [ "$h1" = "$h2" ]; then
+      echo "::error::61-transit-dark و63-transit-light متطابقين بالبايت ($h1) — الفريم المطابق مش دليل على الوضع الغامق" >&2
+      exit 1
+    fi
+  fi
   log "transitfilter done"
 }
 
