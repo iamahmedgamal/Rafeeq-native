@@ -16,7 +16,10 @@ set -u
 # حارس التكرار (٢٩ ديسمبر): bash بينفّذ **آخر** تعريف للدالة بصمت، فسكربت فيه دالة متكررة بيشتغل بنسخة
 # مش اللي في دماغك — رن v8 طلع بجدول products_probe قديم بسبب ده. لو أي اسم اتكرر: اخرج بخطأ، متكملش.
 dups=$(grep -oE '^[A-Za-z_][A-Za-z0-9_]*\(\)' "$0" 2>/dev/null | sort | uniq -d | tr '\n' ' ')
-if [ -n "${dups:-}" ]; then
+# ونفس الحكاية للمتغيّرات الكبيرة (REACH_MAP, HOME_CARDS, HOME_GRID…): نسخة قديمة في آخر الملف بتغلب الجديدة
+# بصمت — ده اللي خلّى reachable يقول products=no في v11 مع إن products_probe شايف الكارت.
+dups="$dups $(grep -oE '^[A-Z_][A-Z0-9_]*=' "$0" 2>/dev/null | sort | uniq -d | tr -d '=' | tr '\n' ' ')"
+if [ -n "$(echo $dups)" ]; then
   echo "::error::function defined twice: $dups"
   echo "function defined twice: $dups" >&2
   exit 1
@@ -103,11 +106,12 @@ PYN2
 
 marker_ok() { # marker_ok <marker> <screen-text> [self] — العلامة: في نص الشاشة نفسها، ≥٨ حروف، مش ترقيم، ومش علامة رئيسية
   local m="$1" f="$2" self="${3:-}" len fresh
-  [ -n "$m" ] && [ "$m" != "-" ] || return 1
+  MARK_WHY=""; MARK_FRESH="-"
+  if [ -z "$m" ] || [ "$m" = "-" ]; then MARK_WHY="مفيش علامة محددة"; return 1; fi
   len=$(printf '%s' "$m" | python3 -c 'import sys;print(len(sys.stdin.read().strip()))' 2>/dev/null || echo 0)
-  [ "${len:-0}" -ge 8 ] || return 1
-  printf '%s' "$m" | grep -qE '^[[:punct:][:space:]]+$' && return 1
-  norm_has "$m" "$f" >/dev/null 2>&1 || return 1
+  if [ "${len:-0}" -lt 8 ]; then MARK_WHY="العلامة ${len:-0} حروف (<٨)"; return 1; fi
+  if printf '%s' "$m" | grep -qE '^[[:punct:][:space:]]+$'; then MARK_WHY="العلامة ترقيم"; return 1; fi
+  if ! norm_has "$m" "$f" >/dev/null 2>&1; then MARK_WHY="العلامة مش في نص الشاشة"; return 1; fi
   [ "$self" = "self" ] && return 0
   if norm_has "$m" "$HOME_TREE" >/dev/null 2>&1; then
     # العلامة دي موجودة على الرئيسية كمان — مش مميزة لوحدها، فلازم الشاشة تختلف عن شجرة الرئيسية
@@ -119,7 +123,8 @@ print(len([x for x in scr if x not in home]))
 PYF
 )
     log "marker_ok: «$m» موجودة على الرئيسية كمان — نصوص جديدة على الشاشة=$fresh"
-    [ "${fresh:-0}" -ge 3 ] || return 1
+    MARK_FRESH="${fresh:-0}"
+    if [ "${fresh:-0}" -lt 3 ]; then MARK_WHY="العلامة على الرئيسية كمان والنصوص الجديدة=${fresh:-0} (<3)"; return 1; fi
     python3 - "$f" "$HOME_TREE" "$m" "$OUT/marker-fresh.txt" <<'PYN'
 import sys
 scr=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
@@ -259,7 +264,7 @@ one() { # one <id> <route|-> <tile|-> <marker|->
   elif [ "$id" = "home" ]; then
     marker_ok "$marker" "$OUT/$name-text.txt" self || { status=NO-MARKER; why="مفيش علامة"; }
   elif ! marker_ok "$marker" "$OUT/$name-text.txt"; then
-    status=NO-MARKER; why="مفيش علامة"
+    status=NO-MARKER; why="مفيش علامة — ${MARK_WHY:-غير معروف} [fresh=${MARK_FRESH:-}]"
   fi
   if [ "$status" != "ok" ]; then
     shot "$name-$status"
@@ -423,23 +428,6 @@ PYQ
 
 # الوصول مش التصوير (قاعدة الأب، ٢٩ ديسمبر): الراوت بيثبت إن الشاشة بترسم، مش إن المستخدم يوصلها.
 # لكل وجهة: فيه عنصر في شجرة الرئيسية بيفتحها؟ نعم/لأ + النص اللي بيفتحها. ده بيتسجّل reachable، مش ok.
-REACH_MAP='home:البحث في رفيق
-services:خلّص ورقك
-transit:أروح إزاي؟
-worship:صلاتك
-bills:فاتورتك بكام؟
-vault:الخزنة
-schools:مدارس ولادك
-offices:دليل المكاتب
-goals:أهدافك
-expenses:المصروفات
-community:اسأل مجرب
-abroad:سفر وفلوس
-products:دليل المنتجات
-emergency:الطوارئ
-cards:بطاقة اليوم|نصيحة من رفيق
-inbox:الإشعارات والأخبار|الإشعارات
-profile:حسابي'
 # الترتيب: الرئيسية الأول، وبعدها التابات (راوت صريح)، وبعدها الأقسام اللي بتتفتح من كارت.
 # العلامات دي من نص الشاشة الحقيقي (ملخّص رن 52462913568)، مش من أوصاف HomeModel.
 products_probe
