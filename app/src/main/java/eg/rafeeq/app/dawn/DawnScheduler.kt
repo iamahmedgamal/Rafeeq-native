@@ -128,14 +128,11 @@ object DawnScheduler {
      * [DawnAlarmReceiver], so one armed ring is the whole schedule.
      */
     fun armRing(ctx: Context, atMillis: Long) {
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, ringPending(ctx))
-            android.util.Log.i(TAG, "backup ring armed for ${Instant.ofEpochMilli(atMillis)}")
-        } catch (e: SecurityException) {
-            // A refused ring must not take the morning's alarm down with it.
-            android.util.Log.w(TAG, "backup ring refused", e)
-        }
+        // Through AlarmPlan like every other alarm in this app: it is the one place that sets one, it already asks
+        // for `setAndAllowWhileIdle` when the exact grant is missing, and AlarmPlanTest fails the build on a second
+        // caller. A refused ring is reported, never thrown - the morning's alarm must not go down with it.
+        val outcome = AlarmPlan.setResult(ctx, atMillis, ringPending(ctx))
+        android.util.Log.i(TAG, "backup ring $outcome for ${Instant.ofEpochMilli(atMillis)}")
     }
 
     fun cancelRing(ctx: Context) {
