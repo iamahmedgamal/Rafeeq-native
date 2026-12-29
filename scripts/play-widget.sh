@@ -188,8 +188,9 @@ shoot_presets() {
   adb root >/dev/null 2>&1; sleep 3
   for spec in "fajr:5" "dark:10" "maghrib:18" "night:22"; do
     name=${spec%%:*}; hour=${spec##*:}
-    ep=$(date -u -d "2026-12-29 $hour:00:00" +%s 2>/dev/null || echo "")
-    if [ -z "$ep" ]; then log "preset $name: مفيش epoch — بنسيب الساعة زي ما هي"; else adb shell "date @$ep" >/dev/null 2>&1; fi
+    # الجهاز بتوقيت EET (+2)، فـepoch UTC كان بيرمي الساعة ساعتين ويصوّر الثيم الغلط
+    # (رن 52557066720: fajr طلع dark وmaghrib طلع night). بنكتب الوقت المحلي بصيغة toybox: MMDDhhmmYYYY.ss
+    adb shell "date 1229$(printf '%02d' "$hour")002026.00" >/dev/null 2>&1
     log "preset $name: device date = $(adb shell date 2>/dev/null | tr -d '\r')"
     adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
     adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
