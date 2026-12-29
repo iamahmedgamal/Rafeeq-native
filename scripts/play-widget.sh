@@ -38,6 +38,16 @@ PYX
 tapscroll() { local i; for i in 1 2 3 4; do dump; tap_label "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
 # نافذة إذن التنبيهات بتظهر أول ما التطبيق يتفتح في الإيموليتور وبتغطي الشجرة كلها (رن 52548471702:
 # «Allow رفيق to send you notifications?» فـ«حسابي» مش موجود). بنقفلها قبل أي تنقّل.
+# شاشة «حسابي» ما بتعرضش «المظهر» غير بعد ما التطبيق يبقى متظبّط: مرحلة المصحف بتكتب البذرة دي
+# (rfq_perms_done + welcome_seen) فبتوصل لـ«المظهر»، والودجت ما كانش بيكتبها فكان بيقف عند
+# «سجّل دخولك عشان تحفظ مصروفاتك…» (رن 52551728603).
+seed_prefs() {
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="rfq_welcome_seen" value="true" /><string name="rfq_perms_done">1</string><string name="theme">system</string><string name="rfq_lang">ar</string></map>' > /tmp/rafeeq_local.xml
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  log "seed: rfq_perms_done=1 rfq_welcome_seen=true"
+}
 allow_dialogs() {
   local i
   for i in 1 2 3; do
@@ -127,7 +137,8 @@ shot playwidget-light
 shoot_amoled() {
   # رن 52545683484: بعد `cmd uimode night yes` النشاط بيتبلّك، والـ`am start` وصل على اللانشر
   # فطلع «تاب حسابي مش في الشجرة» وصفر فريم أموليد. بنعيد المحاولة تلات مرات، وبنكتب الشجرة كل مرة.
-  adb shell cmd uimode night yes >/dev/null 2>&1; sleep 5
+  adb shell cmd uimode night yes >/dev/null 2>&1; sleep 3
+  seed_prefs
   local ok=0 i
   for i in 1 2 3; do
     adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
