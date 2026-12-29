@@ -2732,20 +2732,41 @@ sub_shot 90-sub-en dark en
 # Helpers the sheet and language steps share. They used to be defined INSIDE english_phase, so any
 # phase that did not run english_phase first died with «set_lang: command not found» — run 50569359768
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
-welcome_guard() { # welcome_guard — بوابة الترحيب الأول بتتقفل هنا، مش بتوقف المرحلة
-  local i=0
-  while [ "$i" -lt 3 ]; do
+welcome_guard() { # welcome_guard — بوابة الترحيب الأول بتتقفل بالواجهة، والبذرة تبقى للتانية
+  # (٢٩ ديسمبر) على rel-09c70b60 الـprefs بقت مشفّرة (قيمها بتبدأ «rfq1:»)، فكتابة XML عادي مستحيل
+  # تشتغل. وأسوأ: الشجرة بتتأخر عن الفريم — رن 52439103316 كان واقف على شاشة الترحيب والشجرة بتوري
+  # الرئيسية اللي وراها («Adly Mansour العبور…»). فالحكم مش من dump واحد: بنعيد الـdump بعد ثانيتين،
+  # ولو لسه الشجرة عميا و**شريط التابات مش موجود فيها**، بنضغط مكان «تخطّي» من الفريم نفسه.
+  local i w h tx ty TABRE
+  TABRE='text="(رئيسية|ورقك|مواصلات|صلاتك|حسابي|Home|Papers|Transit|Prayer|Account)"'
+  w=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x[0-9]*.*/\1/p' | tail -1)
+  h=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: [0-9]*x\([0-9]*\).*/\1/p' | tail -1)
+  case "$w" in ''|*[!0-9]*) w=1170 ;; esac
+  case "$h" in ''|*[!0-9]*) h=2532 ;; esac
+  tx=$(( w * 736 / 1000 )); ty=$(( h * 877 / 1000 ))
+  i=0
+  while [ "$i" -lt 4 ]; do
     dump
     if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions' /tmp/ui.xml 2>/dev/null; then
-      log "welcome_guard: بوابة الترحيب مفتوحة — بنضغط «تخطّي» (محاولة $((i+1))/3)"
-      tap "تخطّي" >/dev/null 2>&1 || tap "Skip" >/dev/null 2>&1 || log "welcome_guard: مفيش «تخطّي» في الشجرة"
+      log "welcome_guard: شاشة الترحيب في الشجرة — بنضغط «تخطّي» (محاولة $((i+1))/4)"
+      tap "تخطّي" >/dev/null 2>&1 || tap "Skip" >/dev/null 2>&1 || true
       sleep 3; i=$((i+1)); continue
     fi
+    sleep 2; dump
+    if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions' /tmp/ui.xml 2>/dev/null; then
+      i=$((i+1)); continue
+    fi
+    if ! grep -qE "$TABRE" /tmp/ui.xml 2>/dev/null; then
+      log "welcome_guard: مفيش شريط تابات في الشجرة — بنضغط «تخطّي» بالموقع ($tx,$ty) محاولة $((i+1))/4"
+      adb shell input tap "$tx" "$ty" >/dev/null 2>&1
+      sleep 3; i=$((i+1)); continue
+    fi
+    log "welcome_guard: شريط التابات ظاهر — مفيش بوابة ترحيب"
     return 0
   done
   dump
-  if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions' /tmp/ui.xml 2>/dev/null; then
-    hard_fail "welcome" "بوابة الترحيب ما اتقفلتش بعد ٣ محاولات — الشاشة: $(texts | cut -c1-200)"
+  if ! grep -qE "$TABRE" /tmp/ui.xml 2>/dev/null; then
+    hard_fail "welcome" "شريط التابات مش في الشجرة بعد ٤ محاولات — الشاشة: $(texts | cut -c1-200)"
   fi
   return 0
 }
@@ -2762,9 +2783,13 @@ set_lang() { # set_lang <theme> <lang>
     esac
     echo "theme_input=$THEME_INPUT uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r') theme_written=$theme_val lang=$2" >> "$OUT/theme-proof.txt"
   fi
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_seed_canary\">v27</string><boolean name=\"rfq_welcome_seen\" value=\"true\" /><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
-  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  # (٢٩ ديسمبر) الـcp كان بيفشل بصمت على rel-09c70b60: الملف اللي على الجهاز فضل ملف التطبيق المختوم
+  # (قيمة theme بتبدأ بـ«rfq1:»)، والبذرة ما وصلتش، والتطبيق فضل واقف على شاشة الترحيب. بنمسح الأول
+  # وبنكتب بالشل، وبنحط مفتاح كاناري التطبيق عمره ما بيكتبه — فالبذرة بقت مقيسة مش مفترضة.
+  local seed_rc
+  seed_rc=$(adb shell run-as "$PKG" sh -c 'rm -f shared_prefs/rafeeq_local.xml && cat /data/local/tmp/rafeeq_local.xml > shared_prefs/rafeeq_local.xml && echo SEED_WRITTEN' 2>&1 | tr -d '\r' | tail -1)
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
   # (٢٩ ديسمبر) بذرة الـprefs كانت بتقع من غير ما حد يقول: رن 52435743103 (english على 65d3b2c9) طلع
@@ -2773,8 +2798,14 @@ set_lang() { # set_lang <theme> <lang>
   # بعد الكتابة، وبنكسر بوابة الترحيب نفسها لو ظهرت.
   local seed_keys
   seed_keys=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="[a-z_]*"' | sed 's/name="//;s/"//' | tr '\n' ',')
-  echo "seed keys on device: $seed_keys" >> "$OUT/theme-proof.txt"
-  log "prefs seed on device: [$seed_keys]"
+  local canary
+  canary=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -c 'rfq_seed_canary')
+  echo "seed rc=[$seed_rc] canary=$canary keys: $seed_keys" >> "$OUT/theme-proof.txt"
+  log "prefs seed: rc=[$seed_rc] canary=$canary keys=[$seed_keys]"
+  if [ "${canary:-0}" != "1" ]; then
+    log "PREFS SEED FAILED: الكاناري مش على الجهاز — الـprefs مشفّرة (rfq1:) والبذرة ما وصلتش؛ الترحيب بيتخطّى بالواجهة تحت"
+    echo "PREFS SEED FAILED rc=[$seed_rc] canary=$canary" >> "$J"
+  fi
   welcome_guard
   local stored
   stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)
