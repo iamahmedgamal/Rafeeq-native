@@ -1,3 +1,4 @@
 mh-light-playing
 mh-dark-playing
 mh-amoled-playing
+mh-dark-playing2
