@@ -22,15 +22,10 @@ texts() { grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text="//;s/"$/
 TABRE='text="(رئيسية|ورقك|مواصلات|صلاتك|حسابي|Home|Papers|Transit|Prayer|Account)"'
 WELCOME_RE='أهلًا بيك في رفيق|Welcome to Rafeeq|ظبط الأذونات|Set up permissions|تخطّي|Skip'
 
-w=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x[0-9]*.*/\1/p' | tail -1)
-h=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: [0-9]*x\([0-9]*\).*/\1/p' | tail -1)
-case "$w" in ''|*[!0-9]*) w=1170 ;; esac
-case "$h" in ''|*[!0-9]*) h=2532 ;; esac
-tx=$(( w * 736 / 1000 )); ty=$(( h * 877 / 1000 ))
 
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
-log "english: التطبيق فتح، بنشوف البوابة (شاشة ${w}x${h})"
+log "english: التطبيق فتح، بنشوف البوابة"
 
 i=0
 while [ "$i" -lt 6 ]; do
@@ -39,6 +34,8 @@ while [ "$i" -lt 6 ]; do
     log "english: شريط التابات ظاهر بعد $i محاولة — مفيش بوابة"
     break
   fi
+  # (٢٩ ديسمبر) مفيش ضغطة بإحداثى ثابت خالص: ضغطة عميا هى اللى فتحت شاشة المجتمع فى رنّين.
+  # بنعيد الـdump الأول (الشجرة بتتأخر عن الشاشة)، وبعدين ندوس «تخطّي» بحدودها من الشجرة بس.
   xy=""
   if grep -qE 'text="تخطّي"' /tmp/ui.xml 2>/dev/null; then
     xy=$(python3 - /tmp/ui.xml <<'PY' 2>/dev/null || true
@@ -51,13 +48,27 @@ for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]
 PY
 )
   fi
-  if [ -n "${xy:-}" ]; then
-    log "english: «تخطّي» في الشجرة عند ($xy) — بنضغطه (محاولة $((i+1))/6)"
-    adb shell input tap $xy >/dev/null 2>&1
-  else
-    log "english: الشجرة مش وارية الشاشة — بنضغط موقع «تخطّي» ($tx,$ty) (محاولة $((i+1))/6)"
-    adb shell input tap "$tx" "$ty" >/dev/null 2>&1
+  if [ -z "${xy:-}" ]; then
+    sleep 2; dump
+    if grep -qE 'text="تخطّي"' /tmp/ui.xml 2>/dev/null; then
+      xy=$(python3 - /tmp/ui.xml <<'PY' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip()=='تخطّي':
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PY
+)
+    fi
   fi
+  if [ -z "${xy:-}" ]; then
+    echo "::error::english: «تخطّي» مش في الشجرة ومفيش شريط تابات — مش بدوس على إحداثى ثابت · الشاشة: $(texts | tr '\n' '|' | cut -c1-250)" >&2
+    log "HARD FAIL english: الشجرة مش وارية «تخطّي» ولا شريط التابات — مفيش ضغطة عميا · الشاشة: $(texts | tr '\n' '|' | cut -c1-250)"
+    exit 1
+  fi
+  log "english: «تخطّي» في الشجرة عند ($xy) — بنضغطه (محاولة $((i+1))/6)"
+  adb shell input tap $xy >/dev/null 2>&1
   sleep 3; i=$((i+1))
 done
 
