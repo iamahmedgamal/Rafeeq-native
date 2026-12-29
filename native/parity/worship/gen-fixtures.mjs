@@ -465,9 +465,39 @@ fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive:
 // values) without anyone noticing. So the overwrite is opt-in: pass --write. Without it the run only
 // fills out/ and the tree stays untouched.
 for (const line of carryReport) console.log('carry —', line)
+// Families where the port is deliberately AHEAD of the web (WorshipParityMain.PORT_AHEAD_FAMILIES, main 28 Dec):
+// the web carries a bug the port fixed, and the committed fixture holds the port's answer. A plain regeneration
+// would write the web's bug back over it and the parity test would go green on the bug - so these families are
+// held back from the fixture and named on every run (main, 29 Dec 2026).
+const PORT_AHEAD_FAMILIES = new Set([
+  'readWirdResume',   // the web trusts a stored surahNum; the port derives the surah from the page
+  'wirdSurahLabel',   // same
+  'arTime',           // 24:00 and an invalid input, which the port answers «12:00 ص» and «—» for
+  'fasting',          // «بكرة أول يوم رمضان» on every Ramadan day, and the dropped «تاسوعاء»
+  'surahAudioUrls',   // the port returns the mirror beside the primary
+  'ayahAudioUrls',    // same
+])
+const heldFamilies = new Set()
 const write = process.argv.includes('--write')
-if (write) fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
-else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
+const fixturePath = path.resolve(repo, 'app/src/test/resources/worship/js.json')
+if (write) {
+  // Merge, do not copy: the new tree wins for every family that is not held back, and the committed answer
+  // stays for the ones that are. A held family that is absent from the committed fixture is reported rather
+  // than invented.
+  const committed = fs.existsSync(fixturePath) ? JSON.parse(fs.readFileSync(fixturePath, 'utf8')) : {}
+  const merged = {}
+  for (const [k, v] of Object.entries(committed)) {
+    const fam = k.split('#')[0]
+    if (PORT_AHEAD_FAMILIES.has(fam)) { merged[k] = v; heldFamilies.add(fam) }
+  }
+  for (const [k, v] of Object.entries(js)) {
+    const fam = k.split('#')[0]
+    if (!PORT_AHEAD_FAMILIES.has(fam)) merged[k] = v
+  }
+  fs.writeFileSync(fixturePath, JSON.stringify(merged, null, 0) + '\n')
+  console.log(`fixture written: ${Object.keys(merged).length} cases; held back: ${[...heldFamilies].sort().join(', ') || 'none'}`)
+} else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
+console.log(`port-ahead families held back from the fixture: ${[...PORT_AHEAD_FAMILIES].sort().join(', ')}`)
 const familiesSummary = families.map(f => `${f}=${cases.filter(c => c.family === f).length}`).join(' ')
 fs.writeFileSync(path.join(outDir, 'families.txt'), familiesSummary + '\n')
 console.log(`wrote ${Object.keys(js).length} cases: ${familiesSummary}`)
