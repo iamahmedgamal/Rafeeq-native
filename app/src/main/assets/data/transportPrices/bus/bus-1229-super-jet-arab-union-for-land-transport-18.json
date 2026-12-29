@@ -1,0 +1,107 @@
+[
+ {
+  "id": "superjet-own-141-3-5stars-2026-12-29",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اخميم",
+  "destination": "رمسيس",
+  "originAr": "اخميم",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "اخميم",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-29",
+  "priceFetchedAt": "2026-12-29",
+  "priceFetchedAtIso": "2026-12-29T07:27:02.690Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=141&station_to_id=3&date=2026-12-29",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-own-141-6-5stars-2026-12-29",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اخميم",
+  "destination": "الجيزة",
+  "originAr": "اخميم",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اخميم",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-29",
+  "priceFetchedAt": "2026-12-29",
+  "priceFetchedAtIso": "2026-12-29T07:27:02.690Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=141&station_to_id=6&date=2026-12-29",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-own-141-144-5stars-2026-12-29",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اخميم",
+  "destination": "نادي السكة",
+  "originAr": "اخميم",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "اخميم",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-29",
+  "priceFetchedAt": "2026-12-29",
+  "priceFetchedAtIso": "2026-12-29T07:27:02.690Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=141&station_to_id=144&date=2026-12-29",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-own-141-188-5stars-2026-12-29",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اخميم",
+  "destination": "عدلي منصور",
+  "originAr": "اخميم",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "اخميم",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-29",
+  "priceFetchedAt": "2026-12-29",
+  "priceFetchedAtIso": "2026-12-29T07:27:02.690Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=141&station_to_id=188&date=2026-12-29",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-own-141-7-5stars-2026-12-29",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اخميم",
+  "destination": "محرم بك",
+  "originAr": "اخميم",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "اخميم",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-29",
+  "priceFetchedAt": "2026-12-29",
+  "priceFetchedAtIso": "2026-12-29T07:27:02.690Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=141&station_to_id=7&date=2026-12-29",
+  "startFrom": 520,
+  "departureCount": 1,
+  "seatsAvailable": 24
+ }
+]
