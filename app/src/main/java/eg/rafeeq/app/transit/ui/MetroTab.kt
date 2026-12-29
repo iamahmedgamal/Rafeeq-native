@@ -167,6 +167,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         }
 
         if (route != null) {
+            val review = eg.rafeeq.app.core.rememberReviewMoment()
             RouteSummary(
                 route = route,
                 repo = repo,
@@ -186,6 +187,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 onSave = {
                     saved = TransitModel.saveTrip(saved, route)
                     store.set(SAVED_KEY, MiniJson.write(saved))
+                    // A saved trip is a good moment for the Play rating sheet (rule and quota in ReviewMoment).
+                    review()
                 },
                 uri = { runCatching { uri.openUri(it) } },
             )

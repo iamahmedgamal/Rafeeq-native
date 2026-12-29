@@ -368,10 +368,13 @@ dependencies {
   // checkout without google-services.json still compiles — the google-services plugin above
   // is already conditional, and the token code guards on FirebaseApp presence at runtime.
   implementation("com.google.firebase:firebase-messaging-ktx")
+  implementation("com.google.firebase:firebase-crashlytics-ktx")
   implementation("com.google.android.gms:play-services-auth:21.2.0")
   // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
   // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.
   implementation("androidx.work:work-runtime-ktx:2.9.1")
+  // Play in-app review (30 Dec 2026): free, the store's own sheet, asked at a good moment only (core/ReviewMoment.kt).
+  implementation("com.google.android.play:review-ktx:2.0.2")
   // Trains module: Room cache (day boards, timetables, stations, fare bands, crowd reports) + the
   // FusedLocationProviderClient the trip-tracking service uses + viewModelScope for its ViewModel.
   implementation("androidx.room:room-runtime:2.6.1")
@@ -426,7 +429,13 @@ dependencies {
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
 // it fails the build, so it is applied only when the file is there.
-if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
+// Crashlytics (30 Dec 2026, Ahmed approved free crash reporting): rides the same gate as google-services, because the
+// SDK only starts when Firebase does. A clean checkout without the file builds without both, exactly as before. The
+// local report (core/CrashReports.kt) stays: it chains to Crashlytics' handler and still offers the share line.
+if (googleServicesFile.exists()) {
+  apply(plugin = "com.google.gms.google-services")
+  apply(plugin = "com.google.firebase.crashlytics")
+}
 
 tasks.withType<Test> {
     maxHeapSize = "600m"

@@ -1029,6 +1029,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // Five cells share the row, and at 320dp a 12sp «المغرب» in a fifth of it broke between «المغر» and «ب»
         // (review of build 533, 27 Dec). The gap and the label give way before the word does: under 56dp a cell the
         // row closes up to 4dp and the label drops to 11sp, which is the size it last fitted at.
+        val review = eg.rafeeq.app.core.rememberReviewMoment()
         BoxWithConstraints {
             val narrowCells = maxWidth / 5 < 56.dp
             val cellGap = if (narrowCells) 4.dp else 8.dp
@@ -1053,6 +1054,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                                 day[key] = !on
                                 log = log + (state.todayKey to day)
                                 WorshipCache.savePrayerLog(store, log)
+                                // The fifth prayer of the day ticked: the good moment for the Play rating sheet.
+                                if (!on && PrayerCalendar.PRAYER_LIST.all { (k, _) -> day[k] == true }) review()
                             }
                             .padding(vertical = 8.dp, horizontal = 1.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,

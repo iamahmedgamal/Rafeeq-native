@@ -92,6 +92,9 @@ fun AppHost(
         when {
             raw.startsWith("post:") -> nav.open("community", raw)
             raw in knownRoutes -> nav.open(raw)
+            // App-icon shortcuts (res/xml/shortcuts.xml): a fixed pair each, never a route taken from the extra.
+            raw == "expenses:add" -> nav.open("expenses", "add")
+            raw == "products:scan" -> nav.open("products", "scan")
         }
     }
     LaunchedEffect(initialRoute) { openDeepRoute(initialRoute) }
@@ -168,6 +171,8 @@ fun AppHost(
     // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
     // route can be reached around it. Optional updates stay a banner on the home screen.
     eg.rafeeq.app.profile.MandatoryUpdateGate(services)
+    // «الجديد في رفيق»: once after an update, never on a fresh install (profile/WhatsNew.kt).
+    eg.rafeeq.app.profile.WhatsNewHost(services.store)
     Box(Modifier.weight(1f)) {
     // One Crossfade for every tab, home included (21 Dec, Ahmed's video): home used to sit outside the
     // Scaffold + Crossfade, so switching to or from it happened in a single frame and the outgoing screen

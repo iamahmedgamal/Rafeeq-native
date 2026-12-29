@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App-icon shortcuts (long press on the icon). Short labels stay under ~10 characters so a launcher never cuts them. -->
+    <string name="shortcut_expense_short">أضف مصروف</string>
+    <string name="shortcut_expense_long">سجّل مصروف جديد</string>
+    <string name="shortcut_scan_short">امسح باركود</string>
+    <string name="shortcut_scan_long">امسح باركود منتج</string>
+    <string name="shortcut_prayer_short">المواقيت</string>
+    <string name="shortcut_prayer_long">مواقيت الصلاة</string>
+</resources>

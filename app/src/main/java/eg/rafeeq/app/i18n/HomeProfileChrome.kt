@@ -872,6 +872,16 @@ object HomeProfileChrome {
         // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
         "ابعت أول رسالة وهنرد عليك هنا." to "Send the first message and we'll reply here.",
         "بنجيب سعر الدولار…" to "Fetching the dollar rate…",
+        // «الجديد في رفيق» (30 Dec 2026, profile/WhatsNew.kt).
+        "لو التطبيق قفل فجأة، بيتبعت تقرير عطل تقني لخدمة Firebase Crashlytics (من جوجل): نوع الجهاز وإصدار أندرويد وإصدار رفيق والسطر اللي حصل فيه العطل، من غير اسمك ولا بريدك ولا أي محتوى من بياناتك أو الخزنة، عشان نلاقي المشكلة ونصلحها." to "If the app closes unexpectedly, a technical crash report is sent to Firebase Crashlytics (a Google service): the device model, Android version, Rafeeq version and the line where it failed, without your name, your email or any of your data or vault content, so we can find and fix the problem.",
+        "الجديد في رفيق" to "What's new in Rafeeq",
+        "تمام" to "Got it",
+        "اختصارات من أيقونة التطبيق" to "Shortcuts on the app icon",
+        "اضغط ضغطة طويلة على أيقونة رفيق: أضف مصروف، امسح باركود، أو افتح المواقيت." to "Long-press the Rafeeq icon to add an expense, scan a barcode or open prayer times.",
+        "الخزنة بتفكّرك قبل ما مستند يخلص" to "The vault reminds you before a document expires",
+        "قبلها بشهر، وقبلها بأسبوع، ويوم الانتهاء نفسه." to "A month before, a week before, and on the day itself.",
+        "المواقيت شغالة من غير نت" to "Prayer times work offline",
+        "لو النت فصل، رفيق بيحسب مواقيت الصلاة على تليفونك لمدينتك." to "If the connection drops, Rafeeq works out your city's prayer times on the phone.",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

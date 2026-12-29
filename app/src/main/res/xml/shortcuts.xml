@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press shortcuts on the app icon. Every one opens MainActivity (the only exported screen) with a
+     rafeeq_route extra that AppHost resolves through the same whitelist the widgets use, so a shortcut can
+     never land on a section the dashboard switched off. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="expense_add" android:enabled="true" android:icon="@drawable/rf_shortcut_expense"
+    android:shortcutShortLabel="@string/shortcut_expense_short" android:shortcutLongLabel="@string/shortcut_expense_long">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="eg.rafeeq.app" android:targetClass="eg.rafeeq.app.MainActivity">
+      <extra android:name="rafeeq_route" android:value="expenses:add"/>
+    </intent>
+  </shortcut>
+  <shortcut android:shortcutId="products_scan" android:enabled="true" android:icon="@drawable/rf_shortcut_scan"
+    android:shortcutShortLabel="@string/shortcut_scan_short" android:shortcutLongLabel="@string/shortcut_scan_long">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="eg.rafeeq.app" android:targetClass="eg.rafeeq.app.MainActivity">
+      <extra android:name="rafeeq_route" android:value="products:scan"/>
+    </intent>
+  </shortcut>
+  <shortcut android:shortcutId="prayer_times" android:enabled="true" android:icon="@drawable/rf_shortcut_prayer"
+    android:shortcutShortLabel="@string/shortcut_prayer_short" android:shortcutLongLabel="@string/shortcut_prayer_long">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="eg.rafeeq.app" android:targetClass="eg.rafeeq.app.MainActivity">
+      <extra android:name="rafeeq_route" android:value="worship"/>
+    </intent>
+  </shortcut>
+</shortcuts>
