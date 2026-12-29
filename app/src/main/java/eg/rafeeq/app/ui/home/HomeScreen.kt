@@ -481,8 +481,10 @@ private fun FittedAmount(text: String, empty: Boolean, color: Color, modifier: M
             lineHeight = RafeeqType.lineHeight(sizeSp.sp),
             fontWeight = weight,
             color = color,
-            maxLines = 1,
-            softWrap = false,
+            // The empty sentence may take two lines (29 Dec, emulator at 411dp): on one line beside the «+» it was cut
+            // at its start and read «بيش مصروفات». A figure the person typed still never wraps.
+            maxLines = if (empty) 2 else 1,
+            softWrap = empty,
             modifier = Modifier.fillMaxWidth(),
         )
     }

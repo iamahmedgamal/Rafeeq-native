@@ -191,7 +191,11 @@ fun MushafScreen(
                 when (heading) {
                     is eg.rafeeq.app.mushaf.MushafPackLogic.CardHeading.Complete ->
                         WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
-                    is eg.rafeeq.app.mushaf.MushafPackLogic.CardHeading.Gap -> WorshipChrome.tr(
+                    // Nothing on the phone yet is an invitation, not a deficit (29 Dec, studio pass): «ناقص 604 صفحة
+                    // من 604» read as a fault on a fresh install. A partial pack still names the pages left.
+                    is eg.rafeeq.app.mushaf.MushafPackLogic.CardHeading.Gap -> if (heading.missing >= heading.total)
+                        WorshipChrome.tr("حمّل المصحف واقرا من غير نت")
+                    else WorshipChrome.tr(
                         "المصحف ناقص {n} صفحة من {total}",
                         mapOf("n" to ltr("${heading.missing}"), "total" to ltr("${heading.total}")),
                     )
