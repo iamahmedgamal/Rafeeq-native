@@ -77,7 +77,8 @@ object NotifReplan {
             val state = ScheduleState.of(days.size, prayers.size, allOff)
             ScheduleState.save(store, state)
             val advicePlan = runCatching {
-                AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
+                val todayKey = java.time.LocalDate.now().toString()
+                AdviceScheduler.plan(SmartTemplates.anchored(SmartTemplates.DEFAULT, days.firstOrNull { it.dateKey == todayKey }), prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
             }
             val advice = advicePlan.getOrElse { emptyList() }
             val key = ReplanGuard.key(

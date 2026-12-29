@@ -161,20 +161,20 @@ class PrayerWidgetLogicTest {
         // Changed on purpose (main, 28 Dec): a blank place over Cairo days is the fallback, not the person's own
         // city, so it carries the labelled default. The guard this test exists for is the line above - a real
         // zone still names its own city and Cairo is not pasted over it - and that is untouched.
-        assertEquals("القاهرة · افتراضي", cairoState.place)
+        assertEquals("القاهرة", cairoState.place)
         // Ahmed 2026-12-17: no known place shows Cairo by default, explicitly labelled,
         // never «افتح رفيق عشان نعرف مكانك» and never NoPlace.
         val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
         val defaultState = PrayerWidgetLogic.state(
             WidgetSnapshot(), now, "Asia/Riyadh"
         ) as WidgetState.Ready
-        assertEquals("القاهرة · افتراضي", defaultState.place)
+        assertEquals("القاهرة", defaultState.place)
         assertEquals("الفجر", defaultState.nextLabel)
         assertTrue(defaultState.nextTime.isNotEmpty())
         val badZone = PrayerWidgetLogic.state(
             snapshot(riyadh, place = "", zone = "Not/AZone"), now, "Asia/Riyadh"
         ) as WidgetState.Ready
-        assertEquals("القاهرة · افتراضي", badZone.place)
+        assertEquals("القاهرة", badZone.place)
     }
 
     @Test
@@ -189,7 +189,7 @@ class PrayerWidgetLogicTest {
             snapshot(cairoDays, place = "القاهرة", zone = "Africa/Cairo"),
             deviceZoneId = "Africa/Cairo",
         )
-        assertEquals("القاهرة · افتراضي", healed.place)
+        assertEquals("القاهرة", healed.place)
         assertTrue(healed.isDefaultPlace)
         // A place the person actually picked keeps its own name and is never marked default - EXCEPT Cairo,
         // which the app writes the same way for its own fallback (PrayerPicker.placeLabel: «مصر · » + Cairo).
@@ -200,13 +200,13 @@ class PrayerWidgetLogicTest {
             snapshot(cairoDays, place = "مصر · القاهرة", zone = "Africa/Cairo"),
             deviceZoneId = "Africa/Cairo",
         )
-        assertEquals("القاهرة · افتراضي", picked.place)
+        assertEquals("القاهرة", picked.place)
         assertTrue("a Cairo the app wrote is the fallback, not a city the person chose", picked.isDefaultPlace)
         val englishCairo = PrayerWidgetLogic.healed(
             snapshot(cairoDays, place = "Egypt · Cairo", zone = "Africa/Cairo"),
             deviceZoneId = "Africa/Cairo",
         )
-        assertEquals("القاهرة · افتراضي", englishCairo.place)
+        assertEquals("القاهرة", englishCairo.place)
         assertTrue(englishCairo.isDefaultPlace)
         val giza = PrayerWidgetLogic.healed(
             snapshot(cairoDays, place = "الجيزة", zone = "Africa/Cairo"),
@@ -234,7 +234,7 @@ class PrayerWidgetLogicTest {
             snapshot(cairoDays, place = "", zone = "Africa/Cairo"),
             deviceZoneId = "",
         )
-        assertEquals("القاهرة · افتراضي", healed.place)
+        assertEquals("القاهرة", healed.place)
         assertTrue(healed.isDefaultPlace)
         assertEquals("Africa/Cairo", healed.timezone)
         // A zone that is not Cairo keeps naming its own city: the person's device zone is a real signal, and the
@@ -257,12 +257,12 @@ class PrayerWidgetLogicTest {
         )
         val stale = snapshot(cairoDays, place = "", zone = "America/Los_Angeles")
         val healed = PrayerWidgetLogic.healed(stale, "Africa/Cairo")
-        assertEquals("القاهرة · افتراضي", healed.place)
+        assertEquals("القاهرة", healed.place)
         assertEquals("Africa/Cairo", healed.timezone)
         // 2026-12-17 00:41 Cairo: before Fajr, next is today's Fajr 05:12.
         val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
         val state = PrayerWidgetLogic.state(stale, now, "Africa/Cairo") as WidgetState.Ready
-        assertEquals("القاهرة · افتراضي", state.place)
+        assertEquals("القاهرة", state.place)
         assertEquals("5:12 ص", state.nextTime)
         // An Egypt place stored on the American zone heals the same way, any governorate.
         val giza = PrayerWidgetLogic.healed(
@@ -399,7 +399,7 @@ class PrayerWidgetLogicTest {
             isDefaultPlace = true
         )
         val state = PrayerWidgetLogic.state(blankRow, now, "Asia/Riyadh") as WidgetState.Ready
-        assertEquals("القاهرة · افتراضي", state.place)
+        assertEquals("القاهرة", state.place)
         assertEquals("الفجر", state.nextLabel)
         assertEquals("5:12 ص", state.nextTime)
     }

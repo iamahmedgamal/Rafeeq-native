@@ -413,7 +413,7 @@ object PrayerWidgetLogic {
     }
 
     /** The explicit Cairo fallback label: never presented as the user's own city. */
-    fun defaultPlaceLabel(): String = WorshipChrome.tr("القاهرة · افتراضي")
+    fun defaultPlaceLabel(): String = WorshipChrome.tr("القاهرة") // Ahmed, 30 Dec: Cairo is the default, the word «افتراضي» is not drawn
 
     /**
      * A stored snapshot with its place/zone made consistent. Ahmed 2026-12-17: with no GPS

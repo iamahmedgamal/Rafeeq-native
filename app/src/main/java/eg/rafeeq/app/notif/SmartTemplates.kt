@@ -21,4 +21,27 @@ object SmartTemplates {
     SmartTemplate("friday_salawat", "smartGeneral", 5, 15, 30, true, "الصلاة على النبي ﷺ يوم الجمعة", "أكثِر من الصلاة على النبي ﷺ والدعاء.", "worship"),
     SmartTemplate("services_tip", "smartServices", 0, 18, 0, true, "ورقك وفواتيرك", "لو عندك مشوار مصلحة حكومية، راجع أوراقه وخطواته من رفيق.", "services"),
     )
+
+    /**
+     * Morning and evening adhkar follow the person's own prayer day (Ahmed, 30 Dec 2026: every reminder by the city
+     * the person is in). A fixed 07:30 / 16:30 was right for a Cairo winter and wrong almost everywhere else - in a
+     * London winter 16:30 is after Maghrib, in a Cairo summer 07:30 is two hours after sunrise. Morning is 30 minutes
+     * after Fajr and evening 20 minutes after Asr, from the same days the adhan is planned on (GPS, a picked city, or
+     * Cairo when neither is known). A day without readable times keeps the fixed default.
+     */
+    fun anchored(templates: List<SmartTemplate>, today: eg.rafeeq.app.worship.PrayerDay?): List<SmartTemplate> {
+        fun at(key: String, plus: Int): Pair<Int, Int>? {
+            val m = Regex("^(\\d{1,2}):(\\d{2})").find(today?.timings?.get(key)?.trim().orEmpty()) ?: return null
+            val total = (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt() + plus).mod(24 * 60)
+            return total / 60 to total % 60
+        }
+        val morning = at("Fajr", 30); val evening = at("Asr", 20)
+        return templates.map { t ->
+            when {
+                t.id == "adhkar_morning" && morning != null -> t.copy(hour = morning.first, minute = morning.second)
+                t.id == "adhkar_evening" && evening != null -> t.copy(hour = evening.first, minute = evening.second)
+                else -> t
+            }
+        }
+    }
 }

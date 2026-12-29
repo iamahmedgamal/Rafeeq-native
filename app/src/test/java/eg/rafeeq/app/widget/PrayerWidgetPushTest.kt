@@ -53,7 +53,7 @@ class PrayerWidgetPushTest {
         // Blank over Cairo-zone days is the default, written labelled as such: the widget
         // was never told a place, so it must not claim a known «القاهرة».
         val cairo = written(listOf(day("Africa/Cairo")), "  ")
-        assertEquals("القاهرة · افتراضي", cairo.getString("place"))
+        assertEquals("القاهرة", cairo.getString("place"))
         assertEquals("Africa/Cairo", cairo.getString("timezone"))
         assertEquals(true, cairo.getBoolean("placeIsDefault"))
     }
@@ -74,7 +74,7 @@ class PrayerWidgetPushTest {
     @Test
     fun `a missing or invented zone falls back to the card default only with no foreign place`() {
         val noZone = written(listOf(day(null)), "")
-        assertEquals("القاهرة · افتراضي", noZone.getString("place"))
+        assertEquals("القاهرة", noZone.getString("place"))
         assertEquals("Africa/Cairo", noZone.getString("timezone"))
         assertEquals(true, noZone.getBoolean("placeIsDefault"))
         val invented = written(listOf(day("Not/AZone")), "السعودية · الرياض")
