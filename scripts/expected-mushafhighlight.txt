@@ -1,4 +1,6 @@
+mh-light-home
+mh-light-reader
 mh-light-playing
 mh-dark-playing
-mh-amoled-playing
 mh-dark-playing2
+mh-amoled-playing
