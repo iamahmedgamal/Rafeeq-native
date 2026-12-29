@@ -109,6 +109,18 @@ private const val RECENT_KEY = "rfq_metro_recent"
             // The card spans the grid's full width with the swap control inside it (muse, 24 Dec). It began in its
             // own centred row under the card (22 Dec), then beside the card (main, 22 Dec), and beside it the row
             // was 28dp off centre for no gain — the fields were symmetric inside the card the whole time.
+            // «من فين لفين» بالكتابة (main، ٢٩ ديسمبر ٢٠٢٦، من ملاحظة الوكيل البصري: صفر EditText في الثيم
+            // الغامق والفاتح). الكارت اللي تحت بيفتح منتقي محطات بس، فمكانش فيه خانة تتكتب فيها؛ الكارت ده
+            // فوقه، ومغيّرش فيه حاجة.
+            MetroTypedSearch(
+                // The repo hands back station records (name, lat, lng, lines), so the names are read out of them
+                // once here: the typed search only ever needs the name a person types.
+                stations = remember(repo) {
+                    repo.metroStations.mapNotNull { st -> (st["name"] as? String)?.takeIf { it.isNotBlank() } }
+                },
+                onPickFrom = { from = it },
+                onPickTo = { to = it },
+            )
             TrainRouteCard(
                 fromName = from.ifEmpty {
                     TransitServicesChrome.tr("محطة الركوب")
@@ -450,6 +462,103 @@ private const val RECENT_KEY = "rfq_metro_recent"
         }
         listOf(TransitServicesChrome.tr("اتجاه محطة الركوب") to route.from, TransitServicesChrome.tr("اتجاه محطة النزول") to route.to).forEach { (l, n) ->
             repo.metroStations.firstOrNull { it["name"] == n }?.let { s -> if (T.hasCatalogCoordinates(s["lat"], s["lng"])) SmallButton(l, { uri("https://www.google.com/maps/dir/?api=1&destination=${s["lat"]},${s["lng"]}") }) }
+        }
+    }
+}
+
+/** How many station suggestions one typed field shows: enough to pick from, few enough to keep the card short. */
+private const val METRO_SUGGESTION_ROWS = 6
+
+/**
+ * The typed search the person asked for: «من فين» and «لفين» as two fields over the metro's own station list,
+ * with suggestions under each. Picking a suggestion fills the same `from`/`to` the picker fills, so the route,
+ * the fare and the station count below it work exactly as they did.
+ */
+@Composable
+private fun MetroTypedSearch(
+    stations: List<String>,
+    onPickFrom: (String) -> Unit,
+    onPickTo: (String) -> Unit,
+) {
+    val p = LocalRafeeq.current
+    var fromQuery by rememberSaveable { mutableStateOf("") }
+    var toQuery by rememberSaveable { mutableStateOf("") }
+    // 0 = no list open, 1 = the «من فين» list, 2 = the «لفين» list.
+    var openList by rememberSaveable { mutableStateOf(0) }
+    val fromMatches = remember(fromQuery, stations) { metroStationMatches(stations, fromQuery) }
+    val toMatches = remember(toQuery, stations) { metroStationMatches(stations, toQuery) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        Text(
+            TransitServicesChrome.tr("من فين لفين"),
+            color = p.ink,
+            fontWeight = FontWeight.Bold,
+            fontSize = RafeeqType.title,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+        )
+        androidx.compose.material3.OutlinedTextField(
+            value = fromQuery,
+            onValueChange = { fromQuery = it; openList = 1 },
+            label = { Text(TransitServicesChrome.tr("من فين؟"), fontSize = RafeeqType.label) },
+            placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة"), fontSize = RafeeqType.body) },
+            singleLine = true,
+            colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (openList == 1 && fromQuery.isNotBlank()) {
+            MetroStationSuggestions(fromMatches) { onPickFrom(it); fromQuery = it; openList = 0 }
+        }
+        androidx.compose.material3.OutlinedTextField(
+            value = toQuery,
+            onValueChange = { toQuery = it; openList = 2 },
+            label = { Text(TransitServicesChrome.tr("لفين؟"), fontSize = RafeeqType.label) },
+            placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة"), fontSize = RafeeqType.body) },
+            singleLine = true,
+            colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (openList == 2 && toQuery.isNotBlank()) {
+            MetroStationSuggestions(toMatches) { onPickTo(it); toQuery = it; openList = 0 }
+        }
+    }
+}
+
+/** Substring match on the station name. An empty query offers nothing: a list of 60 stations is not a suggestion. */
+private fun metroStationMatches(stations: List<String>, query: String): List<String> {
+    val q = query.trim()
+    if (q.isEmpty()) return emptyList()
+    return stations.filter { it.contains(q) }.take(METRO_SUGGESTION_ROWS)
+}
+
+/** The rows under a typed field. «No station by that name» is said out loud, not shown as an empty gap. */
+@Composable
+private fun MetroStationSuggestions(matches: List<String>, onPick: (String) -> Unit) {
+    val p = LocalRafeeq.current
+    if (matches.isEmpty()) {
+        Text(
+            TransitServicesChrome.tr("مفيش محطة بالاسم ده."),
+            color = p.mutedText,
+            fontSize = RafeeqType.label,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+        )
+        return
+    }
+    Column(Modifier.fillMaxWidth()) {
+        matches.forEach { name ->
+            Text(
+                name,
+                color = p.ink,
+                fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
+                    .clickable { onPick(name) }
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+            )
         }
     }
 }

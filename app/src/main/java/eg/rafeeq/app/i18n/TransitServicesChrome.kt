@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1534. Native is a superset of the web mirror
+ * Entries: 1537. Native is a superset of the web mirror
  * (src/utils/transitServicesI18n.js): it carries native-only entries the
  * web file does not, including 8 government-services Arabic-source labels
  * added 17 Dec 2026 pending web mirror. Regenerating this file from the
@@ -475,6 +475,9 @@ object TransitServicesChrome {
         "اقفل المقاعد" to "Close seats",
         "أقل سعر ظاهر لرحلات يوم" to "Lowest fare shown for trips on",
         "اكتب اسم المحطة" to "Type a station name",
+        "من فين لفين" to "From where to where",
+        "من فين؟" to "From where?",
+        "لفين؟" to "To where?",
         "اكتب اسم المحطة أو المدينة..." to "Type a station or city name...",
         "اكتب اسم المحطة..." to "Type the station name...",
         "اكتب اسم الموقف ومكانه الصح." to "Write the stop's name and its correct location.",
