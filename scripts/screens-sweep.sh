@@ -35,6 +35,16 @@ for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s):
 print('\n'.join(seen))
 PYT
 }
+screen_scrolls() { # screen_scrolls — الشاشة بتتسكرول؟ (قرار أحمد، ٢٩ ديسمبر: اللي تحت الزر سكرولابل، المستخدم بيوصل له)
+  # بنقارن نص الشاشة قبل وبعد سحبة واحدة. اتغيّر = بتتسكرول. متغيّرش = الشاشة ثابتة.
+  local before after
+  before=$(texts 2>/dev/null | md5sum | cut -d' ' -f1)
+  adb shell input swipe $((WP_WIDTH_DP * 3 / 2)) 1700 $((WP_WIDTH_DP * 3 / 2)) 1000 250 >/dev/null 2>&1
+  sleep 2; dump
+  after=$(texts 2>/dev/null | md5sum | cut -d' ' -f1)
+  [ -n "$before" ] && [ "$before" != "$after" ]
+}
+
 fab_overlap() { # fab_overlap — زر R العائم: تقاطعه مع أي عقدة نص، بالحدود (مش ذوق، قياس)
   python3 - /tmp/ui.xml <<'PYFAB'
 import re, sys, xml.etree.ElementTree as ET
@@ -266,10 +276,18 @@ one() { # one <id> <route|-> <tile|-> <marker|->
       return 0
     fi
   fi
-  local fab; fab=$(fab_overlap 2>/dev/null || echo "clean")
-  echo "$id|fab|$fab" >> "$OUT/fab.txt"
   shot "$name"
   keep "$name"
+  # قرار أحمد (٢٩ ديسمبر): زر R مقفول. اللي تحته سكرولابل والمستخدم بيوصله بالسحب — مش ملاحظة.
+  # بنقيس التداخل للشاشات اللي **مش بتسكرول** بس، وهي الحالة الوحيدة اللي بتترفع.
+  local fab
+  if screen_scrolls; then
+    fab="n/a-scrollable"
+  else
+    dump
+    fab=$(fab_overlap 2>/dev/null || echo "clean")
+  fi
+  echo "$id|fab|$fab" >> "$OUT/fab.txt"
   echo "$id|$SWEEP_THEME|ok|marker [$marker] grid=$n fab=$fab|" >> "$OUT/screens.txt"
   log "SCREEN $id OK ($name) grid=$n fab=$fab"
 }
@@ -461,7 +479,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     awk -F'|' '{printf "| %s | %s | %s | %s |\n", $1, $3, $4, substr($5,1,110)}' "$OUT/screens.txt"
     if [ -f "$OUT/fab.txt" ]; then
       echo ""
-      echo "#### fab_overlap — زر R العائم فوق نص؟ (تقاطع حدود، مش ذوق)"
+      echo "#### fab_overlap — للشاشات اللي مش بتسكرول بس (قرار أحمد: اللي تحت الزر سكرولابل مش ملاحظة)"
       echo ""
       echo "| شاشة | الحالة |"
       echo "|---|---|"
