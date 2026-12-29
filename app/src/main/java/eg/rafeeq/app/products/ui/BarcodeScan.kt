@@ -93,12 +93,16 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry:
     var cameraFailed by rememberSaveable { mutableStateOf(false) }
     // A decoded payload that is not a product barcode. Shown as it is, with one action the person presses.
     var scannedText by remember { mutableStateOf<String?>(null) }
+    // A catch is felt (29 Dec, studio pass): the camera gives no other sign that it read the code before the result
+    // screen replaces it, and a phone held at arm's length is not being looked at closely.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         if (granted && scannedText != null) {
             ScannedTextCard(raw = scannedText!!, onDismiss = { scannedText = null })
         } else if (granted && !cameraFailed) {
             CameraPreview(
                 onScan = { outcome ->
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     when (outcome) {
                         is ScanOutcome.Gtin -> onCode(outcome.code)
                         is ScanOutcome.Text -> scannedText = outcome.raw
