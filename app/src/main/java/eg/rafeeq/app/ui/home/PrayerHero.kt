@@ -416,6 +416,13 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val calmInk = if (onBand || dark) p.mint else p.brandText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
         rows.trip?.let { add(Triple("services", R.drawable.rf_services_file_text, calmInk to (HomeProfileChrome.tr("مشوار قادم") to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        rows.expiring?.let { (kind, days) ->
+            val label = if (days == 0L) HomeProfileChrome.tr("{kind} بتنتهي النهارده", mapOf("kind" to kind))
+            else HomeProfileChrome.tr("{kind} هتنتهي بعد {n} يوم", mapOf("kind" to kind, "n" to days))
+            // One ink for every row (the rows can sit on the hero band, where a warning colour would not read).
+            add(Triple("vault", R.drawable.rf_services_shield_check, calmInk to (label to HomeProfileChrome.tr("جدّدها بدري"))))
+        }
+        rows.yesterday?.let { add(Triple("expenses", R.drawable.rf_account_wallet, calmInk to (HomeProfileChrome.tr("مصاريف امبارح") to it))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
@@ -434,6 +441,16 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
 }
 
 data class NextTrip(val name: String?)
-data class TodayRows(val trip: NextTrip? = null) {
-    val any get() = trip != null
+/**
+ * «رفيق النهارده» (30 Dec 2026): the lines under the prayer hero. Local only, no network, no AI: the next errand, the
+ * vault document closest to running out (kind and days, never its title), and yesterday's spending in the morning.
+ */
+data class TodayRows(
+    val trip: NextTrip? = null,
+    /** Kind of the vault document and the days left, 0..30. */
+    val expiring: Pair<String, Long>? = null,
+    /** Yesterday's spending, already formatted («230 ج.م»); null when nothing was spent or it is past noon. */
+    val yesterday: String? = null,
+) {
+    val any get() = trip != null || expiring != null || yesterday != null
 }

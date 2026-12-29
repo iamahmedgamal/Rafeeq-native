@@ -874,6 +874,11 @@ object HomeProfileChrome {
         "بنجيب سعر الدولار…" to "Fetching the dollar rate…",
         // «الجديد في رفيق» (30 Dec 2026, profile/WhatsNew.kt).
         "لو التطبيق قفل فجأة، بيتبعت تقرير عطل تقني لخدمة Firebase Crashlytics (من جوجل): نوع الجهاز وإصدار أندرويد وإصدار رفيق والسطر اللي حصل فيه العطل، من غير اسمك ولا بريدك ولا أي محتوى من بياناتك أو الخزنة، عشان نلاقي المشكلة ونصلحها." to "If the app closes unexpectedly, a technical crash report is sent to Firebase Crashlytics (a Google service): the device model, Android version, Rafeeq version and the line where it failed, without your name, your email or any of your data or vault content, so we can find and fix the problem.",
+        // «رفيق النهارده» rows (30 Dec 2026, PrayerHero.TodayRowsList).
+        "{kind} بتنتهي النهارده" to "{kind} expires today",
+        "{kind} هتنتهي بعد {n} يوم" to "{kind} expires in {n} days",
+        "جدّدها بدري" to "renew it early",
+        "مصاريف امبارح" to "Yesterday's spending",
         "الجديد في رفيق" to "What's new in Rafeeq",
         "تمام" to "Got it",
         "اختصارات من أيقونة التطبيق" to "Shortcuts on the app icon",

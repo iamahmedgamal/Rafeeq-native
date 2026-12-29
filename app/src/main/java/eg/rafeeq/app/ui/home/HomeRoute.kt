@@ -277,7 +277,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             trips != null && !trips.contains("\"atMillis\"") && !trips.contains("\"date\"")) {
             TodayData.nextTrip(trips)
         } else null
-        TodayRows(trip = legacy)
+        val cairo = java.time.ZoneId.of("Africa/Cairo")
+        val today = now.atZone(cairo).toLocalDate()
+        val expiring = if (layout.visible("vault") && remote.isEnabled("vault", health))
+            runCatching { eg.rafeeq.app.vault.VaultExpiryReminders.nearest(services.store, today) }.getOrNull() else null
+        // Yesterday's spending is a morning line: after noon the day has its own figure on the expenses card.
+        val yesterday = if (now.atZone(cairo).hour < 12 && layout.visible("expenses") && remote.isEnabled("expenses", health)) {
+            val store = KvExpenses(services.store)
+            if (ExpensesLog.loadExpensesState(store, now) is eg.rafeeq.app.storage.Stored.Broken) null
+            else ExpensesLog.dailyTotals(ExpensesLog.loadExpenses(store, now), today.toString(), days = 2).firstOrNull()
+                ?.total?.takeIf { it > 0.0 }
+                ?.let { eg.rafeeq.app.i18n.ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(it))) }
+        } else null
+        TodayRows(trip = legacy, expiring = expiring, yesterday = yesterday)
     }
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.

@@ -78,7 +78,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val nileText = if (dark) Color.White else p.nile
     val sub = p.mutedText
     val brandText = if (dark) p.mint else p.brand
-    val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
+    val today = todayRows
     val scroll = rememberScrollState(startScrollPx)
     var viewport by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     var edit by rememberSaveable { mutableStateOf(startInEdit) }

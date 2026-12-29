@@ -83,6 +83,21 @@ object VaultExpiryReminders {
         write(store, reg)
     }
 
+    /**
+     * «رفيق النهارده» (30 Dec 2026): the document closest to its expiry within [withinDays], as (kind, days left).
+     * Read from the same plain registry the alarms use, so it names the kind only and works with the vault locked.
+     */
+    fun nearest(store: KeyValueStore, today: LocalDate, withinDays: Long = 30): Pair<String, Long>? {
+        val reg = read(store)
+        return reg.keys().asSequence().mapNotNull { k ->
+            val entry = reg.optJSONObject(k) ?: return@mapNotNull null
+            val expiry = runCatching { LocalDate.parse(entry.optString("expiry")) }.getOrNull() ?: return@mapNotNull null
+            val days = java.time.temporal.ChronoUnit.DAYS.between(today, expiry)
+            val kind = entry.optString("kind").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            if (days in 0..withinDays) kind to days else null
+        }.minByOrNull { it.second }
+    }
+
     /** After a reboot or a force-stop: schedules again what is still ahead, and forgets documents already past. */
     fun rearm(store: KeyValueStore, notifier: DailyNotifier, nowMs: Long = System.currentTimeMillis()) {
         val reg = read(store)

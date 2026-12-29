@@ -66,4 +66,13 @@ class VaultExpiryRemindersTest {
         assertTrue(n.armed.isEmpty())
         assertFalse(store.m["rfq_vault_expiry_reminders"]!!.contains("doc_a"))
     }
+
+    @Test fun nearestNamesTheClosestDocumentWithinAMonth() {
+        val store = Mem(); val n = Fake()
+        VaultExpiryReminders.arm(store, n, "doc_a", "الرخصة", "2027-01-20", ms(2026, 12, 29))
+        VaultExpiryReminders.arm(store, n, "doc_b", "البطاقة", "2027-01-05", ms(2026, 12, 29))
+        VaultExpiryReminders.arm(store, n, "doc_c", "الجواز", "2027-06-01", ms(2026, 12, 29))
+        assertEquals("البطاقة" to 6L, VaultExpiryReminders.nearest(store, java.time.LocalDate.of(2026, 12, 30)))
+        assertEquals(null, VaultExpiryReminders.nearest(store, java.time.LocalDate.of(2026, 11, 1)))
+    }
 }
