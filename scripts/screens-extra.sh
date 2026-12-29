@@ -164,6 +164,78 @@ endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|->
   log "endscroll $name: اتصوّرت"
 }
 
+
+# ---------- subs: التبويبات الفرعية (دفعة ١: صلاتك + المواصلات) ----------
+sub_texts_fresh() { python3 - "$1" "$2" <<'PYSUB'
+import sys
+scr=[l.strip() for l in open(sys.argv[1],encoding='utf-8',errors='ignore') if l.strip()]
+par=set(l.strip() for l in open(sys.argv[2],encoding='utf-8',errors='ignore') if l.strip())
+new=[x for x in scr if x not in par and len(x)>=8]
+print('%d|%s' % (len(new), new[0] if new else ''))
+PYSUB
+}
+tap_sel() { # tap_sel <name> <sel> — يضغط عنصر بالـselector، 1 لو مش موجود
+  local name="$1" sel="$2" pick
+  dump
+  pick=$(find_xy "$name" "$sel" 2>/dev/null | sed -n 's/^PICK //p')
+  [ -n "$pick" ] || return 1
+  set -- $pick
+  adb shell input tap "$1" "$2"
+  return 0
+}
+sub_one() { # sub_one <id> <route> <parent-sel|-> <label>
+  local id="$1" route="$2" parent_sel="$3" label="$4"
+  local name="sub-$id" parent="$OUT/sub-$id-parent.txt" res fresh marker h
+  open_any "$route" -; sleep 6; clear_overlays || true
+  if [ -n "$parent_sel" ] && [ "$parent_sel" != "-" ]; then
+    tap_sel "$name-p" "text:$parent_sel" || { echo "$id|SKIP|عنصر الأب «$parent_sel» مش في الشجرة|" >> "$OUT/subs.txt"; return 0; }
+    sleep 4; clear_overlays || true
+  fi
+  dump; texts > "$parent"
+  if ! tap_sel "$name" "text:$label"; then
+    echo "$id|SKIP|«$label» مش في الشجرة|" >> "$OUT/subs.txt"; return 0
+  fi
+  sleep 4; clear_overlays || true
+  dump; texts > "$OUT/$name-text.txt"
+  res=$(sub_texts_fresh "$OUT/$name-text.txt" "$parent"); fresh=${res%%|*}; marker=${res#*|}
+  if [ "${fresh:-0}" -lt 3 ]; then
+    echo "$id|NO-IDENTITY|«$label» — نصوص جديدة=${fresh:-0} (<3)|" >> "$OUT/subs.txt"
+    log "sub $id NO-IDENTITY: fresh=${fresh:-0}"
+    return 0
+  fi
+  shot_fast "$name"
+  h=$(md5sum "$OUT/$name.png" 2>/dev/null | cut -d' ' -f1)
+  if [ -z "$h" ] || [ ! -s "$OUT/$name.png" ]; then echo "$id|NO-FRAME|اللقطة فاضية|" >> "$OUT/subs.txt"; return 0; fi
+  if grep -q -- "|$h" "$OUT/subs.txt" 2>/dev/null; then
+    echo "$id|DUPLICATE|نفس فريم شاشة تانية ($h)|" >> "$OUT/subs.txt"; return 0
+  fi
+  echo "$id|ok|marker «$marker» · fresh=$fresh · $h|" >> "$OUT/subs.txt"
+  log "sub $id OK marker=«$marker» fresh=$fresh"
+}
+
+phase_subs() {
+  seed_prefs
+  : > "$OUT/subs.txt"
+  local spec id route psel label
+  spec="worship-quran|worship|-|المصحف
+worship-adhkar|worship|-|الأذكار
+worship-listen|worship|-|الاستماع
+worship-tasbih|worship|-|المسبحة
+worship-qibla|worship|-|افتح البوصلة واعرف اتجاه الكعبة من مكانك
+transit-metro|transit|-|المترو
+transit-trains|transit|-|القطارات
+transit-intercity|transit|-|سوبر جيت
+transit-buses|transit|-|النقل العام
+transit-stands|transit|-|مواقف وميكروباص
+transit-brt|transit|-|الترددي BRT
+transit-lrt|transit|-|قطار العاصمة
+transit-monorail|transit|-|المونوريل"
+  while IFS='|' read -r id route psel label; do
+    [ -n "${id:-}" ] || continue
+    sub_one "$id" "$route" "$psel" "$label"
+  done <<< "$spec"
+}
+
 shot_fast() { # shot_fast <name> — screencap من غير dump (الضغط ماسك مدة محدودة)
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   if [ -s "$OUT/$1.png" ]; then log "shot_fast $1 OK $(stat -c %s "$OUT/$1.png")"; else log "shot_fast $1 FAILED"; fi
@@ -210,9 +282,19 @@ PYDESC
 }
 
 press_one() { # press_one <name> <selector> [change|same]
-  local name="$1" sel="$2" want="${3:-change}" res xy x y d u
-  dump
-  res=$(find_xy "$name" "$sel" || true)
+  local name="$1" sel="$2" want="${3:-change}" res xy x y d u tries=0
+  # العنصر ممكن يكون تحت الطيّة («خريطة المترو» بعد «باقات المترو» و«مسار الخطوط»): بنمرّر لحد ٦ مرات
+  # قبل ما نحكم SKIP — رن 52468829013 طلع SKIP لأنه دوّر من غير ما يمرّر.
+  while :; do
+    dump
+    res=$(find_xy "$name" "$sel" || true)
+    [ "${res:-NONE}" != "NONE" ] && [ -n "${res:-}" ] && break
+    [ "$tries" -ge 6 ] && break
+    adb shell input swipe 585 1700 585 900 250 >/dev/null 2>&1
+    sleep 1.2
+    tries=$((tries+1))
+  done
+  [ "$tries" -gt 0 ] && log "press $name: احتاج $tries سحبة لحد ما «$sel» بان"
   if [ "${res:-NONE}" = "NONE" ] || [ -z "${res:-}" ]; then
     log "press $name: SKIP — العنصر «$sel» مش في الشجرة · الشاشة: $(texts | tr '\n' '|' | cut -c1-160)"
     echo "$name SKIP $sel" >> "$OUT/press.txt"
@@ -290,6 +372,7 @@ phase_press() {
 case "$EXTRA_PHASE" in
   endscroll) phase_endscroll ;;
   press) phase_press ;;
+  subs) phase_subs ;;
   *) echo "::error::EXTRA_PHASE غير معروف: $EXTRA_PHASE"; exit 1 ;;
 esac
 # ملخّص الرن: مقروء من صفحة الرن من غير تنزيل أرتيفاكت.
@@ -301,6 +384,12 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
       echo "| زرار | نتيجة | selector |"
       echo "|---|---|---|"
       awk '{printf "| %s | %s | %s |\n", $1, $2, $3}' "$OUT/press.txt"
+      echo ""
+    fi
+    if [ -f "$OUT/subs.txt" ]; then
+      echo "| سطح | نتيجة | التفصيل |"
+      echo "|---|---|---|"
+      awk -F'|' '{printf "| %s | %s | %s |\n", $1, $2, $3}' "$OUT/subs.txt"
       echo ""
     fi
     if [ -f "$OUT/endscroll.txt" ]; then
