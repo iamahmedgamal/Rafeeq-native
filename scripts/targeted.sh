@@ -232,7 +232,8 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v25 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+LAYOUT_VER=v30   # علامة النسخة: بتتغيّر مع كل تعديل في الملف، وبتتطبع في أول سطر وآخر سطر من اللوج
+{ echo "== layout $LAYOUT_VER $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -392,4 +393,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v25 done: $(date -u +%H:%M:%SZ)"
+log "layout $LAYOUT_VER done: $(date -u +%H:%M:%SZ)"
