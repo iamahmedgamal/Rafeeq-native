@@ -232,7 +232,9 @@ transit-lrt|transit|-|قطار العاصمة
 transit-monorail|transit|-|المونوريل"
   while IFS='|' read -r id route psel label; do
     [ -n "${id:-}" ] || continue
-    sub_one "$id" "$route" "$psel" "$label"
+    # </dev/null مهم: adb shell بيسحب من stdin، وكان بيقفل الـhere-string بعد أول سطح (رن 52499921778:
+    # سطر واحد بس في الجدول والباقي MISSING SHOT).
+    sub_one "$id" "$route" "$psel" "$label" < /dev/null
   done <<< "$spec"
 }
 
