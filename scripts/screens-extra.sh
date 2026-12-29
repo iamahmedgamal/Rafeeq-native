@@ -565,17 +565,21 @@ phase_mushafhighlight() {
   for t in light dark amoled; do
     mh_set_theme "$t"
     mh_open
-    dump; texts > "$OUT/mh-$t-tree.txt"
+    # dump ممكن يفشل والقارئ في ملء الشاشة، والخطوة بتتنفّذ بـbash -e، فـdump فاشل كان بيقتل
+    # المرحلة بعد أول سطر (رن 52530566779: صفر فريم). بنسجّل وبنكمّل.
+    dump || log "mh $t: dump فشل (القارئ غالبًا في ملء الشاشة) — بنكمّل بالبكسل"
+    texts > "$OUT/mh-$t-tree.txt" || true
     shot_fast "mh-$t-before"
     adb shell input tap 585 1200 >/dev/null 2>&1 || true
     sleep 3; clear_overlays || true
-    dump; texts > "$OUT/mh-$t-selected.txt"
+    dump || log "mh $t: dump فشل بعد التحديد"
+    texts > "$OUT/mh-$t-selected.txt" || true
     if tap 'استمع من هنا' >/dev/null 2>&1; then log "mh $t: دوسنا «استمع من هنا»"
     else log "mh $t: «استمع من هنا» مش في الشجرة · الشجرة: $(head -c 260 "$OUT/mh-$t-selected.txt" | tr '\n' ' ')"; fi
     play=0; i=0
     while [ "$i" -lt 10 ]; do sleep 2; [ "$(mh_playing)" -gt 0 ] && { play=1; break; }; i=$((i+1)); done
     echo "theme=$t playing=$play" >> "$OUT/mh-proof.txt"; log "mh $t: playing=$play"
-    shot "mh-$t-playing"
+    shot "mh-$t-playing" || log "mh $t: shot فشل — الاسم مش في القائمة أو الختم فشل"
     d=$(mh_diff "$OUT/mh-$t-before.png" "$OUT/mh-$t-playing.png")
     echo "theme=$t diff=$d" >> "$OUT/mh-proof.txt"; log "mh $t: فرق البكسلات قبل/بعد = $d"
     if [ "$play" = 0 ]; then echo "::error::mh $t: الصوت ما اشتغلش — media_session مافيهوش state=3 بعد ٢٠ ثانية" >&2; fi
