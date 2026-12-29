@@ -384,22 +384,42 @@ phase_press() {
 # الحكم على الشاشة بيتاخد من الكادر نفسه: لازم العنصرين يبانوا مع بعض في صورة واحدة. أي عنصر مش موجود
 # بيتقال بالسطر اللي اتلوّر عليه وبالنص اللي الشجرة فيه فعلًا — مش «مش لاقيه».
 TF_CHIPS='المترو|القطارات|سوبر جيت|النقل العام|مواقف وميكروباص|الترددي BRT|قطار العاصمة|المونوريل'
-tf_theme_proof() { # tf_theme_proof <theme> — الوضع لازم يبقى مكتوب في prefs **ومقروء بعد إعادة تشغيل كاملة**
-  local want="$1" stored
+tf_theme_proof() { # tf_theme_proof <dark|light> — الوضع بيتطبّق بـuimode مش بـpref
+  # ليه: التطبيق بيخزّن القيم في PrefsStore المختوم (SealedKeyValueStore)، فـ`theme=dark` مكتوب نص عادي
+  # في shared_prefs مش بيتقرا — الشاشة فضلت فاتحة في ٦١ و٦٣ (mean=237.8 للاتنين، darkPct=0).
+  # المسار اللي بيفتح الغامق فعلًا هو `cmd uimode night yes` مع theme=system — وده اللي screens-sweep.sh
+  # بيستخدمه (سطور ١٧٥-١٧٦) وطلع منه فريمات غامقة حقيقية.
+  local want="$1" uimode stored
+  if [ "$want" = dark ]; then adb shell cmd uimode night yes >/dev/null 2>&1
+  else adb shell cmd uimode night no >/dev/null 2>&1; fi
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
   clear_overlays || true
+  uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')
   stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
-  echo "want=$want stored=${stored:-}" >> "$OUT/theme-proof.txt"
-  log "theme-proof: want=$want stored=${stored:-}"
-  if [ "${stored:-}" != "$want" ]; then
-    echo "::error::theme-proof: المطلوب $want والمكتوب ${stored:-مفيش} في prefs — الشاشة مش هتطلع بالوضع المطلوب" >&2
+  echo "want=$want uimode=$uimode theme_pref=${stored:-}" >> "$OUT/theme-proof.txt"
+  log "theme-proof: want=$want uimode=$uimode theme_pref=${stored:-}"
+}
+
+tf_lum() { # tf_lum <file> — متوسط السطوع 0..1، الحكم منه مش من الهاش (الساعة بتغيّر البايتات)
+  convert "$1" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo "nan"
+}
+
+tf_theme_gate() { # بعد الفريمين: الغامق لازم يبقى أغمق بفرق واضح، وإلا الرن أحمر
+  local d l
+  d=$(tf_lum "$OUT/61-transit-dark.png"); l=$(tf_lum "$OUT/63-transit-light.png")
+  echo "mean 61-transit-dark=$d 63-transit-light=$l" >> "$OUT/tf.txt"
+  log "tf-lum: dark=$d light=$l"
+  if ! awk -v d="$d" -v l="$l" 'BEGIN{ exit !(d+0 < 0.45 && d+0 < l-0.15) }'; then
+    echo "::error::الوضع الغامق مش متطبّق: متوسط سطوع 61-transit-dark=$d مقابل 63-transit-light=$l — الفريم مش دليل على الوضع الغامق" >&2
+    return 1
   fi
+  return 0
 }
 
 tf_screen() { # tf_screen <tag> <theme>
   local tag="$1" theme="$2" chips="" c n=0
-  set_lang "$theme" ar
+  set_lang system ar
   tf_theme_proof "$theme"
   restart_home
   navtab transit >/dev/null 2>&1 || log "$tag: تاب مواصلات مش اتفتح"
@@ -461,8 +481,12 @@ tf_filter() { # الفلترة بالإيد: الضغط على شريحة، وا
 tf_metro() { # فريم المترو نفسه: المترو هو التبويب الافتراضي، فالضغط عليه من غير ما نغيّر حاجة مش دليل
   # (قرار الوالد، ٢٩ ديسمبر: الخيار (ب) — نفتح تاب تاني الأول وبعدين نرجع للمترو).
   local pick
+  # بعد ضغط «القطارات» الشريط بيتحرّك، فـ«المترو» خرج من الشجرة (رن 52510482544: SKIP).
+  # بنرجّع الشاشة لأعلى الأول، وبنقبل «مترو» من غير «ال» كمان.
+  home_top
   dump
   pick=$(find_xy tf-metro 'text:المترو' | sed -n 's/^PICK //p')
+  if [ -z "${pick:-}" ]; then dump; pick=$(find_xy tf-metro 'text:مترو' | sed -n 's/^PICK //p'); fi
   if [ -z "${pick:-}" ]; then
     echo "SKIP|المترو|«المترو» مش في الشجرة" >> "$OUT/tf.txt"
     log "tf-metro: SKIP — «المترو» مش في الشجرة"
@@ -489,18 +513,10 @@ phase_transitfilter() {
   tf_filter
   tf_metro
   tf_screen 63-transit-light light
-  # الفريم المطابق مش دليل (قرار الوالد، ٢٩ ديسمبر): لو الغامق والفاتح طلعوا نفس البكسلات، الرن يبقى أحمر
-  # بالسطر بدل ما يعدّي بفريمين بيكدبوا.
+  # الفريم المطابق مش دليل (قرار الوالد، ٢٩ ديسمبر): البوابة على السطوع مش على الهاش، لأن الساعة
+  # بتغيّر البايتات فالهاش بيختلف حتى لو الشاشتين فاتحتين. لو الغامق مش أغمق بفرق واضح الرن يبقى أحمر.
   if [ -s "$OUT/61-transit-dark.png" ] && [ -s "$OUT/63-transit-light.png" ]; then
-    local h1 h2
-    h1=$(md5sum "$OUT/61-transit-dark.png" | cut -d' ' -f1)
-    h2=$(md5sum "$OUT/63-transit-light.png" | cut -d' ' -f1)
-    echo "md5 61-transit-dark=$h1 63-transit-light=$h2" >> "$OUT/tf.txt"
-    log "tf-md5: 61=$h1 63=$h2"
-    if [ "$h1" = "$h2" ]; then
-      echo "::error::61-transit-dark و63-transit-light متطابقين بالبايت ($h1) — الفريم المطابق مش دليل على الوضع الغامق" >&2
-      exit 1
-    fi
+    tf_theme_gate || exit 1
   fi
   log "transitfilter done"
 }
