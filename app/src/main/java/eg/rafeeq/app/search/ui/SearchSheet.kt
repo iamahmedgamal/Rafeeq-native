@@ -70,7 +70,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
-    val sub = if (dark) Color(0xFFC4D6D2) else Color(0xFF2E4449)
+    val sub = LocalRafeeq.current.inkMuted
     var q by rememberSaveable { mutableStateOf("") } // rotation/process death must not eat the typed query
     var items by remember(context, disabled) { mutableStateOf<List<SearchItem>?>(null) }
     LaunchedEffect(context, disabled) {

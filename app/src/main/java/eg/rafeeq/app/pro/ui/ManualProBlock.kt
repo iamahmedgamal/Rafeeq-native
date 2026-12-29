@@ -54,7 +54,7 @@ object ProCheckoutVisibility {
     var open by mutableStateOf(false)
 }
 
-@Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
+@Composable private fun mpInk() = LocalRafeeq.current.onCard
 @Composable private fun mpMuted() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 @Composable private fun mpPaper() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
 @Composable private fun mpLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line

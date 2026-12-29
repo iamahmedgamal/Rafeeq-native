@@ -51,7 +51,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) p.failureWash else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icon), null, Modifier.size(20.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {

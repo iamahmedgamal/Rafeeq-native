@@ -46,7 +46,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable internal fun mutedColor(): Color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.muted
 // The dark branch is warningInk; the light one is amber-800, darker than the token's amber-900, so it stays a
 // literal and is recorded as an exception rather than lightened in a "tidy up" pass.
-@Composable internal fun amberText(): Color = if (LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.warningInk else Color(0xFF92400E)
+@Composable internal fun amberText(): Color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.warningInk
 @Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
 @Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 

@@ -63,8 +63,8 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
     if (!offline) return
     val dark = LocalIsDark.current
     val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
-    val amberInk = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF451A03)
-    val amberBg = if (dark) androidx.compose.ui.graphics.Color(0x26F59E0B) else androidx.compose.ui.graphics.Color(0xFFFEF3C7)
+    val amberInk = pal.warningInk
+    val amberBg = pal.warningSurface
     val amberLine = if (dark) androidx.compose.ui.graphics.Color(0x4DF59E0B) else androidx.compose.ui.graphics.Color(0xE6FCD34D)
     var open by remember { mutableStateOf(startExpanded) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

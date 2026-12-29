@@ -45,7 +45,7 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
             Text(title, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.subtle else p.muted)
             extra?.invoke()
-            if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) Color(0x66881337) else p.failureWash).padding(8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.failureDeep)
+            if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(p.failureWash).padding(8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.failureDeep)
             val confirmFill = when { busy -> (if (danger) p.dangerFill else p.brand).copy(alpha = .6f); !confirmEnabled -> (if (danger) p.dangerFill else p.brand).copy(alpha = .38f); danger -> p.dangerFill; else -> p.brand }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).background(confirmFill).heightIn(min = 48.dp)
