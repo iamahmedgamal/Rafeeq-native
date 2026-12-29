@@ -19,7 +19,17 @@ cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s
 dp() { local w d; w=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); d=$(adb shell wm density 2>/dev/null | tr -d '\r' | grep -o '[0-9]*' | tail -1); echo $(( w * 160 / d )); }
 top_of_home() { local i; for i in 1 2 3 4 5; do adb shell input swipe 585 700 585 2000 300 >/dev/null 2>&1; sleep 1; done; }
 reorder_show_tiles() { # نطلّع أول صف من الأقسام في الكادر — التمرير من على العنوان، مش من على قسم
-  local xy
+  # (٢٩ ديسمبر) سحبة واحدة ما كانتش بتطلّع الأسماء، والشرط بقى صريح: أول اسم قسم في الشجرة **وحدّه
+  # السفلي فوق شريط التابات**، لحد ٣ تمريرات، وكل محاولة في اللوج.
+  # وخطأ في v26 اتصلّح هنا: كنت باخد أعلى نقطة من لابلات التابات كحد للشريط، بس «صلاتك» و«ورقك»
+  # و«مواصلات» أسماء أقسام كمان — فقسم «صلاتك» اللي فوق كان بيسحب الحد لفوق ويخلّي كل تمريرة تطلع
+  # OUT والفريم سليم (رن 52439162754: تلات تمريرات OUT والشجرة فيها «صلاتك/أروح إزاي؟/خلّص ورقك»).
+  # بقى بنلمّ اللابلات في عناقيد بالـy، وبناخد العنقود اللي فيه ٣ لابلات على الأقل و**الأوطى**،
+  # وبنحط الحد ١٠٠px فوقه (مساحة أيقونات الشريط).
+  local xy lastxy i tabtop h verdict
+  h=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: [0-9]*x\([0-9]*\).*/\1/p' | tail -1)
+  case "$h" in ''|*[!0-9]*) h=2532 ;; esac
+  tabtop=$(( h - 349 ))
   dump
   xy=$(python3 - /tmp/ui.xml <<'PYR' 2>/dev/null || true
 import re,sys
@@ -31,13 +41,72 @@ for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]
         x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
 PYR
 )
-  if [ -n "${xy:-}" ]; then
-    set -- $xy
+  if [ -z "${xy:-}" ]; then return 0; fi
+  set -- $xy
+  lastxy="$1 $2"
+  i=0
+  while [ "$i" -lt 3 ]; do
+    set -- $lastxy
     adb shell input swipe "$1" "$2" "$1" "$(( $2 - 420 ))" 300 >/dev/null 2>&1
     sleep 2; dump
-    echo "--- [REORDER] تمرير بعد دخول وضع الترتيب عشان الأقسام تبان ($xy)" >> "$J"
-  fi
+    verdict=$(python3 - /tmp/ui.xml "$tabtop" <<'PYR' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+fallback=int(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2].isdigit() else 2183
+nodes=[]
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t=m.group(1); x1,y1,x2,y2=map(int,m.groups()[1:])
+    nodes.append((t,y1,y2))
+TABS=('رئيسية','ورقك','مواصلات','صلاتك','حسابي','Home','Papers','Transit','Prayer','Account')
+# عناقيد لابلات التابات: أسماء الأقسام بتتشارك مع التابات، فالعنقود اللي فيه ٣ على الأقل والأوطى هو الشريط
+ys=sorted(y1 for t,y1,y2 in nodes if t.strip() in TABS)
+clusters=[]
+for y in ys:
+    if clusters and y-clusters[-1][-1]<=60: clusters[-1].append(y)
+    else: clusters.append([y])
+tab_rows=[c for c in clusters if len(c)>=3]
+tabtop=(max(tab_rows[-1])-100) if tab_rows else fallback
+head=0; instr=0
+for t,y1,y2 in nodes:
+    if 'أقسام رفيق' in t or 'Rafeeq sections' in t: head=max(head,y2)
+    if t.startswith('اختار قسم') or 'Tap a section' in t or 'Choose a section' in t: instr=max(instr,y2)
+skip=('تم','Done','خصّص الرئيسية','Customize home','اسحب للترتيب','Drag to reorder')+TABS
+cands=[(t,y1,y2) for t,y1,y2 in nodes
+       if y1>max(head,instr) and y2<tabtop and len(t.strip())>1
+       and not any(k in t for k in skip)
+       and not t.startswith('اختار قسم')]
+if cands:
+    t,y1,y2=cands[0]
+    print('IN', t.replace('|','/'), y1, y2, 'tabtop', tabtop)
+else:
+    print('OUT tabtop', tabtop)
+PYR
+)
+    case "$verdict" in
+      IN*)
+        echo "--- [REORDER] تمرير $((i+1))/3: أول اسم قسم في الكادر فوق شريط التابات — $verdict" >> "$J"
+        return 0 ;;
+      *)
+        echo "--- [REORDER] تمرير $((i+1))/3 من ($lastxy) بـ420px — $verdict" >> "$J" ;;
+    esac
+    i=$((i+1))
+    xy=$(python3 - /tmp/ui.xml <<'PYR' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t=m.group(1)
+    if 'الأقسام الرئيسية' in t or 'Main sections' in t:
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PYR
+)
+    [ -n "${xy:-}" ] && lastxy="$xy"
+  done
+  echo "--- [REORDER] بعد ٣ تمريرات أول اسم قسم لسه مش فوق شريط التابات — الفريم مش دليل على ظهور الأقسام" >> "$J"
+  return 0
 }
+
 sections_wait() { # sections_wait <tag> — يستنى نزول الأقسام من الـlive config قبل أي فريم رئيسية
   local tag=$1 i
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -259,9 +328,10 @@ for m in re.finditer(r'content-desc="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+)
 PYD
 )
     if [ -n "${xy:-}" ]; then adb shell input tap $xy >/dev/null 2>&1; sleep 4; dump; fi
-    # «Ask Rafeeq» مش علامة رئيسية — موجود في شاشة «حسابي» كمان (رن 52432721121 التقط حسابي وسمّاه HOME-en).
-    # العلامة الوحيدة اللي بتخص الرئيسية هي خانة البحث «Search Rafeeq» (HomeProfileChrome.kt:50).
-    if grep -qF 'Search Rafeeq' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    # (٢٩ ديسمبر) علامة واحدة مش كفاية: «Search Rafeeq» كانت بتعدّى على شاشة المجتمع كمان، والفريم
+    # اسمه HOME-en وفيه «Sign in to see community posts» (رن 52439162754 و52441738895). الشرط بقى
+    # اتنين مع بعض: «Main sections» موجودة **و**كارت تسجيل الدخول بتاع المجتمع غايب.
+    if grep -qF 'Main sections' /tmp/ui.xml 2>/dev/null && ! grep -qF 'Sign in to see community posts' /tmp/ui.xml 2>/dev/null; then return 0; fi
     sleep 2
   done
   return 1
@@ -269,11 +339,19 @@ PYD
 my_lang light en
 sheet_off || true
 if en_home; then
-  echo "--- [EN-$W] على الرئيسية الإنجليزية («Search Rafeeq» في الشجرة)" >> "$J"
-  sleep 2; clear_overlays || true; top_of_home; dump
+  echo "--- [EN-$W] الرئيسية الإنجليزية اتفتحت من تاب Home (الضغط من حدود الليبل في الشجرة)" >> "$J"
+  sleep 2; clear_overlays || true; top_of_home
   sections_wait "EN-$W" || true
-  { echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
-  gate_off || true; cap "HOME-en-${W}dp"
+  gate_off || true; clear_overlays || true
+  # اللقطة على نفس الشجرة اللي اتأكدت: صفر ضغطات بين التحقق والتصوير (main، ٢٩ ديسمبر).
+  dump
+  if grep -qF 'Main sections' /tmp/ui.xml 2>/dev/null && ! grep -qF 'Sign in to see community posts' /tmp/ui.xml 2>/dev/null; then
+    { echo "--- [EN-$W] التحقق: «Main sections» موجودة و«Sign in to see community posts» غايبة — نفس الشجرة اللي معاها اللقطة"; echo "--- [EN-$W] صف العنوان:"; head_row; } >> "$J" 2>&1
+    cap "HOME-en-${W}dp"
+  else
+    echo "--- [EN-$W] الشرطين مش متحققين — الفريم مش هيتسمّى HOME · اللي على الشاشة: $(texts | tr '\n' '|' | cut -c1-400)" >> "$J"
+    cap "EN-other-${W}dp"
+  fi
 else
   dump
   echo "--- [EN-$W] مش قادر أوصل الرئيسية الإنجليزية — الفريم مش هيتسمّى HOME · اللي على الشاشة: $(texts | tr '\n' ' | ' | cut -c1-400)" >> "$J"
