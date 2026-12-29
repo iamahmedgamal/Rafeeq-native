@@ -218,6 +218,10 @@ jobs:
             endscroll) LIST=scripts/expected-endscroll.txt ;;
             press) LIST=scripts/expected-press.txt ;;
             subs) LIST=scripts/expected-subs.txt ;;
+            # transportime (main, 29 Dec 2026): the keyboard on the unified transit search. The phase was an `if`
+            # block after the case, so a transportime dispatch fell through to the default path and the check
+            # compared against the 69-name master list.
+            transportime) LIST=scripts/expected-transportime.txt ;;
             # transitfilter (main, 29 Dec 2026): the transit screen dark and light, with the search field and the
             # filter row in the same frame - one frame per theme, nothing cropped.
             transitfilter) LIST=scripts/expected-transitfilter.txt ;;
