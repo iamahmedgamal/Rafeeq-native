@@ -112,11 +112,23 @@ shot playwidget-light
 # WidgetPalette وبيتعاد رسمه لما التطبيق ييجي للمقدمة. بنرجّع النظام لغامق قبل الشوت كمان عشان
 # خلفية اللانشر نفسها متبقاش هي اللي رافعة السطوع — الأموليد المفروض يبقى أغمق من الغامق.
 shoot_amoled() {
-  adb shell cmd uimode night yes >/dev/null 2>&1; sleep 3
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
-  dump; cp /tmp/ui.xml "$OUT/amoled-home.xml" 2>/dev/null
-  if ! tap_label "حسابي" "حسابى" "Account"; then log "amoled: تاب «حسابي» مش في الشجرة"; return 1; fi
+  # رن 52545683484: بعد `cmd uimode night yes` النشاط بيتبلّك، والـ`am start` وصل على اللانشر
+  # فطلع «تاب حسابي مش في الشجرة» وصفر فريم أموليد. بنعيد المحاولة تلات مرات، وبنكتب الشجرة كل مرة.
+  adb shell cmd uimode night yes >/dev/null 2>&1; sleep 5
+  local ok=0 i
+  for i in 1 2 3; do
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+    dump; cp /tmp/ui.xml "$OUT/amoled-home-$i.xml" 2>/dev/null
+    if grep -q 'حسابي' /tmp/ui.xml; then ok=1; log "amoled: التطبيق فتح على محاولة $i"; break; fi
+    log "amoled: «حسابي» مش في الشجرة (محاولة $i) — الشجرة: $(texts | head -c 150 | tr '\n' ' ')"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  done
+  if [ "$ok" != 1 ]; then log "amoled: التطبيق مش راضي يفتح — مفيش فريم أموليد"; return 1; fi
+  if ! tap_label "حسابي" "حسابى" "Account"; then log "amoled: تاب «حسابي» مش اتضغط"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-account.xml" 2>/dev/null
+  if ! tap_label "المظهر" "Appearance"; then
+    adb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 2; dump
+  fi
   if ! tap_label "المظهر" "Appearance"; then
     log "amoled: «المظهر» مش في الشجرة · الشاشة: $(texts | head -c 200 | tr '\n' ' ')"; return 1; fi
   sleep 4; dump; cp /tmp/ui.xml "$OUT/amoled-sheet.xml" 2>/dev/null
@@ -132,9 +144,9 @@ shoot_amoled() {
     log "amoled: «أسود» مختار من الشجرة"
   else
     echo "amoled: «أسود» مش مؤكد كاختيار — الشجرة: $(head -c 300 "$OUT/amoled-after.txt" | tr '\n' ' ')" > "$OUT/amoled-proof.txt"
-    log "amoled: selected=true مش موجود"
+    log "amoled: selected=true مش موجود — الحكم من البكسل"
   fi
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 6
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 7
   shot playwidget-amoled
   dump; log "amoled: home says $(texts | head -c 160 | tr '\n' ' ')"
   return 0
