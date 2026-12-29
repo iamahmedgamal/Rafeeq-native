@@ -1001,9 +1001,15 @@ private object KitStrings {
 @Composable
 fun RfCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalRafeeq.current
+    // A tick under the finger when a box is ticked, none when it is cleared (29 Dec, studio pass): ticking a
+    // paper off a list is a small commitment, the same family as RfButton's one haptic. Clearing stays silent.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     androidx.compose.material3.Checkbox(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = onCheckedChange?.let { change -> { next: Boolean ->
+            if (next) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+            change(next)
+        } },
         modifier = modifier,
         enabled = enabled,
         colors = androidx.compose.material3.CheckboxDefaults.colors(

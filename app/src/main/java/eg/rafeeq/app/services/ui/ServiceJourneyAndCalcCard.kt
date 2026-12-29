@@ -68,11 +68,16 @@ fun ServiceJourneyAndCalcSection(
             }
             if (expanded) {
                 Spacer(Modifier.height(RafeeqSpacing.xs))
+                val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                 checklistItems.forEachIndexed { idx, label ->
                     val checked = idx in done
                     Row(
                         Modifier.fillMaxWidth()
-                            .clickable { done = ServiceJourneyStore.toggle(services.store, service.id, idx) }
+                            .clickable {
+                                // The same tick as RfCheckbox: a step done is felt, a step undone is silent.
+                                if (!checked) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                done = ServiceJourneyStore.toggle(services.store, service.id, idx)
+                            }
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
