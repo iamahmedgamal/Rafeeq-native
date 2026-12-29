@@ -57,7 +57,7 @@ class TapResponseTest {
         )
         assertTrue(
             "the spinner replaces the icon, so the press has a visible answer with rows on screen",
-            feed.contains("if (modBusy || refreshing)"),
+            feed.contains("if (FeedRefresh.showsSpinner(modBusy, refreshing))"),
         )
     }
 }
