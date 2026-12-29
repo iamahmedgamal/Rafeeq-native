@@ -1827,6 +1827,7 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
   # السفلي (شوف 95-directory-en.xml، ٢٣ عقدة بس). فالضغط بالاسم مستحيل مهما سحبنا. بنحسب مكان أول
   # كارت من تحت الهيدر نفسه وندوس بالإحداثيات، وبعدها بنطبع الشجرة كاملة لو الشيت ما فتحش.
   dump
+  keep "$1-before-tap"
   xy=$(python3 - /tmp/ui.xml <<'PYCARD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -1859,7 +1860,8 @@ best = None
 for n in root.iter('node'):
     t = (n.get('text') or '').strip()
     if not t or t.lower() in chips: continue
-    if not re.search(r'[A-Za-z]', t): continue
+    # الإنجليزي: اسم المنتج في الكارت عربي، والفلتر اللاتيني كان بيمنعه (رن 52503845577: 91).
+    if not re.search(r'[A-Za-z\u0600-\u06FF]', t): continue
     if t.lower() == q: continue
     if len(t) < 3: continue
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
@@ -1932,24 +1934,27 @@ english_phase() {
 # اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
 # في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
 # الدليل مش الشيت.
-set_lang dark en
-products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
-products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
-products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
 # Three screens in English (main, 22 Dec): the static sweep says no missing string, but nobody has LOOKED at the
 # screens in English. The language comes from the app's own setting (set_lang writes rfq_lang into the app's prefs,
 # never the device locale), and the screens are the ones that carry the Egyptian material — home, transit, products
 # — so a flipped layout or a translated proper noun shows up in the frame instead of in an argument.
+# الترتيب اتغيّر بعد رن 52503845577: 91 وقع جوّه products_sheet والسكربت خرج، فالـ٣ شاشات البسيطة
+# (94/95/96) ما اتصوّروش خالص والدفعة كلها رجعت صفر. الشاشات الأول، والشيتات بعدها في subshell.
 set_lang light en
 restart_home
 # العلامة على «Search Rafeeq» بس: «Ask Rafeeq» موجودة في «حسابي» كمان، فمش بتميّز الرئيسية (٢٩ ديسمبر).
 probe 94-home-en 'Search Rafeeq' 20 || true
-navtab transit >/dev/null 2>&1 || log "94-transit-en: transit tab did not open"
+navtab transit >/dev/null 2>&1 || log "95-transit-en: transit tab did not open"
 sleep 8; clear_overlays || true
 probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
 sleep 14; clear_overlays || true
 probe 96-products-en 'Products|Boycott|Search' 20 || true
+# الشيتات: كل واحد في subshell، لأن products_sheet بينده hard_fail (exit 1) وده كان بيقتل الدفعة.
+set_lang dark en
+( products_sheet 91-sheet-en-boycotted "coca" 'Boycotted' ) || log "english: 91 فشل — باقي الدفعة مكمّلة"
+( products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted' ) || log "english: 92 فشل — باقي الدفعة مكمّلة"
+( products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed' ) || log "english: 93 فشل"
 # (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
 # لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
 # اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
