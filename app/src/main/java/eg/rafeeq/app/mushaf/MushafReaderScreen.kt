@@ -364,6 +364,13 @@ fun MushafReaderScreen(
     // stays only where there is something to act on: a page that failed or has nothing on disk keeps its buttons
     // visible, because those buttons are the way out.
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
+    var focusMode by remember { mutableStateOf(FocusModeState.parse(context.getSharedPreferences("rfq_mushaf_focus", android.content.Context.MODE_PRIVATE).getString(FocusModeState.KEY, null))) }
+    fun setFocusMode(enabled: Boolean) {
+        focusMode = enabled
+        context.getSharedPreferences("rfq_mushaf_focus", android.content.Context.MODE_PRIVATE)
+            .edit().putString(FocusModeState.KEY, FocusModeState.encode(enabled)).apply()
+        if (enabled) chromeVisible = false
+    }
     val effectiveChromeVisible = chromeVisible ||
         state.pageState == MushafReader.PageState.ERROR ||
         state.pageState == MushafReader.PageState.OFFLINE_EMPTY
@@ -1391,6 +1398,15 @@ fun MushafReaderScreen(
                     }
                     StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.rf_prayer_sun,
                         tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
+                    StripButton(
+                        WorshipChrome.tr(if (focusMode) "إنهاء التركيز" else "وضع التركيز"),
+                        eg.rafeeq.app.R.drawable.rf_prayer_moon,
+                        tint = if (focusMode) colors.accentText else colors.ink,
+                    ) {
+                        val next = !focusMode
+                        if (next) { moreControlsOpen = false; brightnessOpen = false }
+                        setFocusMode(next)
+                    }
                 }
                 // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.
                 if (moreControlsOpen && brightnessOpen) {
