@@ -19,7 +19,14 @@ cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s
 dp() { local w d; w=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); d=$(adb shell wm density 2>/dev/null | tr -d '\r' | grep -o '[0-9]*' | tail -1); echo $(( w * 160 / d )); }
 top_of_home() { local i; for i in 1 2 3 4 5; do adb shell input swipe 585 700 585 2000 300 >/dev/null 2>&1; sleep 1; done; }
 reorder_show_tiles() { # نطلّع أول صف من الأقسام في الكادر — التمرير من على العنوان، مش من على قسم
-  local xy
+  # (٢٩ ديسمبر) سحبة واحدة ما كانتش بتطلّع الأسماء: عند 320 فاضل ~١٠px من حد الكروت فوق شريط التابات،
+  # وعند 360 الأيقونات بانت والأسماء لسه تحته (شريط التابات بيبدأ عند y=2183 في شاشة 2532).
+  # الشرط بقى صريح: أول اسم قسم يبقى في الشجرة **وحدّه السفلي فوق شريط التابات**، لحد ٣ تمريرات،
+  # وكل محاولة بتتكتب في اللوج. ولو ماوصلناش، اللوج بيقول إن الفريم مش دليل — مش بيعدّي بالسكوت.
+  local xy lastxy i tabtop h
+  h=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: [0-9]*x\([0-9]*\).*/\1/p' | tail -1)
+  case "$h" in ''|*[!0-9]*) h=2532 ;; esac
+  tabtop=$(( h - 349 ))
   dump
   xy=$(python3 - /tmp/ui.xml <<'PYR' 2>/dev/null || true
 import re,sys
@@ -31,13 +38,66 @@ for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]
         x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
 PYR
 )
-  if [ -n "${xy:-}" ]; then
-    set -- $xy
+  if [ -z "${xy:-}" ]; then return 0; fi
+  set -- $xy
+  lastxy="$1 $2"
+  i=0
+  while [ "$i" -lt 3 ]; do
+    set -- $lastxy
     adb shell input swipe "$1" "$2" "$1" "$(( $2 - 420 ))" 300 >/dev/null 2>&1
     sleep 2; dump
-    echo "--- [REORDER] تمرير بعد دخول وضع الترتيب عشان الأقسام تبان ($xy)" >> "$J"
-  fi
+    local verdict
+    verdict=$(python3 - /tmp/ui.xml "$tabtop" <<'PYR' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+fallback=int(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2].isdigit() else 2183
+nodes=[]
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t=m.group(1); x1,y1,x2,y2=map(int,m.groups()[1:])
+    nodes.append((t,y1,y2))
+TABS=('رئيسية','ورقك','مواصلات','صلاتك','حسابي','Home','Papers','Transit','Prayer','Account')
+tabs=[y1 for t,y1,y2 in nodes if t.strip() in TABS]
+tabtop=(min(tabs)-100) if tabs else fallback
+head=0; instr=0
+for t,y1,y2 in nodes:
+    if 'أقسام رفيق' in t or 'Rafeeq sections' in t: head=max(head,y2)
+    if t.startswith('اختار قسم') or 'Tap a section' in t or 'Choose a section' in t: instr=max(instr,y2)
+skip=('تم','Done','خصّص الرئيسية','Customize home','اسحب للترتيب','Drag to reorder')+TABS
+cands=[(t,y1,y2) for t,y1,y2 in nodes
+       if y1>max(head,instr) and y2<tabtop and len(t.strip())>1
+       and not any(k in t for k in skip)
+       and not t.startswith('اختار قسم')]
+if cands:
+    t,y1,y2=cands[0]
+    print('IN', t.replace('|','/'), y1, y2, 'tabtop', tabtop)
+else:
+    print('OUT', 'tabtop', tabtop)
+PYR)
+    case "$verdict" in
+      IN*)
+        echo "--- [REORDER] تمرير $((i+1))/3: أول اسم قسم في الكادر فوق شريط التابات (y<$tabtop) — $verdict" >> "$J"
+        return 0 ;;
+      *)
+        echo "--- [REORDER] تمرير $((i+1))/3 من ($lastxy) بـ420px — لسه مفيش اسم قسم فوق y=$tabtop" >> "$J" ;;
+    esac
+    i=$((i+1))
+    xy=$(python3 - /tmp/ui.xml <<'PYR' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t=m.group(1)
+    if 'الأقسام الرئيسية' in t or 'Main sections' in t:
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PYR
+)
+    [ -n "${xy:-}" ] && lastxy="$xy"
+  done
+  echo "--- [REORDER] بعد ٣ تمريرات أول اسم قسم لسه مش فوق y=$tabtop — الفريم مش دليل على ظهور الأقسام" >> "$J"
+  return 0
 }
+
 sections_wait() { # sections_wait <tag> — يستنى نزول الأقسام من الـlive config قبل أي فريم رئيسية
   local tag=$1 i
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -163,7 +223,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v25 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v26 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -312,4 +372,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v25 done: $(date -u +%H:%M:%SZ)"
+log "layout v26 done: $(date -u +%H:%M:%SZ)"
