@@ -111,6 +111,10 @@ shot playwidget-light
 # rather than touching the pref: SharedPreferences is sealed, and writing plaintext over it would leave the app
 # unable to read its own setting. «أسود» is the AMOLED segment in ProfileScreen.
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6; dump
+# Opening the app on a fresh install raises the notification permission dialog, and it sits over everything: the
+# first attempt at this frame (run 524943466… , 29 Dec) logged «on screen: Allow رفيق to send you notifications?»
+# and never reached the profile tab. Answer it, then carry on.
+if tap_label "ALLOW" "Allow" "السماح" "سماح"; then sleep 3; dump; fi
 # The tab is «حسابي»; it may already be the open tab, so a failed tap is not fatal.
 tap_label "حسابي" "حسابى" >/dev/null 2>&1 || true
 sleep 3; dump
