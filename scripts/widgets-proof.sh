@@ -1192,7 +1192,9 @@ transit_home || true
 probe 43a-transit 'مخطط رحلة|Route planner|قطار العاصمة' 20 'مواصلات|Transit' || true
 if chip_tap '^سوبر جيت$'; then
   sleep 5
-  probe 43-superjet 'سوبر جيت والشركات' 20 'مواصلات|Transit' || true
+  # العلامة القديمة «سوبر جيت والشركات» جملة واحدة مش موجودة: الشجرة فيها «سوبر جيت» و«كل الشركات» منفصلين
+  # (رن 52522440087). العلامة بقت على النصين اللي بيتكتبوا فعلًا.
+  probe 43-superjet 'كل الشركات|سوبر جيت' 20 'مواصلات|Transit' || true
 else
   log "PROBE FAILED 43-superjet: شريحة سوبر جيت مش ظاهرة في صف الشرايح — مفيش ملف اتكتب"
 fi
@@ -1213,7 +1215,7 @@ probe 50-account 'حسابي|الاشتراك' 20 || true
   sleep 4; clear_overlays || true
   probe 51-subscription 'الباقات|رفيق Pro|اشترك' 12 || true
   adb shell input swipe 585 1700 585 900 400; sleep 2
-  probe 51b-subscription-scrolled 'الباقات|رفيق Pro|اشترك' 12 || true
+  probe 51b-subscription-scrolled 'اختر الباقة|الباقات|رفيق Pro' 12 || true
 else
   log "NOT FOUND: the Pro row on the account screen"
 fi
@@ -1251,7 +1253,9 @@ if phase_allows review-home; then
 fi
 if phase_allows review-products; then
   navtab home >/dev/null 2>&1 || true
-  if tapscroll "دليل المنتجات"; then
+  # الكارت على الرئيسية اسمه «بدّل منتجك» — اسم أحمد للقسم (HomeModel.kt:25-27)، مش «دليل المنتجات».
+# رن 52522440087 وقع هنا بالاسم الغلط.
+if tapscroll "بدّل منتجك" "دليل المنتجات"; then
     sleep 18
     clear_overlays || true
     probe review-products 'مش مقاطعة [0-9]+' 20 || true
@@ -1281,7 +1285,9 @@ log "76-ramadan-card: عدّاد رمضان على الكارت: $(grep -cE 'ع�
 
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
 dump
-if tapscroll "دليل المنتجات"; then
+# الكارت على الرئيسية اسمه «بدّل منتجك» — اسم أحمد للقسم (HomeModel.kt:25-27)، مش «دليل المنتجات».
+# رن 52522440087 وقع هنا بالاسم الغلط.
+if tapscroll "بدّل منتجك" "دليل المنتجات"; then
   sleep 18
   clear_overlays || true
   # 19 Dec, 12:17: Ahmed decided every product takes one of two verdicts, so the third chip
@@ -1584,7 +1590,9 @@ fabcheck 74-night-trains
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; # The row text sat below the fold; the screen was up (run 51007568183: «دليل المنتجات والبدائل | 6669 نتيجة |
+# الكارت على الرئيسية اسمه «بدّل منتجك» — اسم أحمد للقسم (HomeModel.kt:25-27)، مش «دليل المنتجات».
+# رن 52522440087 وقع هنا بالاسم الغلط.
+if tapscroll "بدّل منتجك" "دليل المنتجات"; then sleep 18; clear_overlays || true; # The row text sat below the fold; the screen was up (run 51007568183: «دليل المنتجات والبدائل | 6669 نتيجة |
 # الكل 6669 | مقاطعة 1377 | مش مقاطعة 3689»). The header is the proof that this is the products directory.
     probe 75-night-products 'دليل المنتجات والبدائل|مقاطعة [0-9]+' 20 || true
 else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
