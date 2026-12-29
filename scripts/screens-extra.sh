@@ -184,7 +184,7 @@ phase_endscroll() {
   endscroll_one endscroll-bills   -       'فاتورتك بكام؟' 'احسبها قبل ما تدفع'
   endscroll_one endscroll-schools -       'مدارس ولادك'   'أقسام المدارس'
   endscroll_one endscroll-abroad  -       'سفر وفلوس'     'أسعار العملات'
-  endscroll_one endscroll-transit transit -              'أروح إزاي؟'
+  endscroll_one endscroll-transit transit -              'من الباب للباب'
 }
 
 phase_press() {
