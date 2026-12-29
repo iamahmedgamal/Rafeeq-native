@@ -111,8 +111,16 @@ shot playwidget-light
 # rather than touching the pref: SharedPreferences is sealed, and writing plaintext over it would leave the app
 # unable to read its own setting. «أسود» is the AMOLED segment in ProfileScreen.
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6; dump
-tap_label "حسابي" >/dev/null 2>&1 || true
+# The tab is «حسابي»; it may already be the open tab, so a failed tap is not fatal.
+tap_label "حسابي" "حسابى" >/dev/null 2>&1 || true
 sleep 3; dump
+# The theme segment sits below the header and is not always on screen at 440dpi: the first run (52492280198) logged
+# «أسود not in the tree» and shipped two frames. Scroll to it, and if it is still not there say what IS on screen
+# so the next attempt does not guess.
+for i in 1 2 3 4 5; do
+  grep -q "أسود" /tmp/ui.xml && break
+  adb shell input swipe 540 1500 540 800 300 >/dev/null 2>&1; sleep 2; dump
+done
 if tap_label "أسود"; then
   sleep 3
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 5
@@ -120,7 +128,7 @@ if tap_label "أسود"; then
   dump; log "playwidget-amoled: home says $(texts | head -c 160 | tr '\n' ' ')"
 else
   # Not a silent skip: the phase expects this frame, and a missing one is reported by the run, not swallowed here.
-  log "playwidget-amoled: «أسود» not in the tree - theme left as it was"
+  log "playwidget-amoled: «أسود» not in the tree - theme left as it was; on screen: $(texts | head -c 200 | tr '\n' ' ')"
 fi
 log "done"
 exit 0
