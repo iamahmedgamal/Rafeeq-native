@@ -201,6 +201,24 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
             // used to sit here (capSize) was no longer read by anything and ran a real text measurement on every
             // composition (main, 24 Dec).
+            // One selected pill that slides from tab to tab (29 Dec, studio pass), instead of a tint fading out on
+            // one tab and in on another: the eye follows the move, so a tab change reads as going somewhere. The
+            // tabs are equal-weight, so the pill's place is the selected index over the count. offset{} follows the
+            // layout direction, so in Arabic it slides right-to-left with the Row. Reduce motion snaps it.
+            val selectedIndex = tabs.indexOfFirst { it.id == selected }.coerceAtLeast(0)
+            val pillIndex by animateFloatAsState(
+                targetValue = selectedIndex.toFloat(),
+                animationSpec = RafeeqMotion.springSpec(),
+                label = "tab-pill",
+            )
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth / tabs.size.coerceAtLeast(1)).toPx() }
+            Box(Modifier.matchParentSize().padding(vertical = 4.dp)) {
+                Box(Modifier.fillMaxHeight().width(maxWidth / tabs.size.coerceAtLeast(1))
+                    .offset { androidx.compose.ui.unit.IntOffset((pillIndex * cellPx).toInt(), 0) }
+                    .padding(horizontal = 1.dp)
+                    .background(pal.selectedFill, RoundedCornerShape(RafeeqRadius.control)))
+            }
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
@@ -214,11 +232,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         animationSpec = RafeeqMotion.smoothSpec(RafeeqMotion.SMOOTH_FAST_MS),
                         label = "tab-tint",
                     )
-                    val fill by androidx.compose.animation.animateColorAsState(
-                        targetValue = if (active) pal.selectedFill else Color.Transparent,
-                        animationSpec = RafeeqMotion.smoothSpec(RafeeqMotion.SMOOTH_FAST_MS),
-                        label = "tab-fill",
-                    )
+
                     // The chosen tab's icon lifts 6% and settles back; a press on any tab drops it to 0.96 — which is 4%
                     // below rest and about 9% below the lifted state it starts from when the tab is already chosen.
                     val pressedInteraction = remember { MutableInteractionSource() }
@@ -266,7 +280,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // The full name, always, whatever the label draws (muse, 22 Dec: the cap is visual only).
                             contentDescription = t.label
                         }
-                        .background(fill, RoundedCornerShape(RafeeqRadius.control)),
+                        ,
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
@@ -356,6 +370,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         Spacer(Modifier.height(4.dp))
                     }
                 }
+            }
             }
             }
         }
