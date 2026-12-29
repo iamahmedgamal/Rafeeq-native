@@ -233,14 +233,28 @@ reach_of() { # reach_of <id> — يطبع "yes|<النص>" أو "no|-" من شج
   done)
   if [ -n "${res:-}" ]; then echo "$res"; else echo "no|-"; fi
 }
-reach_table() { # reach_table — جدول الوصول من شجرة الرئيسية
-  local id r
-  for id in home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile; do
+reach_table() { # reach_table — جدول الوصول؛ ونفس النص لو بيفتح أكتر من وجهة يبقى ambiguous
+  local ids id r rows="" n others
+  ids="home services transit worship bills vault schools offices goals expenses community abroad products emergency cards inbox profile"
+  for id in $ids; do
     r=$(reach_of "$id")
-    echo "$id|${r%%|*}|${r#*|}"
+    rows="$rows$id|${r%%|*}|${r#*|}"$'\n'
+  done
+  printf '%s' "$rows" | while IFS='|' read -r id yes label; do
+    [ -n "${id:-}" ] || continue
+    if [ "$yes" = "yes" ]; then
+      n=$(printf '%s' "$rows" | awk -F'|' -v L="$label" '$2=="yes" && $3==L' | wc -l)
+      if [ "$n" -ge 2 ]; then
+        others=$(printf '%s' "$rows" | awk -F'|' -v L="$label" -v I="$id" '$2=="yes" && $3==L && $1!=I {printf "%s ", $1}')
+        echo "$id|ambiguous|$label — كمان: ${others% }"
+      else
+        echo "$id|yes|$label"
+      fi
+    else
+      echo "$id|no|-"
+    fi
   done
 }
-
 products_probe() { # products_probe — «دليل المنتجات» موجود ولا لأ، وإيه اللي فيه «منتج» في الشجرة كلها
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell am start -n "$PKG/.MainActivity" -f 0x10008000 >/dev/null 2>&1; sleep 8
