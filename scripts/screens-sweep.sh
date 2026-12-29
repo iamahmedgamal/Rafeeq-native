@@ -154,8 +154,33 @@ one() { # one <id> <route|-> <tile|-> <marker|-> [<mode>]
   log "SCREEN $id OK ($name) grid=$n"
 }
 
+products_probe() { # products_probe — «دليل المنتجات» موجود ولا لأ، وإيه اللي فيه «منتج» في الشجرة كلها
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" -f 0x10008000 >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  home_top; dump
+  local tile=no n=0 seen
+  grep -qF 'دليل المنتجات' /tmp/ui.xml 2>/dev/null && tile=yes
+  n=$(python3 - <<'PYP'
+import re
+s = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+print(len([t for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s) if 'منتج' in t or 'باركود' in t]))
+PYP
+)
+  seen=$(python3 - <<'PYP'
+import re
+s = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+ts = [t for t in re.findall(r'(?:text|content-desc)="([^"]*)"', s) if 'منتج' in t or 'باركود' in t]
+print(' / '.join(ts[:6]))
+PYP
+)
+  echo "products_probe: tile «دليل المنتجات» في الشجرة=$tile · عقد فيها «منتج»/«باركود»=$n · [$seen]" >> "$OUT/products-probe.txt"
+  log "products_probe: tile=$tile nodes=$n [$seen]"
+}
+
 # الترتيب: الرئيسية الأول، وبعدها التابات (راوت صريح)، وبعدها الأقسام اللي بتتفتح من كارت.
 # العلامات دي من نص الشاشة الحقيقي (ملخّص رن 52462913568)، مش من أوصاف HomeModel.
+products_probe
 one home        -           -                "البحث في رفيق"
 one services    services    -                "دوّر على خدمة أو إجراء"
 one transit     transit     -                "من الباب للباب"
@@ -189,6 +214,8 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     awk -F'|' '{printf "| %s | %s | %s | %s |\n", $1, $3, $4, substr($5,1,110)}' "$OUT/screens.txt"
     echo ""
     echo "#### نص كل شاشة (أول ١٠ أسطر من الشجرة — منه بتتحدد علامة الهوية)"
+    echo ""
+    if [ -f "$OUT/products-probe.txt" ]; then echo ""; echo "#### products_probe"; echo ""; cat "$OUT/products-probe.txt"; fi
     echo ""
     for f in "$OUT"/*-"$SWEEP_THEME"-text.txt; do
       [ -f "$f" ] || continue
