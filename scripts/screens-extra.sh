@@ -672,6 +672,12 @@ phase_mushafhighlight() {
   if awk -v l="$l" 'BEGIN{ exit !(l+0 < 0.30) }'; then
     echo "ANSWER: التطبيق فاتح (lum>0.60) والقارئ فتح غامق (lum $l) — القارئ مش بيتبع ثيم التطبيق" >> "$OUT/mh-proof.txt"
     log "mh light: القارئ فتح غامق تحت ثيم فاتح — بنطفي «ليلي»"
+    # القارئ بيفتح ملء الشاشة والكروم مخفي، فـ«ليلي» مش في الشجرة إلا بعد دوسة على نص الصفحة
+    # (رن 52549987287: «ليلي» مش فى الشجرة). الدوسة بتقلّب chromeVisible.
+    adb shell input tap 540 900 >/dev/null 2>&1 || true
+    sleep 2; clear_overlays || true
+    dump || true
+    echo "chrome: $(grep -o 'ليلي' /tmp/ui.xml | head -1)" >> "$OUT/mh-proof.txt"
     tap 'ليلي' >/dev/null 2>&1 || echo "FAILED: «ليلي» مش فى الشجرة" >> "$OUT/mh-proof.txt"
     sleep 5; clear_overlays || true
     dump || true; shot_fast mh-light-after-nightoff
