@@ -31,11 +31,24 @@ object PublishedDailyCards {
 
     const val PACK_ID = "cardTemplates"
     /**
-     * The most rows one document may carry. It was 200, which would have rejected the 369-row bank on
-     * the cap alone even after every row validated (main, 29 Dec 2026) - the cap has to sit above the
-     * 365-row rule that makes a bank the year's source, not below it.
+     * A safety ceiling, not a product limit (main, 29 Dec 2026). The product rule is [FULL_BANK]: 365
+     * valid rows make a published bank the year's source. This number exists only to refuse a document
+     * that is broken rather than large, so it is derived from that rule and never shown to anyone. It
+     * was 200 - a copy of the dashboard studio's own cap - which would have refused the 369-row bank on
+     * the cap alone, after every row had already validated.
      */
-    const val LIMIT = 400
+    const val LIMIT = FULL_BANK * 3
+
+    /**
+     * Why the last [parse] refused a document, or null when it accepted one (main, 29 Dec 2026).
+     *
+     * A refusal is not silent: the app falls back to the bundled deck and the person sees the old
+     * rotation, so without a reason nobody can tell a rejected bank from a bank that never arrived.
+     * The dashboard studio reads this and shows it - the refusal has to be visible somewhere a person
+     * actually looks, not only in a log nobody opens.
+     */
+    var lastProblem: String? = null
+        private set
 
     private val PALETTES = setOf("nile", "sand", "sea", "night")
     /**
@@ -67,10 +80,21 @@ object PublishedDailyCards {
 
     /** Parse + validate a pack body. Null = reject whole document, keep bundled/last-good. */
     fun parse(json: JSONObject): Published? {
+        lastProblem = null
         val doc = json.optJSONObject("document") ?: json
-        if (doc.optInt("schemaVersion", -1) != 1) return null
-        val templates = doc.optJSONArray("templates") ?: return null
-        if (templates.length() > LIMIT) return null
+        if (doc.optInt("schemaVersion", -1) != 1) {
+            lastProblem = "schemaVersion must be 1, got ${doc.optInt("schemaVersion", -1)}"
+            return null
+        }
+        val templates = doc.optJSONArray("templates")
+        if (templates == null) {
+            lastProblem = "document has no templates"
+            return null
+        }
+        if (templates.length() > LIMIT) {
+            lastProblem = "document has ${templates.length()} rows, the safety ceiling is $LIMIT"
+            return null
+        }
         val deckIds = DailyCardDeck.DECK.map { it.id }.toSet()
         val seen = HashSet<String>()
         val cards = ArrayList<DailyCard>()
@@ -127,8 +151,14 @@ object PublishedDailyCards {
             if (pin.isNotEmpty() && from.isEmpty() && through.isEmpty()) {
                 pin = ""
             } else if (pin.isNotEmpty()) {
-                if (!isRealDate(from) || !isRealDate(through) || from > through) return null
-                if (cards.none { it.id == pin }) return null
+                if (!isRealDate(from) || !isRealDate(through) || from > through) {
+                    lastProblem = "pin window is not a real date range: $from .. $through"
+                    return null
+                }
+                if (cards.none { it.id == pin }) {
+                    lastProblem = "pin «$pin» names a card this document does not carry"
+                    return null
+                }
             }
         }
         return Published(cards, pin, if (pin.isEmpty()) "" else from, if (pin.isEmpty()) "" else through)

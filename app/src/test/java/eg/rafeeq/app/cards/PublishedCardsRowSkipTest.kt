@@ -79,6 +79,32 @@ class PublishedCardsRowSkipTest {
     }
 
     @Test
+    fun aDocumentOverTheSafetyCeilingIsRefusedAndSaysSo() {
+        val rows = List(PublishedDailyCards.LIMIT + 1) { row("over-$it") }
+        val parsed = PublishedDailyCards.parse(doc(rows))
+        assertNull("over the ceiling is refused", parsed)
+        val problem = PublishedDailyCards.lastProblem
+        assertNotNull("the refusal carries a reason", problem)
+        assertTrue(
+            "the reason states the row count and the ceiling: $problem",
+            problem!!.contains("${PublishedDailyCards.LIMIT + 1}") &&
+                problem.contains("${PublishedDailyCards.LIMIT}"),
+        )
+    }
+
+    @Test
+    fun theCeilingSitsAboveTheFullBankRule() {
+        assertTrue(
+            "the safety ceiling must be derived from FULL_BANK, not a product number",
+            PublishedDailyCards.LIMIT == PublishedDailyCards.FULL_BANK * 3,
+        )
+        val parsed = PublishedDailyCards.parse(doc(List(369) { row("ok-$it") }))
+        assertNotNull("369 rows is under the ceiling and must parse", parsed)
+        assertEquals(369, parsed!!.cards.size)
+        assertNull("an accepted document clears the reason", PublishedDailyCards.lastProblem)
+    }
+
+    @Test
     fun structuralDamageStillRejectsTheDocument() {
         assertNull(
             "no schemaVersion is a bad bank, not a bad row",
