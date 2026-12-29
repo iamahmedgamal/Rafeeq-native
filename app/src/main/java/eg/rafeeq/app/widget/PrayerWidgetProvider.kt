@@ -593,7 +593,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                             WidgetSize.ROW -> ""
                             else -> hijriWithRamadan(state.hijri)
                         }
-                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty()) View.GONE else View.VISIBLE)
+                        // The smallest card keeps the prayer, its time and the progress line; the Hijri date is
+                        // the one line it can afford to lose once the text is enlarged.
+                        val dateStandsDown = WidgetLayoutPolicy.prayerSmallDropsDate(bounds, fontScale)
+                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty() || dateStandsDown) View.GONE else View.VISIBLE)
                         views.setTextViewText(R.id.widget_hijri, dateLine)
                     }
                     if (size.isStrip() || size.isTall()) {
@@ -619,7 +622,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // any font size).
                     val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText && !accessibleGrid
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown, if (heroTicks || WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale)) View.GONE else View.VISIBLE)
+                    // The smallest card (under 250dp wide) at enlarged text stands the countdown down so the
+                    // prayer time stays on screen (Ahmed, 27 Dec: the time wins over the counter). The policy was
+                    // written and tested for this on 27 Dec but never called from here, so a 110x110 card at
+                    // font 2.0 still wrapped «بعد 1 س 36 د» into three lines inside a two-line box and clipped the
+                    // third (wmat-prayer-light-110x110-f2.0, run 52425874477: internalClip=true, textEnd 12/12)
+                    // while the time capsule left the frame entirely.
+                    val countdownStandsDown = heroTicks ||
+                        WidgetLayoutPolicy.prayerTimeOnly(bounds, fontScale) ||
+                        WidgetLayoutPolicy.prayerSmallTimeOnly(bounds, fontScale)
+                    views.setViewVisibility(R.id.widget_countdown, if (countdownStandsDown) View.GONE else View.VISIBLE)
                     if (heroTicks) {
                         // A Chronometer counts inside the launcher with no wake-up from the app, so the seconds
                         // move: base is the prayer moment on the elapsedRealtime clock, and countDown makes it
