@@ -1950,8 +1950,12 @@ english_phase() {
 # (94/95/96) ما اتصوّروش خالص والدفعة كلها رجعت صفر. الشاشات الأول، والشيتات بعدها في subshell.
 set_lang light en
 restart_home
-# العلامة على «Search Rafeeq» بس: «Ask Rafeeq» موجودة في «حسابي» كمان، فمش بتميّز الرئيسية (٢٩ ديسمبر).
-probe 94-home-en 'Search Rafeeq' 20 || true
+# العلامة لازم تكون حصرية للرئيسية (درس «Ask Rafeeq»: كانت في «حسابي» كمان فالشرط عدّى من غير ما نوصل).
+# «Search Rafeeq» هي content-desc لخانة البحث وممكن تتكرر في دليل المنتجات؛ العلامة بقت نص كارت الصلاة
+# «Time to the adhan»، وملف الشجرة 94-home-en-tree.txt بيتحفظ عشان أي حد يراجع العلامة.
+probe 94-home-en 'Time to the adhan' 20 || true
+dump; keep 94-home-en-tree
+if grep -qF 'Search Rafeeq' /tmp/ui.xml; then log "94-home-en: «Search Rafeeq» موجودة على الرئيسية كمان"; fi
 navtab transit >/dev/null 2>&1 || log "95-transit-en: transit tab did not open"
 sleep 8; clear_overlays || true
 probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
