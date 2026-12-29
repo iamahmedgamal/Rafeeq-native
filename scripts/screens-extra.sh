@@ -554,7 +554,10 @@ mh_playing() { adb shell dumpsys media_session 2>/dev/null | grep -cE 'state=Pla
 mh_open() {
   # تنبيه «Viewing full screen / GOT IT» بيبلع الشجرة والقارئ بيدخل ملء الشاشة (رن mushaf).
   adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1 || echo "FAILED: immersive_mode_confirmations rc=$?" >> "$OUT/mh-proof.txt"
-  navtab worship >/dev/null 2>&1 || echo "FAILED: navtab worship rc=$?" >> "$OUT/mh-proof.txt"
+  # navtab مفاتيحه: home · paper · transit · prayer · account — **مفيش worship**. النداء بـworship
+  # كان بيسيب ar/en فاضيين و`set -u` بيقتل الشِل عند أول استخدام (الترايس وقف بالحرف عند
+  # `+ navtab worship` في رن 52538752323، والخطوة عاشت دقيقتين بس). التاب اسمه prayer.
+  navtab prayer >/dev/null 2>&1 || echo "FAILED: navtab prayer rc=$?" >> "$OUT/mh-proof.txt"
   sleep 4; clear_overlays || true
   tap 'المصحف' >/dev/null 2>&1 || echo "FAILED: tap المصحف rc=$?" >> "$OUT/mh-proof.txt"
   sleep 12; clear_overlays || true
