@@ -65,63 +65,65 @@ open_any() { # open_any <route|-> <tile|->
 
 tree_sig() { md5sum /tmp/ui.xml 2>/dev/null | cut -d' ' -f1; }
 
-tab_clip_check() { # tab_clip_check <name> — آخر عنصر في الشجرة مايتداخلش مع شريط التابات
+tab_clip_check() { # tab_clip_check <name> — القص محسوب على نافذة السكرول نفسها، مش على شريط التابات
+  # رن 52469941408: الفحص القديم قاس شريط التابات نفسه (عقدة bottom=2364) وقال CLIP على كل الشاشات.
+  # دلوقتي: النافذة = أكبر عقدة scrollable="true" في الشجرة، والقص = عنصر جوّه النافذة وحدّه السفلى تحت حدها.
   local name="$1" res
-  res=$(python3 - "$name" <<'PYTAB'
-import re, sys, xml.etree.ElementTree as ET
-TABS = {'\u0631\u0626\u064a\u0633\u064a\u0629', '\u0648\u0631\u0642', '\u0645\u0648\u0627\u0635\u0644\u0627\u062a', '\u0635\u0644\u0627\u062a\u0643', '\u062d\u0633\u0627\u0628\u064a'}
-SKIP = {'\u0627\u0633\u0623\u0644 \u0631\u0641\u064a\u0642'}
+  res=$(python3 - <<'PYTAB'
+import re, xml.etree.ElementTree as ET
 root = ET.parse('/tmp/ui.xml').getroot()
 def rect(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(map(int, m.groups())) if m else None
-tabs = []
+win = None
 for n in root.iter('node'):
-    t = (n.get('text') or '').strip()
-    if t in TABS:
-        r = rect(n)
-        if r:
-            tabs.append(r)
-if not tabs:
-    print('NOTABS'); raise SystemExit
-tabtop = min(r[1] for r in tabs)
-last = None
+    if n.get('scrollable') != 'true':
+        continue
+    r = rect(n)
+    if not r:
+        continue
+    if win is None or (r[3] - r[1]) > (win[3] - win[1]):
+        win = r
+if win is None:
+    print('NOSCROLL')
+    raise SystemExit
+clipped = []
 for n in root.iter('node'):
     t = (n.get('text') or '').strip()
     d = (n.get('content-desc') or '').strip()
     if not t and not d:
         continue
-    if t in TABS or t in SKIP or d in SKIP:
-        continue
     r = rect(n)
     if not r:
         continue
-    if r[1] >= tabtop:
+    if r[1] < win[1] or r[1] >= win[3]:
         continue
-    if last is None or r[3] > last[3]:
-        last = r
-if last is None:
-    print('NOELEM'); raise SystemExit
-print('CLIP %d %d' % (last[3], tabtop) if last[3] > tabtop else 'OK %d %d' % (last[3], tabtop))
+    if r[3] > win[3]:
+        clipped.append(((t or d), r[3], r))
+if clipped:
+    clipped.sort(key=lambda c: -c[1])
+    label, bottom, r = clipped[0]
+    print('CLIP %d %d %s [%d,%d][%d,%d]' % (bottom, win[3], label[:30], r[0], r[1], r[2], r[3]))
+else:
+    print('OK %d %d' % (win[3], win[3]))
 PYTAB
 )
   case "$res" in
     CLIP*)
       set -- $res
-      echo "::error::endscroll $name: آخر عنصر مقطوع بالتابات (bottom=$2 tabtop=$3)"
-      echo "::error::endscroll $name: وقفت قبل الآخر (last bottom=$2 viewport=$3)"
-      log "endscroll $name: مقطوع بالتابات — bottom=$2 tabtop=$3"
-      echo "$name CLIP bottom=$2 tabtop=$3" >> "$OUT/endscroll.txt" ;;
+      echo "::error::endscroll $name: آخر عنصر مقطوع بالتابات (bottom=$2 tabtop=$3) — العنصر: $4 $5 $6"
+      log "endscroll $name: مقطوع — bottom=$2 window_bottom=$3 · العنصر: $4 $5 $6"
+      echo "$name CLIP bottom=$2 window=$3" >> "$OUT/endscroll.txt" ;;
     OK*)
       set -- $res
-      log "endscroll $name: آخر عنصر bottom=$2 فوق tabtop=$3" ;;
+      log "endscroll $name: آخر عنصر جوه النافذة (window bottom=$2)" ;;
     *)
-      log "endscroll $name: فحص التابات مش متاح ($res)" ;;
+      log "endscroll $name: مفيش نافذة سكرول في الشجرة ($res) — مفيش فحص قص" ;;
   esac
 }
 
 endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|-> 
-  local name="$1" route="$2" tile="$3" marker="$4" i
+  local name="$1" route="$2" tile="$3" marker="$4" i sig1 sig2
   open_any "$route" "$tile" || { log "endscroll $name: الشاشة مافتحتش"; return 1; }
   dump
   if [ -n "$marker" ] && [ "$marker" != "-" ] && ! grep -qF -- "$marker" /tmp/ui.xml; then
@@ -136,8 +138,20 @@ endscroll_one() { # endscroll_one <name> <route|-> <tile|-> <marker|->
     sleep 0.7
   done
   sleep 1; dump
-  log "endscroll $name: ١٠ سحبات خلصوا"
+  sig1=$(tree_sig)
+  # سحبتين زيادة: لو الشجرة لسه بتتغيّر، دي قايمة مالهاش آخر (دليل المدارس ١٢٨٧ مدرسة) — مش عيب.
+  adb shell input swipe 585 1700 585 900 220 >/dev/null 2>&1; sleep 1
+  adb shell input swipe 585 1700 585 900 220 >/dev/null 2>&1; sleep 1
+  dump
+  sig2=$(tree_sig)
   shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt" 2>&1
+  if [ "$sig1" != "$sig2" ]; then
+    log "endscroll $name: long list, no end within 10 swipes"
+    echo "endscroll $name: long list, no end within 10 swipes"
+    echo "$name long-list" >> "$OUT/endscroll.txt"
+    log "endscroll $name: اتصوّرت — قايمة طويلة، مفيش فحص قص"
+    return 0
+  fi
   echo "$name ok at-end" >> "$OUT/endscroll.txt"
   tab_clip_check "$name"
   # الزر العائم بيختفي مع السكرول لتحت — لو مش على الشاشة بنقول كده، مش بنحسبها نجاح ولا فشل.
