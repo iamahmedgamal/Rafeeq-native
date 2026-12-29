@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ٢٩ ديسمبر ٠٤:٤٥ — v25: علامة الرئيسية الإنجليزية «Search Rafeeq» بس (كانت بتقبل «Ask Rafeeq» اللي موجود في «حسابي» فالتقطت حسابي وسمّته HOME-en)، وتمرير بعد دخول وضع الترتيب عشان الأقسام تبان في الفريم.
 # ٢٩ ديسمبر ٠٤:٣٠ — v24: حارس الأقسام يقبل «Main sections» كمان، والرئيسية الإنجليزية بتتفتح بالـcontent-desc مع تحقق «Search Rafeeq» — والفريم مايتسمّاش HOME لو مش الرئيسية.
 # ٢٩ ديسمبر ٠٤:٠٠ — v23: نسخة نظيفة بمقدمة واحدة (النسخة اللي على الفرع كان فيها المقدمة مرتين، والنسخة التانية بلعت probs2 فـsections_wait ماتعرّفش أبدًا — عشان كده مفيش سطر [SECTIONS-]) + علامة وضع الترتيب «تم»/«خصّص الرئيسية» + سطر «مش في الشجرة» لما found=0 بس.
 # ٢٨ ديسمبر ٢٢:٣٥ — v21: حارس أقسام قبل أي فريم رئيسية (سطر صريح لو الرئيسية بأقسام صفر) + «رتّب» الأول.
@@ -17,6 +18,26 @@ sheet_off() { local i; for i in 1 2 3 4; do dump; grep -qE "تخطّي|Skip" /tm
 cap() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; texts > "$OUT/$1-text.txt" 2>&1; if [ -s "$OUT/$1.png" ]; then log "cap $1 OK $(stat -c %s "$OUT/$1.png")"; else log "cap $1 FAILED"; fi; }
 dp() { local w d; w=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); d=$(adb shell wm density 2>/dev/null | tr -d '\r' | grep -o '[0-9]*' | tail -1); echo $(( w * 160 / d )); }
 top_of_home() { local i; for i in 1 2 3 4 5; do adb shell input swipe 585 700 585 2000 300 >/dev/null 2>&1; sleep 1; done; }
+reorder_show_tiles() { # نطلّع أول صف من الأقسام في الكادر — التمرير من على العنوان، مش من على قسم
+  local xy
+  dump
+  xy=$(python3 - /tmp/ui.xml <<'PYR' 2>/dev/null || true
+import re,sys
+try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t=m.group(1)
+    if 'الأقسام الرئيسية' in t or 'Main sections' in t:
+        x1,y1,x2,y2=map(int,m.groups()[1:]); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+PYR
+)
+  if [ -n "${xy:-}" ]; then
+    set -- $xy
+    adb shell input swipe "$1" "$2" "$1" "$(( $2 - 420 ))" 300 >/dev/null 2>&1
+    sleep 2; dump
+    echo "--- [REORDER] تمرير بعد دخول وضع الترتيب عشان الأقسام تبان ($xy)" >> "$J"
+  fi
+}
 sections_wait() { # sections_wait <tag> — يستنى نزول الأقسام من الـlive config قبل أي فريم رئيسية
   local tag=$1 i
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -142,7 +163,7 @@ gate_off() { # أي ديالوج تحديث/إجباري يتقفل قبل أي 
 }
 
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}" >/dev/null 2>&1
-{ echo "== layout v24 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
+{ echo "== layout v25 $(date -u +%H:%M:%SZ)"; } > "$J" 2>&1
 
 # ===== ٠) اللي متنصّب فعلًا + حارس التشغيل =====
 { echo "installed sha (from artifact): $(cat "$OUT/installed-apk-sha256.txt" 2>/dev/null)"
@@ -180,6 +201,7 @@ if [ "$found" = 1 ] && { tapx "^رتّب$" "رتّب" >/dev/null 2>&1 || tap "ر
   echo "--- [REORDER-$W] دخلنا وضع الترتيب من زر «رتّب»" >> "$J"
   sleep 4; dump
   if grep -qE 'text="تم"|خصّص الرئيسية|رجّع الترتيب الأصلي' /tmp/ui.xml 2>/dev/null; then echo "--- [REORDER-$W] وضع الترتيب اتفتح ✔ (من «رتّب» — «تم» ظاهر)" >> "$J"; else echo "--- [REORDER-$W] دوسنا «رتّب» بس علامات وضع الترتيب («تم»/«خصّص الرئيسية») مش ظاهرة" >> "$J"; fi
+  reorder_show_tiles
   echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
   gate_off || true; cap "REORDER-ar-${W}dp"
   tapx "^تم$" "تم" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
@@ -205,6 +227,7 @@ PYH
   else
     echo "--- [REORDER-$W] الضغط المطوّل مافتحش وضع الترتيب — «تم»/«خصّص الرئيسية» مش في الشجرة" >> "$J"
   fi
+  reorder_show_tiles
   echo "--- [REORDER-$W] النص: $(texts | tr '\n' ' | ' | cut -c1-600)" >> "$J"
   gate_off || true; cap "REORDER-ar-${W}dp"
   tapx "^تم$" "تم" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
@@ -236,7 +259,9 @@ for m in re.finditer(r'content-desc="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+)
 PYD
 )
     if [ -n "${xy:-}" ]; then adb shell input tap $xy >/dev/null 2>&1; sleep 4; dump; fi
-    if grep -qF 'Search Rafeeq' /tmp/ui.xml 2>/dev/null || grep -qF 'Ask Rafeeq' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    # «Ask Rafeeq» مش علامة رئيسية — موجود في شاشة «حسابي» كمان (رن 52432721121 التقط حسابي وسمّاه HOME-en).
+    # العلامة الوحيدة اللي بتخص الرئيسية هي خانة البحث «Search Rafeeq» (HomeProfileChrome.kt:50).
+    if grep -qF 'Search Rafeeq' /tmp/ui.xml 2>/dev/null; then return 0; fi
     sleep 2
   done
   return 1
@@ -287,4 +312,4 @@ while [ "$n" -lt 10 ]; do
 done
 gate_off || true; cap "AC-clean3"
 { echo "--- [AC] الفريم النهائي: مقطوع-فوق=$(topcut) · مشاكل=$(probs2)"; } >> "$J" 2>&1
-log "layout v24 done: $(date -u +%H:%M:%SZ)"
+log "layout v25 done: $(date -u +%H:%M:%SZ)"
