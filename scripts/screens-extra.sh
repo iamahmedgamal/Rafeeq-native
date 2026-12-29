@@ -444,11 +444,36 @@ tf_filter() { # الفلترة بالإيد: الضغط على شريحة، وا
   log "tf-filter: الكادر بعد الضغط محفوظ في $OUT/tf-filter-after.png"
 }
 
+tf_metro() { # فريم المترو نفسه: المترو هو التبويب الافتراضي، فالضغط عليه من غير ما نغيّر حاجة مش دليل
+  # (قرار الوالد، ٢٩ ديسمبر: الخيار (ب) — نفتح تاب تاني الأول وبعدين نرجع للمترو).
+  local pick
+  dump
+  pick=$(find_xy tf-metro 'text:المترو' | sed -n 's/^PICK //p')
+  if [ -z "${pick:-}" ]; then
+    echo "SKIP|المترو|«المترو» مش في الشجرة" >> "$OUT/tf.txt"
+    log "tf-metro: SKIP — «المترو» مش في الشجرة"
+    return 0
+  fi
+  set -- $pick
+  adb shell input tap "$1" "$2"
+  sleep 5; clear_overlays || true
+  dump; texts > "$OUT/tf-metro-tree.txt"
+  if grep -qF 'باقات المترو' /tmp/ui.xml; then
+    shot 65-transit-metro
+    echo "OK|المترو|رجعت من «القطارات» للمترو وظهر «باقات المترو» — الفريم 65-transit-metro" >> "$OUT/tf.txt"
+    log "tf-metro: ok — «باقات المترو» ظاهر"
+  else
+    echo "NO-IDENTITY|المترو|ضغطت على $1,$2 و«باقات المترو» مش في الشجرة" >> "$OUT/tf.txt"
+    log "tf-metro: مفيش هوية — الشاشة: $(head -c 200 "$OUT/tf-metro-tree.txt" | tr '\n' ' ')"
+  fi
+}
+
 phase_transitfilter() {
   seed_prefs
   : > "$OUT/tf.txt"
   tf_screen 61-transit-dark dark
   tf_filter
+  tf_metro
   tf_screen 63-transit-light light
   log "transitfilter done"
 }
