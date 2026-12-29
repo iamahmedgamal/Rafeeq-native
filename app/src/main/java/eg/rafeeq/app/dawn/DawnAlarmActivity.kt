@@ -376,8 +376,17 @@ private fun DawnAlarmScreen(
                             if (!ready || busy) return@ShutterButton
                             // The press answers on the spot and says so in the log: a screen that looks live and does
                             // nothing is the defect this line exists to make impossible to miss (main, 28 Dec 2026).
+                            android.util.Log.i("RafeeqDawn", "tap received attempt=${attemptsShown + 1} ready=$ready bound=$cameraBound")
+                            if (!cameraBound) {
+                                // Kept, not refused (main, 29 Dec 2026). The camera takes a moment to bind, the person
+                                // has already pressed, and «الكاميرا مش متاحة» under a live preview is a lie. The
+                                // effect above fires this the moment the camera binds.
+                                queuedShot = true
+                                busy = true
+                                line = DawnChrome.tr("بنجهّز الكاميرا…")
+                                return@ShutterButton
+                            }
                             tapAtMs = SystemClock.elapsedRealtime()
-                            android.util.Log.i("RafeeqDawn", "tap received attempt=${attemptsShown + 1} ready=$ready")
                             line = DawnChrome.tr("بيصوّر…")
                             busy = true
                             shotRequest++
