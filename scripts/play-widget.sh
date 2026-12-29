@@ -6,7 +6,18 @@ OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
 log() { echo "[playwidget] $*"; printf '%s\n' "[playwidget] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 shot() { adb shell screencap -p /sdcard/pw.png >/dev/null 2>&1 && adb pull /sdcard/pw.png "$OUT/$1.png" >/dev/null 2>&1 && log "shot $1"; }
-dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+# uiautomator بيسيب ملف مقطوع لو السحب حصل قبل ما يخلص الكتابة، والشجرة بتخلص بنص كلمة
+# (الوكيل النيتف، ٢٩ ديسمبر: «المظهر واللغة» كانت موجودة والشجرة مقطوعة عند «صلاتك …»).
+# بنتأكد إن الملف بيقفل بـ</hierarchy>، وإلا بنعيد بـ--compressed.
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  if ! tail -c 60 /tmp/ui.xml 2>/dev/null | grep -q '</hierarchy>'; then
+    sleep 1
+    adb shell uiautomator dump --compressed /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  fi
+}
 texts() { python3 - /tmp/ui.xml <<'PYT' 2>/dev/null || true
 import sys, xml.etree.ElementTree as ET
 try: t=ET.parse(sys.argv[1])
