@@ -197,6 +197,20 @@ class PrayerWidgetResizeTest {
                 smallBar.contains("layout_marginEnd=\"8dp\""))
         val compact = File(layouts, "rafeeq_widget_prayer_4x2_compact_accessible.xml").readText()
         val bar = compact.substringAfter("@+id/widget_progress").substringBefore("/>")
+        // Main (29 Dec 2026): at double text the six columns drew into each other («2:4511:57»). The strip's
+        // size is capped in dp, not sp, so the font setting cannot widen it past what six columns hold; the
+        // rest of the card still scales. No ellipsis and no overlap: shrink the type, never cut the data.
+        for (i in 0..5) {
+            val time = compact.substringAfter("@+id/widget_strip_time_$i").substringBefore("/>")
+            val label = compact.substringAfter("@+id/widget_strip_label_$i").substringBefore("/>")
+            assertTrue("strip time $i is capped in dp",
+                time.contains("autoSizeMaxTextSize=\"11dp\"") && !time.contains("autoSizeMaxTextSize=\"12sp\""))
+            assertTrue("strip label $i is capped in dp",
+                label.contains("autoSizeMaxTextSize=\"10dp\"") && !label.contains("autoSizeMaxTextSize=\"11sp\""))
+            assertTrue("strip time $i never ellipsises", time.contains("maxLines=\"1\""))
+        }
+        assertTrue("the card keeps 10dp above its first line",
+            compact.contains("android:paddingTop=\"10dp\""))
         val place = compact.substringAfter("@+id/widget_place").substringBefore("/>")
         assertTrue("the place line keeps its font padding so the ascender is not cut at double text",
             place.contains("android:includeFontPadding=\"true\""))
