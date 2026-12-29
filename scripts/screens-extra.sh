@@ -485,21 +485,18 @@ tf_metro() { # فريم المترو نفسه: المترو هو التبويب 
   # بعد ضغط «القطارات» الشريط بيتحرّك، فـ«المترو» خرج من الشجرة (رن 52510482544: SKIP).
   # بنرجّع الشاشة لأعلى الأول، وبنقبل «مترو» من غير «ال» كمان.
   # بعد ضغط «القطارات» الشاشة بتتغيّر لوحة القطارات ومابيفضلش غير «رجوع» — الشجرة اللي شوفتها في
-  # رن 52515538413: «رجوع | القطارات | من الباب للباب | …» مفيش فيها شرائح. فالرجوع الأول، وبعدين المترو.
-  if dump && grep -q 'text="رجوع"' /tmp/ui.xml; then
-    log "tf-metro: بنرجع من لوحة القطارات بـ«رجوع»"
-    back_xy=$(python3 - /tmp/ui.xml <<'PYBACK'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-for n in root.iter('node'):
-    if (n.get('text') or '').strip() == 'رجوع':
-        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-        if m:
-            x1,y1,x2,y2 = map(int, m.groups()); print((x1+x2)//2, (y1+y2)//2); break
-PYBACK
-)
-    if [ -n "${back_xy:-}" ]; then adb shell input tap $back_xy >/dev/null 2>&1 || true; fi
-    sleep 4; clear_overlays || true
+  # رن 52518704617: «رجوع | القطارات | من الباب للباب | …» مفيش فيها شرائح. بنرجع بـtap (اللي بيتعامل
+  # مع اختلاف التشكيل) وبـKEYCODE_BACK كخطة تانية، وبنقول في اللوج أنهي واحدة رجّعت الشرائح.
+  dump; texts > "$OUT/tf-metro-before.txt"
+  if ! grep -qF 'المترو' /tmp/ui.xml; then
+    log "tf-metro: سطر الشرائح مش في الشجرة — بنرجع"
+    tap 'رجوع' >/dev/null 2>&1 || true
+    sleep 4; clear_overlays || true; dump; texts > "$OUT/tf-metro-after-back.txt"
+    if ! grep -qF 'المترو' /tmp/ui.xml; then
+      log "tf-metro: «رجوع» ما رجّعتش الشرائح — KEYCODE_BACK"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 4; clear_overlays || true; dump; texts > "$OUT/tf-metro-after-back2.txt"
+    fi
   fi
   home_top; sleep 2
   dump; texts > "$OUT/tf-metro-before.txt"
