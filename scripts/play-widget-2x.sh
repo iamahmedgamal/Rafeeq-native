@@ -98,7 +98,7 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if ('مواقيت الصلاة' in hay) and (y2-y1)>80 and (x2-x1)>80:
+    if ('أوقات الصلاة' in hay or 'مواقيت الصلاة' in hay) and (y2-y1)>80 and (x2-x1)>80:
         if best is None or (x2-x1)*(y2-y1)<(best[2]-best[0])*(best[3]-best[1]): best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
 PYA
