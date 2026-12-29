@@ -176,6 +176,10 @@ class PrayerWidgetResizeTest {
         assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 144), 1.5f))
         assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 144), 1.0f))
         assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(286, 249), 2.0f))
+        // 250x110 at double text cannot hold the strip and the label and the time: that card keeps its
+        // shipped behaviour (run 52443420075 clipped widget_next_label and widget_next_time there).
+        assertEquals(false, WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 110), 2.0f))
+        assertTrue(WidgetLayoutPolicy.prayerCompactKeepsTimes(WidgetBounds(250, 130), 2.0f))
 
         val provider = providerSource()
         assertTrue("the strip stays when the date line stands down",
