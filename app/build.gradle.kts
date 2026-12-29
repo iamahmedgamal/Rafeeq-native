@@ -254,6 +254,10 @@ android {
         // (expenses-save) still runs on x86_64 exactly as before - the filter is about what is published, not about
         // what is developed on.
         abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        // Measured on the bundle itself, not on an APK (main, 29 Dec 2026): the playRelease AAB from run
+        // 52478171945 carries 6 .so files across these two ABIs, and every one of the three arm64-v8a
+        // libraries has p_align = 0x4000 on all its PT_LOAD segments. The only 4 KB library left is
+        // armeabi-v7a/libtensorflowlite_jni.so, which is 32-bit and outside Play's 16 KB rule.
       }
     }
   }
