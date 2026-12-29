@@ -23,6 +23,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -279,6 +285,11 @@ private fun CampaignCard(block: ProductSheetLogic.CampaignBlock) {
 
 @Composable
 private fun AlternativesCards(product: Product) {
+    var compareOpen by remember(product.name) { mutableStateOf(false) }
+    val allAlts = remember(product) { ProductLogic.alternativesLayers(product).flatMap { it.items } }
+    if (compareOpen && allAlts.isNotEmpty()) {
+        ProductCompareSheet(product = product, alternatives = allAlts, onClose = { compareOpen = false })
+    }
     ProductLogic.alternativesLayers(product).forEach { layer ->
         RfCard {
             SectionTitle(ProductsSearchAssistantChrome.tr(layer.label))
@@ -294,6 +305,14 @@ private fun AlternativesCards(product: Product) {
                 )
                 ProductSheetLogic.cleanReason(alternative.reason)
                     ?.let { MutedText(it) }
+            }
+            if (allAlts.isNotEmpty()) {
+                Spacer(Modifier.height(RafeeqSpacing.xs))
+                eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                    text = ProductsSearchAssistantChrome.tr("قارن مع بديل"),
+                    onClick = { compareOpen = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
