@@ -35,7 +35,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | playwidget | expensesave | pickerproof | transportime | screens-light | screens-dark"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | wmat | wmatdesign | wmatphone | firstrun | playwidget | expensesave | pickerproof | transportime | screens-light | screens-dark | endscroll | press"
         required: false
         default: "all"
       app_sha:
@@ -194,7 +194,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" SWEEP_THEME="${{ inputs.shots == 'screens-dark' && 'dark' || 'light' }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; elif [ "${{ inputs.shots }}" = "playwidget" ]; then echo play-widget.sh; elif [ "${{ inputs.shots }}" = "expensesave" ]; then echo expenses-save.sh; elif [ "${{ inputs.shots }}" = "screens-light" ] || [ "${{ inputs.shots }}" = "screens-dark" ]; then echo screens-sweep.sh; else echo widgets-proof.sh; fi )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" WMAT_SIZES="${{ inputs.shots == 'wmatdesign' && '286x249 164x168 344x80 350x190' || (inputs.shots == 'wmatphone' && '354x193 191x166' || '') }}" WMAT_FONTS="${{ (inputs.shots == 'wmatdesign' || inputs.shots == 'wmatphone') && '1.0' || '' }}" SWEEP_THEME="${{ inputs.shots == 'screens-dark' && 'dark' || 'light' }}" EXTRA_PHASE="${{ inputs.shots }}" bash scripts/$( if [ "${{ inputs.shots }}" = "targeted" ]; then echo targeted.sh; elif [ "${{ inputs.shots }}" = "wmat" ] || [ "${{ inputs.shots }}" = "wmat13" ] || [ "${{ inputs.shots }}" = "wmat15" ] || [ "${{ inputs.shots }}" = "wmatdesign" ] || [ "${{ inputs.shots }}" = "wmatphone" ]; then echo widgets-matrix.sh; elif [ "${{ inputs.shots }}" = "firstrun" ]; then echo first-run.sh; elif [ "${{ inputs.shots }}" = "playwidget" ]; then echo play-widget.sh; elif [ "${{ inputs.shots }}" = "expensesave" ]; then echo expenses-save.sh; elif [ "${{ inputs.shots }}" = "screens-light" ] || [ "${{ inputs.shots }}" = "screens-dark" ]; then echo screens-sweep.sh; elif [ "${{ inputs.shots }}" = "endscroll" ] || [ "${{ inputs.shots }}" = "press" ]; then echo screens-extra.sh; else echo widgets-proof.sh; fi )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
@@ -215,6 +215,8 @@ jobs:
             v475) LIST=scripts/expected-v475.txt ;;
             screens-light) LIST=scripts/expected-screens-light.txt ;;
             screens-dark) LIST=scripts/expected-screens-dark.txt ;;
+            endscroll) LIST=scripts/expected-endscroll.txt ;;
+            press) LIST=scripts/expected-press.txt ;;
             picker) LIST=scripts/expected-picker.txt ;;
             pickerproof) LIST=scripts/expected-pickerproof.txt ;;
             acct) LIST=scripts/expected-acct.txt ;;
