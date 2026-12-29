@@ -1,1 +1,1 @@
-metro-map|desc:خريطة المترو
+metro-map|text:خريطة المترو
