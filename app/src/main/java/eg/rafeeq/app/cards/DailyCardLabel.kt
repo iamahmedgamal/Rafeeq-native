@@ -16,12 +16,17 @@ object DailyCardLabel {
     fun kindLabel(card: DailyCard): String = when (card.kind) {
         "dua" -> "دعاء من السنة"
         "devotional" -> "آية من القرآن"
+        // A hadith is its own thing (main, 29 Dec 2026): not an ayah and not advice, so it gets its
+        // own label instead of falling through to «نصيحة من رفيق».
+        "hadith" -> "حديث"
         else -> "نصيحة من رفيق"
     }
 
     fun attribution(card: DailyCard): String = when (card.kind) {
         "dua" -> duaSource(card.source)
         "devotional" -> ayahSource(card.source)
+        // The citation alone, short form: the hadith's own book and number, never a link on the tile.
+        "hadith" -> duaSource(card.source)
         else -> "نصيحة من رفيق، مش حديث ولا آية"
     }
 
