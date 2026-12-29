@@ -177,9 +177,11 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *  - The ayah list under the page is the no-DB path: every ayah is a row,
  *    and the playing ayah is visibly marked. When the ayahinfo DB exists,
  *    the page image itself gains gestures (see below); the list stays as
- *    the precise, accessible alternative. (Word highlights are live at
- *    the store — [MushafReader.highlightsForPage] — but no overlay draws
- *    them on the page yet; that is separate UI work.)
+ *    the precise, accessible alternative. (The page DOES draw the boxes
+ *    now: [MushafReader.highlightsForPage] feeds the selection overlay,
+ *    and the ayah being recited joins it on feat/mushaf-ayah-highlight.
+ *    The line that said no overlay existed was true until 29 Dec 2026 and
+ *    was still here after it stopped being true.)
  *  - Tafsir lives in a bottom sheet, ported from Worship.jsx: one card
  *    per ayah (surah · آية n, Uthmani text, tafsir text, "استمع للآية"),
  *    edition switcher (الميسر / الجلالين), prev/next-page buttons.
@@ -248,8 +250,10 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *    "download required files" dialog when the coordinates are missing —
  *    without the DB the hit-test returns null and the list + explicit
  *    play button stay the path. The selected ayah(s) are marked in the
- *    list (◆) — the screen draws no highlight overlay on the page
- *    itself yet (word highlights are live at the store only).
+ *    list (◆) and, when the ayahinfo boxes are available, on the page
+ *    itself — the same [MushafReader.highlightsForPage] boxes the tap
+ *    hit-test reads, drawn inside the page's own graphicsLayer so a pinch
+ *    moves them with the paper.
  *  - SVG path: still no page-image gesture (PNG only) — the ink-box
  *    frame is computed inside SvgPageImage and never exposed, and the
  *    SVG viewBox-to-PNG-pixel alignment with the ayahinfo DB is
@@ -412,7 +416,9 @@ fun MushafReaderScreen(
     // cycles نهاري/ورقي/ليلي and persists through settings (the old reader
     // had this button; the new screen dropped it, so the night default
     // could never be changed from inside the reader).
-    var mode by remember { mutableStateOf(settings.mode) }
+    // Follows the app's theme until the person picks a mode themselves (main, 29 Dec 2026): the app was light and
+    // the reader opened dark, so the night page read as a setting the app had forced rather than a choice.
+    var mode by remember { mutableStateOf(settings.modeFollowingAppTheme(eg.rafeeq.app.ui.theme.LocalIsDark.current)) }
     // Night background = the page's own transformed white, so the sheet
     // edge never shows as an empty frame around the enlarged page in dark
     // mode (Ahmed, 2026-12-17). Recomputed with brightness, like the page.
