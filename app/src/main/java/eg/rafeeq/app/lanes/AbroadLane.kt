@@ -75,8 +75,11 @@ object AbroadLane : LaneEntry {
                 .padding(horizontal = 16.dp)
                 .padding(
                     top = 12.dp,
-                    // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec).
-                    bottom = 0.dp,
+                    // The shell stopped reserving a band on 23 Dec 2026 (AppHost: «No reserved band under the
+                    // content»), so this column carries the pill's reserve itself: the last row must be able to
+                    // scroll clear of the floating «اسأل رفيق» pill (main, 29 Dec 2026). End padding only, so
+                    // nothing shows until the person reaches the bottom.
+                    bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

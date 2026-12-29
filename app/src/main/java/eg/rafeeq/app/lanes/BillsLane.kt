@@ -54,7 +54,15 @@ object BillsLane : LaneEntry {
         val dark = LocalIsDark.current
         val palette = LocalRafeeq.current
 
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The list ends with the pill's own reserve (main, 29 Dec 2026): the last control must be able to
+        // scroll clear of the floating «اسأل رفيق» pill. It is padding at the end of the content, not a band in
+        // the layout, so nothing is visible until the person reaches the last row.
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(top = 12.dp, bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ExpensesChrome.tr("حاسبة الفواتير"), size = 12)
                 Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
