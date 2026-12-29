@@ -1,3 +1,9 @@
+endscroll-home
+endscroll-worship
+endscroll-bills
+endscroll-schools
+endscroll-abroad
+endscroll-transit
 #!/usr/bin/env bash
 # ٢٩ ديسمبر — مرحلتين إضافيتين، كل واحدة مرحلة لوحدها (مش جوه targeted):
 #   endscroll: لكل شاشة فيها سكرول — نوصل لآخرها بإثبات (الشجرة ما بتتغيّرش بعد سحبة) ونصوّر وآخر صف
