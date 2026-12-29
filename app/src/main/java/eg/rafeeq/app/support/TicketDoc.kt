@@ -3,10 +3,11 @@ package eg.rafeeq.app.support
 /**
  * The Firestore document shapes, as legacy writes them (App.jsx:850 for the ticket, :857 for a thread message).
  *
- * Kept free of any Firebase type on purpose: the SDK is not in the build yet (no `google-services.json`, and its
- * artifacts are not in the offline cache), so this is the part that can be written and tested today. When the SDK
- * lands, the adapter is a translation between these maps and the SDK's own types, and the field names below are
- * already the ones the deployed rules expect.
+ * Kept free of any Firebase type on purpose, and not because the SDK is missing: Firestore is in the build
+ * (`app/build.gradle.kts` - `firebase-firestore-ktx` on the BOM) and [FirestoreTicketSource] writes tickets with it
+ * today. The maps below stay plain so the document shape can be tested without an SDK, and the adapter between the
+ * two is a translation of these maps into the SDK's own types. The field names are the ones the deployed rules
+ * expect.
  */
 object TicketDoc {
 
