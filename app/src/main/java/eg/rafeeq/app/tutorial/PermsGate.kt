@@ -35,6 +35,7 @@ fun PermsScreen(
     services: AppServices,
     battery: BatteryExemption = NoBatteryExemption,
     showWelcome: Boolean = false,
+    inGuide: Boolean = false,
     onClose: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -87,7 +88,8 @@ fun PermsScreen(
         exactOk = exactOk,
         onAskExact = { eg.rafeeq.app.core.ExactAlarms.open(exactCtx) },
         onClose = onClose,
-        showWelcome = showWelcome
+        showWelcome = showWelcome,
+        inGuide = inGuide
     )
 }
 
@@ -146,7 +148,7 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
         when (step) {
             0 -> FirstRunCity(services) { step = 1 }
             1 -> FirstRunSections(services) { step = 2 }
-            else -> PermsScreen(services, battery, showWelcome = false) { PermsGate.markDone(services.store); show = false }
+            else -> PermsScreen(services, battery, showWelcome = false, inGuide = true) { PermsGate.markDone(services.store); show = false }
         }
     }
 }

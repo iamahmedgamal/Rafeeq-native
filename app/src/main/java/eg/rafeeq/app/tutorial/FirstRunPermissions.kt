@@ -128,7 +128,9 @@ fun FirstRunPermissions(
     exactOk: Boolean? = null,
     onAskExact: () -> Unit = {},
     onClose: () -> Unit = {},
-    showWelcome: Boolean = false
+    showWelcome: Boolean = false,
+    /** Shown as the third screen of the first-run guide: the bar keeps the guide's three segments, all reached. */
+    inGuide: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     val p = LocalRafeeq.current
@@ -143,9 +145,11 @@ fun FirstRunPermissions(
     // no i18n edit. On the welcome the segments sit unfilled (the journey
     // ahead, not a step taken); step 1 fills the first, step 2 both. With
     // no second step there is one segment and, as before, no step text.
-    val totalSteps = if (hasStep2) 2 else 1
-    val filledSteps = step.coerceIn(0, totalSteps)
-    val stepText = if (step > 0 && hasStep2) HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)) else null
+    // In the guide (30 Dec 2026) the bar is the guide's: three segments, this screen the third, so it does not
+    // restart at «خطوة 1 من 2» right after the city and the sections screens filled two of three.
+    val totalSteps = if (inGuide) 3 else if (hasStep2) 2 else 1
+    val filledSteps = if (inGuide) 3 else step.coerceIn(0, totalSteps)
+    val stepText = if (!inGuide && step > 0 && hasStep2) HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)) else null
     // No dead thirds (visual 19): the card used to float between two equal
     // weighted spacers at 28-67% of the screen with its two buttons pushed
     // ~60dp apart by SpaceBetween. The identity sits at the top, the card

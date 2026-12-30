@@ -203,11 +203,15 @@ fun FirstRunSections(services: AppServices, onDone: () -> Unit) {
         onPrimary = { FirstRunSetup.saveSections(services.store, picked, cards.map { it.id }); onDone() },
         onSkip = onDone,
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            cards.forEach { card ->
-                ChoiceTile(card.title, card.icon, card.id in picked) {
-                    picked = if (card.id in picked) picked - card.id else picked + card.id
+        // Two equal columns, not a flow of pills (seen on the emulator, 30 Dec): the tiles line up as a grid.
+        cards.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                pair.forEach { card ->
+                    ChoiceTile(card.title, card.icon, card.id in picked, Modifier.weight(1f)) {
+                        picked = if (card.id in picked) picked - card.id else picked + card.id
+                    }
                 }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
