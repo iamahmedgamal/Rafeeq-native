@@ -1294,6 +1294,12 @@ object TransitServicesChrome {
         "تعديل" to "Edit",
         "الترتيب: الأسرع" to "Order: fastest",
         "الترتيب: الأرخص" to "Order: cheapest",
+        "قطر ولا أتوبيس؟" to "Train or bus?",
+        "القطر" to "Train",
+        "الأتوبيس" to "Bus",
+        "السعر مش معلن" to "Fare not published",
+        "أسرع رحلة {h} س {m} د" to "Fastest {h} h {m} m",
+        "المدة مش معلنة" to "Duration not published",
         "الترتيب: الأقرب في المغادرة" to "Order: nearest departure",
         "الأقرب في المغادرة" to "Nearest departure",
         // The chip's own label, short enough for one line at 390dp (main, 25 Dec, from the independent review):

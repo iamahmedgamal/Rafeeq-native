@@ -519,6 +519,11 @@ private fun UnifiedTransportContent(
                 }
             }
 
+            val comparison = eg.rafeeq.app.transit.unified.UnifiedModeCompare.of(orderedDepartures)
+            if (comparison.isNotEmpty()) {
+                item(key = "unified-mode-compare") { UnifiedModeCompareCard(comparison) }
+            }
+
             /*
              * The engine supplies operator states separately from
              * departures. Render every state, in its supplied order,
@@ -1919,6 +1924,26 @@ private fun UnifiedMutedText(
         lineHeight = RafeeqType.lineHeight(RafeeqType.label),
         modifier = modifier,
     )
+}
+
+@Composable
+private fun UnifiedModeCompareCard(lines: List<eg.rafeeq.app.transit.unified.UnifiedModeCompare.Line>) {
+    RfCard {
+        UnifiedHeading(unifiedTr("قطر ولا أتوبيس؟"))
+        lines.forEach { line ->
+            val name = if (line.mode == eg.rafeeq.app.transit.unified.UnifiedMode.TRAIN) unifiedTr("القطر") else unifiedTr("الأتوبيس")
+            val fare = line.fromFare?.let {
+                TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()))
+            } ?: unifiedTr("السعر مش معلن")
+            val time = line.shortestMinutes?.let {
+                TransitServicesChrome.tr("أسرع رحلة {h} س {m} د", mapOf("h" to it / 60, "m" to it % 60))
+            } ?: unifiedTr("المدة مش معلنة")
+            Column {
+                Text(name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.brandText)
+                UnifiedMutedText("$fare · $time")
+            }
+        }
+    }
 }
 
 /**
