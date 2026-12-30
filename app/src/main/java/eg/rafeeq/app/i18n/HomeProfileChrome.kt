@@ -888,6 +888,11 @@ object HomeProfileChrome {
         "كمّل ({n})" to "Continue ({n})",
         "إيه اللي يهمك أكتر؟" to "What matters most to you?",
         "اختار الأقسام اللي بتستخدمها، وهنحطها في أول الرئيسية. الباقي موجود برضه، وتقدر ترتّب كل حاجة بعدين." to "Pick the sections you use and they lead your home. The rest stay too, and you can reorder everything later.",
+        // The site build's move to Play (30 Dec 2026, profile/MoveToPlay.kt).
+        "رفيق بقى على Google Play" to "Rafeeq is on Google Play now",
+        "النسخة دي آخر نسخة من الموقع، ومش هتوصلها تحديثات تاني. نزّل رفيق من Google Play فوقها، وكل بياناتك هتفضل زي ما هي: مواقيتك ومصروفاتك وخزنتك وحسابك." to "This is the last website build and it will get no more updates. Install Rafeeq from Google Play over it; all your data stays as it is: your prayer times, expenses, vault and account.",
+        "افتح Google Play" to "Open Google Play",
+        "موبايلي مفيهوش Google Play" to "My phone has no Google Play",
         "الجديد في رفيق" to "What's new in Rafeeq",
         "تمام" to "Got it",
         "اختصارات من أيقونة التطبيق" to "Shortcuts on the app icon",

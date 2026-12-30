@@ -171,6 +171,8 @@ fun AppHost(
     // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
     // route can be reached around it. Optional updates stay a banner on the home screen.
     eg.rafeeq.app.profile.MandatoryUpdateGate(services)
+    // The site build sends everyone to the Play build (29 Dec 2026); the Play build never draws it.
+    eg.rafeeq.app.profile.MoveToPlayGate()
     // «الجديد في رفيق»: once after an update, never on a fresh install (profile/WhatsNew.kt).
     eg.rafeeq.app.profile.WhatsNewHost(services.store)
     Box(Modifier.weight(1f)) {
