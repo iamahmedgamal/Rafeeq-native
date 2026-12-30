@@ -92,9 +92,9 @@ object Hz {
     val iconInk: Color @Composable @ReadOnlyComposable get() = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.brand
     val gold: Color @Composable @ReadOnlyComposable get() = LocalRafeeq.current.brass
 
-    val tileRadius = 18.dp
-    val cardRadius = 22.dp
-    val fieldRadius = 20.dp
+    val tileRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.card
+    val cardRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.card
+    val fieldRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.card
     val tile = 56.dp
 }
 
@@ -198,9 +198,14 @@ fun DayArc(points: List<ArcPoint>, now: Float, modifier: Modifier = Modifier, de
         }
         // Labels under their dots: each takes an equal slice and centres in it, which is close to the dot because
         // the five prayers spread across the day; the exact x would collide at 320dp for Maghrib and Isha.
+        // When five names cannot each have room (a narrow phone, a large text size) only the next prayer is named;
+        // the dots still mark the others, and the description reads all of them.
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+        val tight = points.isNotEmpty() && (width - 40f) / points.size < 62f * fontScale
         Row(Modifier.fillMaxWidth()) {
             points.forEach { pt ->
-                Text(pt.label, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                Text(if (tight && !pt.next) "" else pt.label, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     fontWeight = if (pt.next) FontWeight.Bold else FontWeight.Medium,
                     color = if (pt.next) nextInk else labelInk, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

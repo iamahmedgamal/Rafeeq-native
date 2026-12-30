@@ -41,7 +41,7 @@ internal fun PrayerDialHero(label: String, time: String, target: Long, elapsed: 
     LaunchedEffect(target, now >= target) { if (now >= target) onElapsed() }
     val clockText = eg.rafeeq.app.ui.home.HomeTime.countdownMinutes(now, target)
     val words = eg.rafeeq.app.ui.home.HomeTime.countdown(now, target)
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.night)) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.night)) {
         HorizonPhoto(preset = R.drawable.prayer_bg_muhammad_ali)
         HorizonScrim(into = p.night)
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {

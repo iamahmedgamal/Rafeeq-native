@@ -431,7 +431,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
                 // «الأفق» (30 Dec): a full row with an icon tile, the line at body size and its detail under it.
                 Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.kit.Hz.surface2), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(eg.rafeeq.app.ui.kit.Hz.surface2), contentAlignment = Alignment.Center) {
                         Icon(painterResource(icon), null, tint = eg.rafeeq.app.ui.kit.Hz.iconInk, modifier = Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {

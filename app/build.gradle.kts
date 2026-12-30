@@ -242,6 +242,18 @@ android {
     }
   }
   buildTypes {
+    // A design preview that installs beside the real app (Horizon redesign, 30 Dec 2026): its own package suffix and
+    // the debug key, so it never replaces or reads the installed Rafeeq and its data. It exists only when
+    // -PdesignPreview=true is passed; every release, Play and site build is exactly as before.
+    if (providers.gradleProperty("designPreview").orNull == "true") {
+      create("design") {
+        initWith(getByName("debug"))
+        applicationIdSuffix = ".design"
+        versionNameSuffix = "-horizon"
+        signingConfig = signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("debug")
+      }
+    }
     // Play readiness (Muse, 16 Dec): release was the implicit default — no minify, no
     // resource shrink, so the AAB shipped every dex and resource whole. Signing stays
     // with the authority holder's keystore (never in the repo); bundlePlayRelease is

@@ -1258,6 +1258,21 @@ private fun ChecklistCard(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
+                // «الأفق» (30 Dec): the papers as a half-circle - one dot per paper, filled as it is ready.
+                if (docs.size >= 2) {
+                    val left = docs.size - doneCount
+                    eg.rafeeq.app.ui.kit.HorizonGauge(
+                        fraction = doneCount.toFloat() / docs.size, steps = docs.size.coerceAtMost(12), doneSteps = doneCount.coerceAtMost(12),
+                        height = 120.dp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                        description = counter,
+                    ) {
+                        Text(TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to doneCount, "total" to docs.size)),
+                            fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold,
+                            color = eg.rafeeq.app.ui.kit.Hz.ink)
+                        Text(if (left == 0) TransitServicesChrome.tr("ورقك كامل، تقدر تروح") else TransitServicesChrome.tr("فاضل {n} وتروح", mapOf("n" to left)),
+                            fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = eg.rafeeq.app.ui.kit.Hz.muted)
+                    }
+                }
                 if (flow != null) {
                     Text(TransitServicesChrome.tr("اختار حالتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
                     if (service.id == "id-card") MutedText(TransitServicesChrome.tr(eg.rafeeq.app.services.ServiceEligibility.ID_NOTICE))

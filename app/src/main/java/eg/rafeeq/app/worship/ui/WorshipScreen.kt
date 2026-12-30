@@ -779,7 +779,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                         prayedIt -> Modifier.background(eg.rafeeq.app.ui.kit.Hz.accent)
                         else -> Modifier.border(1.5.dp, eg.rafeeq.app.ui.kit.Hz.line, androidx.compose.foundation.shape.CircleShape)
                     }), contentAlignment = Alignment.Center) {
-                    if (prayedIt) Icon(painterResource(R.drawable.rf_check), null, Modifier.size(14.dp), tint = eg.rafeeq.app.ui.kit.Hz.onAccent)
+                    if (prayedIt) Icon(painterResource(R.drawable.rf_check), null, Modifier.size(16.dp), tint = eg.rafeeq.app.ui.kit.Hz.onAccent)
                 }
                 Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = onInk())
                 val shown = PrayerCalendar.formatPrayerTime(time, key = key)

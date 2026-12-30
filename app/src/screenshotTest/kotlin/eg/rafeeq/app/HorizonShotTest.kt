@@ -9,6 +9,8 @@ import eg.rafeeq.app.ui.home.TodayRows
 import eg.rafeeq.app.ui.home.homeCards
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import eg.rafeeq.app.ui.kit.horizonCard
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
@@ -97,6 +99,33 @@ class HorizonShotTest {
     @Test fun ticketLight() = ticket("hz_ticket", false)
     @Test fun ticketDark() = ticket("hz_ticket_dark", true)
 
+    private fun parts(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                    eg.rafeeq.app.ui.kit.HorizonSectionTitle("مستنداتك")
+                    eg.rafeeq.app.vault.ui.VaultWalletFace("جواز سفر أحمد", "جواز السفر", 2, java.time.LocalDate.now().plusDays(12).toString(), null)
+                    eg.rafeeq.app.vault.ui.VaultWalletFace("رخصة القيادة", "رخصة القيادة", 2, "2028-04-01", "01/04/2028")
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxWidth().horizonCard()) {
+                        eg.rafeeq.app.ui.kit.HorizonGauge(0.5f, steps = 4, doneSteps = 2, height = 120.dp, modifier = androidx.compose.ui.Modifier.padding(24.dp)) {
+                            androidx.compose.material3.Text("جهّزت 2 من 4", fontSize = eg.rafeeq.app.ui.theme.RafeeqType.heading)
+                            androidx.compose.material3.Text("فاضل 2 وتروح", fontSize = eg.rafeeq.app.ui.theme.RafeeqType.label)
+                        }
+                    }
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                        eg.rafeeq.app.ui.kit.HorizonIconTile(eg.rafeeq.app.R.drawable.rf_services_landmark, "خلّص ورقك", {}, androidx.compose.ui.Modifier.weight(1f))
+                        eg.rafeeq.app.ui.kit.HorizonIconTile(eg.rafeeq.app.R.drawable.rf_account_wallet, "مصروفاتك", {}, androidx.compose.ui.Modifier.weight(1f), selected = true)
+                        eg.rafeeq.app.ui.kit.HorizonIconTile(eg.rafeeq.app.R.drawable.rf_account_lock, "الخزنة", {}, androidx.compose.ui.Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun partsLight() = parts("hz_parts", false)
+    @Test fun partsDark() = parts("hz_parts_dark", true)
+
     @Test fun homeLight() = home("hz_home", false)
     @Test fun homeDark() = home("hz_home_dark", true)
 }
+

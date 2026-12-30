@@ -930,6 +930,8 @@ object TransitServicesChrome {
         "جمصة" to "Gamasa",
         "جهّز ورقك" to "Prepare your documents",
         "جهّزت {done} من {total}" to "You've prepared {done} of {total}",
+        "ورقك كامل، تقدر تروح" to "All your papers are ready, you can go",
+        "فاضل {n} وتروح" to "{n} more and you can go",
         "جو باص" to "Go Bus",
         "حاسبة تكلفة التذاكر" to "Ticket cost calculator",
         "حاسبة تكلفة التذاكر ({from} ← {to})" to "Ticket cost calculator ({from} → {to})",

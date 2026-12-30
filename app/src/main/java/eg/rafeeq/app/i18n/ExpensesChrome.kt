@@ -66,6 +66,7 @@ object ExpensesChrome {
         "ملخص مصروفاتك من رفيق" to "Your expenses summary from Rafeeq",
         "ملخص الشهر" to "Month summary",
         "صرفت الشهر ده" to "Spent this month",
+        "من {limit} ج.م" to "of {limit} EGP",
         "إعدادات بداية الشهر" to "Month start settings",
         "من {start} لحد {end}" to "{start} to {end}",
         " · النهارده {amount} ج.م" to " · Today {amount} EGP",

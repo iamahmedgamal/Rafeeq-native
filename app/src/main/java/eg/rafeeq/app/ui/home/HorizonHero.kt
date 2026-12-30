@@ -103,7 +103,7 @@ fun HorizonHomeHero(
     val dark = LocalIsDark.current
     val next = state?.next
     val fade = if (dark) Hz.bg else p.night
-    val shape = if (dark) RoundedCornerShape(0.dp) else RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+    val shape = if (dark) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(bottomStart = eg.rafeeq.app.ui.theme.RafeeqRadius.sheet, bottomEnd = eg.rafeeq.app.ui.theme.RafeeqRadius.sheet)
     Box(Modifier.fillMaxWidth().clip(shape).background(p.night)) {
         HorizonPhoto()
         HorizonScrim(into = fade, top = p.night)
