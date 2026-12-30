@@ -157,10 +157,6 @@ object ProfileLane : LaneEntry {
         // this reads that back. The answer is false until the first read lands, which is the same as "not checked
         // yet" and never a wrong yes.
         val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
-        // The manual flow: prices and payment links the dashboard owns, and one request written through the same
-        // ticket source the support portal uses. One implementation, shared with the Pro walls on the other screens.
-        val proReq = eg.rafeeq.app.pro.ui.rememberProRequest(services)
-        LaunchedEffect(proOpen) { if (proOpen) proReq.load() }
         // 1.7 support portal. ProfileScreen's «تواصل معانا» row only appears when a handler is passed, and until
         // now none was: the row was invisible rather than broken.
         var supportOpen by rememberSaveable { mutableStateOf(false) }
@@ -310,11 +306,7 @@ object ProfileLane : LaneEntry {
             } catch (e: Exception) { null }
         }
         if (route == "pro") {
-            // Two channels, one button. The Play build sells through Play billing and nothing else - Google refuses
-            // a digital sale that goes around it. The website build has no store to sell through, so the same
-            // button opens the manual route the owner designed: InstaPay or PayPal, a transfer screenshot, and his
-            // activation on the other side. Showing the store paywall there was a dead end that said the store was
-            // unreachable, which is exactly what the website build did.
+            // Pro is sold through Play billing and nowhere else (29 Dec 2026). The site build opens the listing.
             if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
                 val proContext = androidx.compose.ui.platform.LocalContext.current
                 val billingGateway = remember { PlayBillingGateway(proContext) }
@@ -351,7 +343,10 @@ object ProfileLane : LaneEntry {
                     accountId = { services.auth.user?.uid },
                 )
             } else {
-                eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })
+                eg.rafeeq.app.pro.ui.ProOnPlayScreen(
+                    promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
+                    onBack = { nav.back() },
+                )
             }
             return
         }
@@ -503,25 +498,11 @@ object ProfileLane : LaneEntry {
                         startsAt = null, expiresAt = null, packageName = "رفيق Pro"
                     ) else null,
                     loading = false, viaFamily = false, startExpanded = proOpen,
-                    // The store link is gone on purpose: it opened a listing that could not complete a purchase.
-                    // What replaces it is the manual route the owner designed: InstaPay or PayPal at a link the
-                    // dashboard owns, the transfer screenshot, and his activation on the other side.
-                    //
-                    // Not on the Play build. Google refuses a digital sale that does not go through Play billing,
-                    // and offering the manual route inside the store build is the reason a review gets rejected,
-                    // so the Play channel sells through Play and nothing else. The website APK keeps it.
-                    manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
                     billing = cardBilling,
                     // Code redemption is not a sale: it runs in both builds, through the same
                     // server gates as the web. Without this the seam stayed NoPromoRedeemer and
                     // the code field never rendered in the native app at all.
                     promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
-                    manualPro = {
-                        if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.ui.ManualProBlock(
-                            config = proReq.config, busy = proReq.busy, result = proReq.result, sent = proReq.sent,
-                            onOpen = proReq.openUrl, onSubmit = proReq.submit,
-                        )
-                    },
                 )
                 // The rewards centre is hidden until rewards are live: it is a screen that cannot move a point.
                 if (services.flags.rewardsLive) eg.rafeeq.app.pro.ui.RewardsCenter(

@@ -34,10 +34,10 @@ object ProfileStaticCopy {
             "اطلب الحذف من «حسابي» أو عبر {AccountDeletion_EMAIL}. الطلب يستهدف حساب الدخول وسجلاته المدعومة، ومحتوى المجتمع ومسح البيانات المحلية. قد يكون الحذف جزئيًا أو يحتاج متابعة؛ رسالة الانتهاء ليست إثباتًا لحذف كل البيانات. مسح محادثات المساعد يعالج دفعة محدودة، مش بالضرورة كل المحادثات.",
             "قد تبقى سجلات التدقيق وقياس استخدام المساعد. معاملات الدفع تبقى مع استهداف إزالة حقول التعريف المعروفة؛ لا نضمن خلو كل حقل قديم من معلومات التعريف. لا توجد مدة حذف تلقائي مؤكدة نعدك بها لهذه السجلات. لو الطلب لم يكتمل، تواصل معنا. لا ترسل مستندات حساسة في الطلب.")),
     )
-    /** Website APK: same sections, but Pro is the manual route there — never shown in the Play build. */
+    /** Website APK: same sections, but nothing is sold there: Pro is on Google Play only. */
     val PRIVACY_SECTIONS_SITE: List<PrivacySection> = PRIVACY_SECTIONS_PLAY.map { s ->
         if (s.title != "الموقع والمساعد الذكي") s else s.copy(paragraphs = s.paragraphs.dropLast(1) +
-            "رفيق Pro في التطبيق ده بيتدفع بالتحويل على إنستاباي أو باي بال، وبتتبعت لنا صورة التحويل مع الباقة اللي اخترتها عشان نفعّل الاشتراك بعد المراجعة. مفيش مشتريات من Google Play ومفيش رمز شراء بيتقرأ.")
+            "رفيق Pro بيتباع من نسخة Google Play بس. النسخة دي مفيهاش أي دفع، ومش بتاخد منك أي بيانات دفع.")
     }
     fun privacySections(playBuild: Boolean): List<PrivacySection> = if (playBuild) PRIVACY_SECTIONS_PLAY else PRIVACY_SECTIONS_SITE
 

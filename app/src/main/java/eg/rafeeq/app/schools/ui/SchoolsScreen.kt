@@ -169,7 +169,7 @@ fun SchoolsScaffold(
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
-    ScreenScaffold(SchoolsCopy.TITLE, nav) {
+    ScreenScaffold(SchoolsCopy.HEADING, nav) {
         SectionSwitch(ui = ui, section = section, onSection = onSection)
         when (section) {
             Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft, nav)

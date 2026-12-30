@@ -65,6 +65,7 @@ fun PermsScreen(
 
     FirstRunPermissions(
         loc = loc, notif = notif, batteryOk = batteryOk,
+        batteryNote = PermsCopy.batteryNoteFor(android.os.Build.MANUFACTURER.orEmpty()),
         busyLocation = busyLoc, busyNotif = busyNotif,
         onAskLocation = {
             scope.launch {

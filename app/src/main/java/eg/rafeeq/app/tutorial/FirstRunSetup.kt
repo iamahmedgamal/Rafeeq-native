@@ -204,14 +204,16 @@ fun FirstRunSections(services: AppServices, onDone: () -> Unit) {
         onSkip = onDone,
     ) {
         // Two equal columns, not a flow of pills (seen on the emulator, 30 Dec): the tiles line up as a grid.
-        cards.chunked(2).forEach { pair ->
+        // One column once the phone's font is enlarged: half a screen broke «المصروفات» in the middle of the word.
+        val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) 1 else 2
+        cards.chunked(columns).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 pair.forEach { card ->
                     ChoiceTile(card.title, card.icon, card.id in picked, Modifier.weight(1f)) {
                         picked = if (card.id in picked) picked - card.id else picked + card.id
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                if (pair.size < columns) Spacer(Modifier.weight(1f))
             }
         }
     }

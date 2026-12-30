@@ -4,7 +4,6 @@ import eg.rafeeq.app.i18n.ProTravelChrome
 
 import android.app.Activity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eg.rafeeq.app.core.AppServices
@@ -66,7 +65,6 @@ internal class WallPlayBilling(
 @Composable
 fun ProWall(services: AppServices, title: String, description: String) {
     val state = rememberProState(services)
-    val request = rememberProRequest(services)
     val context = LocalContext.current
     // The Activity comes from LocalHostActivity first: LocalContext is a configuration context here, so the old
     // context walk returned null and `buy` threw «تعذر فتح الدفع دلوقتي» instead of opening Play billing.
@@ -89,7 +87,6 @@ fun ProWall(services: AppServices, title: String, description: String) {
             activity = { resolveHostActivity(host, context) },
         )
     }
-    LaunchedEffect(state.resolved) { if (!state.pro && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) request.load() }
     ProGate(
         isPro = state.pro,
         loading = !state.resolved,
@@ -100,13 +97,6 @@ fun ProWall(services: AppServices, title: String, description: String) {
                 status = null, loading = false, viaFamily = false, startExpanded = true,
                 billing = billing,
                 promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
-                manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
-                manualPro = {
-                    if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) ManualProBlock(
-                        config = request.config, busy = request.busy, result = request.result, sent = request.sent,
-                        onOpen = request.openUrl, onSubmit = request.submit,
-                    )
-                },
             )
         },
         content = { },

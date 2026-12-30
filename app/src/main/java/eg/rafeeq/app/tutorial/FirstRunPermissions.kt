@@ -60,6 +60,13 @@ object PermsCopy {
     const val exactNote = "من غير الإذن ده أندرويد بيأخّر تنبيه الصلاة دقايق، ومفيش طريقة نصلّحها من جوه التطبيق."
     const val exactOkNote = "تنبيه الصلاة بيوصلك في وقته بالظبط."
     const val batteryRestrictedNote = "هيفتحلك إعدادات التطبيق: ادخل على «البطارية» وخلّيها «بدون قيود» عشان تنبيه الصلاة والتنبيهات ما تتأخرش."
+    /**
+     * The button opens the app's details page. On phones with an autostart gate that page carries the switch too, so
+     * the row names it; elsewhere «البطارية» is the whole answer.
+     */
+    fun batteryNoteFor(manufacturer: String): String =
+        if (eg.rafeeq.app.core.BackgroundSettings.hasAutostartGate(manufacturer)) eg.rafeeq.app.profile.NotifDiagnostics.oemGuidanceKey(manufacturer)
+        else batteryRestrictedNote
     const val allowLocation = "اسمح بالموقع"
     const val allowNotif = "اسمح بالإشعارات"
     const val openSettings = "افتح الإعدادات"
@@ -120,6 +127,7 @@ fun FirstRunPermissions(
     loc: PermState,
     notif: PermState,
     batteryOk: Boolean?,
+    batteryNote: String = PermsCopy.batteryRestrictedNote,
     busyLocation: Boolean = false,
     busyNotif: Boolean = false,
     onAskLocation: () -> Unit = {},
@@ -251,7 +259,7 @@ fun FirstRunPermissions(
                 if (batteryOk != null) {
                     PermRow(
                         PermsCopy.batteryTitle,
-                        if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
+                        if (batteryOk) PermsCopy.batteryOkNote else batteryNote,
                         batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
                         R.drawable.rf_battery_charging
                     )
