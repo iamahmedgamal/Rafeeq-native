@@ -253,7 +253,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Text(
                 if (noTimesFailed) HomeProfileChrome.tr("المواقيت مش متاحة دلوقتي. اتأكد من النت وحاول تاني.")
                 else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
-                color = Color.White, fontSize = 15.sp)
+                color = Color.White, fontSize = eg.rafeeq.app.ui.theme.RafeeqType.body)
             // Explicit retry, not a whole-card tap the text has to explain:
             // a 48dp-minimum button with its own label, separate from the fasting
             // line below it.
@@ -345,7 +345,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                               // asks the person to prepare for something.
                               .background(p.mint.copy(alpha = if (LocalIsDark.current) 0.30f else 0.18f))
                               .padding(horizontal = 8.dp, vertical = 2.dp),
-                          fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                          fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption, lineHeight = RafeeqType.lineHeight(12.sp),
                           fontWeight = FontWeight.Bold, color = p.mint,
                           // Two lines, no ellipsis: the pill grows with the text instead of eating «رمضان».
                           maxLines = 2,
@@ -374,7 +374,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   if (occasion != null) Text(
                       occasion,
                       Modifier.padding(top = 2.dp),
-                      fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                      fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption, lineHeight = RafeeqType.lineHeight(12.sp),
                       fontWeight = FontWeight.SemiBold, color = p.brass,
                       // No cap and no ellipsis (main, 25 Dec): «جمعة مباركة · متتنساش سورة الكهف» was cut to an
                       // ellipsis at a large text size, and a sentence that ends in «…» reads as broken, not short.

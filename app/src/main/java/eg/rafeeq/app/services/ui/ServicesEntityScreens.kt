@@ -215,7 +215,7 @@ internal fun ServiceEntityPage(entity: ServiceEntity, nav: Nav) {
     ScreenScaffold(entity.name, nav) {
         Text(
             entity.name,
-            fontSize = 20.sp,
+            fontSize = eg.rafeeq.app.ui.theme.RafeeqType.heading,
             lineHeight = RafeeqType.lineHeight(20.sp),
             fontWeight = FontWeight.ExtraBold,
         )

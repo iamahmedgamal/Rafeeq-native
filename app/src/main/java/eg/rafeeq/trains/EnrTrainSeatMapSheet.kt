@@ -60,13 +60,13 @@ internal fun EnrTrainSeatMapSheet(train: Train, onDismiss: () -> Unit) {
         ) {
             item {
                 Text(TransitServicesChrome.tr("خريطة المقاعد") + " · " + ltr(train.number),
-                    fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    fontSize = eg.rafeeq.app.ui.theme.RafeeqType.body, fontWeight = FontWeight.ExtraBold)
                 Text(TransitServicesChrome.tr("المقاعد لحظة القراءة بس — اتأكد وقت الحجز"),
-                    color = p.mutedText, fontSize = 12.sp)
+                    color = p.mutedText, fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption)
             }
             val live = map?.takeIf { !expired && bookingSeatsFresh(it.readAt, Instant.now()) }
-            if (loading) item { Text(TransitServicesChrome.tr("جارٍ قراءة خريطة المقاعد…"), fontSize = 12.sp) }
-            else if (live == null) item { Text(TransitServicesChrome.tr("خريطة المقاعد ما اتقرتش — جرّب تاني."), fontSize = 12.sp) }
+            if (loading) item { Text(TransitServicesChrome.tr("جارٍ قراءة خريطة المقاعد…"), fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption) }
+            else if (live == null) item { Text(TransitServicesChrome.tr("خريطة المقاعد ما اتقرتش — جرّب تاني."), fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption) }
             else items(live.coaches, key = { it.id }) { coach -> EnrCoachLayout(coach) }
             if (!loading) item {
                 RfAction(family = RfActionFamily.Secondary,
@@ -111,7 +111,7 @@ private fun EnrCoachLayout(coach: EnrCoachMap) {
             }
         }
         Text(TransitServicesChrome.tr("متاح") + " · " + TransitServicesChrome.tr("محجوز") + " · " +
-            (if (Strings.lang == "en") "Unavailable" else "غير متاح"), color = p.mutedText, fontSize = 12.sp)
+            (if (Strings.lang == "en") "Unavailable" else "غير متاح"), color = p.mutedText, fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption)
     }
 }
 
@@ -134,6 +134,6 @@ private fun EnrSeatCell(seat: EnrPlace, modifier: Modifier) {
         .border(if (seat.state == EnrPlaceState.SOLD) 2.dp else 1.dp, border, shape)
         .semantics { contentDescription = seat.number + ", " + label },
         contentAlignment = Alignment.Center) {
-        Text(ltr(seat.number), color = border, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(ltr(seat.number), color = border, fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }

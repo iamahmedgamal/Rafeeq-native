@@ -905,7 +905,7 @@ private fun UnifiedSearchForm(
                     ),
                     color = p.actionSoftText,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontSize = eg.rafeeq.app.ui.theme.RafeeqType.body,
                     lineHeight = RafeeqType.lineHeight(15.sp),
                     modifier = Modifier.weight(1f),
                 )
@@ -1283,7 +1283,7 @@ private fun UnifiedOperatorStateRow(
             ) {
                 Text(
                     text = operator.operatorNameAr,
-                    fontSize = 15.sp,
+                    fontSize = eg.rafeeq.app.ui.theme.RafeeqType.body,
                     lineHeight = RafeeqType.lineHeight(15.sp),
                     fontWeight = FontWeight.Bold,
                 )
@@ -1680,7 +1680,7 @@ private fun UnifiedTimeColumn(
                 text = ltr(
                     time.format(UnifiedClockFormat),
                 ),
-                fontSize = 28.sp,
+                fontSize = eg.rafeeq.app.ui.theme.RafeeqType.display,
                 lineHeight = RafeeqType.lineHeight(28.sp),
                 fontWeight = FontWeight.Bold,
             )
@@ -1896,7 +1896,7 @@ private fun UnifiedHeading(
 ) {
     Text(
         text = text,
-        fontSize = 17.sp,
+        fontSize = eg.rafeeq.app.ui.theme.RafeeqType.title,
         lineHeight = RafeeqType.lineHeight(17.sp),
         fontWeight = FontWeight.Bold,
         modifier = Modifier.semantics {

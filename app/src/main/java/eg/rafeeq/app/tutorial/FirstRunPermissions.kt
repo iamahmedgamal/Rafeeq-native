@@ -218,9 +218,9 @@ fun FirstRunPermissions(
                     verticalArrangement = Arrangement.Center
                 ) {
             if (step == 0) {
-                Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = eg.rafeeq.app.ui.theme.RafeeqType.heading, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Text(
-                    HomeProfileChrome.tr(PermsCopy.welcomeValue), fontSize = 15.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold,
+                    HomeProfileChrome.tr(PermsCopy.welcomeValue), fontSize = eg.rafeeq.app.ui.theme.RafeeqType.body, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold,
                     color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp)
                 )
                 Text(

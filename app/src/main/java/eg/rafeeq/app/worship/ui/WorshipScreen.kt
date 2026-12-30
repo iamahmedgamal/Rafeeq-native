@@ -214,7 +214,7 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
                                 Icon(painterResource(icon), null, Modifier.size(20.dp), tint = ink)
                             }
                             Spacer(Modifier.height(3.dp))
-                            Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                            Text(label, fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption, lineHeight = RafeeqType.lineHeight(12.sp),
                                 color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center, maxLines = 1)
                             Spacer(Modifier.height(4.dp))
