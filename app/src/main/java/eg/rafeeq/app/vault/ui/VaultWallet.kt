@@ -43,7 +43,7 @@ internal fun vaultDaysLeft(expiryIso: String?, today: java.time.LocalDate = java
 fun VaultWalletFace(title: String, cat: String, photos: Int, expiryIso: String?, expiryText: String?) {
     val p = LocalRafeeq.current
     // One family per kind, all from the palette's own greens and night, so no kind looks like a warning.
-    val tones = listOf(p.nile to p.brand, p.night to p.nile, lerp(p.brand, p.night, 0.35f) to p.brand, lerp(p.nile, p.night, 0.5f) to lerp(p.brand, p.brandLight, 0.4f))
+    val tones = listOf(p.nile to p.brand, p.night to lerp(p.nile, p.brand, 0.35f), lerp(p.brand, p.night, 0.15f) to lerp(p.brand, p.brandLight, 0.55f), lerp(p.night, p.nile, 0.35f) to lerp(p.nile, p.night, 0.6f))
     val (from, to) = tones[(cat.hashCode() and 0x7fffffff) % tones.size]
     val days = vaultDaysLeft(expiryIso)
     Box(Modifier.fillMaxWidth().heightIn(min = 124.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))

@@ -52,15 +52,15 @@ class HorizonShotTest {
         val now = ZonedDateTime.now(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).withSecond(0).withNano(0)
         fun hm(m: Long) = now.plusMinutes(m).let { "%02d:%02d".format(it.hour, it.minute) }
         val key = "%04d-%02d-%02d".format(now.year, now.monthValue, now.dayOfMonth)
-        val snap = "{\"dateKey\":\"$key\",\"timezone\":\"Africa/Cairo\",\"timings\":{\"Fajr\":\"${hm(-600)}\",\"Sunrise\":\"${hm(-520)}\"," +
-            "\"Dhuhr\":\"${hm(-300)}\",\"Asr\":\"${hm(-120)}\",\"Maghrib\":\"${hm(53)}\",\"Isha\":\"${hm(140)}\"}," +
-            "\"hijri\":\"09-07-1448\",\"dateReadable\":\"30 ديسمبر 2026\",\"gov\":\"القاهرة\",\"method\":{\"id\":5,\"name\":\"الهيئة المصرية العامة للمساحة\"}}"
-        val log = "{\"$key\":{\"Fajr\":true,\"Dhuhr\":true,\"Asr\":true}}"
+        val snap = "{\"dateKey\":\"2026-12-30\",\"timezone\":\"Africa/Cairo\",\"timings\":{\"Fajr\":\"05:16\",\"Sunrise\":\"06:48\"," +
+            "\"Dhuhr\":\"11:56\",\"Asr\":\"14:45\",\"Maghrib\":\"17:05\",\"Isha\":\"18:27\"}," +
+            "\"hijri\":\"21-07-1448\",\"dateReadable\":\"30 ديسمبر 2026\",\"gov\":\"القاهرة\",\"method\":{\"id\":5,\"name\":\"الهيئة المصرية العامة للمساحة\"}}"
+        val log = "{\"2026-12-30\":{\"Fajr\":true,\"Dhuhr\":true,\"Asr\":true}}"
         paparazzi.snapshot(name) {
             RafeeqTheme(theme = "classic", forceDark = dark) {
                 androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize()) {
                     androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) { eg.rafeeq.app.worship.ui.PrayersScreen(
-                        eg.rafeeq.app.core.AppServices(store = eg.rafeeq.app.storage.MemoryStore(mapOf(
+                        eg.rafeeq.app.core.AppServices(clock = { java.time.Instant.parse("2026-12-30T14:12:00Z") }, store = eg.rafeeq.app.storage.MemoryStore(mapOf(
                             eg.rafeeq.app.worship.ui.WorshipCache.SNAPSHOT_KEY to snap,
                             eg.rafeeq.app.worship.ui.WorshipCache.PRAYER_LOG_KEY to log)))) }
                 }

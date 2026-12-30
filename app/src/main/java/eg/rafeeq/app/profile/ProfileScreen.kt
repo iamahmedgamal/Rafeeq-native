@@ -122,9 +122,9 @@ fun ProfileScreen(
             fun readPerms(): Triple<Boolean, Boolean, Boolean> {
                 val loc = permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
                     permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                val notif = androidx.core.app.NotificationManagerCompat.from(permCtx).areNotificationsEnabled()
+                val notif = runCatching { androidx.core.app.NotificationManagerCompat.from(permCtx).areNotificationsEnabled() }.getOrDefault(false)
                 val pm = permCtx.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
-                val battery = pm?.isIgnoringBatteryOptimizations(permCtx.packageName) == true
+                val battery = runCatching { pm?.isIgnoringBatteryOptimizations(permCtx.packageName) == true }.getOrDefault(false)
                 return Triple(loc, notif, battery)
             }
             var perms by remember { mutableStateOf(readPerms()) }

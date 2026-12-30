@@ -73,6 +73,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     layout: HomeLayout = HomeLayout(), layoutReadable: Boolean = true,
     onSaveLayout: (HomeLayout) -> Unit = {}, english: Boolean = false,
     brief: List<HomeLink> = emptyList(),
+    /** The clock the prayer hero counts down by; a fixed one only in screenshots. */
+    prayerClock: () -> Long = { System.currentTimeMillis() },
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -156,7 +158,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (worshipActive) {
                 HorizonHomeHero(prayer, prayerPlace, dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine),
                     noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
-                    onRetry = onPrayerRetry ?: { onOpen("worship") }, cacheWarning = prayerCacheWarning, header = header)
+                    onRetry = onPrayerRetry ?: { onOpen("worship") }, cacheWarning = prayerCacheWarning, header = header, clock = prayerClock)
             } else header()
         Column(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {

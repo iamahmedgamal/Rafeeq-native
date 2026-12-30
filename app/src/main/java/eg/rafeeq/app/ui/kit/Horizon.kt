@@ -276,7 +276,11 @@ fun HorizonIconTile(icon: Int, label: String, onClick: () -> Unit, modifier: Mod
 /** A Horizon list card: one quiet surface, no border in the dark, a hairline in the light. */
 fun Modifier.horizonCard(surface: Color, line: Color, dark: Boolean, radius: Dp = Hz.cardRadius): Modifier {
     val shape = RoundedCornerShape(radius)
-    return this.clip(shape).background(surface).then(if (dark) Modifier else Modifier.border(1.dp, line, shape))
+    // The same edge RfCard draws, so Horizon surfaces and the app's cards read as one material: in the dark a top
+    // edge that catches a little light, in the light the hairline.
+    return this.clip(shape).background(surface).then(
+        if (dark) Modifier.border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.11f), line)), shape)
+        else Modifier.border(1.dp, line, shape))
 }
 
 /** [horizonCard] with the theme's own colours. */
@@ -317,7 +321,7 @@ fun HorizonTicket(modifier: Modifier = Modifier, header: @Composable () -> Unit,
     val dark = LocalIsDark.current
     val line = Hz.line
     Column(modifier.fillMaxWidth().clip(shape).background(Hz.surface)
-        .then(if (dark) Modifier else Modifier.border(1.dp, line, shape))) {
+        .border(1.dp, if (dark) Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.11f), line)) else androidx.compose.ui.graphics.SolidColor(line), shape)) {
         Box(Modifier.fillMaxWidth().androidxOnSize { cut = it }.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 12.dp)) { header() }
         Canvas(Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 22.dp)) {
             drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), size.height,

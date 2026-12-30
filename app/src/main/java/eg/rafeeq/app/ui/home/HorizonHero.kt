@@ -98,6 +98,7 @@ object HorizonDay {
 fun HorizonHomeHero(
     state: WorshipHelpers.DatedState?, place: String?, dateLine: String?, noTimesFailed: Boolean,
     onClick: () -> Unit, onRetry: () -> Unit, cacheWarning: String?, header: @Composable () -> Unit,
+    clock: () -> Long = { System.currentTimeMillis() },
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -114,7 +115,7 @@ fun HorizonHomeHero(
                     .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 20.dp),
             ) {
                 if (next != null) {
-                    val nowMs = homeClock(1000L) { System.currentTimeMillis() }
+                    val nowMs = homeClock(1000L, clock)
                     val target = next.at.toEpochMilli()
                     val nextTime = PrayerCalendar.formatPrayerTime(next.time, key = next.key).let { raw ->
                         if (raw != "—" && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to raw)) else raw

@@ -65,7 +65,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // was built is never reused. Site 549, Play flavour 550.
 // 551/552 (30 Dec 2026): the move to Play. 550 was never uploaded. The site build's last release takes 551 and shows
 // MoveToPlayGate; the Play build takes 552, one above it, so the store installs over the site APK with the data kept.
-val playVersionCode = 552
+// 553 (30 Dec 2026): the «الأفق» redesign made official. Play only; 552 is the build in Google review and is never
+// reused. The site build stays at 551, below it, so the store still installs over the site APK.
+val playVersionCode = 553
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.

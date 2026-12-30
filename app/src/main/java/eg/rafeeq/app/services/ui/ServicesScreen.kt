@@ -1149,7 +1149,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ChecklistCard(
+internal fun ChecklistCard(
     service: GovernmentService,
     services: AppServices,
     nav: Nav,
@@ -1222,8 +1222,10 @@ private fun ChecklistCard(
                         )
                     }
                 }
-                Text(counter, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
-                if (docs.isNotEmpty()) {
+                // Open with two papers or more, the gauge below says this in large; the header does not say it twice.
+                val gaugeShown = expanded && docs.size >= 2
+                if (!gaugeShown) Text(counter, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
+                if (docs.isNotEmpty() && !gaugeShown) {
                     Box(
                         Modifier.fillMaxWidth().height(6.dp)
                             .background(if (dark) p.nightLine else p.line, RoundedCornerShape(RafeeqRadius.small))
@@ -1483,7 +1485,7 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
 }
 
 private const val DOC_HAVE_KEY = "rfq_svc_have"
-private fun docKey(serviceId: String, caseId: String?, doc: String) = "$serviceId|${caseId ?: ""}|${doc.hashCode()}"
+internal fun docKey(serviceId: String, caseId: String?, doc: String) = "$serviceId|${caseId ?: ""}|${doc.hashCode()}"
 private fun loadDocHave(services: AppServices): Map<String, Boolean> = runCatching {
     val o = JSONObject(services.store.get(DOC_HAVE_KEY) ?: "{}")
     o.keys().asSequence().associateWith { o.optBoolean(it) }
