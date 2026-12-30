@@ -385,14 +385,54 @@ private const val RECENT_KEY = "rfq_metro_recent"
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** The ticket's head: «من» on the start side, «إلى» on the end side, a route mark with the logo's dot between. */
+@Composable private fun TicketStations(from: String, to: String) {
+    val p = LocalRafeeq.current
+    val ink = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) p.brandLight else p.brand
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+            Muted(TransitServicesChrome.tr("من محطة"))
+            Text(from, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = tx(), maxLines = 2)
+        }
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        Canvas(Modifier.width(56.dp).height(20.dp)) {
+            val y = size.height / 2
+            // The Canvas does not mirror: the start dot sits beside «من» on the reading side, the gold one beside «إلى».
+            val startX = if (rtl) size.width - 6f else 6f
+            val endX = if (rtl) 6f else size.width - 6f
+            drawLine(ink.copy(alpha = 0.5f), Offset(8f, y), Offset(size.width - 8f, y), 2.dp.toPx(), StrokeCap.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+            drawCircle(ink, 4.dp.toPx(), Offset(startX, y))
+            drawCircle(Color(0xFFF4B942), 4.dp.toPx(), Offset(endX, y))
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Muted(TransitServicesChrome.tr("إلى محطة"))
+            Text(to, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = tx(), maxLines = 2, textAlign = TextAlign.End)
+        }
+    }
+}
+
+/** The tear line between the ticket's head and its stub. */
+@Composable private fun TicketPerforation() {
+    val line = mutedColor().copy(alpha = 0.35f)
+    Canvas(Modifier.fillMaxWidth().height(10.dp)) {
+        val y = size.height / 2
+        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx())))
+    }
+}
+
 @Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onExpense: () -> Unit, onSave: () -> Unit, uri: (String) -> Unit) {
     var expanded by rememberSaveable(route.from, route.to) { mutableStateOf(false) }
     val legs = MetroPresentation.legs(route.steps)
     val hasInter = legs.any { it.stations.size > 2 }; val planned = legs.any { it.line == "line4" }
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Muted(TransitServicesChrome.tr("ملخص مشوارك"), Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(if (route.interchanges.isNotEmpty()) TransitServicesChrome.tr("{n} تبديل", mapOf("n" to (route.interchanges.size))) else TransitServicesChrome.tr("مباشر بدون تبديل")) }
-        Muted(TransitServicesChrome.tr("من محطة")); Bold(HamzaFix.fixHamza(route.from) ?: route.from, 16); Muted(TransitServicesChrome.tr("إلى محطة")); Bold(HamzaFix.fixHamza(route.to) ?: route.to, 16)
         val p = LocalRafeeq.current
+        // A ticket (Ahmed, 30 Dec 2026: «كارت رحلة شبه التذكرة»): the two stations face each other across the line's
+        // route mark, then a perforation, then the stub with fare, time and stations.
+        TicketStations(HamzaFix.fixHamza(route.from) ?: route.from, HamzaFix.fixHamza(route.to) ?: route.to)
+        TicketPerforation()
         // The three stats sit in their own padded band: bare label/value
         // columns in the card's spaced column had their lower half cut by
         // the next row (video 2026-12-14). Own background + vertical
