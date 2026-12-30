@@ -384,7 +384,6 @@ private const val RECENT_KEY = "rfq_metro_recent"
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 /** The ticket's head: «من» on the start side, «إلى» on the end side, a route mark with the logo's dot between. */
 @Composable private fun TicketStations(from: String, to: String) {
     val p = LocalRafeeq.current
@@ -422,6 +421,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onExpense: () -> Unit, onSave: () -> Unit, uri: (String) -> Unit) {
     var expanded by rememberSaveable(route.from, route.to) { mutableStateOf(false) }
     val legs = MetroPresentation.legs(route.steps)
