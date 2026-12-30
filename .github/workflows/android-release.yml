@@ -233,6 +233,39 @@ jobs:
             -keypass "$KEY_PASSWORD" -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$KEY_ALIAS"
           jarsigner -verify "$aab"
 
+      # The same Play build as an installable file (30 Dec 2026): the site APK opens on the move-to-Play wall, so it
+      # cannot be used to try a release by hand before Google approves it. For testing only; Play gets the bundle.
+      - name: Assemble the Play build as an APK for hand testing
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          EXPECTED_SIGNER_SHA256: 8bb2c35b779b56aa6c1957831ab12ed11aef40865dfeb79294f942cdb3d53c73
+        run: |
+          set -euo pipefail
+          gradle :app:assemblePlayRelease --stacktrace --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" \
+            -Dkotlin.daemon.jvmargs=-Xmx2g \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            -PrequireGoogleServices=true
+          apk=$(ls app/build/outputs/apk/play/release/*.apk | head -1)
+          bt="$ANDROID_SDK_ROOT/build-tools/36.0.0"
+          "$bt/apksigner" verify --print-certs "$apk" | grep -qi "SHA-256 digest: $EXPECTED_SIGNER_SHA256" || {
+            echo "::error::Play test APK signer does not match the published app certificate."; exit 1; }
+          code=$("$bt/aapt" dump badging "$apk" | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p")
+          test -n "$code"
+          cp "$apk" "rafeeq-play-${code}-${GITHUB_SHA:0:12}-test.apk"
+
+      - name: Upload the Play test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafeeq-play-test-apk
+          path: rafeeq-play-*-test.apk
+          if-no-files-found: error
+
       - name: Install checksum-pinned bundletool 1.18.1
         run: |
           set -euo pipefail
