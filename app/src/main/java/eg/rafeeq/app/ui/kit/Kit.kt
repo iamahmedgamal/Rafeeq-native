@@ -622,7 +622,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     Box(modifier.background(wash, RoundedCornerShape(FusionTokens.panelRadius)))
 }
 /** Legacy EmptyState (StateViews.jsx:70): a bordered card with the inbox icon, the title, the description, an action. */
-@Composable fun EmptyState(title: String, hint: String? = null, action: (@Composable () -> Unit)? = null) {
+@Composable fun EmptyState(title: String, hint: String? = null, art: EmptyArt = EmptyArt.BOX, action: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(
@@ -633,7 +633,8 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.rf_community_inbox), null, tint = p.selectedText, modifier = Modifier.size(20.dp)) }
+        // A drawing, not an icon in a circle (30 Dec 2026): one family for every empty screen (EmptyArt.kt).
+        EmptyIllustration(art)
         Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
             hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,

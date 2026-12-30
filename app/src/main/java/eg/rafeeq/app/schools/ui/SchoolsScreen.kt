@@ -231,10 +231,10 @@ private fun DirectoryBlock(
             // Offline, retry re-reads the cache and never reaches for the network.
             DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsCopy.SOURCE_FAILED, if (ui.offline) onRetryCache else onRefresh, SchoolsCopy.RETRY)
             DirectoryPhase.OFFLINE_NO_CACHE -> {
-                EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
+                EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT, art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH)
                 RfButton(SchoolsCopy.RETRY, onRetryCache)
             }
-            DirectoryPhase.SOURCE_EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مدارس مسجلة دلوقتي."))
+            DirectoryPhase.SOURCE_EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مدارس مسجلة دلوقتي."), art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH)
             else -> {
                 if (ui.cached && ui.syncedAt != null) MutedText(SchoolsCopy.syncStamp(ui.syncedAt))
                 else MutedText(SchoolsCopy.SOURCE_READY)
@@ -299,7 +299,7 @@ private fun DirectoryBlock(
         if (ui.phase == DirectoryPhase.NO_RESULTS) {
             EmptyState(
                 if (ui.filters.area != SchoolsLogic.ALL) SchoolsCopy.noResultsInArea(ui.filters.area)
-                else SchoolsCopy.NO_RESULTS
+                else SchoolsCopy.NO_RESULTS, art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH
             )
         }
 

@@ -121,7 +121,7 @@ fun OfficesScreen(
         when (phase) {
             Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
             Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
-            Phase.EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مكاتب مسجلة دلوقتي."))
+            Phase.EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مكاتب مسجلة دلوقتي."), art = eg.rafeeq.app.ui.kit.EmptyArt.PLACE)
             Phase.READY -> {
                 // Search, then ONE filter row, then results (muse, 24 Dec). The budget before the first result is
                 // 140dp - 16 above the field, the 48 field, 12, the 48 filter row, 16 - and everything that used to
@@ -213,7 +213,7 @@ fun OfficesScreen(
                 }
 
                 MutedText(OfficesCopy.countOf(shown.size, filtered.size))
-                if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS)
+                if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS, art = eg.rafeeq.app.ui.kit.EmptyArt.PLACE)
 
                 shown.forEach { row ->
                     OfficeRow(row = row, onCard = { card = row }, ink = ink)

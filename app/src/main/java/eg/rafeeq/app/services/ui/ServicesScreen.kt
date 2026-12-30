@@ -304,7 +304,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     RfButton(TransitServicesChrome.tr("امسح البحث والفلاتر"), onClick = {
                         query = ""; debouncedQuery = ""; selectedSource = null
                     })
-                }
+                }, art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH
             )
         } else if (query.isBlank() && selectedSource == null) {
             // The directory is the map now (v3, 22 Dec): 12 sections of entity cards in the country's usage order.

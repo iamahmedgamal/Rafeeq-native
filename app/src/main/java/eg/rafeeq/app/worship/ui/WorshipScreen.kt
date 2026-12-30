@@ -1204,7 +1204,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
     }
 
     if (filtered.isEmpty()) {
-        EmptyState(WorshipChrome.tr("مفيش أذكار مطابقة"), WorshipChrome.tr("جرّب كلمة تانية أو صنف تاني"))
+        EmptyState(WorshipChrome.tr("مفيش أذكار مطابقة"), WorshipChrome.tr("جرّب كلمة تانية أو صنف تاني"), art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH)
         return
     }
 

@@ -340,7 +340,7 @@ fun CommunityTransitCard(
         // wrapped around the first: two borders around one message read as a box drawn by mistake.
         if (!loading && error.isEmpty() && visible.isEmpty()) EmptyState(
             TransitServicesChrome.tr(TransitCommunity.EMPTY_TITLE), TransitServicesChrome.tr(TransitCommunity.EMPTY_HINT),
-            action = { RfButton(TransitServicesChrome.tr(TransitCommunity.EMPTY_ACTION), { showForm = true }, Modifier.fillMaxWidth()) }
+            action = { RfButton(TransitServicesChrome.tr(TransitCommunity.EMPTY_ACTION), { showForm = true }, Modifier.fillMaxWidth()) }, art = eg.rafeeq.app.ui.kit.EmptyArt.CHAT
         )
     }
 }

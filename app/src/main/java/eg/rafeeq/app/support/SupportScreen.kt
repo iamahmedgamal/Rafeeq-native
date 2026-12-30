@@ -273,7 +273,7 @@ fun SupportScreen(
         } else if (tickets.isEmpty()) {
             eg.rafeeq.app.ui.kit.EmptyState(
                 HomeProfileChrome.tr("لسه مفيش محادثات."),
-                HomeProfileChrome.tr("ابعت أول رسالة وهنرد عليك هنا."),
+                HomeProfileChrome.tr("ابعت أول رسالة وهنرد عليك هنا."), art = eg.rafeeq.app.ui.kit.EmptyArt.CHAT
             )
         } else {
             for (t in tickets) {

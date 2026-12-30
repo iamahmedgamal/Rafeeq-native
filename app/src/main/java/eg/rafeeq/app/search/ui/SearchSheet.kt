@@ -132,7 +132,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     )
                     items?.isEmpty() == true -> eg.rafeeq.app.ui.kit.EmptyState(
                         ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي."),
-                        ProductsSearchAssistantChrome.tr("جرّب تاني بعد شوية."),
+                        ProductsSearchAssistantChrome.tr("جرّب تاني بعد شوية."), art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH
                     )
                     result == null -> eg.rafeeq.app.ui.kit.LoadingState(
                         ProductsSearchAssistantChrome.tr("بندوّر…"),
@@ -140,7 +140,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     )
                     result.isEmpty && result.nearest.isEmpty() -> eg.rafeeq.app.ui.kit.EmptyState(
                         ProductsSearchAssistantChrome.tr("ملقيناش حاجة اسمها «{q}».", mapOf("q" to q)),
-                        ProductsSearchAssistantChrome.tr("جرّب كلمة أقصر أو جزء من الاسم."),
+                        ProductsSearchAssistantChrome.tr("جرّب كلمة أقصر أو جزء من الاسم."), art = eg.rafeeq.app.ui.kit.EmptyArt.SEARCH
                     )
                     else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                         result.groups.forEach { group ->

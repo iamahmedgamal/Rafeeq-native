@@ -534,7 +534,7 @@ private data class CommentRead(
         // No Firebase in this build: an honest unavailable state, not an empty feed
         // with a composer that can never publish.
         ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
-            EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"))
+            EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"), art = eg.rafeeq.app.ui.kit.EmptyArt.CHAT)
         }
         return
     }
@@ -633,7 +633,7 @@ private data class CommentRead(
              if (!shownLoading && shownError.isEmpty() && shown.isEmpty() && !shownMore) {
                  val emptyLabel = if (room != "all") "لسه مفيش مشاركات هنا"
                      else if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"
-                 EmptyState(CommunityChrome.tr(emptyLabel), null)
+                 EmptyState(CommunityChrome.tr(emptyLabel), null, art = eg.rafeeq.app.ui.kit.EmptyArt.CHAT)
              }
             shown.forEach { p ->
                 val id = p.s("id")

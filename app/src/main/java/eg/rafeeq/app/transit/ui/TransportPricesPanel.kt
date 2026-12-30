@@ -216,7 +216,7 @@ fun TransportPricesView(
         // when it is not marked complete. Today's trips that already ran are off sale, so the numbers are lower than
         // the day will end up - without this line the drop reads as missing data.
         if (dates == null) {
-            eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("مفيش أسعار محفوظة لليوم ده."), TransitServicesChrome.tr("اختار اليوم"))
+            eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("مفيش أسعار محفوظة لليوم ده."), TransitServicesChrome.tr("اختار اليوم"), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE)
             return@Column
         }
         val shownDay = dates.travelDate

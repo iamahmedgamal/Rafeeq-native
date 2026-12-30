@@ -717,7 +717,7 @@ fun TrainsScreen(
                                     "الحجز الرسمي أكد نفاد المقاعد في القطارات المطابقة."
                                     else "فيه رحلات لكن التوافر مش مؤكد لكل الرحلات. ده مش معناه إن المقاعد نفدت."),
                                 action = { RfAction(text = TransitServicesChrome.tr("إلغاء فلتر المتاح بس"),
-                                    onClick = { viewModel.setAvailableOnly(false) }, modifier = Modifier.fillMaxWidth()) },
+                                    onClick = { viewModel.setAvailableOnly(false) }, modifier = Modifier.fillMaxWidth()) }, art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                             )
                         }
                     } else if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
@@ -728,7 +728,7 @@ fun TrainsScreen(
                                     TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
                                 } else {
                                     TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر اليوم.")
-                                },
+                                }, art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                             )
                         }
                     }
@@ -738,7 +738,7 @@ fun TrainsScreen(
                         item {
                             EmptyState(
                                 title = TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده"),
-                                hint = TransitServicesChrome.tr("القطارات اللي فاتت مش معروضة — اختار يوم تاني أو بكرة."),
+                                hint = TransitServicesChrome.tr("القطارات اللي فاتت مش معروضة — اختار يوم تاني أو بكرة."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                             )
                         }
                     }
@@ -820,7 +820,7 @@ fun TrainsScreen(
                                 onClick = { openUrl(context, s.bookingUrl) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                        },
+                        }, art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                     )
                 }
                 is TrainsUiState.Failed -> {

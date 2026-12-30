@@ -524,7 +524,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     if (rowsUnreadable) ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
                     else ExpensesChrome.tr("لسه مفيش مصروفات في الشهر ده"),
                     if (rowsUnreadable) ExpensesChrome.tr("جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم.")
-                    else ExpensesChrome.tr("اكتب المبلغ فوق واختار النوع.")
+                    else ExpensesChrome.tr("اكتب المبلغ فوق واختار النوع."), art = eg.rafeeq.app.ui.kit.EmptyArt.WALLET
                 )
             } else {
                 var lastDate = ""

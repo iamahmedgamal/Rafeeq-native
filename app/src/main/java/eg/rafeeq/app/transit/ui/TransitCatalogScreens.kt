@@ -93,7 +93,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // Empty is a state, not a card of muted text (21 Dec): the kit's EmptyState carries it.
         if (catalogueOpen && idx.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
             TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده."),
-            TransitServicesChrome.tr("جرّب مدينة أو شركة تانية."),
+            TransitServicesChrome.tr("جرّب مدينة أو شركة تانية."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
         )
         if (catalogueOpen) idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); if (it.s("badge").isNotEmpty()) SoftPill(TransitServicesChrome.tr(it.s("badge"))) }
@@ -158,7 +158,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
                 SmallButton(TransitServicesChrome.tr("أي مكان (إلغاء الاختيار)"), { onPick("") })
                 if (shown.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
-                    TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."),
+                    TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                 )
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
@@ -190,7 +190,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     if (all.isEmpty()) {
         eg.rafeeq.app.ui.kit.EmptyState(
             TransitServicesChrome.tr("النقل العام مش متاح دلوقتي."),
-            TransitServicesChrome.tr("الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية."),
+            TransitServicesChrome.tr("الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
         )
         return
     }

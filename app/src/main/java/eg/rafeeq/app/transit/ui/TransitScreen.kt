@@ -236,7 +236,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                     } else {
                         // السطر اللي كان تحت العنوان («مش متاح لإن إعدادات الخادم مش موجودة») اتشال: سبب
                         // داخلي، والمستخدم مش عنده فعل يعمله — العنوان لوحده بيقول الحالة (21 Dec).
-                        EmptyState(TransitServicesChrome.tr("افحص خط"))
+                        EmptyState(TransitServicesChrome.tr("افحص خط"), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE)
                     }
                 }
                 "brt" -> BrtTab(repo, services.store)

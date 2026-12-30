@@ -771,7 +771,7 @@ private fun BusPlacePickerRow(
                 if (matches.isEmpty()) {
                     eg.rafeeq.app.ui.kit.EmptyState(
                         TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."),
-                        TransitServicesChrome.tr("جرّب اسم مدينة أو جزء من الاسم."),
+                        TransitServicesChrome.tr("جرّب اسم مدينة أو جزء من الاسم."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                     )
                 } else {
                     Unit
@@ -835,7 +835,7 @@ private fun BusOperatorGroupSection(
                                 // The kit's empty state carries the sentence; the company link stays the action
                                 // under it, because that is the only way forward from an empty board.
                                 eg.rafeeq.app.ui.kit.EmptyState(
-                                    TransitServicesChrome.tr("الشركة مش ناشرة رحلة على الخط ده."),
+                                    TransitServicesChrome.tr("الشركة مش ناشرة رحلة على الخط ده."), art = eg.rafeeq.app.ui.kit.EmptyArt.ROUTE
                                 )
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
