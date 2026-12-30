@@ -1365,7 +1365,7 @@ private fun UnifiedOperatorStateRow(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun UnifiedDepartureCard(
+internal fun UnifiedDepartureCard(
     departure: UnifiedDeparture,
     commercialExpired: Boolean,
 ) {
@@ -1388,13 +1388,8 @@ private fun UnifiedDepartureCard(
         }
     }
 
-    eg.rafeeq.app.ui.kit.RfCard {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(
-                RafeeqSpacing.md,
-            ),
-        ) {
+    // «الأفق» (30 Dec): a departure is a ticket - who runs it on the stub, the times and the fare under the tear.
+    eg.rafeeq.app.ui.kit.HorizonTicket(header = {
 
             // Operator, mode and source-provided trip identification.
             FlowRow(
@@ -1444,11 +1439,20 @@ private fun UnifiedDepartureCard(
                     }
                 }
             }
+    }) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.md,
+            ),
+        ) {
 
             // Times are the visual anchor, as on Rafeeq's bus board.
             UnifiedDepartureTimes(
                 departure = departure.departure,
                 arrival = departure.arrival,
+                icon = if (departure.mode == UnifiedMode.BUS) eg.rafeeq.app.R.drawable.rf_transport_bus else eg.rafeeq.app.R.drawable.rf_transport_train,
+                durationMinutes = departure.durationMinutes,
             )
 
             // Actual boarding and alighting names returned by the engine.
@@ -1492,18 +1496,8 @@ private fun UnifiedDepartureCard(
                     RafeeqSpacing.xs,
                 ),
             ) {
-                departure.durationMinutes?.let { minutes ->
-                    UnifiedMutedText(
-                        text = TransitServicesChrome.tr(
-                            "المدة: {minutes} دقيقة",
-                            mapOf(
-                                "minutes" to ltr(
-                                    minutes.toString(),
-                                ),
-                            ),
-                        ),
-                    )
-                } ?: UnifiedMutedText(
+                // The duration rides the rail between the two times now; only its absence is said here.
+                if (departure.durationMinutes == null) UnifiedMutedText(
                     text = unifiedTr("المدة غير متاحة"),
                 )
 
@@ -1606,6 +1600,8 @@ private fun UnifiedDepartureCard(
 private fun UnifiedDepartureTimes(
     departure: LocalDateTime?,
     arrival: LocalDateTime?,
+    icon: Int = eg.rafeeq.app.R.drawable.rf_transport_train,
+    durationMinutes: Int? = null,
 ) {
     val p = LocalRafeeq.current
 
@@ -1622,18 +1618,19 @@ private fun UnifiedDepartureTimes(
             modifier = Modifier.weight(1f),
         )
 
-        Text(
-            text = routeArrow(),
-            color = p.calmCardAccent,
-            fontSize = RafeeqType.heading,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
-            fontWeight = FontWeight.Bold,
+        eg.rafeeq.app.ui.kit.HorizonRail(
+            icon = icon,
+            caption = durationMinutes?.let { minutes ->
+                TransitServicesChrome.tr("المدة: {minutes} دقيقة", mapOf("minutes" to ltr(minutes.toString())))
+            },
+            modifier = Modifier.weight(1.2f),
         )
 
         UnifiedTimeColumn(
             label = unifiedTr("وصول"),
             time = arrival,
             modifier = Modifier.weight(1f),
+            end = true,
         )
     }
 
@@ -1666,11 +1663,13 @@ private fun UnifiedTimeColumn(
     label: String,
     time: LocalDateTime?,
     modifier: Modifier = Modifier,
+    end: Boolean = false,
 ) {
     val p = LocalRafeeq.current
 
     Column(
         modifier = modifier,
+        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(

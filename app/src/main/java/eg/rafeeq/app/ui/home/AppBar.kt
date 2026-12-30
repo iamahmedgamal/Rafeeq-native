@@ -66,9 +66,12 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
 fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(RafeeqRadius.row)
+    // «الأفق» (30 Dec): a taller, rounder field; in the dark it is a surface with no outline, in the light a
+    // white field with a soft lift.
+    val shape = RoundedCornerShape(eg.rafeeq.app.ui.kit.Hz.fieldRadius)
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape)
+        Modifier.fillMaxWidth().then(if (dark) Modifier else Modifier.shadow(3.dp, shape, ambientColor = p.nile.copy(alpha = .25f), spotColor = p.nile.copy(alpha = .25f))).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
+            .then(if (dark) Modifier else Modifier.border(BorderStroke(1.dp, p.line), shape))
             // 16 inside the field, not 12 (Muse, 24 Dec): the field is a card, so its content sits where a card's
             // content sits - 16 page edge + 16 = 32 - instead of on a 28 axis of its own.
             // The home door has one full-size button target, not a nested editable field.
@@ -76,10 +79,10 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
                 .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() }
                 .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("البحث في رفيق") }
                 else Modifier)
-            .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 48.dp),
+            .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 54.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(painterResource(R.drawable.rf_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
+        Icon(painterResource(R.drawable.rf_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(20.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
             if (onOpen == null) BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
             else if (value.isNotEmpty()) Text(value, fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})

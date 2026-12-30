@@ -1,5 +1,6 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.ui.kit.horizonCard
 import androidx.compose.ui.graphics.graphicsLayer
 import eg.rafeeq.app.storage.HomeLayout
 import eg.rafeeq.app.ui.theme.brandText
@@ -94,43 +95,47 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         save = onSaveLayout, close = { controls = null }, open = onOpen,
     )
     val askPillHere = "ask" !in disabledTabs && !edit
-    Box(Modifier.fillMaxSize()) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        // The shell (AppHost) owns the status-bar inset and consumes it, so
-        // this header's statusBarsPadding is a no-op in the app and still
-        // correct when home is hosted standalone. Counted once either way.
-        topBar = {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().headerBrandInsets(), verticalAlignment = Alignment.CenterVertically) {
+    // «الأفق» (30 Dec): the header sits on the hero's photograph, so it scrolls with it and reads white there. Without
+    // the prayer section there is no photograph and it takes the page's own ink.
+    val headerInk = if (worshipActive) Color.White else nileText
+    val header: @Composable () -> Unit = {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().headerBrandInsets().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 // One authentic brand mark on the leading page axis in every root tab.
                 HeaderBrandMark { onOpen("home") }
                 Text(
                     if (isPro) HomeProfileChrome.tr("رفيق Pro") else HomeProfileChrome.tr("رفيق"),
                     Modifier.weight(1f),
                     fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                    fontWeight = FontWeight.Bold, color = nileText,
+                    fontWeight = FontWeight.Bold, color = headerInk,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 // 22dp, not 18/19 (Muse, 2026-12-19: «أيقونات صغيرة على أهداف كبيرة»): a 19dp glyph centred in a
                 // 48dp target read as a speck with a ring of dead space around it. 22dp is the size the section
                 // tiles already draw their icons at, so the home now has one icon size on its big targets.
                 if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم، غير المقروء: {unreadSupport}", mapOf("unreadSupport" to (unreadSupport))) }, contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.rf_community_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.rf_community_message_square), null, tint = headerInk, modifier = Modifier.size(20.dp))
                     UnreadBadge(unreadSupport, dark)
                 }
                 Box(Modifier.size(48.dp).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) HomeProfileChrome.tr("الإشعارات غير المقروءة: {unreadInbox}", mapOf("unreadInbox" to (unreadInbox))) else HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.rf_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.rf_bell), null, tint = headerInk, modifier = Modifier.size(20.dp))
                     UnreadBadge(unreadInbox, dark)
                 }
             }
-        },
+    }
+    Box(Modifier.fillMaxSize()) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        // The shell (AppHost) owns the status-bar inset and consumes it, so
+        // this header's statusBarsPadding is a no-op in the app and still
+        // correct when home is hosted standalone. Counted once either way.
         // No bottomBar here (Ahmed, 21 Dec 2.12.0: «شريط التابات بيترسم مرتين»). The shell's Scaffold draws the
         // one tab bar for every tab since e8604fc moved the bar in; this Scaffold kept its own copy, so home and
         // every tab whose frame still carried home drew two full rows. The shell's bar is the only one.
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
-        Column(Modifier.padding(pad).onGloballyPositioned { viewport = it.boundsInRoot() }.verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
+        Column(Modifier.padding(pad).onGloballyPositioned { viewport = it.boundsInRoot() }.verticalScroll(scroll).padding(
+            // The hero is full-bleed (Horizon), so the page inset moved to the column under it.
             // Bottom clearance inside the scroll from the one formula
             // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
             // height Scaffold's padding already applied = 102dp, so the last
@@ -145,31 +150,44 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // (REORDER-ar-320dp.png, layout run 52429900443, harness v23). The band is the one
             // clearance in the app that clears the tab bar, so a control that never scrolls past it
             // reserves the same number the pill does.
-            bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere || edit).dp),
+            bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere || edit).dp)) {
+            val hijriLine = hijriText ?: DateText.hijriWords(now)
+            val dateLine = DateText.todayLine(now) + " · " + hijriLine
+            if (worshipActive) {
+                HorizonHomeHero(prayer, prayerPlace, dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine),
+                    noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
+                    onRetry = onPrayerRetry ?: { onOpen("worship") }, cacheWarning = prayerCacheWarning, header = header)
+            } else header()
+        Column(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
             if (updateBanner != null) updateBanner()
             SearchField(onOpen = onSearch)
-            val hijriLine = hijriText ?: DateText.hijriWords(now)
-            val dateLine = DateText.todayLine(now) + " · " + hijriLine
             // One press from home to «سفر وفلوس» (Ahmed, 22 Dec, Muse item 6): the dollar line used to open a
             // sheet that then offered the screen — a step between the person and the thing they asked for.
             val hasWeather = weather?.let { it.city.isNotBlank() && it.label.isNotBlank() } == true
             val fxStrip: (@Composable () -> Unit)? = if (layout.visible("strip") && HomeRules.showWeatherFx(abroadActive, hasWeather)) {
                 { WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") }, worshipActive = worshipActive) }
             } else null
-            if (worshipActive) {
-                // No occasion/fast: weekday + Hijri (HomePrayerText.fallbackLine),
-                // not the full Gregorian+Hijri line, which only stands alone below.
-                // The strip rides inside the card (Muse, 19 Dec): the prayer is the one hero, and the weather and
-                // the dollar are attached to it rather than floating as a line between two cards.
-                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
-                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine), footer = fxStrip,
-                    onRetry = onPrayerRetry ?: { onOpen("worship") }, cacheWarning = prayerCacheWarning)
-            } else {
-                Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
-                fxStrip?.invoke()
+            // The weather and the dollar ride under the search now: the prayer took the hero to itself.
+            fxStrip?.let { strip ->
+                Box(Modifier.fillMaxWidth().horizonCard().padding(horizontal = RafeeqSpacing.md, vertical = 6.dp)) { strip() }
+            }
+            if (!worshipActive) Text(dateLine, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Medium, color = sub)
+            // «النهارده» comes right under the search in «الأفق»: what needs you today before the doors to everything.
+            if (showToday && !edit) Box(Modifier.fillMaxWidth().horizonCard()) {
+                Column {
+                    Text(HomeProfileChrome.tr("النهارده"), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = nileText,
+                        modifier = Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md))
+                    if (today.any) TodayRowsList(today, onRow = { onOpen(it) })
+                    brief.forEach { link ->
+                        Text(link.label, color = if (dark) p.mint else p.brandText, fontSize = RafeeqType.body,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen(link.target) }
+                                .wrapContentHeight().padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp))
+                    }
+                }
             }
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs && layout.visible("community")) AskMojarrabCard(onClick = { onOpen("community") })
@@ -211,20 +229,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                         val cell = Modifier.weight(1f).heightIn(min = 84.dp).fillMaxHeight()
                         expense(cell, (rowWidth - 12.dp) / 2)
                         vault(cell)
-                    }
-                }
-            }
-            if (showToday && !edit) Surface(shape = RoundedCornerShape(FusionTokens.panelRadius), color = p.cardSurface,
-                border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Text(HomeProfileChrome.tr("النهارده"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
-                        modifier = Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md))
-                    if (today.any) TodayRowsList(today, onRow = { onOpen(it) })
-                    brief.forEach { link ->
-                        Text(link.label, color = if (dark) p.mint else p.brandText, fontSize = RafeeqType.body,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen(link.target) }
-                                .wrapContentHeight().padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp))
                     }
                 }
             }
@@ -308,6 +312,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Icon(painterResource(R.drawable.rf_services_help_circle), null, tint = brandText, modifier = Modifier.size(20.dp))
                 Text(HomeProfileChrome.tr("جولة سريعة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
             }
+        }
         }
     }
     // The pill is drawn by the shell now (22 Dec): inside this content it was drawn UNDER the band the shell

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.pro.ui.BoardRow
+import eg.rafeeq.app.pro.ui.BoardPage
 import eg.rafeeq.app.pro.ui.Reward
 import eg.rafeeq.app.pro.ui.RewardsApi
 import eg.rafeeq.app.pro.ui.RewardsCenter
@@ -29,9 +30,9 @@ class RewardsShotTest {
     private val rows = listOf(BoardRow("sara", 420), BoardRow("ahmed", 310))
     private inner class Fake : RewardsApi {
         override suspend fun store() = RewardsResult.Ok(store)
-        override suspend fun board(period: String) = RewardsResult.Ok(rows)
+        override suspend fun board(period: String, cursor: String?) = RewardsResult.Ok(BoardPage(rows, null))
         override suspend fun setVisible(visible: Boolean) = RewardsResult.Ok(Unit)
-        override suspend fun redeem(rewardId: String, requestId: String) = RewardsResult.Ok(Unit)
+        override suspend fun redeem(rewardId: String, requestId: String, expectedCost: Int, expectedRevision: String) = RewardsResult.Ok(Unit)
     }
     private fun both(name: String, c: @Composable () -> Unit) {
         paparazzi.snapshot("rw_$name") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.padding(16.dp)) { c() } } } }

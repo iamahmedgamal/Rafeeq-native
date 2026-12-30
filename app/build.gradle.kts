@@ -119,7 +119,8 @@ if (withPaparazzi) {
 
 android {
   namespace = "eg.rafeeq.app"
-  compileSdk = 36
+  // Paparazzi 1.3.4 renders against SDK 34 only, so a screenshot run may pass -PcompileSdk=34; every real build is 36.
+  compileSdk = providers.gradleProperty("compileSdk").orNull?.toInt() ?: 36
   defaultConfig {
     // Debug-only tooling: the widget gallery and the UiAutomator test are instrumented, never shipped.
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
