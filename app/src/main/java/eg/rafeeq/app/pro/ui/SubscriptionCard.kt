@@ -37,8 +37,8 @@ import kotlinx.coroutines.launch
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
- * Port of components/SubscriptionCard.jsx for the Play build only (IS_PLAY_BUILD, HEALTH_FEATURES off): the legacy hides every manual
- * InstaPay/PayPal piece there, so none is built. Not ported: the payment-requests list and reply form (manual flow only).
+ * Port of components/SubscriptionCard.jsx (IS_PLAY_BUILD, HEALTH_FEATURES off). Pro is sold through Google Play only; the
+ * site build shows [ProOnPlayBlock] where the plans would be.
  * Colours and type come from the official palette/type tokens only.
  * Firestore subscription state comes in through [status]; the live Play Billing and promo API come through the seams.
  */
@@ -61,12 +61,8 @@ fun SubscriptionCard(
     modifier: Modifier = Modifier, policy: ProPolicy = ProPolicy(), startExpanded: Boolean = false, renewalGraceExpiresMs: Long? = null,
     onAndroid: Boolean = true, billing: PlayBilling = NoPlayBilling, promo: PromoRedeemer = NoPromoRedeemer,
     onOpenPlayStore: () -> Unit = {}, initialMsg: Pair<String, String> = "" to "", initialPlayMsg: String = "", initialPlans: List<PlayPlan> = emptyList(),
-    /** True when the caller supplies the manual InstaPay/PayPal route, which is the only way to Pro in the APK build. */
-    manualAvailable: Boolean = false, manualPro: @Composable () -> Unit = {},
 ) {
-    // The card itself enforces the channel, not only its callers: a manual route handed to the Play build
-    // is never rendered there.
-    val manualAvailable = manualAvailable && !eg.rafeeq.app.BuildConfig.PLAY_BUILD
+    val siteBuild = !eg.rafeeq.app.BuildConfig.PLAY_BUILD
     val playEnabled = eg.rafeeq.app.BuildConfig.PLAY_BUILD && billing.available
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
@@ -209,21 +205,15 @@ fun SubscriptionCard(
                         Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper, border = BorderStroke(1.dp, lineC)) {
                             // Card on its content + 16 (lane A, 22 Dec), not 12 with dead air around it.
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                // One title formulation for the manual route: the block below
-                                // carries «الاشتراك اليدوي في رفيق Pro» at 17/600, so this card
-                                // prints no competing «اشترك في رفيق Pro» / «جدّد أو مدّد
-                                // اشتراكك» above it. Play and closed states keep their own line.
-                                if (!manualAvailable) Text(
+                                Text(
                                     if (playEnabled) { if (isPro) ProTravelChrome.tr("جدّد أو مدّد رفيق Pro عبر جوجل بلاي") else ProTravelChrome.tr("اشترك في رفيق Pro عبر جوجل بلاي") }
+                                    else if (siteBuild) ProTravelChrome.tr("رفيق Pro على Google Play")
                                     else ProTravelChrome.tr("الاشتراك مش مفتوح لسه"),
                                     fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = ink
                                 )
                                 if (!playEnabled) {
-                                    if (manualAvailable) {
-                                        // The APK build has no billing client and is not meant to have one: the owner
-                                        // takes InstaPay or PayPal and activates the account himself, so the manual
-                                        // route replaces the "not open" line rather than sitting beside it.
-                                        manualPro()
+                                    if (siteBuild) {
+                                        ProOnPlayBlock()
                                     } else {
                                         // No billing implementation exists yet: no buy row, no store link, and no claim
                                         // that a purchase can be made here. Pro features stay locked, which is the truth.

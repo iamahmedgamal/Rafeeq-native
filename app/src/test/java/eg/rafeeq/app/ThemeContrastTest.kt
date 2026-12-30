@@ -93,18 +93,6 @@ class ThemeContrastTest {
     }
 
     @Test
-    fun manualProDisabledLabelStaysReadableOnItsOwnBackground() {
-        // ManualProBlock paints its submit background itself (mpLine when not ready), so the shared
-        // button's disabled colours never applied and the white label sat at 1.27:1 (sweep #28).
-        // The label now takes mpMuted() when disabled; guard that exact pair in every theme.
-        for ((name, p) in RafeeqThemes.all) {
-            check(name, "pro-disabled-label", Color(0xFF40565B), p.withDarkerCardBorder().line, "line")
-            check(name, "pro-disabled-label-dark", Color(0xFFC4D6D2), p.nightLine, "nightLine")
-        }
-        assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
-    }
-
-    @Test
     fun cardBorderIsOneStepDarkerInEveryLightTheme() {
         // Ahmed, 2026-12-15: the generated line sat at 1.17–1.24:1 on paper —
         // a card the same colour as the page with a border nobody could see.

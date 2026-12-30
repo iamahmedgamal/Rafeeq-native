@@ -45,8 +45,9 @@ object MoveToPlay {
     fun shows(playBuild: Boolean): Boolean = !playBuild
     fun canSkip(hasPlayStore: Boolean): Boolean = !hasPlayStore
 
+    /** A disabled store cannot be opened either. The manifest's <queries> names the store: without it Android 11+ hides it. */
     fun hasPlayStore(context: Context): Boolean =
-        runCatching { context.packageManager.getPackageInfo(STORE, 0); true }.getOrDefault(false)
+        runCatching { context.packageManager.getApplicationInfo(STORE, 0).enabled }.getOrDefault(false)
 
     fun open(context: Context) {
         val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PACKAGE")).setPackage(STORE)

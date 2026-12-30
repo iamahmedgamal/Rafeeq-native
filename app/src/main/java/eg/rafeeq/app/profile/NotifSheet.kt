@@ -439,7 +439,16 @@ fun NotifSheetBody(
 
         if (isNative) {
             val diagCtx = androidx.compose.ui.platform.LocalContext.current
-            val diag = remember(diagCtx) { NotifDiagnostics.readDevice(diagCtx) }
+            var diag by remember(diagCtx) { mutableStateOf(NotifDiagnostics.readDevice(diagCtx)) }
+            // Every line here is changed in the system settings, so coming back to the window reads them again.
+            val diagView = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.DisposableEffect(diagView) {
+                val onFocus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                    if (focused) diag = NotifDiagnostics.readDevice(diagCtx)
+                }
+                diagView.viewTreeObserver.addOnWindowFocusChangeListener(onFocus)
+                onDispose { diagView.viewTreeObserver.removeOnWindowFocusChangeListener(onFocus) }
+            }
             Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.night else p.paper) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -455,7 +464,9 @@ fun NotifSheetBody(
                             color = if (c.ok) p.brandText else p.mutedText,
                         )
                     }
-                    if (!diag.ignoringBatteryOptimizations) {
+                    // An autostart gate stays closed even when Android's own battery answer is fine, so those phones
+                    // always see the way to it.
+                    if (!diag.ignoringBatteryOptimizations || eg.rafeeq.app.core.BackgroundSettings.hasAutostartGate(diag.manufacturer)) {
                         Text(
                             HomeProfileChrome.tr(NotifDiagnostics.oemGuidanceKey(diag.manufacturer)),
                             fontSize = RafeeqType.caption,
@@ -467,9 +478,7 @@ fun NotifSheetBody(
                                 .clip(RoundedCornerShape(RafeeqRadius.control))
                                 .background(if (dark) p.nightLine else p.mintWash)
                                 .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                                    runCatching {
-                                        diagCtx.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                                    }
+                                    eg.rafeeq.app.core.BackgroundSettings.open(diagCtx, diag.manufacturer)
                                 }
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center,

@@ -18,17 +18,20 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         val reboot = action == Intent.ACTION_BOOT_COMPLETED || action == "android.intent.action.MY_PACKAGE_REPLACED"
         val clockChange = action == Intent.ACTION_TIMEZONE_CHANGED || action == Intent.ACTION_TIME_CHANGED
-        if (!reboot && !clockChange) return
+        // Granted from the system screen (Android 12+): the alarms already set are inexact ones until they are rewritten.
+        val exactGranted = action == android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+        if (!reboot && !clockChange && !exactGranted) return
         try {
             val app = ctx.applicationContext ?: ctx
             val store = PrefsStore(app)
-            // Rebuilding from a cache whose days have all passed schedules nothing, so a boot refreshes the month
-            // first. goAsync gives the fetch the time a receiver otherwise does not have.
+            // The cached days first: they need no network, and a slow fetch can outlive the few seconds a receiver
+            // has. Then the month is refreshed, because a cache whose days have all passed schedules nothing.
             val pending = goAsync()
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 try {
+                    NotifReplan.fromStore(app, store, System.currentTimeMillis(), force = true)
                     PrayerRefresh.ensure(app, store)
-                    NotifReplan.fromStore(app, store, System.currentTimeMillis(), force = clockChange)
+                    NotifReplan.fromStore(app, store, System.currentTimeMillis())
                 } catch (e: Exception) {
                 } finally { pending.finish() }
             }

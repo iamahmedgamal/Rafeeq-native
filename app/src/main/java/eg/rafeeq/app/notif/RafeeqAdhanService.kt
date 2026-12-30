@@ -126,6 +126,8 @@ class RafeeqAdhanService : Service() {
         val mp = MediaPlayer()
         player = mp
         try {
+            // The screen is off at Fajr: the processor stays awake until the adhan, and the dua after it, are done.
+            mp.setWakeMode(applicationContext, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             mp.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)

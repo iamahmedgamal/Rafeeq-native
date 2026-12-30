@@ -4,8 +4,10 @@
   <uses-permission android:name="android.permission.INTERNET"/>
 
   <!-- Android 11+ package visibility: discover an on-device speech recognizer
-       when the user explicitly requests voice expense entry. -->
+       when the user explicitly requests voice expense entry. The store is named so
+       the site build can tell a phone that has it (profile/MoveToPlay.kt). -->
   <queries>
+    <package android:name="com.android.vending"/>
     <intent>
       <action android:name="android.speech.RecognitionService"/>
     </intent>
@@ -18,6 +20,8 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- The adhan plays through with the screen off (notif/RafeeqAdhanService.kt). -->
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <!-- Barcode scan («بدّل منتجك», products/ui/BarcodeScan.kt) requests CAMERA at runtime;
        without the declaration here the request is denied instantly and the scanner can
        never open. The feature is optional: manual entry stays, and devices without a
@@ -45,7 +49,7 @@
     </provider>
     <receiver android:name=".notif.NotifReceiver" android:exported="false"/>
     <receiver android:name=".notif.BootReceiver" android:exported="true">
-      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
     </receiver>
     <!-- Recorded adhan playback: foreground service, mediaPlayback type (Android 14+ requires the type here and
          the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission above). The playing notification carries the stop action. -->
