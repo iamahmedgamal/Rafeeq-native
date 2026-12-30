@@ -138,8 +138,16 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
             }
         }
     }
+    // The guide (30 Dec 2026): city, then the sections that matter, then the permissions with their reasons. The
+    // welcome copy moved onto the city screen, so the permissions screen opens straight on its rows. Not saved: a
+    // guide closed half-way starts over at the city, which writes nothing until a choice is made.
+    var step by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     RafeeqTheme(mode = firstRunMode) {
-        PermsScreen(services, battery, showWelcome = true) { PermsGate.markDone(services.store); show = false }
+        when (step) {
+            0 -> FirstRunCity(services) { step = 1 }
+            1 -> FirstRunSections(services) { step = 2 }
+            else -> PermsScreen(services, battery, showWelcome = false) { PermsGate.markDone(services.store); show = false }
+        }
     }
 }
 
