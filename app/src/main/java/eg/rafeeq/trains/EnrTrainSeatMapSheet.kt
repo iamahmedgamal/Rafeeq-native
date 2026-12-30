@@ -47,9 +47,13 @@ internal fun EnrTrainSeatMapSheet(train: Train, onDismiss: () -> Unit) {
         expired = false
         map = EnrSeatMapClient().fetch(train)
         loading = false
-        if (map != null) {
-            kotlinx.coroutines.delay(120_000)
-            expired = true
+        // Live seats refresh by themselves while the sheet is open (Ahmed, 30 Dec 2026): every 60 s the map is read
+        // again and replaces the old one in place. Only a reading that fails lets the old one age out, so a seat
+        // count is never shown past its freshness window. Stops with the sheet (the effect's scope).
+        while (map != null) {
+            kotlinx.coroutines.delay(60_000)
+            val next = runCatching { EnrSeatMapClient().fetch(train) }.getOrNull()
+            if (next != null) map = next else { kotlinx.coroutines.delay(60_000); expired = true; break }
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss) {
