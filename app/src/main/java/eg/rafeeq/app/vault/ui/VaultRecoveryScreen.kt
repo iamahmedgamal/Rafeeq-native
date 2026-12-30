@@ -45,6 +45,9 @@ import javax.crypto.SecretKey
  * and a failed proof leaves the vault exactly as it was: [VaultRecoveryFlow.recover] writes only after every
  * document has opened under the recovered key.
  *
+ * A vault whose recovery copy is sealed under the security answer is proved by that answer instead of the account:
+ * the account cannot open it. The same gate limits how often an answer may be tried.
+ *
  * The screen is never reachable without a vault: the caller shows the entry point only when a lock exists and
  * the recovery copy on this phone belongs to the signed-in account.
  */
@@ -73,11 +76,15 @@ fun VaultRecoveryScreen(
     var busy by remember { mutableStateOf(false) }
     var newPin by remember { mutableStateOf("") }
     var confirmPin by remember { mutableStateOf("") }
+    var answer by remember { mutableStateOf("") }
+    val answerWrap = remember {
+        VaultRecoveryFlow.readWrap(store)?.takeIf { it.source == VaultRecoveryKey.SOURCE_ANSWER }
+    }
 
     fun nowMs(): Long = services.clock().toEpochMilli()
 
     fun prove() {
-        when (val attempt = VaultRecoveryGate.canAttempt(store, email != null, nowMs())) {
+        when (val attempt = VaultRecoveryGate.canAttempt(store, answerWrap != null || email != null, nowMs())) {
             is VaultRecoveryGate.Attempt.Later -> {
                 error = VaultChrome.tr(
                     VaultChrome.tr("استنى {seconds} ثانية قبل ما تحاول تاني."),
@@ -102,7 +109,7 @@ fun VaultRecoveryScreen(
                 scope.launch {
                     VaultRecoveryGate.noteAttempt(store, nowMs())
                     val ok = try {
-                        proof.prove()
+                        if (answerWrap != null) VaultRecoveryFlow.answerOpens(answerWrap, answer) else proof.prove()
                     } catch (e: Exception) {
                         false
                     }
@@ -114,7 +121,11 @@ fun VaultRecoveryScreen(
                         step = 1
                     } else {
                         VaultRecoveryGate.noteFailedProof(store, nowMs())
-                        error = VaultChrome.tr("مقدرتش أتأكد إنك صاحب الحساب. الخزنة زي ما هي — جرّب تاني.")
+                        error = if (answerWrap != null) {
+                            VaultChrome.tr("الإجابة مش صح. الخزنة زي ما هي، جرّب تاني بعد شوية.")
+                        } else {
+                            VaultChrome.tr("مقدرتش أتأكد إنك صاحب الحساب. الخزنة زي ما هي — جرّب تاني.")
+                        }
                     }
                 }
             }
@@ -134,18 +145,19 @@ fun VaultRecoveryScreen(
             error = VaultChrome.tr("الخزنة دي اتعملت قبل ما الاسترجاع يتفعّل، ومفيش نسخة على حسابك. افتحها بالرقم القديم مرة واحدة، وبعدها الاسترجاع هيشتغل.")
             return
         }
-        // One recovery model, chosen by Ahmed (20 Dec): the account. A copy keyed by anything else was not made by
-        // this build and is not something this screen can open, so it says that instead of asking for a phrase.
-        if (wrap.source != VaultRecoveryKey.SOURCE_ACCOUNT) {
+        // Two models: the account (20 Dec) and the security answer (24 Dec). A copy keyed by anything else was not made
+        // by this build and is not something this screen can open, so it says that instead of asking for a phrase.
+        val byAnswer = answerWrap != null && wrap.source == VaultRecoveryKey.SOURCE_ANSWER
+        if (!byAnswer && wrap.source != VaultRecoveryKey.SOURCE_ACCOUNT) {
             error = VaultChrome.tr("نسخة الاسترجاع دي مش مربوطة بحساب. الخزنة زي ما هي.")
             return
         }
-        val uid = try {
+        val secret = if (byAnswer) answer else try {
             services.auth.user?.uid
         } catch (e: Exception) {
             null
         }
-        if (uid.isNullOrBlank()) {
+        if (secret.isNullOrBlank()) {
             error = VaultChrome.tr("سجّل دخول بالحساب صاحب الخزنة الأول.")
             return
         }
@@ -171,10 +183,13 @@ fun VaultRecoveryScreen(
                 }
                 read.getOrNull()
             } else null
-            val outcome: Any = if (backup != null) {
-                VaultRecoveryFlow.adoptBackup(store, docs, backup, wrap, uid, newPin)
-            } else {
-                VaultRecoveryFlow.recover(store, docs, wrap, uid, newPin)
+            // Off the main thread: an answer-sealed copy costs 310k rounds, long enough to freeze the screen.
+            val outcome: Any = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                if (backup != null) {
+                    VaultRecoveryFlow.adoptBackup(store, docs, backup, wrap, secret, newPin)
+                } else {
+                    VaultRecoveryFlow.recover(store, docs, wrap, secret, newPin)
+                }
             }
             busy = false
             val done = outcome is VaultRecoveryFlow.Outcome.Done || outcome is VaultRecoveryFlow.AdoptOutcome.Done
@@ -206,7 +221,27 @@ fun VaultRecoveryScreen(
             SectionTitle(
                 if (step == 0) VaultChrome.tr("نسيت الرقم السري؟") else VaultChrome.tr("رقم سري جديد")
             )
-            if (step == 0) {
+            if (step == 0 && answerWrap != null) {
+                MutedText(VaultChrome.tr("جاوب على السؤال اللي اخترته وقت ما عملت القفل، وبعدها تختار رقم سري جديد. مستنداتك بتفضل زي ما هي."))
+                Spacer(Modifier.height(8.dp))
+                VaultRecoveryFlow.question(store)?.let { Text(it, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold) }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = answer,
+                    onValueChange = { answer = it.take(80); error = "" },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !busy,
+                    placeholder = { Text(VaultChrome.tr("إجابتك"), fontSize = RafeeqType.body) },
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                Spacer(Modifier.height(8.dp))
+                RfButton(
+                    VaultChrome.tr("تأكيد الإجابة"),
+                    enabled = !busy && eg.rafeeq.app.vault.VaultAnswer.usable(answer),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { prove() }
+                )
+            } else if (step == 0) {
                 MutedText(
                     VaultChrome.tr(
                         VaultChrome.tr("استرجاع الخزنة بيتم بحساب جوجل بتاعك. هنطلب منك تسجّل دخول تاني بنفس الحساب ({email})."),
