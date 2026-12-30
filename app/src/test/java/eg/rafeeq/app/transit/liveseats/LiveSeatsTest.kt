@@ -48,6 +48,28 @@ class LiveSeatsTest {
         assertNull(trips[0].fareEgp) // faresMap empty, startingPrice unit unverified: never invented
     }
 
+    /** A sold-out train that still sells standing places says so: the operator's field is standAvailableSeats. */
+    @Test
+    fun enrReadsStandingPlaces() {
+        val payload = listOf(
+            mapOf(
+                "steps" to listOf(
+                    mapOf(
+                        "availableSeats" to 0.0,
+                        "standAvailableSeats" to 14.0,
+                        "fromDate" to "2026-12-13T06:00:00.000+02:00",
+                        "finishDate" to "2026-12-13T09:00:00.000+02:00",
+                        "train" to mapOf("name" to "2007"),
+                    ),
+                ),
+            ),
+        )
+        val trip = EnrLiveNormalizers.parseSearch(payload, "2026-12-13", "القاهرة", "الإسكندرية").single()
+        assertEquals(0, trip.seatsLeft)
+        assertEquals(14, trip.standingLeft)
+        assertEquals(SeatsState.STANDING_ONLY, trip.seatsState)
+    }
+
     @Test
     fun enrUrlCarriesSkipPlaces() {
         val url = EnrLiveEndpoints.searchUrl("606534187276566625", "606535384603557938", LocalDate.of(2026, 12, 13))
