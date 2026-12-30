@@ -247,11 +247,16 @@ android {
     // -PdesignPreview=true is passed; every release, Play and site build is exactly as before.
     if (providers.gradleProperty("designPreview").orNull == "true") {
       create("design") {
-        initWith(getByName("debug"))
+        // Shrunk like a release and for real phones only (arm64), so the file is small enough to download on a
+        // phone: the first debug-based preview was 59 MB.
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        ndk { abiFilters += listOf("arm64-v8a") }
         applicationIdSuffix = ".design"
         versionNameSuffix = "-horizon"
         signingConfig = signingConfigs.getByName("debug")
-        matchingFallbacks += listOf("debug")
+        matchingFallbacks += listOf("release")
       }
     }
     // Play readiness (Muse, 16 Dec): release was the implicit default — no minify, no
