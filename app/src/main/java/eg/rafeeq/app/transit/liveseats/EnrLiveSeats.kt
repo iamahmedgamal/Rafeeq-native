@@ -74,8 +74,9 @@ object EnrLiveNormalizers {
             val arriveAt = wallClock(lsText(steps.last()["finishDate"]))
             val seatCounts = steps.map { lsSeats(it["availableSeats"]) }
             val seats = if (seatCounts.any { it == null }) null else seatCounts.filterNotNull().minOrNull()
+            // ENR's field is standAvailableSeats (see the contract above); reading only availableStanding left it blank.
             // Standing places travel the same way: the binding constraint is the smallest across the legs.
-            val standingCounts = steps.map { lsSeats(it["availableStanding"]) }
+            val standingCounts = steps.map { lsSeats(it["standAvailableSeats"] ?: it["availableStanding"]) }
             val standing = if (standingCounts.any { it == null }) null else standingCounts.filterNotNull().minOrNull()
             val trainName = lsText(lsMap(first["train"])?.get("name"))
             val classFares = lsMap(first["classesCostMap"])
