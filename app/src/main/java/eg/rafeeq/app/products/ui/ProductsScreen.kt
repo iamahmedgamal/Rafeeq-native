@@ -266,6 +266,11 @@ fun ProductsScreen(services: AppServices, nav: Nav, startRoute: String? = null) 
                 onReportMissing = (currentLookup as? BarcodeLogic.Lookup.Unknown)?.let { missing ->
                     { unknownCode = missing.code; scanFacts = null }
                 },
+                alternativeProduct = { name ->
+                    val key = name.trim().lowercase()
+                    products.firstOrNull { ProductLogic.productTitle(it).trim().lowercase() == key || it.name.trim().lowercase() == key }
+                },
+                onOpenAlternative = { alt -> scanFacts = null; selectedKey = productKey(alt) },
             )
             return@ScreenScaffold
         }

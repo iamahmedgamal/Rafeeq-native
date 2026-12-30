@@ -73,6 +73,9 @@ fun ScanResultScreen(
     onOpenProduct: (() -> Unit)? = null,
     product: Product? = null,
     onReportMissing: (() -> Unit)? = null,
+    /** An alternative's name → its product in the catalogue, when there is one (its mark and a tap to open it). */
+    alternativeProduct: (String) -> Product? = { null },
+    onOpenAlternative: (Product) -> Unit = {},
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
@@ -82,7 +85,7 @@ fun ScanResultScreen(
         VerdictCard(view, product)
         EvidenceCard(view)
         if (view.reason != null || view.campaign != null || view.alternatives.isNotEmpty()) {
-            WhyCard(view)
+            WhyCard(view, alternativeProduct, onOpenAlternative)
         }
         Row(
             Modifier.fillMaxWidth(),
@@ -321,7 +324,7 @@ private fun EvidenceRow(label: String, value: String, muted: Boolean, link: Stri
 }
 
 @Composable
-private fun WhyCard(view: ScanView) {
+private fun WhyCard(view: ScanView, alternativeProduct: (String) -> Product?, onOpenAlternative: (Product) -> Unit) {
     val p = LocalRafeeq.current
     RfCard {
         SectionTitle(ProductsSearchAssistantChrome.tr("ليه"))
@@ -354,26 +357,34 @@ private fun WhyCard(view: ScanView) {
         }
         if (view.alternatives.isNotEmpty()) {
             SectionTitle(ProductsSearchAssistantChrome.tr("بدايل من سجل المراجعة — مش تقييم حالي"))
+            // Each alternative as a row with its own mark (Ahmed, 30 Dec 2026: «نتيجة الباركود باللوجو والبديل»).
+            // One that is in the catalogue opens there; one that is not stays a plain line, never a dead tap.
             for (alt in view.alternatives) {
+                val match = remember(alt) { alternativeProduct(alt) }
                 Row(
-                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-                    verticalAlignment = Alignment.Top,
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
+                        .then(if (match != null) Modifier.clickable { onOpenAlternative(match) } else Modifier)
+                        .padding(vertical = RafeeqSpacing.xs)
+                        .semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // The bullet is drawn, not typed into the string: a screen reader used to read it out.
-                    Box(
-                        Modifier
-                            .padding(top = 7.dp)
-                            .size(4.dp)
-                            .clip(RoundedCornerShape(RafeeqRadius.small))
-                            .background(p.goldText),
-                    )
+                    if (match != null) ProductImage(match, size = 40.dp)
+                    else Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.goldText.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(alt.trim().take(1), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.goldText)
+                    }
                     Text(
                         text = alt,
-                        fontSize = RafeeqType.caption,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        color = p.goldText,
+                        modifier = Modifier.weight(1f),
+                        fontSize = RafeeqType.body,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        color = p.onCardText,
                     )
+                    if (match != null) Text("‹", fontSize = RafeeqType.title, color = p.goldText)
                 }
             }
         }
