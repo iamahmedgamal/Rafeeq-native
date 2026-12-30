@@ -407,7 +407,7 @@ fun VaultScreen(
                     Spacer(Modifier.height(12.dp))
                     SectionTitle(VaultChrome.tr("سؤال الأمان"))
                     Text(
-                        VaultChrome.tr("اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك."),
+                        VaultChrome.tr("اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك. ولو داخل بحسابك، نسخة من مفتاح الخزنة متقفلة بإجابتك بتتحفظ في إعدادات حسابك."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         color = onInk().copy(alpha = 0.88f),
@@ -611,7 +611,7 @@ fun VaultScreen(
                 // risk; this states the fact the person is agreeing to: an encrypted copy of the vault key is
                 // written to their account settings, and nothing leaves the device until they turn it on.
                 MutedText(
-                    VaultChrome.tr("لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، المفتاح مابيسيبش الجهاز.")
+                    VaultChrome.tr("لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، الحساب لوحده مش بيفتح الخزنة.")
                 )
                 Spacer(Modifier.height(8.dp))
                 if (recoveryOptIn) {

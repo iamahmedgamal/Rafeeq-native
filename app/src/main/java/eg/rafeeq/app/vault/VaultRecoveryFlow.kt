@@ -141,6 +141,13 @@ object VaultRecoveryFlow {
         }
     }
 
+    /** Whether [answer] opens [wrap]. Off the main thread: it is 310k PBKDF2 rounds. */
+    suspend fun answerOpens(wrap: RecoveryWrap, answer: String): Boolean =
+        wrap.source == VaultRecoveryKey.SOURCE_ANSWER && VaultAnswer.usable(answer) &&
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                VaultRecoveryKey.unwrap(wrap, VaultRecoveryKey.kekFor(wrap, answer)) != null
+            }
+
     fun saveWrap(store: KeyValueStore, wrap: RecoveryWrap) {
         store.set(KEY_WRAP, Json.write(wrap.toMap()))
         store.set(KEY_ON, "1")
@@ -165,6 +172,9 @@ object VaultRecoveryFlow {
      */
     fun purgeUnconsentedWrap(store: KeyValueStore) {
         if (isOptIn(store)) return
+        // An answer-sealed wrap carries its own consent: it exists only because the person wrote an answer when they
+        // made the lock. Purging it here deleted it on the very next unlock, so the question opened nothing (30 Dec).
+        if (readWrap(store)?.source == VaultRecoveryKey.SOURCE_ANSWER) return
         if (readWrap(store) != null || store.get(KEY_ON) == "1") clear(store)
     }
 

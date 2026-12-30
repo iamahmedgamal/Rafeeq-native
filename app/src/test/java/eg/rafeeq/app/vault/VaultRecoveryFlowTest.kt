@@ -191,6 +191,30 @@ class VaultRecoveryFlowTest {
     }
 
     @Test
+    fun `the security answer still opens the vault after it was unlocked without the account opt-in`() = kotlinx.coroutines.runBlocking {
+        // 30 Dec: the unlock purged the answer wrap as "unconsented", so the question the screen calls the only way
+        // back opened nothing.
+        val store = MemoryStore()
+        val docs = MemoryVaultDocuments()
+        val created = VaultSetup.create(store, "123456", uid)
+        docs.put(VaultCrypto.sealDoc(created.key, doc("d1", 1000L, "passport")))
+        VaultRecoveryFlow.prepareWithAnswer(store, created.key, VaultAnswer.QUESTIONS.first(), "مدرسة النصر")
+
+        VaultRecoveryFlow.ensureEnrolled(store, created.key, uid)
+
+        val wrap = VaultRecoveryFlow.readWrap(store)!!
+        assertEquals(VaultRecoveryKey.SOURCE_ANSWER, wrap.source)
+        assertEquals(VaultAnswer.QUESTIONS.first(), VaultRecoveryFlow.question(store))
+        assertFalse(VaultRecoveryFlow.answerOpens(wrap, "مدرسة تانية"))
+        assertTrue(VaultRecoveryFlow.answerOpens(wrap, "مدرسه النصر "))
+        assertEquals(VaultRecoveryFlow.Outcome.WrongKey, VaultRecoveryFlow.recover(store, docs, wrap, uid, "654321"))
+        assertEquals(VaultRecoveryFlow.Outcome.Done(1), VaultRecoveryFlow.recover(store, docs, wrap, "مدرسة النصر", "654321"))
+        val reopened = VaultCrypto.open("654321", VaultLock(store).meta()!!)
+        assertTrue(reopened is VaultCrypto.VaultOpen.Open)
+        assertTrue(VaultRecoveryFlow.answerOpens(VaultRecoveryFlow.readWrap(store)!!, "مدرسة النصر"))
+    }
+
+    @Test
     fun `turning the opt-in off drops the wrap it wrote`() {
         val store = MemoryStore()
         val (key, meta) = vault("123456")
