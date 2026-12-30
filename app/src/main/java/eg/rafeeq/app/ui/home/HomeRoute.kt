@@ -401,7 +401,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             if (services.exportIo.available()) shareScope.launch {
                 runCatching {
                     val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                        eg.rafeeq.app.cards.DailyCardShareImage.render(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY)
+                        eg.rafeeq.app.cards.DailyCardShareImage.render(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY, cardContext)
                     }
                     // No room for the whole text as a picture: share the words rather than fail.
                     if (bytes != null) services.exportIo.share(

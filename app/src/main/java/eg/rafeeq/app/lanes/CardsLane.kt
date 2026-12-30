@@ -77,7 +77,7 @@ object CardsLane : LaneEntry {
             scope.launch {
                 val ok = runCatching {
                     val bytes = withContext(Dispatchers.Default) {
-                        DailyCardShareImage.render(card, format)
+                        DailyCardShareImage.render(card, format, context)
                     }
                     // A card whose complete text cannot be set legibly still shares: the words go instead.
                     if (bytes != null) services.exportIo.share(
@@ -101,7 +101,7 @@ object CardsLane : LaneEntry {
             note = null
             scope.launch {
                 val bytes = withContext(Dispatchers.Default) {
-                    runCatching { DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY) }.getOrNull()
+                    runCatching { DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY, context) }.getOrNull()
                 }
                 busy = false
                 if (bytes == null) note = LanesChrome.tr("مقدرتش أجهّز الصورة. جرّب تاني.") else pendingSave = card
@@ -166,7 +166,7 @@ object CardsLane : LaneEntry {
                                 Text(LanesChrome.tr("دي الصورة اللي هتتحفظ"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                                 val bitmap = remember(card.id) {
                                     runCatching {
-                                        val bytes = DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY)
+                                        val bytes = DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY, context)
                                             ?: return@runCatching null
                                         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size).asImageBitmap()
                                     }.getOrNull()
