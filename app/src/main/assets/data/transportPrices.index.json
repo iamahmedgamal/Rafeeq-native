@@ -2493,7 +2493,7 @@
   "travelDateTrains": "2026-12-30",
   "fetchedAtTrains": "2026-12-29",
   "primumNote": "PRIMUM VIP: class 1087711519230591973, operator string «PRI VIP» (localization ar PRI VIP / en PRIMUM), created 2025-08-19, 461 rows on trains 2011, 996, 2010, 997, 1091, 1092, 905, 916, fares 150-700 EGP. The label is the operator's own and is not translated. HYPOTHESIS (unproven): the 454 rows dropped from the 2026-12-02 export as an unnamed ENR class are these same rows, which would make this a filter we got wrong rather than a class we never saw. Evidence: 454 dropped then against 461 now, same 8 trains, and the class carries a name in today's payload. What would settle it: the raw 2026-12-02 API payloads. Source panel line: «فئة PRI VIP (PRIMUM) من ENR، كود الدرجة 1087711519230591973، أُنشئت 2025-08-19».",
-  "busSetsNote": "الأتوبيسات 3 مجموعة، واحدة لكل يوم سفر. 2026-12-27: 615 صفًّا على 73 ملف، غير كاملة · 2026-12-28: 996 صفًّا على 103 ملف، غير كاملة · 2026-12-29: 307 صفًّا على 44 ملف، غير كاملة. كل يوم محمول ملفاته موجودة على الديسك ومجموع صفوفه مطابق للموعود، وأي يوم مش في الملف مش في الباندل.",
+  "busSetsNote": "الأتوبيسات 3 مجموعة، واحدة لكل يوم سفر. 2026-12-27: 615 صفًّا على 73 ملف، غير كاملة · 2026-12-28: 996 صفًّا على 103 ملف، كاملة · 2026-12-29: 307 صفًّا على 44 ملف، غير كاملة. كل يوم محمول ملفاته موجودة على الديسك ومجموع صفوفه مطابق للموعود، وأي يوم مش في الملف مش في الباندل.",
   "intercityImportNote": "قراءة 2026-12-06 لملف أسعار الأتوبيسات المجمّع (4,388 صفًّا لعشرة مشغلين على ثلاثة أيام سفر). 3,435 صفًّا من سبعة مشغلين لقيت لها اسم محطة عربي على صفحة المشغل نفسه، وبقت 1,542 صفًّا بعد التجميع. 953 صفًّا ما دخلتش: سوبر جيت (400) موجود أصلًا بصفوف Distribusion، وBlue Bus (295) وOtobeesy (258) ما ظهرش عندهم اسم محطة عربي على صفحاتهم، فالصفوف دي اتسابت برة وما اتقدّرش لها اسم. 70 مجموعة كان فيها أكتر من سعر، وstartFrom هو أقل سعر فيها وdepartureCount عدد الانطلاقاات. 117 صفًّا المشغل ما نشرش لهم درجة، فالدرجة مش موجودة في الصف خالص ومش مكتوب مكانها أي حاجة. seats_left مش منقول في أي صف.",
   "intercityStationsNote": "أسماء المحطات العربية مأخوذة من واجهة المشغل نفسه بجوار معرّف المحطة عنده: go-bus.com/api/getTrips وeg-bus.com وwhitebusegypt.com/ar وhighbus-eg.com/ar/get-stations وhorustrans.com/BookingSearch وontime-bus.com وexpresselwadi.com. أربعة من السبعة ما بيظهروش القائمة غير بعد ما الجافاسكريبت يشتغل، فلو كانت القراءة بـcurl بس كان 757 صفًّا حقيقيًّا ضاع. الاسم العربي متساب زي ما المشغل كتبه، فممكن يظهر نفس المدينة بصيغتين (الغردقه والغردقة) لأن ده اسم المشغل مش اسم رفيق؛ توحيد ده شغل جدول المدن اللي بعده.",
   "destinationsNote": "قوائم الوجهات مش في الفهرس: بتتقرا من صفوف الملف نفسه بعد ما يتحمل، فمفيش نسختين ممكن يختلفوا. الفهرس فيه المشغل ونقاط القيام وملفاتها بس.",
@@ -2737,8 +2737,25 @@
   },
   "dataThrough": "2026-12-30",
   "todayCairo": "2026-12-29",
+  "guard": {
+   "ok": false,
+   "failedAt": "2026-12-29T23:47:41.737Z",
+   "gaps": [
+    "buses 2026-12-30: no set for this day",
+    "buses 2026-12-31: no set for this day",
+    "trains 2026-12-31: no set for this day",
+    "3 gap(s): the site is not serving 2026-12-30 and 2026-12-31. Nothing was repaired here - run the read and say so."
+   ]
+  },
+  "unreadableDays": {
+   "2026-12-27": {
+    "missing": 23,
+    "why": "the source answers an empty list for a travel date that has passed, so these origins cannot be read again",
+    "measuredAt": "2026-12-29T16:39:13.356Z"
+   }
+  },
   "bus1227Note": "باصات 2026-12-27: 615 صفًّا على 73 نقطة قيام، قراءة 2026-12-26، وحكم الناشر: غير كاملة.",
-  "bus1228Note": "باصات 2026-12-28: 996 صفًّا على 103 نقطة قيام، قراءة 2026-12-28، وحكم الناشر: غير كاملة.",
+  "bus1228Note": "باصات 2026-12-28: 996 صفًّا على 103 نقطة قيام، قراءة 2026-12-28، وحكم الناشر: كاملة.",
   "bus1229Note": "باصات 2026-12-29: 307 صفًّا على 44 نقطة قيام، قراءة 2026-12-29، وحكم الناشر: غير كاملة."
  },
  "trains": {
@@ -4395,7 +4412,7 @@
     "readStartedAt": "2026-12-27T09:38:01.144Z",
     "readFinishedAt": "2026-12-28T08:21:41.276Z",
     "assembledAt": "2026-12-28T08:30:00Z",
-    "complete": false,
+    "complete": true,
     "rows": 996,
     "total": 996,
     "origins": [
