@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -736,7 +738,7 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
-@Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+@Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, largeTitle: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     // The screen owns its scroll; the shell's Ask FAB reads it through
     // FabScroll. Only a plain scrolling column publishes a range: with
     // scroll = false the content is a LazyColumn that owns its own
@@ -768,8 +770,20 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
             }
         }
     }
+    // «الأفق» (31 Dec 2026): every inner screen opens like the home does - a soft brand light falling from the top
+    // edge and the screen's name set large on the page, the way a magazine opens a section. Once the large title has
+    // scrolled away, the small one fades into the header row so the screen is never nameless.
+    val hzDark = LocalIsDark.current
+    val hzWash = if (hzDark) Hz.accent.copy(alpha = 0.10f) else LocalRafeeq.current.brandLight.copy(alpha = 0.45f)
+    val hzDensity = androidx.compose.ui.platform.LocalDensity.current
+    val hzWashPx = with(hzDensity) { 220.dp.toPx() }
+    val hzSmallTitle by androidx.compose.runtime.remember(scroll, largeTitle) {
+        androidx.compose.runtime.derivedStateOf { if (!largeTitle) 1f else if (!scroll) 0f else ((scaffoldScroll.value - with(hzDensity) { 28.dp.toPx() }) / with(hzDensity) { 20.dp.toPx() }).coerceIn(0f, 1f) }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().drawBehind {
+        drawRect(Brush.verticalGradient(listOf(hzWash, Color.Transparent), startY = 0f, endY = hzWashPx), size = androidx.compose.ui.geometry.Size(size.width, hzWashPx))
+    }) {
         // The shell (AppHost) owns the status-bar inset and consumes it, so
         // this padding is a no-op inside the app; it stays so a scaffold
         // hosted standalone still clears the status bar. Counted once either way.
@@ -806,7 +820,7 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
                 // No gap of its own: the title's leading edge follows the 48dp target in front of it (Muse, 24 Dec),
                 // so it lands at 16 + 48 with no back button and 16 + 48 + 48 with one - the same two places it
                 // already occupied, which is why this moves the header's edge and not the title.
-                Modifier.weight(1f).semantics {
+                Modifier.weight(1f).graphicsLayer { alpha = hzSmallTitle }.semantics {
                     heading()
                 },
                 fontSize = RafeeqType.title,
@@ -848,10 +862,27 @@ fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
                         scrollOwner = scroll,
                     ),
                 ),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
-        )
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        ) {
+            if (largeTitle) HorizonLargeTitle(title)
+            content()
+        }
     }
     }
+}
+
+/** The screen's name, large, at the top of the page. Read once by TalkBack: the header's small copy is the heading. */
+@Composable private fun HorizonLargeTitle(title: String) {
+    Text(
+        title,
+        Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs).clearAndSetSemantics { },
+        fontSize = RafeeqType.display,
+        lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+        fontWeight = FontWeight.ExtraBold,
+        color = Hz.ink,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** The one prayer progress bar, home card and worship screen alike:

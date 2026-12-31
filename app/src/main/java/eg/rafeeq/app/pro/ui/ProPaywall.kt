@@ -229,7 +229,7 @@ fun ProPaywallScreen(
 
     val state = PaywallModel.state(entitlement, availability, products)
 
-    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false) {
+    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false, largeTitle = false) {
         // Designed band, old identity: teal -> Nile, physical left to
         // right, so the dark Nile end sits at the Arabic start (right)
         // and the visible teal end at the left edge. The old order put

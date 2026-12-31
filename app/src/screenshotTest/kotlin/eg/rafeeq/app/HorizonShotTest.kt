@@ -25,7 +25,7 @@ import java.util.Date
  * the arc shows real progress), the «النهارده» rows, light and dark, at 411dp and 320dp.
  */
 class HorizonShotTest {
-    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 822, screenHeight = 2000, density = Density.XHIGH))
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 822, screenHeight = 3400, density = Density.XHIGH))
 
     private fun liveDay(): eg.rafeeq.app.worship.WorshipHelpers.DatedState {
         val now = ZonedDateTime.now(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).withSecond(0).withNano(0)

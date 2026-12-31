@@ -280,7 +280,7 @@ fun ProfileScreen(
     // bottomClearance on (main, 25 Dec, from the 48-shot review): this screen turned the scaffold's reserve OFF and
     // relied on its own scroll, so the floating R sat on top of the notifications row's bell icon - and on the GPS
     // row at 320. The scaffold owns the reserve; the screen stops opting out of it.
-    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = true) { body() }
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = true, largeTitle = false) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md)) { body() }
 }
 

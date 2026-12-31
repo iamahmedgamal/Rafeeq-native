@@ -222,6 +222,13 @@ fun HorizonGauge(fraction: Float, modifier: Modifier = Modifier, steps: Int = 0,
                  track: Color = Hz.surface2, fill: Color = Hz.accent, height: Dp = 132.dp, stroke: Dp = 10.dp,
                  description: String? = null, content: @Composable () -> Unit) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // One quiet moment (31 Dec): the first time a gauge is shown its fill runs up from empty to where it is, once.
+    // A later change moves straight there. Off when the person asked the phone for less motion, and in previews.
+    val still = rememberSystemReducedMotion() || androidx.compose.ui.platform.LocalInspectionMode.current
+    val grow = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (grow.value < 1f) grow.animateTo(1f, androidx.compose.animation.core.tween(720, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
     Box(modifier.fillMaxWidth().height(height).then(if (description != null) Modifier.semantics(mergeDescendants = true) { contentDescription = description } else Modifier),
         contentAlignment = Alignment.BottomCenter) {
         Canvas(Modifier.matchParentSize()) {
@@ -231,7 +238,7 @@ fun HorizonGauge(fraction: Float, modifier: Modifier = Modifier, steps: Int = 0,
             val topLeft = Offset(center.x - r, center.y - r)
             val arcSize = Size(r * 2, r * 2)
             drawArc(track, 180f, 180f, false, topLeft, arcSize, style = Stroke(sw, cap = StrokeCap.Round))
-            val f = fraction.coerceIn(0f, 1f)
+            val f = fraction.coerceIn(0f, 1f) * grow.value
             // Progress runs in reading order: from the right in Arabic.
             if (f > 0f) {
                 if (rtl) drawArc(fill, 0f, -180f * f, false, topLeft, arcSize, style = Stroke(sw, cap = StrokeCap.Round))
