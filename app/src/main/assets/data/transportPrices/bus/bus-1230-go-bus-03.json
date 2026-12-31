@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gobus-87-64-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "التجمع الخامس",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=64&tripDate=30/12/2026",
+  "startFrom": 410,
+  "departureCount": 3,
+  "seatsAvailable": 1
+ },
+ {
+  "id": "gobus-87-18-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "محرم بك",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "التجمع الخامس",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=18&tripDate=30/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-87-635-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "الكيلو 21",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "التجمع الخامس",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=635&tripDate=30/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-87-145-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "التجمع الخامس",
+  "destination": "ميامى",
+  "originAr": "التجمع الخامس",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "التجمع الخامس",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=145&tripDate=30/12/2026",
+  "startFrom": 425,
+  "departureCount": 2,
+  "seatsAvailable": 1
+ }
+]

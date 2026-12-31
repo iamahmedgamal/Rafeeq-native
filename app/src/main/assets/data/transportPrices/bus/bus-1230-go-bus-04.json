@@ -1,0 +1,422 @@
+[
+ {
+  "id": "gobus-27-1-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الغردقة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "19:45",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=1&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 2,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-27-1-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الغردقة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=1&tripDate=30/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 4
+ },
+ {
+  "id": "gobus-27-1-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الغردقة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الغردقة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=1&tripDate=30/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 3
+ },
+ {
+  "id": "gobus-27-3-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الرويسات",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الرويسات"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=3&tripDate=30/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 26
+ },
+ {
+  "id": "gobus-27-3-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الرويسات",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الرويسات"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=3&tripDate=30/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-27-51-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "محطة جوباص شرم",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=51&tripDate=30/12/2026",
+  "startFrom": 550,
+  "departureCount": 2,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-27-51-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "محطة جوباص شرم",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=51&tripDate=30/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 26
+ },
+ {
+  "id": "gobus-27-51-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "محطة جوباص شرم",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "23:45",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=51&tripDate=30/12/2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-27-18-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "محرم بك",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:45",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=18&tripDate=30/12/2026",
+  "startFrom": 260,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-27-63-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "قنا",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "قنا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=63&tripDate=30/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-27-63-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "قنا",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "قنا"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "23:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=63&tripDate=30/12/2026",
+  "startFrom": 885,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-57-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الاقصر",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الاقصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=57&tripDate=30/12/2026",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-27-57-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "الاقصر",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "الاقصر"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "23:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=57&tripDate=30/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-36-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "اسيوط المعلمين",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=36&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-27-30-2026-12-30-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "المنصورة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "20:05",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=30&tripDate=30/12/2026",
+  "startFrom": 290,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-27-378-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=378&tripDate=30/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-27-78-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "بورسعيد",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "بورسعيد"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "22:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=78&tripDate=30/12/2026",
+  "startFrom": 250,
+  "departureCount": 1,
+  "seatsAvailable": 28
+ },
+ {
+  "id": "gobus-27-7-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "قرية الجونة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "قرية الجونة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=7&tripDate=30/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 4
+ },
+ {
+  "id": "gobus-27-7-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "قرية الجونة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "قرية الجونة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:45",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=7&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-27-7-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "قرية الجونة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "قرية الجونة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=7&tripDate=30/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 3
+ }
+]

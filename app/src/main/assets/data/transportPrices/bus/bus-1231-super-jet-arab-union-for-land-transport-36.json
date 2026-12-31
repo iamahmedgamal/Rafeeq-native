@@ -1,0 +1,86 @@
+[
+ {
+  "id": "superjet-own-171-3-5stars-2026-12-31",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسيوط",
+  "destination": "رمسيس",
+  "originAr": "اسيوط",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "اسيوط",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=171&station_to_id=3&date=2026-12-31",
+  "startFrom": 330,
+  "departureCount": 4,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-171-6-5stars-2026-12-31",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسيوط",
+  "destination": "الجيزة",
+  "originAr": "اسيوط",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=171&station_to_id=6&date=2026-12-31",
+  "startFrom": 330,
+  "departureCount": 4,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-171-144-5stars-2026-12-31",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسيوط",
+  "destination": "نادي السكة",
+  "originAr": "اسيوط",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "اسيوط",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=171&station_to_id=144&date=2026-12-31",
+  "startFrom": 330,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-171-188-5stars-2026-12-31",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "اسيوط",
+  "destination": "عدلي منصور",
+  "originAr": "اسيوط",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "اسيوط",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=171&station_to_id=188&date=2026-12-31",
+  "startFrom": 330,
+  "departureCount": 4,
+  "seatsAvailable": 47
+ }
+]

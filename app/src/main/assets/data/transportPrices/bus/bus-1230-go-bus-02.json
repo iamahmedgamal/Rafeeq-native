@@ -1,0 +1,212 @@
+[
+ {
+  "id": "gobus-15-1-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الغردقة",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=1&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 2,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-15-1-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الغردقة",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=1&tripDate=30/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 3
+ },
+ {
+  "id": "gobus-15-606-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "مكتب الأحياء",
+  "originAr": "الجيزة",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "الجيزة",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:29",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=606&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-15-3-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الرويسات",
+  "originAr": "الجيزة",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "الجيزة",
+   "الرويسات"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=3&tripDate=30/12/2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-15-3-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الرويسات",
+  "originAr": "الجيزة",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "الجيزة",
+   "الرويسات"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=3&tripDate=30/12/2026",
+  "startFrom": 550,
+  "departureCount": 2,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-15-63-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قنا",
+  "originAr": "الجيزة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الجيزة",
+   "قنا"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=63&tripDate=30/12/2026",
+  "startFrom": 885,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-15-57-2026-12-30-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الاقصر",
+  "originAr": "الجيزة",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "الجيزة",
+   "الاقصر"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=57&tripDate=30/12/2026",
+  "startFrom": 1000,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-15-146-2026-12-30-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "اسيوط الهلالي",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "21:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=146&tripDate=30/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-15-7-2026-12-30-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قرية الجونة",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=7&tripDate=30/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 20
+ },
+ {
+  "id": "gobus-15-7-2026-12-30-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قرية الجونة",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=7&tripDate=30/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 3
+ }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gobus-22-8-2027-01-01-GoMini",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سهل حشيش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سهل حشيش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=8&tripDate=01/01/2027",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-22-8-2027-01-01-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سهل حشيش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سهل حشيش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=8&tripDate=01/01/2027",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-22-87-2027-01-01-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "التجمع الخامس",
+  "originAr": "سهل حشيش",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "سهل حشيش",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=87&tripDate=01/01/2027",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-22-27-2027-01-01-GoMini",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سهل حشيش",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سهل حشيش",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=27&tripDate=01/01/2027",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-22-27-2027-01-01-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سهل حشيش",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سهل حشيش",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=27&tripDate=01/01/2027",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-22-43-2027-01-01-GoMini",
+  "operator": "Go Bus",
+  "origin": "سهل حشيش",
+  "destination": "مدينتي",
+  "originAr": "سهل حشيش",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "سهل حشيش",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=22&to=43&tripDate=01/01/2027",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ }
+]

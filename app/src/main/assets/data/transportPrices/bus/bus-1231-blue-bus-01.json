@@ -1,0 +1,24 @@
+[
+ {
+  "id": "bluebus-EGCAI-EGHRG-2026-12-31-FARE-5",
+  "operator": "Blue Bus",
+  "origin": "القاهرة",
+  "destination": "الغردقة",
+  "originAr": "القاهرة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القاهرة",
+   "الغردقة"
+  ],
+  "serviceClass": "fare-5",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGCAI&arrivalCity=EGHRG&departureDate=2026-12-31&pax=1&locale=en&currency=EGP",
+  "startFrom": 537,
+  "departureCount": 7,
+  "seatsAvailable": null
+ }
+]

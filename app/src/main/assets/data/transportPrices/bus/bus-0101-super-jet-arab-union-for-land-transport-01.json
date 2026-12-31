@@ -1,0 +1,23 @@
+[
+ {
+  "id": "superjet-own-1-7-5stars-2027-01-01",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المطار",
+  "destination": "محرم بك",
+  "originAr": "المطار",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "المطار",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2027-01-01",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T03:58:45.206Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=1&station_to_id=7&date=2027-01-01",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 49
+ }
+]

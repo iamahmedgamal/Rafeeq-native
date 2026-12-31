@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-85-64-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "رمسيس",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "رمسيس",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=64&tripDate=30/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-85-145-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "ميامى",
+  "originAr": "رمسيس",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "رمسيس",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=145&tripDate=30/12/2026",
+  "startFrom": 405,
+  "departureCount": 2,
+  "seatsAvailable": 8
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-21-8-2026-12-31-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "عبد المنعم رياض",
+  "originAr": "مكادى",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "مكادى",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=8&tripDate=31/12/2026",
+  "startFrom": 660,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-21-87-2026-12-31-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "التجمع الخامس",
+  "originAr": "مكادى",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "مكادى",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=87&tripDate=31/12/2026",
+  "startFrom": 660,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-21-27-2026-12-31-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "مكادى",
+  "destination": "محطة مدينه نصر",
+  "originAr": "مكادى",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مكادى",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-31",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-30T23:46:12.080Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=21&to=27&tripDate=31/12/2026",
+  "startFrom": 660,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ }
+]

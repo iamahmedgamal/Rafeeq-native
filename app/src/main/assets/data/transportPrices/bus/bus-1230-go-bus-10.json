@@ -1,0 +1,107 @@
+[
+ {
+  "id": "gobus-43-64-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "مدينتي",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينتي",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=64&tripDate=30/12/2026",
+  "startFrom": 450,
+  "departureCount": 2,
+  "seatsAvailable": 0
+ },
+ {
+  "id": "gobus-43-145-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "ميامى",
+  "originAr": "مدينتي",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "مدينتي",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=145&tripDate=30/12/2026",
+  "startFrom": 465,
+  "departureCount": 2,
+  "seatsAvailable": 0
+ },
+ {
+  "id": "gobus-43-40-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "دهب",
+  "originAr": "مدينتي",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مدينتي",
+   "دهب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "23:45",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=40&tripDate=30/12/2026",
+  "startFrom": 690,
+  "departureCount": 1,
+  "seatsAvailable": 5
+ },
+ {
+  "id": "gobus-43-30-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "المنصورة",
+  "originAr": "مدينتي",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينتي",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=30&tripDate=30/12/2026",
+  "startFrom": 300,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-43-30-2026-12-30-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "المنصورة",
+  "originAr": "مدينتي",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينتي",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "22:15",
+  "priceTravelDate": "2026-12-30",
+  "priceFetchedAt": "2026-12-30",
+  "priceFetchedAtIso": "2026-12-30T16:00:10.696Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=30&tripDate=30/12/2026",
+  "startFrom": 310,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ }
+]
