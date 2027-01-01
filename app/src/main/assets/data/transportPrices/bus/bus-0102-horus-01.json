@@ -1,0 +1,48 @@
+[
+ {
+  "id": "horus-otobeas-احمدحلمي-الغردقة-Smart-2027-01-02",
+  "operator": "Horus",
+  "origin": "احمد حلمي",
+  "destination": "الغردقة",
+  "originAr": "احمد حلمي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "احمد حلمي",
+   "الغردقة"
+  ],
+  "serviceClass": "Smart",
+  "seatsAvailable": 46,
+  "startFrom": 430,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T01:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T04:06:17.715000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=3&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ },
+ {
+  "id": "horus-otobeas-احمدحلمي-سوهاج-Prestige-2027-01-02",
+  "operator": "Horus",
+  "origin": "احمد حلمي",
+  "destination": "سوهاج",
+  "originAr": "احمد حلمي",
+  "destinationAr": "سوهاج",
+  "stopsAr": [
+   "احمد حلمي",
+   "سوهاج"
+  ],
+  "serviceClass": "Prestige",
+  "seatsAvailable": 44,
+  "startFrom": 645,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T00:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T06:08:33.863000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=44&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]

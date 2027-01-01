@@ -1,0 +1,25 @@
+[
+ {
+  "id": "horus-otobeas-الغردقهزهران(Hurghada)-القاهرة-Premium-2027-01-02",
+  "operator": "Horus",
+  "origin": "الغردقه زهران( Hurghada )",
+  "destination": "القاهرة",
+  "originAr": "الغردقه زهران( Hurghada )",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "الغردقه زهران( Hurghada )",
+   "القاهرة"
+  ],
+  "serviceClass": "Premium",
+  "seatsAvailable": 56,
+  "startFrom": 470,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T00:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-27",
+  "priceFetchedAtIso": "2026-12-27T22:38:40.811000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=3&to=1&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]

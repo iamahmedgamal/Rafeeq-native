@@ -1,0 +1,25 @@
+[
+ {
+  "id": "horus-otobeas-سوهاج(الشهيد)-القاهرة-Premium-2027-01-02",
+  "operator": "Horus",
+  "origin": "سوهاج   (الشهيد )",
+  "destination": "القاهرة",
+  "originAr": "سوهاج   (الشهيد )",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "سوهاج   (الشهيد )",
+   "القاهرة"
+  ],
+  "serviceClass": "Premium",
+  "seatsAvailable": 50,
+  "startFrom": 455,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T00:01",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T06:40:49.230000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=44&to=1&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]

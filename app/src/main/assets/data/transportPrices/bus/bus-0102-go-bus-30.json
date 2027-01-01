@@ -1,0 +1,317 @@
+[
+ {
+  "id": "gobus-36-8-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "عبد المنعم رياض",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=8&tripDate=02/01/2027",
+  "startFrom": 400,
+  "departureCount": 5,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-36-8-2027-01-02-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "عبد المنعم رياض",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=8&tripDate=02/01/2027",
+  "startFrom": 600,
+  "departureCount": 3,
+  "seatsAvailable": 50
+ },
+ {
+  "id": "gobus-36-8-2027-01-02-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "عبد المنعم رياض",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=8&tripDate=02/01/2027",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-36-15-2027-01-02-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "الجيزة",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "الجيزة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=15&tripDate=02/01/2027",
+  "startFrom": 600,
+  "departureCount": 3,
+  "seatsAvailable": 50
+ },
+ {
+  "id": "gobus-36-15-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "الجيزة",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=15&tripDate=02/01/2027",
+  "startFrom": 400,
+  "departureCount": 2,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-36-15-2027-01-02-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "الجيزة",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "الجيزة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=15&tripDate=02/01/2027",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-36-27-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "محطة مدينه نصر",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=27&tripDate=02/01/2027",
+  "startFrom": 400,
+  "departureCount": 5,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-36-27-2027-01-02-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "محطة مدينه نصر",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=27&tripDate=02/01/2027",
+  "startFrom": 600,
+  "departureCount": 3,
+  "seatsAvailable": 50
+ },
+ {
+  "id": "gobus-36-27-2027-01-02-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "محطة مدينه نصر",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=27&tripDate=02/01/2027",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-36-626-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "جسر السويس",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "جسر السويس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "06:15",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=626&tripDate=02/01/2027",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-36-98-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "السادس من اكتوبر",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=98&tripDate=02/01/2027",
+  "startFrom": 400,
+  "departureCount": 3,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-36-1-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "الغردقة",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=1&tripDate=02/01/2027",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-36-18-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "محرم بك",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=18&tripDate=02/01/2027",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-36-635-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "الكيلو 21",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=635&tripDate=02/01/2027",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-36-10-2027-01-02-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "اسيوط المعلمين",
+  "destination": "سفاجا",
+  "originAr": "اسيوط المعلمين",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "اسيوط المعلمين",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=36&to=10&tripDate=02/01/2027",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ }
+]

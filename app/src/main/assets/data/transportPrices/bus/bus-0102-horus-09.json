@@ -1,0 +1,25 @@
+[
+ {
+  "id": "horus-otobeas-صقرقريش-سوهاج-Prestige-2027-01-02",
+  "operator": "Horus",
+  "origin": "صقر قريش",
+  "destination": "سوهاج",
+  "originAr": "صقر قريش",
+  "destinationAr": "سوهاج",
+  "stopsAr": [
+   "صقر قريش",
+   "سوهاج"
+  ],
+  "serviceClass": "Prestige",
+  "seatsAvailable": 44,
+  "startFrom": 645,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T01:45",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T06:08:33.863000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=44&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]

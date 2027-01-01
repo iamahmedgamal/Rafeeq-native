@@ -1,0 +1,44 @@
+[
+ {
+  "id": "highjet-ghareb-fayrouz-2027-01-02",
+  "operator": "High Jet",
+  "origin": "ghareb",
+  "destination": "fayrouz",
+  "originAr": "ghareb",
+  "destinationAr": "fayrouz",
+  "stopsAr": [
+   "ghareb",
+   "fayrouz"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2027-01-02",
+  "startFrom": 150,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "highjet-ghareb-sakala-2027-01-02",
+  "operator": "High Jet",
+  "origin": "ghareb",
+  "destination": "sakala",
+  "originAr": "ghareb",
+  "destinationAr": "sakala",
+  "stopsAr": [
+   "ghareb",
+   "sakala"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-31",
+  "priceFetchedAtIso": "2026-12-31T10:52:21.162Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2027-01-02",
+  "startFrom": 150,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ }
+]

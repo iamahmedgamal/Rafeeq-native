@@ -1,0 +1,25 @@
+[
+ {
+  "id": "horus-otobeas-اسيوط(الهلالى)-القاهرة-HORUSMINI-2027-01-02",
+  "operator": "Horus",
+  "origin": "اسيوط ( الهلالى )",
+  "destination": "القاهرة",
+  "originAr": "اسيوط ( الهلالى )",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "اسيوط ( الهلالى )",
+   "القاهرة"
+  ],
+  "serviceClass": "HORUS MINI",
+  "seatsAvailable": 13,
+  "startFrom": 390,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T01:31",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:39:57.221000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=43&to=1&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]

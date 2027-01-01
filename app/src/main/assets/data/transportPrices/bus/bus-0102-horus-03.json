@@ -1,0 +1,71 @@
+[
+ {
+  "id": "horus-otobeas-رمسيس-الغردقة-Smart-2027-01-02",
+  "operator": "Horus",
+  "origin": "رمسيس",
+  "destination": "الغردقة",
+  "originAr": "رمسيس",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "رمسيس",
+   "الغردقة"
+  ],
+  "serviceClass": "Smart",
+  "seatsAvailable": 46,
+  "startFrom": 430,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T01:15",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T04:06:17.715000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=3&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ },
+ {
+  "id": "horus-otobeas-رمسيس-اسيوط-HORUSMINI-2027-01-02",
+  "operator": "Horus",
+  "origin": "رمسيس",
+  "destination": "اسيوط",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط"
+  ],
+  "serviceClass": "HORUS MINI",
+  "seatsAvailable": 13,
+  "startFrom": 390,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T00:30",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T05:21:21.851000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=43&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ },
+ {
+  "id": "horus-otobeas-رمسيس-سوهاج-Prestige-2027-01-02",
+  "operator": "Horus",
+  "origin": "رمسيس",
+  "destination": "سوهاج",
+  "originAr": "رمسيس",
+  "destinationAr": "سوهاج",
+  "stopsAr": [
+   "رمسيس",
+   "سوهاج"
+  ],
+  "serviceClass": "Prestige",
+  "seatsAvailable": 44,
+  "startFrom": 645,
+  "departureCount": 1,
+  "earliestDeparture": "2027-01-02T00:15",
+  "priceTravelDate": "2027-01-02",
+  "priceFetchedAt": "2026-12-28",
+  "priceFetchedAtIso": "2026-12-28T06:08:33.863000Z",
+  "sourceUrl": "https://horustrans.com/",
+  "dataSource": "https://connect.otobeas.com/api/v1/ticket/customer/search?from=1&to=44&travelDate=2027-01-02&search_type=",
+  "source": "https://connect.otobeas.com/api/v1/ticket/customer/search (Otobeas resale marketplace, not the operator)"
+ }
+]
