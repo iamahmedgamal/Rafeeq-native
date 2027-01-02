@@ -32,7 +32,7 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 enum class EmptyArt(@DrawableRes val glyph: Int) {
     BOX(R.drawable.rf_community_inbox),
     SEARCH(R.drawable.rf_search),
-    ROUTE(R.drawable.lucide_route),
+    ROUTE(R.drawable.rf_transport_route),
     WALLET(R.drawable.rf_account_wallet),
     CHAT(R.drawable.rf_community_message_circle),
     PLACE(R.drawable.rf_transport_map_pin),

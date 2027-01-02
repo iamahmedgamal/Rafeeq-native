@@ -133,9 +133,10 @@ private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, labelSize: Float
         eg.rafeeq.app.ui.kit.RafeeqMotion.spec(115),
         label = "home press",
     )
+    // «الأفق» (30 Dec): the tile is the door, with no card around it. A pinned section keeps its ring, on the tile.
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }
-        .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
-        .border(1.dp, if (pinned) { if (dark) p.mint else p.brand } else if (dark) p.nightLine else p.line, shape)
+        .clip(shape)
+        .then(if (pinned) Modifier.border(1.dp, if (dark) p.mint else p.brand, shape) else Modifier)
         .combinedClickable(
             interactionSource = press,
             indication = androidx.compose.foundation.LocalIndication.current,
@@ -158,8 +159,8 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
     val urgent = c.id == "emergency"
     Box(Modifier.fillMaxWidth().heightIn(min = g.minHeight).padding(RafeeqSpacing.sm)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (urgent) p.emergency.copy(alpha = if (dark) .32f else .10f) else if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(c.icon), null, tint = if (urgent) { if (dark) Color.White else p.emergency } else if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
+            Box(Modifier.size(eg.rafeeq.app.ui.kit.Hz.tile).clip(RoundedCornerShape(eg.rafeeq.app.ui.kit.Hz.tileRadius)).background(if (urgent) p.emergency.copy(alpha = if (dark) .32f else .10f) else eg.rafeeq.app.ui.kit.Hz.surface2), contentAlignment = Alignment.Center) {
+                Icon(painterResource(c.icon), null, tint = if (urgent) { if (dark) Color.White else p.emergency } else eg.rafeeq.app.ui.kit.Hz.iconInk, modifier = Modifier.size(24.dp))
             }
             // Two caption lines reserved on every tile, not just allowed (main, 22 Dec, list item 4): with only
             // maxLines = 2 a one-line label made its row shorter than the row above it, so at 1.3x - where more

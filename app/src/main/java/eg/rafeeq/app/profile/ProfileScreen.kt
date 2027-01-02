@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.kit.HorizonPhoto
+import eg.rafeeq.app.ui.kit.HorizonScrim
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -120,9 +122,9 @@ fun ProfileScreen(
             fun readPerms(): Triple<Boolean, Boolean, Boolean> {
                 val loc = permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
                     permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                val notif = androidx.core.app.NotificationManagerCompat.from(permCtx).areNotificationsEnabled()
+                val notif = runCatching { androidx.core.app.NotificationManagerCompat.from(permCtx).areNotificationsEnabled() }.getOrDefault(false)
                 val pm = permCtx.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
-                val battery = pm?.isIgnoringBatteryOptimizations(permCtx.packageName) == true
+                val battery = runCatching { pm?.isIgnoringBatteryOptimizations(permCtx.packageName) == true }.getOrDefault(false)
                 return Triple(loc, notif, battery)
             }
             var perms by remember { mutableStateOf(readPerms()) }
@@ -278,7 +280,7 @@ fun ProfileScreen(
     // bottomClearance on (main, 25 Dec, from the 48-shot review): this screen turned the scaffold's reserve OFF and
     // relied on its own scroll, so the floating R sat on top of the notifications row's bell icon - and on the GPS
     // row at 320. The scaffold owns the reserve; the screen stops opting out of it.
-    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = true) { body() }
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = true, largeTitle = false) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md)) { body() }
 }
 
@@ -374,13 +376,20 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     modifier = Modifier.matchParentSize().alpha(0.4f),
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
-                Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // «الأفق» (30 Dec): with no studio background the header is a photograph of Egypt, like every hero.
+                else {
+                    HorizonPhoto(preset = R.drawable.prayer_bg_qaitbay)
+                    HorizonScrim(into = p.nile, top = p.night)
+                }
+                Column(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 24.dp, bottom = RafeeqSpacing.lg),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = isPro) }
-                    Column(Modifier.weight(1f)) {
-                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
-                        Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                        if (isPro) eg.rafeeq.app.ui.kit.HorizonProBadge()
                     }
+                    if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     Text(HomeProfileChrome.tr("تعديل"), Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.paper.copy(alpha = 0.12f)).clickable(role = Role.Button, onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                 }
             }

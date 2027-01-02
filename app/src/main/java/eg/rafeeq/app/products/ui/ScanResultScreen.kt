@@ -134,10 +134,12 @@ private fun VerdictCard(view: ScanView, product: Product?) {
             }
         }
         val name = product?.let(ProductLogic::productTitle) ?: view.productName ?: view.productNameEn
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        if (product != null) ProductImage(product, size = 56.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+        // «الأفق» (30 Dec): the product stands in the middle - its logo on a white tile, the name under it.
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        if (product != null) Box(Modifier.size(104.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.sheet))
+            .background(androidx.compose.ui.graphics.Color.White), contentAlignment = Alignment.Center) { ProductImage(product, size = 84.dp) }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         Text(
             text = when {
                 name != null -> name
@@ -150,6 +152,7 @@ private fun VerdictCard(view: ScanView, product: Product?) {
             color = p.onCardText,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
         val sub = listOfNotNull(view.brand, view.category).joinToString(" · ")
         if (sub.isNotEmpty()) {
@@ -160,6 +163,7 @@ private fun VerdictCard(view: ScanView, product: Product?) {
                 color = p.subtleText,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
         }
         }
@@ -171,6 +175,8 @@ private fun VerdictCard(view: ScanView, product: Product?) {
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
             maxLines = 1,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         when (view.tone) {
             ScanTone.NOT_IN_CATALOGUE -> HonestyNote(

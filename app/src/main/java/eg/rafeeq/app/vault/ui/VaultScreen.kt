@@ -1119,15 +1119,15 @@ fun VaultScreen(
                     RfButton(VaultChrome.tr("إضافة مستند"), modifier = Modifier.fillMaxWidth(), onClick = onAddDocument)
                 }
             } else {
-                RfCard {
-                    SectionTitle(VaultChrome.tr("مستنداتك"))
-                    for (row in shownDocs) {
+                // «الأفق» (30 Dec): the documents are a wallet - one card per document, its actions under it.
+                Column(verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md)) {
+                    eg.rafeeq.app.ui.kit.HorizonSectionTitle(VaultChrome.tr("مستنداتك"))
+                    for (row in shownDocs) Column(Modifier.fillMaxWidth()) {
                         val docTitle = (row["title"] as? String)?.ifBlank { null } ?: VaultChrome.tr((row["cat"] as? String).orEmpty())
                         val docCat = (row["cat"] as? String).orEmpty()
                         val count = VaultCrypto.documentImages(row).size
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
-                        Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
-                        MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · بينتهي {date}"), mapOf("date" to expiryText)) else "")
+                        VaultWalletFace(docTitle, docCat, count, row["expiry"] as? String, expiryText)
                         Spacer(Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(

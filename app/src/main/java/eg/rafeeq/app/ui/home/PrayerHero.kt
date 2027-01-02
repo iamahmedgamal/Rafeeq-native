@@ -427,6 +427,22 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(if (onBand) p.mint.copy(alpha = .25f) else if (dark) p.nightLine else p.line))
+            if (!onBand) {
+                // «الأفق» (30 Dec): a full row with an icon tile, the line at body size and its detail under it.
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(eg.rafeeq.app.ui.kit.Hz.surface2), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(icon), null, tint = eg.rafeeq.app.ui.kit.Hz.iconInk, modifier = Modifier.size(20.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(rest.second.first, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            fontWeight = FontWeight.SemiBold, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        rest.second.second?.let { extra -> Text(extra, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+                            color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                    Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = sub, modifier = Modifier.size(16.dp))
+                }
+            } else
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(16.dp))

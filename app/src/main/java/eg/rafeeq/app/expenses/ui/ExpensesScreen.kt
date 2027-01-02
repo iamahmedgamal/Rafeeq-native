@@ -271,7 +271,21 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     ExpensesSaveButton(ExpensesChrome.tr("سجّل المصروف"), amount, { amountFocus.requestFocus() }, { submit() })
                 }
             } else {
-            Row(verticalAlignment = Alignment.Bottom) {
+            // «الأفق» (30 Dec): with a monthly limit the month is a half-circle - spent against the budget, the
+            // figure in its bowl. Without one there is nothing to measure against, so the figure stands alone.
+            val gaugeLimit = budgetLimit
+            if (gaugeLimit != null && gaugeLimit > 0) {
+                val share = (sum.spent / gaugeLimit).toFloat()
+                eg.rafeeq.app.ui.kit.HorizonGauge(
+                    fraction = share, height = 128.dp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+                    fill = if (share >= 0.9f) p.danger else eg.rafeeq.app.ui.kit.Hz.accent,
+                ) {
+                    Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+                        fontWeight = FontWeight.Bold, color = onInk())
+                    Text(ExpensesChrome.tr("من {limit} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(gaugeLimit)}\u2069")),
+                        fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = p.mutedText)
+                }
+            } else Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = onAccent())
                 Spacer(Modifier.width(8.dp))
                 MutedText(ExpensesChrome.tr("ج.م"))

@@ -236,22 +236,34 @@ fun ShareResultButton(
             finally { busy = false }
         }
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf((label + if (english) " · image" else " · صورة") to true,
-            (if (english) "Share as text" else "مشاركة كنص") to false).forEach { (text, asImage) ->
-            Box(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(RafeeqRadius.control))
-                    .background(p.actionSoft)
-                    .clickable(enabled = !busy) { start(asImage) }
-                    .semantics { role = Role.Button; contentDescription = text }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(if (busy && asImage) ExpensesChrome.tr("جارٍ تجهيز الكارت…") else text,
-                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-                    fontWeight = FontWeight.Bold, color = p.actionSoftText)
-            }
+    // One clear action and a quiet second choice (31 Dec, «الأفق»): two equal filled bars stacked read as a form;
+    // the image is what people share, so it carries the weight and the text copy is a small link under it.
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val imageText = label + if (english) " · image" else " · صورة"
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(RafeeqRadius.control))
+                .background(p.actionSoft)
+                .clickable(enabled = !busy) { start(true) }
+                .semantics { role = Role.Button; contentDescription = imageText }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(if (busy) ExpensesChrome.tr("جارٍ تجهيز الكارت…") else imageText,
+                fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+                fontWeight = FontWeight.Bold, color = p.actionSoftText)
+        }
+        val asText = if (english) "Share as text" else "مشاركة كنص"
+        Box(
+            Modifier.heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(RafeeqRadius.control))
+                .clickable(enabled = !busy) { start(false) }
+                .semantics { role = Role.Button; contentDescription = asText }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(asText, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+                fontWeight = FontWeight.SemiBold, color = p.brandText)
         }
     }
     if (failed) {

@@ -99,6 +99,8 @@ object WorshipChrome {
         "العشاء" to "Isha",
         "الصلاة الجاية: {label}" to "Next prayer: {label}",
         "الوقت المتبقي حتى صلاة {label}" to "Time left until {label}",
+        "فاضل على {label}" to "Until {label}",
+        "الأذان {time}" to "Adhan at {time}",
         "متبقي {m} د" to "{m} min left",
         "متبقي {h} س" to "{h} h left",
         "متبقي {h} س و {m} د" to "{h} h {m} min left",

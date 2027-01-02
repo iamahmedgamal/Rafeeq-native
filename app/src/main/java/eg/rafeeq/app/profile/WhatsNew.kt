@@ -47,15 +47,15 @@ import eg.rafeeq.app.ui.theme.RafeeqType
  * seen RELEASE or later is never shown it again; a build below RELEASE (the old site APK) never shows it at all.
  */
 object WhatsNew {
-    const val RELEASE = 550
+    const val RELEASE = 553
     const val KEY = "whats_new_seen_build"
 
     data class Item(@DrawableRes val icon: Int, val title: String, val line: String)
 
     val ITEMS = listOf(
-        Item(R.drawable.rf_zap, "اختصارات من أيقونة التطبيق", "اضغط ضغطة طويلة على أيقونة رفيق: أضف مصروف، امسح باركود، أو افتح المواقيت."),
-        Item(R.drawable.rf_services_shield_check, "الخزنة بتفكّرك قبل ما مستند يخلص", "قبلها بشهر، وقبلها بأسبوع، ويوم الانتهاء نفسه."),
-        Item(R.drawable.rf_prayer_moon, "المواقيت شغالة من غير نت", "لو النت فصل، رفيق بيحسب مواقيت الصلاة على تليفونك لمدينتك."),
+        Item(R.drawable.rf_prayer_sun, "شكل جديد لرفيق", "الرئيسية بقت بتورّيك الصلاة الجاية ومشوار يومك على صورة من مصر، في الفاتح والغامق."),
+        Item(R.drawable.rf_transport_ticket, "رحلتك في تذكرة", "مواعيد الأتوبيسات والقطارات بقت كروت زي التذكرة: القيام والوصول والسعر في نظرة."),
+        Item(R.drawable.rf_account_wallet, "الخزنة بقت محفظة", "كل مستند كارت لوحده، ومكتوب عليه فاضل كام يوم ويخلص."),
     )
 
     /** Pure rule, tested in WhatsNewTest. */

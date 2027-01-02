@@ -65,7 +65,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // was built is never reused. Site 549, Play flavour 550.
 // 551/552 (30 Dec 2026): the move to Play. 550 was never uploaded. The site build's last release takes 551 and shows
 // MoveToPlayGate; the Play build takes 552, one above it, so the store installs over the site APK with the data kept.
-val playVersionCode = 552
+// 553 (30 Dec 2026): the «الأفق» redesign made official. Play only; 552 is the build in Google review and is never
+// reused. The site build stays at 551, below it, so the store still installs over the site APK.
+val playVersionCode = 553
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -119,7 +121,8 @@ if (withPaparazzi) {
 
 android {
   namespace = "eg.rafeeq.app"
-  compileSdk = 36
+  // Paparazzi 1.3.4 renders against SDK 34 only, so a screenshot run may pass -PcompileSdk=34; every real build is 36.
+  compileSdk = providers.gradleProperty("compileSdk").orNull?.toInt() ?: 36
   defaultConfig {
     // Debug-only tooling: the widget gallery and the UiAutomator test are instrumented, never shipped.
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -241,6 +244,23 @@ android {
     }
   }
   buildTypes {
+    // A design preview that installs beside the real app (Horizon redesign, 30 Dec 2026): its own package suffix and
+    // the debug key, so it never replaces or reads the installed Rafeeq and its data. It exists only when
+    // -PdesignPreview=true is passed; every release, Play and site build is exactly as before.
+    if (providers.gradleProperty("designPreview").orNull == "true") {
+      create("design") {
+        // Shrunk like a release and for real phones only (arm64), so the file is small enough to download on a
+        // phone: the first debug-based preview was 59 MB.
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        ndk { abiFilters += listOf("arm64-v8a") }
+        applicationIdSuffix = ".design"
+        versionNameSuffix = "-horizon"
+        signingConfig = signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("release")
+      }
+    }
     // Play readiness (Muse, 16 Dec): release was the implicit default — no minify, no
     // resource shrink, so the AAB shipped every dex and resource whole. Signing stays
     // with the authority holder's keystore (never in the repo); bundlePlayRelease is

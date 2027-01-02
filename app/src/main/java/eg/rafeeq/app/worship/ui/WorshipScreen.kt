@@ -406,22 +406,20 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     val todayLog = log[state.todayKey] ?: emptyMap()
     val doneCount = PrayerCalendar.PRAYER_KEYS.count { todayLog[it] == true }
 
+    // «الأفق» (30 Dec): the next prayer is the screen's hero, a dial on the mosque photograph, above the card that
+    // holds the place, the method and the date.
+    state.next?.let { next -> state.progress?.let { progress ->
+        PrayerDialHero(
+            label = next.label,
+            time = PrayerCalendar.formatPrayerTime(next.time, key = next.key),
+            target = next.at.toEpochMilli(),
+            elapsed = progress.pct.coerceIn(0, 100) / 100f,
+            prayed = doneCount,
+            hijri = snapshot?.let { WorshipDateFormat.hijriApiToWords(it.hijri) },
+            onElapsed = { tick++ },
+        ) { services.clock().toEpochMilli() }
+    } }
     RfCard {
-        // 1.1 next prayer + countdown + progress
-        val next = state.next
-        val progress = state.progress
-        if (next != null && progress != null) {
-            val urgent = progress.minsLeft <= 15
-            // Keep the timer in a child composition so the 1-second tick cannot
-            // invalidate location, calendar, scheduling or the rest of the list.
-            NextPrayerClock(next.label, next.at.toEpochMilli(), urgent, onElapsed = { tick++ }) { services.clock().toEpochMilli() }
-            // The shared bar, same as the home prayer card: gold fills with
-            // the time already gone (pct), Mint is what is left.
-            PrayerProgressBar(
-                elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
-                description = WorshipChrome.tr("الوقت المتبقي حتى صلاة {label}", mapOf("label" to (next.label))),
-            )
-        }
         // No second copy of the failure here: the single ErrorStateCompact
         // below (message + «جرّب تاني») is the one place that says it.
 
@@ -772,6 +770,17 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 // next prayer was ExtraBold against SemiBold/Bold, so the
                 // "different" row moved through the day). The next prayer is
                 // marked by its background and accent colour only.
+                // «الأفق» (30 Dec): each prayer carries its mark from today's log - a filled check once prayed, an
+                // empty ring before. Sunrise is not a prayer and keeps the ring's width blank so the names align.
+                val prayedIt = key in PrayerCalendar.PRAYER_KEYS && todayLog[key] == true
+                Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .then(when {
+                        key !in PrayerCalendar.PRAYER_KEYS -> Modifier
+                        prayedIt -> Modifier.background(eg.rafeeq.app.ui.kit.Hz.accent)
+                        else -> Modifier.border(1.5.dp, eg.rafeeq.app.ui.kit.Hz.line, androidx.compose.foundation.shape.CircleShape)
+                    }), contentAlignment = Alignment.Center) {
+                    if (prayedIt) Icon(painterResource(R.drawable.rf_check), null, Modifier.size(16.dp), tint = eg.rafeeq.app.ui.kit.Hz.onAccent)
+                }
                 Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = onInk())
                 val shown = PrayerCalendar.formatPrayerTime(time, key = key)
                 if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = if (isNext) onAccent() else onInk())
